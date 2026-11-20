@@ -99,7 +99,7 @@ test("an oversized body is refused: by its Content-Length before it is read, and
   });
   assert.ok(status === 413 || status === "ECONNRESET" || status === "EPIPE", String(status));
 
-  // A Content-Length that says less than is sent is cut at what it said (node:http reads no more), and that is not a PNG + more.
+  // A Content-Length that is not a number is refused (by node:http's own parser, before the handler runs).
   const lying = await new Promise<string>((resolve) => {
     const socket = connect(Number(new URL(base).port), "127.0.0.1", () => {
       socket.write(`POST /uploads HTTP/1.1\r\nHost: x\r\nContent-Type: image/png\r\nContent-Length: abc\r\nConnection: close\r\n\r\n`);
@@ -113,8 +113,12 @@ test("an oversized body is refused: by its Content-Length before it is read, and
   assert.equal(errors.length, 0, "no error reached onError");
 });
 
-test("an empty body is refused", async () => {
-  assert.equal((await upload(new Uint8Array(), "image/png")).status, 415);
+test("an empty body is refused as a bad request", async () => {
+  for (const type of ["image/png", "image/svg+xml"]) {
+    const res = await upload(new Uint8Array(), type);
+    assert.equal(res.status, 400, type);
+    assert.equal(await code(res), "bad-request");
+  }
 });
 
 test("reading: only keys the server makes name a file; traversal of every spelling is a 404", async () => {

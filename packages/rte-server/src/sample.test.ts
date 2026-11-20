@@ -41,7 +41,9 @@ test("the sample server in docs/SERVER.md runs and answers on every route", asyn
     const { url, key } = (await up.json()) as { url: string; key: string };
     assert.equal(url, `/rte/uploads/${key}`);
     assert.deepEqual(readdirSync(join(dir, "uploads")), [key], "stored in the uploads folder");
-    const got = await fetch(`${base}${url}`, { headers: auth });
+    // An <img> sends no Authorization header, so the image must load without one.
+    const got = await fetch(`${base}${url}`);
+    assert.equal(got.status, 200);
     assert.deepEqual(new Uint8Array(await got.arrayBuffer()), PNG);
 
     assert.equal((await fetch(`${base}/rte/uploads`, { method: "POST", body: PNG, headers: { "content-type": "image/png" } })).status, 401);

@@ -163,6 +163,8 @@ The server decides nothing about who may call it. The host does, through hooks:
 
 - **`authorize(req, action)`** runs before every action (`"upload"`, `"read"`, `"link-check"`); false answers 401. Check the host's
   own session cookie or token here. Without it everyone may upload, which is only right for a server nobody else can reach.
+  Images are read by `<img>` elements in the page, which send cookies but no custom header such as `Authorization`: gate
+  `"read"` by a cookie, or not at all (the keys cannot be guessed).
 - **`rateLimit(req, action)`** runs after `authorize`; false answers 429. `createRateLimiter({ limit, windowMs, key })` is a fixed
   window kept in memory for one process; behind a reverse proxy, give it a `key` from the header the proxy sets or from the
   signed-in user, since the connection's address is the proxy's. Several processes need a hook backed by shared storage.
@@ -214,7 +216,8 @@ const rte = createRequestHandler({
   storage: fileStorage("uploads"),
   sanitizeSvg,
   linkCheck: true,
-  authorize: signedIn,
+  // Images are read by <img> elements, which send no Authorization header.
+  authorize: (req, action) => action === "read" || signedIn(req),
   rateLimit: createRateLimiter({ limit: 60 }),
   onError: (error) => console.error(error),
 });

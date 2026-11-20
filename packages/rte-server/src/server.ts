@@ -96,6 +96,7 @@ export function createRequestHandler(options: ServerOptions = {}): (req: Request
     if (declaredType === "image/svg+xml") {
       if (!options.sanitizeSvg) throw new ServerError(415, "unsupported", "SVG uploads are not accepted.");
       const raw = await readBody(req, SVG_MAX);
+      if (raw.length === 0) throw new ServerError(400, "bad-request", "The body is empty.");
       let text: string;
       try { text = new TextDecoder("utf-8", { fatal: true }).decode(raw); } catch { throw new ServerError(415, "unsupported", "The SVG is not UTF-8 text."); }
       const clean = options.sanitizeSvg(text.replace(/^﻿/, ""));
@@ -105,11 +106,11 @@ export function createRequestHandler(options: ServerOptions = {}): (req: Request
     } else {
       if (!imageTypes.has(declaredType)) throw new ServerError(415, "unsupported", "The type is not an accepted image type.");
       bytes = await readBody(req, maxUpload);
+      if (bytes.length === 0) throw new ServerError(400, "bad-request", "The body is empty.");
       const actual = sniffImageType(bytes);
       if (actual !== declaredType) throw new ServerError(415, "unsupported", "The bytes are not the type the request says.");
       type = actual;
     }
-    if (bytes.length === 0) throw new ServerError(400, "bad-request", "The body is empty.");
     const key = newUploadKey(type) as string;
     try {
       await storage.put(key, { bytes, type });
