@@ -74,7 +74,7 @@ test("private, link-local and metadata addresses are refused, as literals and as
 test("addresses that are not http or https, carry credentials, or use another port are refused", async () => {
   for (const [url, reason] of [
     ["ftp://example.com/", "invalid-url"], ["file:///etc/passwd", "invalid-url"], ["javascript:alert(1)", "invalid-url"],
-    ["gopher://127.0.0.1:6379/_", "invalid-url"], ["http://user:pass@example.com/", "invalid-url"], ["not a url", "invalid-url"],
+    ["gopher://127.0.0.1:6379/_", "invalid-url"], ["http://u:pw@example.com/", "invalid-url"], ["http://user@example.com/", "invalid-url"], ["not a url", "invalid-url"],
     [`http://example.com/${"a".repeat(3000)}`, "invalid-url"], ["http://example.com:22/", "blocked"], ["http://example.com:6379/", "blocked"],
   ] as const) {
     assert.equal((await checkLink(url)).reason, reason, url);

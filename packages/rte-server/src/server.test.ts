@@ -25,7 +25,7 @@ before(async () => {
   base = await start({ storage: memoryStorage(), sanitizeSvg, maxUploadBytes: 1000, onError: (e) => errors.push(e) });
 });
 
-const upload = (body: BodyInit, type: string | undefined, url = `${base}/uploads`, headers: Record<string, string> = {}): Promise<Response> =>
+const upload = (body: Uint8Array | string, type: string | undefined, url = `${base}/uploads`, headers: Record<string, string> = {}): Promise<Response> =>
   fetch(url, { method: "POST", body, headers: { ...(type ? { "content-type": type } : {}), ...headers } });
 const code = async (res: Response): Promise<string> => ((await res.json()) as { error: { code: string } }).error.code;
 
