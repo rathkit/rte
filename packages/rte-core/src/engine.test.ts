@@ -286,6 +286,9 @@ test("a document of only rules gets a paragraph after them, so the caret has som
   assert.equal(html(e), "<hr><hr><p></p>");
   const doc = importHtml("<p>a</p>");
   assert.equal(createEngine({ doc }).document, doc, "a document with text is kept as it is");
+  e.commands.run("document.setHtml", { html: "<hr><hr>" });
+  assert.equal(html(e), "<hr><hr><p></p>");
+  assert.deepEqual(e.selection.focus, { path: [2], offset: 0 });
 });
 
 test("shortcuts for aria-keyshortcuts use the names assistive technology expects", () => {

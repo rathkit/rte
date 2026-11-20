@@ -8,7 +8,7 @@ import {
   COLOR_VALUE, COLUMN_WIDTH, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
   type TableCell,
 } from "./model.ts";
-import { asChildren } from "./path.ts";
+import { asChildren, containerPaths } from "./path.ts";
 import { DEFAULT_MARKER } from "./model.ts";
 
 /** Handed to a recognizer so it can read content without knowing how the importer works inside. */
@@ -1022,7 +1022,8 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
 
 export function importHtml(html: string, options: ImportOptions = {}): Doc {
   const blocks = importBlocks(html, { keepEmptyBlocks: true, ...options });
-  return { blocks: blocks.length > 0 ? blocks : [{ type: "p", content: [] }] };
+  // Something to type in: a document of only rules (or nothing) gets an empty paragraph at the end.
+  return { blocks: containerPaths({ blocks }).length > 0 ? blocks : [...blocks, { type: "p", content: [] }] };
 }
 
 /** Plain text: a blank line starts a paragraph, a single line break stays a line break, spaces are kept. */
