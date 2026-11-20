@@ -52,3 +52,42 @@ test("a field's message names the field: {label} in a given message stands for i
   assert.equal(slot.textContent, "Adresse ist erforderlich.");
   assert.deepEqual(heard, ["Adresse ist erforderlich."]);
 });
+
+/** A form of plain objects: one text input per name, and an error slot for each. */
+const fakeForm = (values: Record<string, string>) => {
+  const inputs = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { name, value, attrs: new Map<string, string>(), setAttribute(k: string, v: string) { this.attrs.set(k, v); }, removeAttribute(k: string) { this.attrs.delete(k); }, focus: () => undefined }]));
+  const slots: Record<string, { id: string; textContent: string }> = {};
+  const form = {
+    querySelector: (s: string) => {
+      const name = /\[name="([^"]*)"\]/.exec(s)?.[1];
+      if (name !== undefined) return inputs[name] ?? null;
+      const slot = /data-rte-error="([^"]*)"/.exec(s)?.[1] ?? "";
+      return (slots[slot] ??= { id: `e-${slot}`, textContent: "" });
+    },
+  } as unknown as HTMLElement;
+  return { form, inputs, slots };
+};
+
+test("an address is checked against the schemes given: the editor's content policy, not a fixed list", () => {
+  const field = [{ name: "href", type: "url" as const, label: "Address" }];
+  const ftp = fakeForm({ href: "ftp://files.test/a" });
+  assert.equal(checkFields(ftp.form, field).ok, false, "the default schemes do not take ftp");
+  assert.equal(checkFields(ftp.form, field, {}, undefined, ["http", "https", "ftp"]).ok, true, "a policy that allows ftp does");
+  const tel = fakeForm({ href: "tel:+15550100" });
+  assert.equal(checkFields(tel.form, field, {}, undefined, ["http", "https", "mailto"]).ok, false, "a strict policy refuses tel");
+  for (const bad of ["javascript:alert(1)", " java\tscript:x", "C:\\x"]) assert.equal(checkFields(fakeForm({ href: bad }).form, field).ok, false, bad);
+  for (const good of ["#intro", "/page", "page.html", "mailto:a@b.test"]) assert.equal(checkFields(fakeForm({ href: good }).form, field).ok, true, good);
+});
+
+test("an address that starts with www. gets https:// in front, in the field and in the values", () => {
+  const { form, inputs } = fakeForm({ href: "www.example.test/a" });
+  const check = checkFields(form, [{ name: "href", type: "url", label: "Address" }]);
+  assert.equal(check.values.href, "https://www.example.test/a");
+  assert.equal(inputs.href?.value, "https://www.example.test/a");
+});
+
+test("a choice that fills another field gives no value of its own", () => {
+  const { form } = fakeForm({ href: "#a", anchor: "#a" });
+  const check = checkFields(form, [{ name: "href", type: "url", label: "Address" }, { name: "anchor", type: "choice", label: "Place", fills: "href" }]);
+  assert.deepEqual(check.values, { href: "#a" });
+});
