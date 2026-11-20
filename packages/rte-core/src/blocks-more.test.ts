@@ -195,9 +195,9 @@ test("links can open in a new tab: read from target, written with rel, set and r
   const e = make('<p><a href="https://x.test" target="_blank">one</a> <a href="https://y.test" target="_self">two</a></p>');
   assert.equal(html(e), '<p><a href="https://x.test" target="_blank" rel="noopener noreferrer">one</a> <a href="https://y.test">two</a></p>');
   sel(e, [[0], 1]);
-  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: true });
+  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: true, title: "", rel: "", text: "one" });
   sel(e, [[0], 5]);
-  assert.deepEqual(e.commands.state("link.set").value, { href: "https://y.test", newTab: false });
+  assert.deepEqual(e.commands.state("link.set").value, { href: "https://y.test", newTab: false, title: "", rel: "", text: "two" });
   e.commands.run("link.set", { href: "https://y.test", newTab: true });
   assert.match(html(e), /<a href="https:\/\/y\.test" target="_blank" rel="noopener noreferrer">two<\/a>/);
   e.commands.run("link.set", { href: "https://y.test" });

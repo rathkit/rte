@@ -284,8 +284,9 @@ export function splitBlock(doc: Doc, sel: Selection, behaviors?: Behaviors): Edi
   const continueAsParagraph = kind === "h" && after.length === 0;
   const next = mapBlockList(setContent(d, pos.path, before), pos.path, (blocks, index) => {
     const current = blocks[index] as Paragraph | Heading;
-    // The new paragraph keeps the old one's alignment, direction, indent and named style; after a heading, only direction and indent.
-    const second: Block = !continueAsParagraph ? { ...current, content: after } : { type: "p", content: after, ...(current.dir ? { dir: current.dir } : {}), ...(current.indent ? { indent: current.indent } : {}) };
+    // The new paragraph keeps the old one's alignment, direction, indent and named style (never its anchor); after a heading, only direction and indent.
+    const { id: _id, ...rest } = current;
+    const second: Block = !continueAsParagraph ? { ...rest, content: after } : { type: "p", content: after, ...(current.dir ? { dir: current.dir } : {}), ...(current.indent ? { indent: current.indent } : {}) };
     return [...blocks.slice(0, index + 1), second, ...blocks.slice(index + 1)];
   });
   return { doc: next, selection: caret({ path: ordinalToPath(next, ordinal + 1), offset: 0 }) };

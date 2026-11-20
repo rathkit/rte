@@ -143,8 +143,10 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `height` | image or row height |
 | `hidden` | element and its content dropped |
 | `href` | link address, or note id |
-| `id` | note id |
+| `id` | note id; anchor of a paragraph, heading or `a` (loading only) |
+| `name` | anchor of an `a`, the old form (loading only) |
 | `open` | a collapsible section shows its content |
+| `rel` | link types: nofollow, sponsored, ugc, noopener, noreferrer, external |
 | `role` | heading, note and backlink roles |
 | `rowspan` | cell height in rows (at most 100) |
 | `span` | column span on col (at most 100) |
@@ -152,6 +154,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `start` | first number of a numbered list (0 to 99999) |
 | `style` | the style properties below |
 | `target` | _blank opens a link in a new tab |
+| `title` | link title |
 | `type` | list marker (a, A, i, I, 1) and checkbox |
 | `valign` | cell vertical alignment (loading only) |
 | `width` | image, column or table width |

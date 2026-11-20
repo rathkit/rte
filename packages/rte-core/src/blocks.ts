@@ -48,12 +48,9 @@ export function setBlockType(doc: Doc, sel: Selection, kind: BlockKind): EditRes
       const block = blocks[index] as Block;
       const content = textOf(block);
       if (!content) return blocks;
-      const align = block.type === "p" || block.type === "h" ? block.align : undefined;
-      const dir = block.type === "p" || block.type === "h" ? block.dir : undefined;
-      const indent = block.type === "p" || block.type === "h" ? block.indent : undefined;
-      const replacement: Block = target.type === "p"
-        ? { type: "p", content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }
-        : { type: "h", level: target.level, content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) };
+      // What a paragraph or heading says besides its words (alignment, direction, indent, anchor) stays with it.
+      const { type: _t, level: _l, content: _c, ...kept } = block.type === "p" || block.type === "h" ? { level: 0, ...block } : { type: "", level: 0, content: [] };
+      const replacement: Block = target.type === "p" ? { type: "p", content, ...kept } : { type: "h", level: target.level, content, ...kept };
       return [...blocks.slice(0, index), replacement, ...blocks.slice(index + 1)];
     }));
   }

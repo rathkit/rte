@@ -3,7 +3,11 @@
 
 export type Mark =
   | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" }
-  | { readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean }
+  | {
+    readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean;
+    /** Words a browser shows as a tip over the link. */ readonly title?: string;
+    /** Link types (`rel`), space separated, from `LINK_REL`; `noopener noreferrer` are written for a new tab and not stored. */ readonly rel?: string;
+  }
   /** `class`: a named inline style, one class name from the host's list (the presets plugin), written as `<span class>`. */
   | { readonly type: "color" | "background" | "class"; readonly value: string };
 
@@ -40,6 +44,13 @@ export interface Note {
   readonly id: string;
 }
 export type Inline = TextRun | LineBreak | Image | Note;
+/** The link types (`rel`) a link may carry. Others are dropped when read. */
+export const LINK_REL = /^(nofollow|sponsored|ugc|noopener|noreferrer|external)$/;
+/**
+ * What the id of a paragraph or heading (its anchor) may be: a letter, then letters, digits, `-` and `_`. Ids that start like the
+ * footnotes' own (`fn-`, `fnref-`) are not allowed. Anything else is dropped when read, so an id is always safe in an attribute.
+ */
+export const ANCHOR_ID = /^(?!fn-|fnref-)[A-Za-z][\w-]{0,79}$/;
 /** What an id of a note may be. Anything else is replaced when read, so an id is always safe in an attribute. */
 export const NOTE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
@@ -52,6 +63,8 @@ export type Direction = "ltr" | "rtl";
 export interface Paragraph {
   readonly type: "p";
   readonly content: readonly Inline[];
+  /** The block's anchor: a link to `#id` leads here. See `ANCHOR_ID`. */
+  readonly id?: string;
   readonly align?: Align;
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
@@ -63,6 +76,8 @@ export interface Heading {
   readonly type: "h";
   readonly level: 1 | 2 | 3 | 4 | 5 | 6;
   readonly content: readonly Inline[];
+  /** The heading's anchor: a link to `#id` leads here. See `ANCHOR_ID`. */
+  readonly id?: string;
   readonly align?: Align;
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
@@ -195,8 +210,11 @@ export interface Doc {
 
 export const emptyDoc: Doc = { blocks: [{ type: "p", content: [] }] };
 
-const sameMark = (a: Mark, b: Mark): boolean =>
-  a.type === b.type && ("href" in a ? "href" in b && a.href === b.href : "value" in a ? "value" in b && a.value === b.value : true);
+// Marks hold only plain values, so two are the same when they have the same fields with the same values.
+const sameMark = (a: Mark, b: Mark): boolean => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => (a as never)[k] === (b as never)[k]);
+};
 
 /** The same marks, in any order (a run never holds two marks of one type). */
 export const sameMarks = (a: readonly Mark[], b: readonly Mark[]): boolean =>

@@ -5,7 +5,7 @@ import { parseHtml, type HElement, type HNode } from "./html/parse.ts";
 import { CONTENT_PROFILES, DATA_IMAGE_SIGNATURES, DEFAULT_LINK_SCHEMES, DROPPED_ELEMENTS, GROUPING_ELEMENTS, IMAGE_SCHEMES } from "./policy.ts";
 import { parseLine, SIDES, withSides, type Line, type Side } from "./cellborder.ts";
 import {
-  COLOR_VALUE, COLUMN_WIDTH, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
+  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
   type TableCell,
 } from "./model.ts";
 import { asChildren, fixup } from "./path.ts";
@@ -69,6 +69,8 @@ export interface ImportOptions {
   readonly addLinkScheme?: boolean;
   /** Keep empty paragraphs. Content that is loaded keeps them; pasted content does not. */
   readonly keepEmptyBlocks?: boolean;
+  /** Keep the anchors of paragraphs and headings (`id`, and `<a id>` or `<a name>` in them). Default true; pasting turns it off, since another page's ids mean nothing here. */
+  readonly keepIds?: boolean;
   /** Largest `data:` image address, in characters. 0 refuses every `data:` image. Default 12 million. */
   readonly maxDataImageLength?: number;
   /** Longest markup read, in characters. Longer markup is refused whole: nothing is read, `onLimit` is told. Default 50 million. */
@@ -90,6 +92,7 @@ interface Settings {
   readonly schemes: ReadonlySet<string>;
   readonly addLinkScheme: boolean;
   readonly keepEmpty: boolean;
+  readonly ids: boolean;
   readonly maxData: number;
   readonly relative: boolean;
   readonly svg: ((dataUrl: string) => string | undefined) | undefined;
@@ -214,6 +217,8 @@ type Out = Block | L;
 class Sink {
   blocks: Out[] = [];
   run: Inline[] = [];
+  /** An anchor met in the text, waiting for the paragraph or heading it belongs to. */
+  anchor: string | undefined;
   readonly settings: Settings;
   constructor(settings: Settings) {
     this.settings = settings;
@@ -257,7 +262,10 @@ class Sink {
     }
     // Only a paragraph or heading the author actually wrote may be empty. Boundaries between containers never add one.
     if (content.length === 0 && !(explicit && this.settings.keepEmpty)) return;
-    this.blocks.push(make(content));
+    const block = make(content);
+    const id = this.anchor;
+    this.anchor = undefined;
+    this.blocks.push(id && (block.type === "p" || block.type === "h") && !block.id ? { ...block, id } : block);
   }
 }
 
@@ -269,6 +277,8 @@ const levelOf = (value: string | undefined): number | undefined => {
   const n = value === undefined ? NaN : Number.parseInt(value, 10);
   return Number.isFinite(n) && n >= 1 && n <= 12 ? n : undefined;
 };
+
+const anchorOf = (raw: string | undefined, settings: Settings): string | undefined => (settings.ids && raw !== undefined && ANCHOR_ID.test(raw) ? raw : undefined);
 
 const ALIGNS = new Set(["left", "center", "right", "justify"]);
 function alignOf(el: HElement, settings: Settings): Align | undefined {
@@ -530,7 +540,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
       const cls = classOf(el, settings);
-      sink.flush((content) => ({ type: "p", content, ...cls, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const id = anchorOf(el.attrs.id, settings);
+      sink.flush((content) => ({ type: "p", content, ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": {
@@ -541,7 +552,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
       const cls = classOf(el, settings);
-      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...cls, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const id = anchorOf(el.attrs.id, settings);
+      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "ul": case "ol":
@@ -601,7 +613,13 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
     case "a": {
       const href = safeUrl(settings.addLinkScheme ? withHostScheme(el.attrs.href) : el.attrs.href, settings.schemes);
       const change = styleMarks(el, ctx, settings);
-      if (href !== undefined) change.add.push({ type: "link", href, ...((el.attrs.target ?? "").toLowerCase() === "_blank" ? { newTab: true } : {}) });
+      const newTab = (el.attrs.target ?? "").toLowerCase() === "_blank";
+      // Link types from the allowed list; for a new tab, `noopener noreferrer` are written anyway, so they are not kept twice.
+      const rel = (el.attrs.rel ?? "").toLowerCase().split(/\s+/).filter((t) => LINK_REL.test(t) && !(newTab && /^no(op|re)/.test(t))).join(" ");
+      const title = el.attrs.title?.trim();
+      if (href !== undefined) change.add.push({ type: "link", href, ...(newTab ? { newTab } : {}), ...(title ? { title } : {}), ...(rel ? { rel } : {}) });
+      // An anchor (`<a id>` or the old `<a name>`) becomes the id of the paragraph or heading it is in, if that has none.
+      sink.anchor ??= anchorOf(el.attrs.id ?? el.attrs.name, settings);
       // A link with no usable address is plain text, never an empty anchor. Its underline was the link's styling either way.
       convertNodes(el.children, sink, withMarks(ctx, change, { inLink: true }), settings);
       return;
@@ -996,6 +1014,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     schemes: new Set(options.linkSchemes ?? DEFAULT_LINK_SCHEMES),
     addLinkScheme: options.addLinkScheme ?? false,
     keepEmpty: options.keepEmptyBlocks ?? false,
+    ids: options.keepIds ?? true,
     maxData: options.maxDataImageLength ?? CONTENT_PROFILES.standard.maxDataImageLength,
     relative: options.relativeImages ?? true,
     svg: options.sanitizeSvg,

@@ -10,7 +10,10 @@ const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: 
 
 function openClose(mark: Mark): [string, string] {
   switch (mark.type) {
-    case "link": return [`<a href="${escapeAttribute(mark.href)}"${mark.newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}>`, "</a>"];
+    case "link": {
+      const rel = `${mark.newTab ? "noopener noreferrer " : ""}${mark.rel ?? ""}`.trim();
+      return [`<a href="${escapeAttribute(mark.href)}"${mark.title ? ` title="${escapeAttribute(mark.title)}"` : ""}${mark.newTab ? ' target="_blank"' : ""}${rel ? ` rel="${escapeAttribute(rel)}"` : ""}>`, "</a>"];
+    }
     case "color": return [`<span style="color: ${escapeAttribute(mark.value)};">`, "</span>"];
     case "background": return [`<span style="background-color: ${escapeAttribute(mark.value)};">`, "</span>"];
     case "class": return [`<span class="${escapeAttribute(mark.value)}">`, "</span>"];
@@ -76,6 +79,8 @@ const blockStyle = (block: { readonly align?: string | undefined; readonly inden
 const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${dir}"` : "");
 /** A block's named style (the presets plugin). */
 const classAttr = (block: { readonly class?: string | undefined }): string => (block.class ? ` class="${escapeAttribute(block.class)}"` : "");
+/** A paragraph's or heading's own attributes: its anchor and its direction. */
+const blockAttrs = (block: { readonly id?: string; readonly dir?: string }): string => `${block.id ? ` id="${escapeAttribute(block.id)}"` : ""}${dirAttr(block.dir)}`;
 
 
 function exportList(list: List, depth: number): string {
@@ -134,10 +139,10 @@ export function exportBlock(block: Block): string {
     case "p": {
       // An image alone in its paragraph with a caption is a figure; its alignment is the paragraph's.
       const only = block.content.length === 1 ? block.content[0] : undefined;
-      if (only?.type === "image" && only.caption) return `<figure${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
-      return `<p${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
+      if (only?.type === "image" && only.caption) return `<figure${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
+      return `<p${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
     }
-    case "h": return `<h${block.level}${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
+    case "h": return `<h${block.level}${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
     case "ul": case "ol": return exportList(block, 0);
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);

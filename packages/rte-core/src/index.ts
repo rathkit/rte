@@ -17,8 +17,8 @@ export { Keymap, detectPlatform, type KeyBinding, type KeyEventLike, type Platfo
 export { PLUGIN_API_VERSION, satisfiesApi, type EditorHandle, type Plugin, type PluginHost } from "./plugin.ts";
 export { ops, type Ops } from "./ops.ts";
 export { alignAt, blockKindAt, changeIndent, indentAt, directionAt, setDirection, setAlign, setBlockType, type BlockKind } from "./blocks.ts";
-export { linkAt, setLink } from "./links.ts";
+export { linkAt, linkMarkAt, linkTextAt, setLink, type LinkMark } from "./links.ts";
 export { countDocument, countSelection, countText, textLength, type Counts } from "./stats.ts";
 export { inCodeBlock, inQuote, insertRule, toggleCodeBlock, toggleQuote } from "./blocks.ts";
-export { SLOTS, UiRegistry, type Field, type IconName, type UiItem, type UiSlot } from "./ui.ts";
+export { SLOTS, UiRegistry, type DialogProblem, type Field, type FieldChoice, type IconName, type UiItem, type UiSlot } from "./ui.ts";
 export { imageSelection, selectedImage, type SelectedImage } from "./imageselect.ts";

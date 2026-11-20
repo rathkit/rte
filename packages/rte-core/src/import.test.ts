@@ -9,7 +9,8 @@ const load = (html: string): string => exportHtml({ blocks: importBlocks(html, {
 const paste = (html: string): string => exportHtml({ blocks: importBlocks(html, { styles: "semantic" }) });
 
 test("attributes outside the allow-list are dropped", () => {
-  assert.equal(load('<p onclick="x()" id="i" data-x="1">a</p>'), "<p>a</p>");
+  assert.equal(load('<p onclick="x()" id="i" data-x="1">a</p>'), '<p id="i">a</p>', "an id is the paragraph's anchor");
+  assert.equal(load('<p onclick="x()" id="1 bad" data-x="1">a</p>'), "<p>a</p>", "an id that is not a safe name is dropped");
 });
 
 test("script-capable addresses never become links, however they are disguised", () => {
