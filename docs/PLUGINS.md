@@ -90,6 +90,9 @@ is a reviewed change: run `node tools/check-exports.mjs --update` and commit the
 export with no doc comment; the names that still lack one are in `tools/exports.undocumented.txt`, and the check asks for a line to be
 removed once its declaration has a comment.
 
+`pnpm check:api` compares the list with the one the last release shipped with, and fails when a name or an entry point is gone (or a value
+became only a type) unless `tools/api-breaks.txt` lists the break: see "The compatibility check between releases" in `docs/RELEASING.md`.
+
 A name is exported from one entry point only, so two imports in one file never clash and one name never means two things. The check fails
 on a repeat. The one exception is among the framework wrappers (React, Vue, Svelte, Angular, jQuery), which share names such as
 `RteEditor` and `useCommand` on purpose: a page uses one of them.

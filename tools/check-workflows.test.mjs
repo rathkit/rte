@@ -91,6 +91,15 @@ test("every job runs on a runner image pinned to a version, never a -latest labe
   }
 });
 
+test("the compatibility check between releases runs in CI and in the release workflow, with the tags it compares against", () => {
+  for (const f of ["ci.yml", "release.yml"]) {
+    const t = text(f);
+    assert.match(t, /- run: pnpm check:api\n/, `${f} does not run pnpm check:api`);
+    assert.ok(t.indexOf("pnpm check:api") > t.indexOf("pnpm build"), `${f} runs check:api before the build`);
+    assert.match(t.slice(0, t.indexOf("pnpm check:api")), /fetch-depth: 0\n\s+fetch-tags: true/, `${f} checks out without the tags`);
+  }
+});
+
 test("the benchmark gate runs the benchmark repository's container at the commit tools/bench.ref names, never a branch", () => {
   const ref = readFileSync(new URL("./bench.ref", import.meta.url), "utf8").trim();
   assert.match(ref, /^[0-9a-f]{40}$/, "tools/bench.ref must hold one full commit hash");

@@ -1,0 +1,4 @@
+# Breaks in the public API that are accepted for the next release (tools/check-api.mjs, docs/RELEASING.md).
+# One line per break: the release it breaks from, the entry point, the name (or * for the whole entry point), and why.
+#   v0.3.0-beta.0 @rathkit/rte-core oldName replaced by newName, which takes the same options
+# A line applies only while that release is the last one, so the list empties itself as releases go out.

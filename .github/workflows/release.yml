@@ -29,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The compatibility check below reads the release before this one from its tag.
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       # The oldest Node that `engines` allows, kept for the import checks of the packages.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -55,6 +58,9 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:size
+      - run: pnpm check:exports
+      # Against the release before this tag: a removed name or entry point fails unless tools/api-breaks.txt lists it.
+      - run: pnpm check:api
       - run: pnpm check:packages
       - name: Pack, then list checksums and bills of materials
         run: |

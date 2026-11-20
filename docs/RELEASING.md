@@ -15,6 +15,15 @@ How a release is made, what an alpha promises, and the steps only the owner can 
 - Every breaking change, and every change in what is checked, is written in `CHANGELOG.md` under that release.
 - At 1.0 the usual rules apply: breaking changes only in a major version, and the plugin API version (`PLUGIN_API_VERSION`) moves with them.
 
+### The compatibility check between releases
+
+`pnpm check:api` (`tools/check-api.mjs`, after `pnpm build`) compares what every package exports now with what the last release exported, and fails on a break that is not listed. It runs in CI on every change and in the release workflow on the tag.
+
+- **The last release** is the nearest version tag the current commit builds on, not counting a tag on the commit itself, so on a release tag it is the release before. `--base <tag>` names another one. Its surface is the export list it shipped with (`tools/exports.snapshot.txt` at that tag), so nothing is rebuilt.
+- **A break** is an entry point that is gone, a name that is gone from an entry point, or a value that is now only a type. New entry points and names are not breaks.
+- **Accepting a break** is one line in `tools/api-breaks.txt`: the release it breaks from, the entry point, the name (or `*` for the whole entry point) and why, such as `v0.3.0-beta.0 @rathkit/rte-core oldName replaced by newName`. The break also goes in the changelog. A line applies only while that release is the last one, so the list empties itself, and a listed break that did not happen fails, so the list stays true.
+- **Not seen:** a changed signature under the same name (a new required parameter, a narrower type, a removed option). The check compares names and kinds, from the lists the releases shipped with; signatures would need the type files of the old release, and that is left for later. Review a changed signature by hand and write it in the changelog.
+
 ### What "alpha" promises
 
 It promises that the packages install with nothing else (no runtime dependencies, nothing that runs on install, nothing stored, no requests), that what is checked in `docs/SUPPORT.md` is checked on every change, and that the release can be verified (`docs/VERIFY.md`). It does not promise stable APIs, stable HTML output for every edge case, support for any browser beyond those listed, or that anyone should build on it yet. The word "alpha" is in every package's README and version.
