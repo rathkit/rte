@@ -276,6 +276,18 @@ test("removing a plugin takes away only what it added to the importer", () => {
   assert.equal(e.importOptions.sanitizeSvg, undefined);
 });
 
+test("a document of only rules gets a paragraph after them, so the caret has somewhere to be (found by the property tests)", () => {
+  const e = engine("<hr>");
+  assert.equal(html(e), "<hr><p></p>");
+  assert.deepEqual(e.selection.focus, { path: [1], offset: 0 });
+  e.apply("type", (d, s) => insertText(d, s, "x", []));
+  assert.equal(html(e), "<hr><p>x</p>");
+  e.setDocument({ blocks: [{ type: "hr" }, { type: "hr" }] });
+  assert.equal(html(e), "<hr><hr><p></p>");
+  const doc = importHtml("<p>a</p>");
+  assert.equal(createEngine({ doc }).document, doc, "a document with text is kept as it is");
+});
+
 test("shortcuts for aria-keyshortcuts use the names assistive technology expects", () => {
   assert.equal(engine("<p>a</p>", { platform: "other" }).keymap.ariaShortcut("format.bold"), "Control+B");
   assert.equal(engine("<p>a</p>", { platform: "apple" }).keymap.ariaShortcut("history.redo"), "Meta+Shift+Z");
