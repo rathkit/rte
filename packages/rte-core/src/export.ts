@@ -62,7 +62,8 @@ export function exportInline(content: readonly Inline[]): string {
       out += body;
     }
   });
-  return out;
+  // A last <br> shows no line and reads back as padding, so a break the content ends with is written twice.
+  return content.at(-1)?.type === "br" ? `${out}<br>` : out;
 }
 
 /** The style of a paragraph or heading: its alignment and how far it is indented (from the right for a right-to-left block). */

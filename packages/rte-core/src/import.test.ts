@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exportHtml } from "./export.ts";
 import { importBlocks, importHtml, importText, safeUrl } from "./import.ts";
+import type { Doc } from "./model.ts";
 import { defaultPaste } from "./paste.ts";
 
 const load = (html: string): string => exportHtml({ blocks: importBlocks(html, { keepEmptyBlocks: true }) });
@@ -107,6 +108,14 @@ test("images: raster data and remote addresses are kept, everything else is drop
 test("whitespace collapses like a browser and entities decode", () => {
   assert.equal(load("<p>  a \n  b&nbsp;&nbsp;c &amp; &#169; &copy; &lt;</p>"), "<p>a b&nbsp;&nbsp;c &amp; © © &lt;</p>");
   assert.equal(load("<p>a</p>\n  <p>b</p>"), "<p>a</p><p>b</p>");
+});
+
+test("a line break at the end of a block survives export and import (found by the property tests)", () => {
+  // A browser shows no line for a last <br>, and the importer reads one as padding; so a break the text ends with is written twice.
+  const ending: Doc = { blocks: [{ type: "p", content: [{ type: "text", text: "a", marks: [] }, { type: "br" }] }, { type: "h", level: 2, content: [{ type: "br" }] }] };
+  assert.equal(exportHtml(ending), "<p>a<br><br></p><h2><br><br></h2>");
+  assert.deepEqual(importHtml(exportHtml(ending)), ending);
+  assert.equal(exportHtml(importHtml("<p>a<br>b</p>")), "<p>a<br>b</p>");
 });
 
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {

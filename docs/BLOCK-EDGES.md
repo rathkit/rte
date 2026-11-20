@@ -102,7 +102,7 @@ same note; Enter on an empty note leaves to an empty body paragraph. Shift+Enter
 | dl dt end | `<dl><dt>a‸</dt><dd>b</dd></dl>` | `<dl><dt>a</dt><dd>‸</dd><dd>b</dd></dl>` | `<dl><dt>a<br>‸</dt><dd>b</dd></dl>` | `<dl><dt>‸</dt><dd>b</dd></dl>` | `<dl><dt>a‸b</dt></dl>` |
 | dl dd empty | `<dl><dt>a</dt><dd>‸</dd></dl>` | `<dl><dt>a</dt></dl><p>‸</p>` | `<dl><dt>a</dt><dd><br>‸</dd></dl>` | `<dl><dt>a‸</dt></dl>` | (nothing) |
 | dl dd start | `<dl><dt>a</dt><dd>‸b</dd></dl>` | `<dl><dt>a</dt><dd></dd><dd>‸b</dd></dl>` | `<dl><dt>a</dt><dd><br>‸b</dd></dl>` | `<dl><dt>a‸b</dt></dl>` | `<dl><dt>a</dt><dd>‸</dd></dl>` |
-| br then caret | `<p>a<br>‸b</p>` | `<p>a<br></p><p>‸b</p>` | `<p>a<br><br>‸b</p>` | `<p>a‸b</p>` | `<p>a<br>‸</p>` |
+| br then caret | `<p>a<br>‸b</p>` | `<p>a<br><br></p><p>‸b</p>` | `<p>a<br><br>‸b</p>` | `<p>a‸b</p>` | `<p>a<br>‸</p>` |
 | code after Enter at end | `<pre>ab\n‸</pre>` | `<pre>ab</pre><p>‸</p>` | `<pre>ab\n\n‸</pre>` | `<pre>ab‸</pre>` | (nothing) |
 | code after Enter mid-doc | `<pre>ab\n‸</pre><p>x</p>` | `<pre>ab</pre><p>‸</p><p>x</p>` | `<pre>ab\n\n‸</pre><p>x</p>` | `<pre>ab‸</pre><p>x</p>` | `<pre>ab\n</pre><p>‸x</p>` |
 | code empty line mid | `<pre>ab\n‸\ncd</pre>` | `<pre>ab\n\n‸\ncd</pre>` | `<pre>ab\n\n‸\ncd</pre>` | `<pre>ab‸\ncd</pre>` | `<pre>ab\n‸cd</pre>` |
