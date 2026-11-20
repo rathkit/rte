@@ -129,6 +129,12 @@ test("an empty first paragraph in a list item survives export and import (found 
   assert.equal(exportHtml(importHtml(html)), html);
 });
 
+test("a row that only a cell from above reaches into survives export and import (found by the property tests)", () => {
+  const html = '<table><tbody><tr><td rowspan="3">a</td></tr><tr></tr><tr></tr></tbody></table>';
+  assert.equal(exportHtml(importHtml(html)), html);
+  assert.equal(exportHtml(importHtml("<table><tbody><tr><td>a</td></tr><tr></tr></tbody></table>")), "<table><tbody><tr><td>a</td></tr></tbody></table>", "an empty row nothing reaches into still goes");
+});
+
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {
   assert.equal(load("<p></p><p><br></p><p>a</p>"), "<p></p><p></p><p>a</p>");
   assert.equal(paste("<p></p><p><br></p><p>a</p>"), "<p>a</p>");

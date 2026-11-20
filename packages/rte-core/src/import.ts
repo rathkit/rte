@@ -766,6 +766,7 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
     return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : 1;
   };
   const rows: TableCell[][] = [];
+  let reach = 0;
   for (const row of rowEls) {
     const cells: TableCell[] = [];
     for (const cell of row.children) {
@@ -784,7 +785,11 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
       if (align) blocks = blocks.map((b) => ((b.type === "p" || b.type === "h") && !b.align ? { ...b, align } : b));
       cells.push({ header: cell.tag === "th", colspan: span(cell.attrs.colspan, 100), rowspan: span(cell.attrs.rowspan, 100), blocks, ...(settings.allowStyles ? cellLook(cell) : {}) } as TableCell);
     }
-    if (cells.length > 0) rows.push(cells);
+    // An empty row stays when a cell from a row above reaches into it (a merge down a column leaves such rows).
+    if (cells.length > 0 || rows.length < reach) {
+      for (const c of cells) reach = Math.max(reach, rows.length + c.rowspan);
+      rows.push(cells);
+    }
   }
   const padded = padRows(rows);
   const widths = columnWidths(el, padded);
