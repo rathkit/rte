@@ -225,6 +225,12 @@ importers:
         specifier: workspace:*
         version: link:../rte-headless
 
+  packages/rte-server:
+    devDependencies:
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+
   packages/rte-svelte:
     devDependencies:
       '@rathkit/rte-core':
