@@ -60,6 +60,8 @@ export type UiItem =
      * shows it; return nothing and the command runs. Given the editor's state now, so it can look at the document.
      */
     readonly validate?: (values: Readonly<Record<string, string | boolean>>, snapshot: EditorSnapshot) => DialogProblem | undefined;
+    /** The English words `validate` can say, by message id (`item.<id>.<name>`), so a translation can be checked for them. */
+    readonly messages?: Readonly<Record<string, string>>;
   })
   /** A place for a plugin's own interface; each user interface supplies a renderer for the panel name. */
   | (Placement & { readonly kind: "panel"; readonly name: string; readonly label: string; readonly icon?: IconName })

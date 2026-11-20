@@ -229,7 +229,11 @@
 
   /* ---- dialog ---- */
   [data-rte-part="dialog"] {
+    /* Fits a 320px wide window (400% zoom) and a short one: what does not fit scrolls inside the dialog. */
     width: min(26rem, calc(100vw - 2 * var(--rte-space-4)));
+    max-height: calc(100dvh - 2 * var(--rte-space-4));
+    overflow: auto;
+    box-sizing: border-box;
     padding: var(--rte-space-4);
     color: var(--rte-fg);
     background: var(--rte-surface-raised);
@@ -249,6 +253,11 @@
   [data-rte-part="field-check"] { display: flex; align-items: center; gap: var(--rte-space-2); margin-top: var(--rte-space-2); }
   [data-rte-part="field-check"] [data-rte-part="field"] { width: 1.1em; height: 1.1em; padding: 0; accent-color: var(--rte-accent); }
   [data-rte-part="field-check"] [data-rte-part="field-label"] { display: inline; margin: 0; font-weight: 400; }
+  [data-rte-part="field-row"] { margin-top: var(--rte-space-2); }
+  [data-rte-part="field-row"][hidden], [data-rte-part="field-check"][hidden] { display: none; }
+  textarea[data-rte-part="field"] { height: auto; min-height: 6em; padding: var(--rte-space-2); resize: vertical; }
+  [data-rte-part="dialog-error"] { margin: var(--rte-space-2) 0 0; color: var(--rte-danger); font-weight: 600; }
+  [data-rte-part="dialog-error"]:empty { display: none; }
   [data-rte-part="field-error"] { display: block; min-height: 1.4em; margin-top: var(--rte-space-1); color: var(--rte-danger); font-size: 0.9em; }
   [data-rte-part="actions"] { display: flex; justify-content: flex-end; gap: var(--rte-space-2); margin-top: var(--rte-space-3); }
   [data-rte-part="action"] {

@@ -6,11 +6,11 @@ import type { TokenName } from "@rathkit/rte-themes";
 export type PartName =
   | "root" | "toolbar" | "button" | "select" | "separator" | "icon" | "label" | "content"
   | "menu-host" | "menu" | "menu-item" | "menu-separator" | "menu-keys" | "swatch" | "tooltip" | "status" | "source" | "shortcuts" | "floating" | "findbar" | "find-line" | "find-row" | "find-label" | "find-field" | "find-count"
-  | "dialog" | "dialog-title" | "field-label" | "field-check" | "field" | "field-error" | "actions" | "action";
+  | "dialog" | "dialog-title" | "field-row" | "field-label" | "field-check" | "field" | "field-error" | "dialog-error" | "actions" | "action";
 
 /** Words the interface says, by stable id. Each has a default in English; this table is also the way to translate it. */
 export type MessageKey =
-  | "toolbar.label" | "floating.label" | "context.label" | "dialog.ok" | "dialog.cancel" | "field.required" | "field.url"
+  | "toolbar.label" | "floating.label" | "context.label" | "dialog.ok" | "dialog.cancel" | "dialog.failed" | "field.required" | "field.url" | "field.choose"
   | "toggle.on" | "toggle.off"
   | "status.words" | "status.characters" | "status.selection"
   | "source.label" | "shortcuts.title" | "shortcuts.action" | "shortcuts.keys" | "shortcuts.close" | "shortcuts.leave" | "shortcuts.leaveKeys"
@@ -93,6 +93,8 @@ export type UiEditor = HeadlessEditor & {
   getHtml?(separator?: string): string;
   /** The part of the page between two positions, for painting matches. Without it matches are not painted. */
   rangeFor?(from: { path: number[]; offset: number }, to: { path: number[]; offset: number }): Range | null;
+  /** Where the editor's content policy is read: the schemes an address field accepts. Without it, http, https, mailto and tel. */
+  readonly engine?: { readonly importOptions: { readonly linkSchemes?: readonly string[] | undefined } };
 };
 
 export interface UiOptions {

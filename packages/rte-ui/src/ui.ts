@@ -1,7 +1,7 @@
 // The styled interface: a toolbar and dialogs, built from the editor's interface items on the headless layer. Every element carries a
 // stable data-rte-part so themes and utility classes can address it; the look comes from tokens (see @rathkit/rte-themes).
-import type { UiItem } from "@rathkit/rte-core";
-import { checkFields, createAnnouncer, createDialog, createMenu, createToolbar, createTooltip, type Dialog, type Menu } from "@rathkit/rte-headless";
+import type { Field, FieldChoice, UiItem } from "@rathkit/rte-core";
+import { createAnnouncer, createFormDialog, createMenu, createToolbar, createTooltip, type FormDialog, type Menu } from "@rathkit/rte-headless";
 import { createFindBar, type FindBar } from "./findbar.ts";
 import { createFloating, type Floating } from "./floating.ts";
 import { setIcon } from "./icon.ts";
@@ -100,7 +100,8 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   // ---- look: theme attributes, tokens, classes, icons, words --------------------------------------------------
   const iconSpans = new Map<HTMLElement, string>();
   // `words`: each field's label and choice, with its key and its English words, so a change of language reaches an open dialog too.
-  const dialogs = new Map<string, { dialog: Dialog; element: HTMLDialogElement; form: HTMLFormElement; title: HTMLElement; ok: HTMLElement; cancel: HTMLElement; from: { opener: HTMLElement }; words: [HTMLElement, MessageKey, string][] }>();
+  // `opened`: the values the dialog was filled with this time, to tell a refusal from a submit that changed nothing.
+  const dialogs = new Map<string, { dialog: FormDialog; element: HTMLDialogElement; form: HTMLFormElement; title: HTMLElement; ok: HTMLElement; cancel: HTMLElement; from: { opener: HTMLElement }; words: [HTMLElement, MessageKey, string][]; opened: (values: unknown) => void }>();
 
   function applyStyle(given: StyleProvider): void {
     const previous = style;
@@ -369,11 +370,14 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   }
 
   function openDialog(item: Extract<UiItem, { kind: "dialog" }>, opener: HTMLElement): void {
+    // A dialog that would change the document does not open when its command is unavailable (a read-only editor, say).
+    if (!editor.commands.state(item.command).enabled) return;
     let entry = dialogs.get(item.id);
     if (!entry) {
       const element = part(document.createElement("dialog"), "dialog");
       const titleId = `rte-dialog-title-${++counter}`;
       element.setAttribute("aria-labelledby", titleId);
+      element.setAttribute("data-rte-dialog", item.id);
       const form = document.createElement("form");
       form.noValidate = true;
       const title = part(document.createElement("h2"), "dialog-title");
@@ -385,8 +389,9 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
         const label = part(document.createElement("label"), "field-label");
         label.htmlFor = inputId;
         words.push([label, keyOf.field(item.id, field.name), field.label]);
-        // A choice is a list to pick from; everything else is an input (the others read the same way: by name, with a value).
-        const input = (field.type === "choice" ? part(document.createElement("select"), "field") : part(document.createElement("input"), "field")) as HTMLInputElement;
+        // A choice is a list to pick from, a textarea several lines; everything else is an input (they all read the same way: by name, with a value).
+        const tag = field.type === "choice" ? "select" : field.type === "textarea" ? "textarea" : "input";
+        const input = part(document.createElement(tag), "field") as HTMLInputElement;
         input.id = inputId;
         input.name = field.name;
         if (field.type === "choice") {
@@ -396,7 +401,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
             words.push([option, keyOf.choice(item.id, field.name, choice.value), choice.label]);
             input.appendChild(option);
           }
-        } else {
+        } else if (tag === "input") {
           input.type = field.type === "checkbox" ? "checkbox" : "text";
           if (field.type === "url") input.inputMode = "url";
           input.autocomplete = "off";
@@ -404,13 +409,17 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
         if (field.required) input.required = true;
         const error = part(document.createElement("span"), "field-error");
         error.setAttribute("data-rte-error", field.name);
-        // A checkbox has its label after it, on one line.
-        if (field.type === "checkbox") {
-          const row = part(document.createElement("div"), "field-check");
-          row.append(input, label);
-          form.append(row, error);
-        } else form.append(label, input, error);
+        // Each field sits in a row of its own, so a field with nothing to offer can be hidden with its label. A checkbox has its label after it.
+        const row = part(document.createElement("div"), field.type === "checkbox" ? "field-check" : "field-row");
+        row.setAttribute("data-rte-field", field.name);
+        if (field.type === "checkbox") row.append(input, label, error);
+        else row.append(label, input, error);
+        form.append(row);
       }
+      // A problem with the whole form (the command refused the values) is said here.
+      const formError = part(document.createElement("p"), "dialog-error");
+      formError.setAttribute("data-rte-error", "");
+      formError.setAttribute("role", "alert");
       const actions = part(document.createElement("div"), "actions");
       const ok = part(document.createElement("button"), "action");
       ok.type = "submit";
@@ -418,45 +427,48 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       const cancel = part(document.createElement("button"), "action");
       cancel.type = "button";
       actions.append(cancel, ok);
-      form.appendChild(actions);
+      form.append(formError, actions);
       element.appendChild(form);
       root.appendChild(element);
       // Focus goes back to whatever opened the dialog this time, so the opener is read when the dialog closes.
       const from = { opener };
-      const dialog = createDialog({ dialog: element, editor, get opener() { return from.opener; } });
-      cancel.addEventListener("click", () => dialog.close("cancel"));
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        // The fields as the person sees them, so a problem names the field in the interface's language.
-        const fields = item.fields.map((f) => ({ ...f, label: message(keyOf.field(item.id, f.name), f.label) }));
-        const check = checkFields(form, fields, { required: message("field.required", "", { label: "{label}" }), url: message("field.url", "", { label: "{label}" }) }, (m) => announcer.announce(m));
-        if (!check.ok) return;
-        dialog.close("submit");
-        editor.commands.run(item.command, check.values);
+      // The fields as the person sees them, so a problem names the field in the interface's language.
+      const fields = (): Field[] => item.fields.map((f) => ({ ...f, label: message(keyOf.field(item.id, f.name), f.label) }));
+      let opened: unknown;
+      const dialog = createFormDialog({
+        dialog: element, form, editor, get opener() { return from.opener; }, fields,
+        messages: () => ({ required: message("field.required", "", { label: "{label}" }), url: message("field.url", "", { label: "{label}" }), failed: message("dialog.failed"), choose: message("field.choose") }),
+        schemes: () => editor.engine?.importOptions.linkSchemes,
+        announce: (m) => announcer.announce(m),
+        validate: (values) => {
+          const problem = item.validate?.(values, editor.snapshot);
+          return problem && { message: message((problem.key ?? "") as MessageKey, problem.message), ...(problem.field ? { field: problem.field } : {}) };
+        },
+        onSubmit: (values) => {
+          if (editor.commands.run(item.command, values)) return;
+          // The command changed nothing: fine when nothing was changed in the dialog either; otherwise it refused, and the dialog says so.
+          const before = opened !== null && typeof opened === "object" ? (opened as Record<string, unknown>) : {};
+          return Object.entries(values).every(([k, v]) => (typeof v === "boolean" ? (before[k] === true) === v : String(before[k] ?? "") === v));
+        },
       });
-      entry = { dialog, element, form, title, ok, cancel, from, words };
+      cancel.addEventListener("click", () => dialog.close("cancel"));
+      entry = { dialog, element, form, title, ok, cancel, from, words, opened: (v) => { opened = v; } };
       dialogs.set(item.id, entry);
       speak(element);
       syncDialogs();
     }
     // Fill the dialog with what the command says is there now: the address of the link under the caret, say. A text value fills a
-    // single-field dialog; an object fills the fields it names.
+    // single-field dialog; an object fills the fields it names. A list of choices from the document comes from the command it names.
     const current = editor.commands.state(item.command).value;
+    const values = current !== null && typeof current === "object" ? (current as Record<string, unknown>) : item.fields.length === 1 && item.fields[0] ? { [item.fields[0].name]: current } : {};
+    const choices: Record<string, readonly FieldChoice[]> = {};
     for (const f of item.fields) {
-      const input = entry.form.querySelector<HTMLInputElement>(`[name="${f.name}"]`);
-      if (!input) continue;
-      const given = current !== null && typeof current === "object" ? (current as Record<string, unknown>)[f.name] : item.fields.length === 1 ? current : undefined;
-      if (f.type === "checkbox") input.checked = given === true;
-      else input.value = typeof given === "string" ? given : "";
+      const list = f.choicesFrom ? editor.commands.state(f.choicesFrom).value : undefined;
+      if (f.choicesFrom) choices[f.name] = Array.isArray(list) ? (list as FieldChoice[]) : [];
     }
-    for (const f of item.fields) {
-      const bad = entry.form.querySelector<HTMLElement>(`[name="${f.name}"]`);
-      bad?.removeAttribute("aria-invalid");
-      const err = entry.form.querySelector<HTMLElement>(`[data-rte-error="${f.name}"]`);
-      if (err) err.textContent = "";
-    }
+    entry.opened(values);
     entry.from.opener = opener;
-    entry.dialog.open();
+    entry.dialog.open(values, choices);
   }
 
   // ---- go ---------------------------------------------------------------------------------------------------
