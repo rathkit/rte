@@ -88,6 +88,10 @@
       "types": "./dist/code/index.d.ts",
       "default": "./dist/code/index.js"
     },
+    "./details": {
+      "types": "./dist/details/index.d.ts",
+      "default": "./dist/details/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -109,7 +113,8 @@
       "word",
       "svg",
       "images",
-      "code"
+      "code",
+      "details"
     ],
     "standard": [
       "standard"
@@ -182,6 +187,12 @@
       {
         "name": "code plugin",
         "entry": "dist/code/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "details plugin",
+        "entry": "dist/details/index.js",
         "gzipKB": 15,
         "plugin": true
       }

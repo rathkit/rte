@@ -21,6 +21,8 @@
     "src/images/view.ts",
     "src/images/index.ts",
     "src/code/view.ts",
-    "src/code/index.ts"
+    "src/code/index.ts",
+    "src/details/view.ts",
+    "src/details/index.ts"
   ]
 }
