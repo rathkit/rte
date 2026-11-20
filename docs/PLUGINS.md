@@ -19,6 +19,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/word` | Reads lists the way word processors write them | 1.1 KB |
 | `@rathkit/rte-core/svg` | The SVG cleaner; lets content carry SVG images once cleaned | 2.5 KB |
 | `@rathkit/rte-core/images` | The image policy: upload hook, inline limit, reports | 1.2 KB |
+| `@rathkit/rte-core/code` | Code blocks: a language picker, Tab to indent, a copy command, and highlighting on the page only (a small built-in tokenizer or the host's own). Off by default; see [CODE-BLOCKS.md](CODE-BLOCKS.md) | 4.8 KB (unminified) |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find` and `autoformat`) | |
 
 Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional

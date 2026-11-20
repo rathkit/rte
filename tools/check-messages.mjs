@@ -14,12 +14,12 @@ const TEST_PACKS = join(repo, "packages/rte-ui/demo/test-packs");
 /** Every word the standard editor and the styled interface can say, in English, by stable id. */
 export async function englishCatalog() {
   const load = (path) => import(pathToFileURL(join(repo, "packages", path)).href);
-  const [core, standard, markdown, dom, ui] = await Promise.all([
+  const [core, standard, markdown, dom, ui, code] = await Promise.all([
     load("rte-core/dist/index.js"), load("rte-core/dist/standard/index.js"), load("rte-core/dist/markdown/index.js"),
-    load("rte-core/dist/dom/index.js"), load("rte-ui/dist/index.js"),
+    load("rte-core/dist/dom/index.js"), load("rte-ui/dist/index.js"), load("rte-core/dist/code/index.js"),
   ]);
   const engine = core.createEngine({ doc: core.importHtml("<p></p>"), platform: "other", onWarning: () => undefined });
-  for (const plugin of [...standard.standardPlugins(), markdown.markdown()]) engine.use(plugin);
+  for (const plugin of [...standard.standardPlugins(), markdown.markdown(), code.codeBlocks({ copy: true })]) engine.use(plugin);
   return { ...ui.messageCatalog(engine), ...dom.CONTENT_MESSAGES };
 }
 

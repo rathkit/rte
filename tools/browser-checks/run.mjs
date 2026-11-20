@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { provenance } from "../compat-matrix.mjs";
 import { accessibilityAudit } from "./accessibility.mjs";
+import { blockChecks } from "./blocks.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2372,6 +2373,7 @@ for (const [name, type] of engines) {
 
 // --- the keyboard, contrast, motion and zoom audit (docs/ACCESSIBILITY.md), in its own file
 await accessibilityAudit({ engines, open, check, onePixelPng });
+await blockChecks({ engines, open, check });
 
 // --- a narrow screen (a phone): nothing sticks out sideways, menus and dialogs stay on the screen, and a tap leaves no tooltip behind
 for (const [name, type] of engines) {

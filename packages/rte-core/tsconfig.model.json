@@ -19,6 +19,8 @@
     "src/tables/grips.ts",
     "src/tables/index.ts",
     "src/images/view.ts",
-    "src/images/index.ts"
+    "src/images/index.ts",
+    "src/code/view.ts",
+    "src/code/index.ts"
   ]
 }

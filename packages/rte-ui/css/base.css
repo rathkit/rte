@@ -162,6 +162,11 @@
   [data-rte-part="content"] pre { margin: 0 0 0.75em; padding: var(--rte-space-2) var(--rte-space-3); font-family: var(--rte-font-mono); font-size: 0.9em; background: var(--rte-surface); border: var(--rte-border-width) solid var(--rte-border-subtle); border-radius: var(--rte-radius-s); overflow-x: auto; }
   [data-rte-part="content"] code { font-family: var(--rte-font-mono); font-size: 0.9em; padding: 0.1em 0.3em; background: var(--rte-surface); border-radius: var(--rte-radius-s); }
   [data-rte-part="content"] pre code { padding: 0; background: none; }
+  /* Code highlighting from the code plugin (@rathkit/rte-core/code): drawn over the text by the browser, never part of the document. */
+  [data-rte-part="content"] ::highlight(rte-code-keyword), [data-rte-part="content"] ::highlight(rte-code-tag) { color: var(--rte-accent); }
+  [data-rte-part="content"] ::highlight(rte-code-string), [data-rte-part="content"] ::highlight(rte-code-attribute) { color: var(--rte-brand-text); }
+  [data-rte-part="content"] ::highlight(rte-code-number), [data-rte-part="content"] ::highlight(rte-code-literal) { color: var(--rte-danger); }
+  [data-rte-part="content"] ::highlight(rte-code-comment) { color: var(--rte-fg-muted); }
   [data-rte-part="content"] a { color: var(--rte-accent); text-decoration: underline; text-underline-offset: 0.15em; }
   [data-rte-part="content"] hr { border: 0; border-top: var(--rte-border-width) solid var(--rte-border); margin: 1em 0; }
   [data-rte-part="content"] img { max-width: 100%; height: auto; }
