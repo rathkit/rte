@@ -1,7 +1,7 @@
 // Editing operations as pure functions: (document, selection) in, (document, selection) out.
 // Nothing here touches a DOM, so every operation can be tested on its own and replayed on a server.
 import {
-  inlineLength, inlineText, normalizeInline, type Block, type TableCell, type Doc, type Inline, type List, type Mark, type MarkType, type TextRun,
+  inlineLength, inlineText, normalizeInline, type Block, type Heading, type Paragraph, type TableCell, type Doc, type Inline, type List, type Mark, type MarkType, type TextRun,
 } from "./model.ts";
 import type { Behaviors, ContainerKind } from "./behaviors.ts";
 import { setBlockType } from "./blocks.ts";
@@ -274,14 +274,18 @@ export function splitBlock(doc: Doc, sel: Selection, behaviors?: Behaviors): Edi
   if (kind === "p" && content.length === 0) {
     const parent = quoteParent(d, pos.path);
     if (parent && parent.index === parent.count - 1) return liftFromQuote(d, pos.path, "after", cleared.selection);
+    // An empty paragraph inside a list item: the list's behavior may take it out of the item.
+    const out = kindAt(d, pos.path.slice(0, -1)) === "li" ? behaviorOf(behaviors, "li")?.split?.(d, pos) : undefined;
+    if (out) return out;
   }
   if (kind === "li" || kind === "dt" || kind === "dd") return behaviorOf(behaviors, kind)?.split?.(d, pos) ?? insertLineBreak(d, cleared.selection);
 
   // Paragraphs and headings split in place. A heading split at its end continues as a paragraph.
   const continueAsParagraph = kind === "h" && after.length === 0;
   const next = mapBlockList(setContent(d, pos.path, before), pos.path, (blocks, index) => {
-    const current = blocks[index] as Block;
-    const second: Block = continueAsParagraph || current.type !== "h" ? { type: "p", content: after, ...(current.type === "p" && current.align ? { align: current.align } : {}), ...((current.type === "p" || current.type === "h") && current.dir ? { dir: current.dir } : {}), ...((current.type === "p" || current.type === "h") && current.indent ? { indent: current.indent } : {}) } : { ...current, content: after };
+    const current = blocks[index] as Paragraph | Heading;
+    // The new paragraph keeps the old one's alignment, direction, indent and named style; after a heading, only direction and indent.
+    const second: Block = !continueAsParagraph ? { ...current, content: after } : { type: "p", content: after, ...(current.dir ? { dir: current.dir } : {}), ...(current.indent ? { indent: current.indent } : {}) };
     return [...blocks.slice(0, index + 1), second, ...blocks.slice(index + 1)];
   });
   return { doc: next, selection: caret({ path: ordinalToPath(next, ordinal + 1), offset: 0 }) };

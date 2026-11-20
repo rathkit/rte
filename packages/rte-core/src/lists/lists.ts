@@ -465,16 +465,36 @@ export function backspaceAtItemStart(doc: Doc, pos: Pos): EditResult | undefined
   return leaveListItem(doc, pos);
 }
 
+/**
+ * Enter in an empty paragraph that is the last thing in an item (after a code block or a nested list, say): the paragraph goes and a new
+ * item follows, so the item is left the way an empty item leaves its list. Undefined for any other paragraph, which splits as usual.
+ */
+function leaveItemChild(doc: Doc, pos: Pos): EditResult | undefined {
+  const itemPath = pos.path.slice(0, -1);
+  const held = listOfItem(doc, itemPath);
+  const item = held?.list.items[held.index];
+  if (!item || pos.path[pos.path.length - 1] !== item.children.length - 1 || item.children[item.children.length - 1]?.type !== "p") return undefined;
+  const next = mapListAt(doc, itemPath, (list, index) => ({
+    ...list,
+    items: list.items.flatMap((candidate, i) => (i !== index ? [candidate] : [{ ...item, children: item.children.slice(0, -1) }, { content: [], children: [], ...(item.checked !== undefined ? { checked: false } : {}) }])),
+  }));
+  return { doc: next, selection: caret({ path: [...itemPath.slice(0, -1), (itemPath[itemPath.length - 1] as number) + 1], offset: 0 }) };
+}
+
 /** Enter in a list item: a new item below, or, on an empty item, out of the list. */
 export function splitListItem(doc: Doc, pos: Pos): EditResult | undefined {
+  if (kindAt(doc, pos.path) === "p") return leaveItemChild(doc, pos);
   const content = getContent(doc, pos.path);
   const loc = locateItem(doc, pos.path);
   const held = listOfItem(doc, pos.path);
   const item = held?.list.items[held.index];
   if (!loc || !item) return undefined;
   if (content.length === 0 && item.children.length === 0) return leaveListItem(doc, pos);
-  const before = sliceInline(content, 0, pos.offset);
+  let before = sliceInline(content, 0, pos.offset);
   const after = sliceInline(content, pos.offset);
+  // Enter at the start of a paragraph of the item's text (an empty last one, say): the break goes with it, so no empty paragraph is left behind.
+  const last = before[before.length - 1];
+  if (last?.type === "br" && last.paragraph) before = before.slice(0, -1);
   const ordinal = containerPaths(doc).findIndex((p) => pathKey(p) === pathKey(pos.path));
   const next = mapListAt(doc, pos.path, (list, index) => ({
     ...list,

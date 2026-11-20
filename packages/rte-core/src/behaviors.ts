@@ -7,7 +7,11 @@ import type { EditResult, Pos, Selection } from "./path.ts";
 export type ContainerKind = "li" | "dt" | "dd";
 
 export interface ContainerBehavior {
-  /** Enter in a container of this kind, with the selection already removed. Undefined: use the default (a line break). */
+  /**
+   * Enter in a container of this kind, with the selection already removed. Undefined: use the default (a line break). For `li` it is
+   * also asked about Enter in an empty paragraph that is a child of an item, with that paragraph's position; undefined there leaves
+   * the default (another paragraph).
+   */
   split?(doc: Doc, pos: Pos): EditResult | undefined;
   /** Backspace at the very start of a container of this kind. Undefined: use the default (join with the one before). */
   backspaceAtStart?(doc: Doc, pos: Pos): EditResult | undefined;
