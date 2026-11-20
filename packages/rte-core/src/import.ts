@@ -684,9 +684,10 @@ function convertList(el: HElement, ctx: Ctx, settings: Settings, notes = false):
     // The item's text is its leading paragraphs (two paragraphs in one item stay two paragraphs). What comes after the first
     // block that is not a paragraph, whatever it is, is kept in order as the item's children.
     let leading = true;
+    let paragraphs = 0;
     for (const block of inner.blocks) {
       if (leading && (block.type === "p" || block.type === "h")) {
-        if (item.content.length > 0) item.content.push({ type: "br", paragraph: true });
+        if (paragraphs++ > 0) item.content.push({ type: "br", paragraph: true });
         item.content.push(...block.content);
         continue;
       }

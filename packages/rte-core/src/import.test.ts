@@ -124,6 +124,11 @@ test("a space at the end of one run and another at the start of the next both su
   assert.equal(exportHtml(importHtml(exportHtml(spaced))), exportHtml(spaced));
 });
 
+test("an empty first paragraph in a list item survives export and import (found by the property tests)", () => {
+  const html = "<ul><li><p></p><p>a</p></li></ul>";
+  assert.equal(exportHtml(importHtml(html)), html);
+});
+
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {
   assert.equal(load("<p></p><p><br></p><p>a</p>"), "<p></p><p></p><p>a</p>");
   assert.equal(paste("<p></p><p><br></p><p>a</p>"), "<p>a</p>");
