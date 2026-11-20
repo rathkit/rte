@@ -132,7 +132,12 @@ export function exportBlock(block: Block): string {
     case "ul": case "ol": return exportList(block, 0);
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);
-    case "quote": return `<blockquote>${block.blocks.map(exportBlock).join("")}</blockquote>`;
+    case "quote": {
+      if (!block.details) return `<blockquote>${block.blocks.map(exportBlock).join("")}</blockquote>`;
+      const [head, ...rest] = block.blocks;
+      const summary = head?.type === "p" ? exportInline(head.content) : "";
+      return `<details${block.details === "open" ? " open" : ""}><summary>${summary}</summary>${(head?.type === "p" ? rest : block.blocks).map(exportBlock).join("")}</details>`;
+    }
     case "pre": return block.lang ? `<pre><code class="language-${escapeAttribute(block.lang)}">${escapeText(block.text)}</code></pre>` : `<pre>${escapeText(block.text)}</pre>`;
     case "hr": return "<hr>";
   }

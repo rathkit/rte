@@ -146,6 +146,11 @@ export const COLUMN_WIDTH = /^\d{1,5}(\.\d{1,2})?(px|%)$/;
 export interface Quote {
   readonly type: "quote";
   readonly blocks: readonly Block[];
+  /**
+   * Set when the block is a collapsible section (`<details>`) and not a quote: whether it shows its content. Its first block, a
+   * paragraph, is the summary that is always shown (`<summary>`); the blocks after it are the content.
+   */
+  readonly details?: "open" | "closed";
 }
 export interface CodeBlock {
   readonly type: "pre";

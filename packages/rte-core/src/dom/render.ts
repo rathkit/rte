@@ -5,7 +5,7 @@ import { lineCss, SIDES } from "../cellborder.ts";
 import type { Block, CellBorder, Doc, Inline, List, Mark, TableCell } from "../model.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
 
-const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "PRE", "HR", "LI"]);
+const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "DETAILS", "PRE", "HR", "LI"]);
 const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"] as const;
 const MARK_TAG = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
 
@@ -146,10 +146,10 @@ function renderList(list: List, path: readonly number[], options: RenderOptions)
   return el;
 }
 
-function renderBlock(block: Block, path: readonly number[], options: RenderOptions, cache?: RenderCache): HTMLElement {
+function renderBlock(block: Block, path: readonly number[], options: RenderOptions, cache?: RenderCache, summary?: boolean): HTMLElement {
   switch (block.type) {
     case "p": case "h": {
-      const el = tag(block.type === "p" ? "p" : `h${block.level}`, path);
+      const el = tag(block.type === "p" ? (summary ? "summary" : "p") : `h${block.level}`, path);
       if (block.align) el.style.textAlign = block.align;
       if (block.dir) el.dir = block.dir;
       if (block.indent) el.style[block.dir === "rtl" ? "marginRight" : "marginLeft"] = `${block.indent * 2}em`;
@@ -173,8 +173,10 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       return el;
     }
     case "quote": {
-      const el = document.createElement("blockquote");
-      block.blocks.forEach((inner, n) => el.appendChild(renderBlock(inner, [...path, n], options, cache)));
+      // A collapsible section draws its first paragraph as its summary.
+      const el = document.createElement(block.details ? "details" : "blockquote");
+      if (block.details === "open") el.setAttribute("open", "");
+      block.blocks.forEach((inner, n) => el.appendChild(renderBlock(inner, [...path, n], options, cache, !!block.details && n === 0)));
       return el;
     }
     case "table": {

@@ -538,6 +538,20 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       sink.flush();
       sink.blocks.push(...convertDefinitionList(el, ctx, settings));
       return;
+    case "details": {
+      // A collapsible section: its summary, as inline content, becomes its first block, a paragraph; the rest follows.
+      sink.flush();
+      const summary = el.children.find((c) => c.type === "el" && c.tag === "summary") as HElement | undefined;
+      const head = new Sink(settings);
+      convertNodes(summary?.children ?? [], head, ctx, settings);
+      head.flush();
+      const inner = new Sink(settings);
+      convertNodes(el.children.filter((c) => c !== summary), inner, ctx, settings);
+      inner.flush();
+      const content = head.blocks.flatMap((b) => (b.type === "p" || b.type === "h" ? b.content : []));
+      sink.blocks.push({ type: "quote", details: el.attrs.open !== undefined ? "open" : "closed", blocks: [{ type: "p", content }, ...finishBlocks(inner.blocks)] });
+      return;
+    }
     case "blockquote": {
       sink.flush();
       const inner = new Sink(settings);

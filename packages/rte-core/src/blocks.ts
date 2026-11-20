@@ -149,11 +149,14 @@ function listDepth(doc: Doc, path: Path): number {
   return path.length;
 }
 
+/** A quote, and not a collapsible section (which is a quote with `details`). */
+const isQuote = (block: Block | undefined): boolean => block?.type === "quote" && !block.details;
+
 /** Whether the block where the selection starts sits directly in a quote. */
 export function inQuote(doc: Doc, sel: Selection): boolean {
   const paths = blockPathsOf(doc, sel);
   const first = paths?.[0];
-  return first !== undefined && first.length >= 2 && getBlock(doc, first.slice(0, -1))?.type === "quote";
+  return first !== undefined && first.length >= 2 && isQuote(getBlock(doc, first.slice(0, -1)));
 }
 
 /**
@@ -169,7 +172,7 @@ export function toggleQuote(doc: Doc, sel: Selection): EditResult {
   const parent = paths[0]!.slice(0, -1);
   const first = [...parent, low];
   let next: Doc;
-  if (parent.length >= 1 && getBlock(doc, parent)?.type === "quote") {
+  if (parent.length >= 1 && isQuote(getBlock(doc, parent))) {
     next = fixup(mapBlockList(doc, parent, (blocks, at) => {
       const quote = blocks[at];
       if (quote?.type !== "quote") return blocks;

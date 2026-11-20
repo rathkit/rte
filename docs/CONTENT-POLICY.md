@@ -45,6 +45,7 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `colgroup` | kept: column widths |
 | `col` | kept: column width |
 | `blockquote` | kept: quote |
+| `details` | kept: collapsible section (its summary is its first paragraph) |
 | `pre` | kept: code block |
 | `hr` | kept: rule |
 | `br` | kept: line break |
@@ -76,7 +77,6 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `body` | grouping: ends the paragraph around it, its content is kept |
 | `center` | grouping: ends the paragraph around it, its content is kept |
 | `dd` | grouping: ends the paragraph around it, its content is kept |
-| `details` | grouping: ends the paragraph around it, its content is kept |
 | `div` | grouping: ends the paragraph around it, its content is kept |
 | `dt` | grouping: ends the paragraph around it, its content is kept |
 | `fieldset` | grouping: ends the paragraph around it, its content is kept |
@@ -143,6 +143,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `hidden` | element and its content dropped |
 | `href` | link address, or note id |
 | `id` | note id |
+| `open` | a collapsible section shows its content |
 | `role` | heading, note and backlink roles |
 | `rowspan` | cell height in rows (at most 100) |
 | `span` | column span on col (at most 100) |
