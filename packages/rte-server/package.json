@@ -63,6 +63,17 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"src/**/*.test.ts\""
   },
+  "nx": {
+    "targets": {
+      "test": {
+        "inputs": [
+          "default",
+          "^production",
+          "{workspaceRoot}/docs/SERVER.md"
+        ]
+      }
+    }
+  },
   "rathkit": {
     "budgets": [
       {
