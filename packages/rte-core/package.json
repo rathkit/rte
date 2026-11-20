@@ -96,6 +96,10 @@
       "types": "./dist/presets/index.d.ts",
       "default": "./dist/presets/index.js"
     },
+    "./linking": {
+      "types": "./dist/linking/index.d.ts",
+      "default": "./dist/linking/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -119,7 +123,8 @@
       "images",
       "code",
       "details",
-      "presets"
+      "presets",
+      "linking"
     ],
     "standard": [
       "standard"
@@ -204,6 +209,12 @@
       {
         "name": "presets plugin",
         "entry": "dist/presets/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "linking plugin",
+        "entry": "dist/linking/index.js",
         "gzipKB": 15,
         "plugin": true
       }

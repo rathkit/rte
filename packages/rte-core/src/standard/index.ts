@@ -5,6 +5,7 @@ import { Editor, type EditorOptions } from "../dom/view.ts";
 import { find } from "../find/plugin.ts";
 import { footnotes, type FootnotesOptions } from "../footnotes/plugin.ts";
 import { images, type ImagesOptions } from "../images/index.ts";
+import { linking, type LinkingOptions } from "../linking/plugin.ts";
 import { lists, type ListsOptions } from "../lists/plugin.ts";
 import type { Plugin } from "../plugin.ts";
 import { svg } from "../svg/plugin.ts";
@@ -23,6 +24,8 @@ export interface StandardPluginOptions extends ImagesOptions {
   readonly tables?: TablesOptions | false;
   /** Options for footnotes, or `false` to leave them out. */
   readonly footnotes?: FootnotesOptions | false;
+  /** Options for anchors, heading ids, opening links and pasting an address over text, or `false` to leave them out. */
+  readonly linking?: LinkingOptions | false;
   /** More plugins, added after the standard ones. */
   readonly plugins?: readonly Plugin[];
 }
@@ -38,6 +41,7 @@ export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
     ...(options.find === false ? [] : [find()]),
     ...(options.autoformat === false ? [] : [autoformat(options.autoformat)]),
     ...(options.footnotes === false ? [] : [footnotes(options.footnotes)]),
+    ...(options.linking === false ? [] : [linking(options.linking)]),
     word(),
     svg(),
     images({
@@ -51,7 +55,7 @@ export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
 }
 
 export function createEditor(options: StandardOptions): Editor {
-  const { lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, plugins: _plugins, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, ...editorOptions } = options;
-  void [_lists, _tables, _find, _autoformat, _footnotes, _plugins, _u, _m, _f, _r];
+  const { lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, linking: _linking, plugins: _plugins, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, ...editorOptions } = options;
+  void [_lists, _tables, _find, _autoformat, _footnotes, _linking, _plugins, _u, _m, _f, _r];
   return new Editor({ ...editorOptions, plugins: standardPlugins(options) });
 }
