@@ -102,8 +102,11 @@ export interface PluginHost {
   behavior(kind: ContainerKind, behavior: ContainerBehavior): void;
   /** Watches typed text before it is inserted, to turn a shortcut into something else. */
   textTrigger(trigger: TextTrigger): void;
-  /** Adds to how HTML is imported everywhere (loading, paste, drop): an SVG cleaner, recognizers for a source's markup. */
-  importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers">): void;
+  /**
+   * Adds to how HTML is imported everywhere (loading, paste, drop): an SVG cleaner, recognizers for a source's markup, the class names
+   * blocks may keep. The last plugin to give `blockClass` sets it.
+   */
+  importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers" | "blockClass">): void;
   /** Changes pasted blocks before they are inserted. */
   pasteTransform(transform: PasteTransform): void;
   /** Handles pasted and dropped files. */

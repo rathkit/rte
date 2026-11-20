@@ -55,6 +55,8 @@ export interface Paragraph {
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
   readonly indent?: number;
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 export interface Heading {
   readonly type: "h";
@@ -64,6 +66,8 @@ export interface Heading {
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
   readonly indent?: number;
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 export interface ListItem {
   readonly content: readonly Inline[];
@@ -93,6 +97,8 @@ export interface List {
   /** The footnotes of the document: a numbered list whose items are the notes, kept in the order of their references. */
   readonly notes?: true;
   readonly items: readonly ListItem[];
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 /** The marker a list has when it names none: numbers for an ordered list, and a bullet by depth for the rest. */
 export const DEFAULT_MARKER = (type: "ul" | "ol", depth: number): string => (type === "ol" ? "decimal" : (["disc", "circle", "square"] as const)[Math.min(depth, 2)] as string);
@@ -125,6 +131,8 @@ export interface TableCell {
    */
   readonly border?: CellBorder | null;
   readonly borders?: { readonly top?: CellBorder | null; readonly right?: CellBorder | null; readonly bottom?: CellBorder | null; readonly left?: CellBorder | null };
+  /** Where the content sits from top to bottom. Absent: as the stylesheet says. Left and right are the alignment of the paragraphs in the cell. */
+  readonly valign?: "top" | "middle" | "bottom";
 }
 export interface Table {
   readonly type: "table";
@@ -133,7 +141,21 @@ export interface Table {
   readonly widths?: readonly (string | null)[];
   /** The least height of each row of the grid in `px`, or null for automatic. Absent when every row is automatic. */
   readonly heights?: readonly (string | null)[];
+  /** The caption, as plain text: what the table is about, and its name to assistive technology. Written as `<caption>`. */
+  readonly caption?: string;
+  /** The width of the whole table, in the form `COLUMN_WIDTH` accepts. Absent: as wide as its content needs. */
+  readonly width?: string;
+  /** Where a table narrower than the page sits. Absent: at the start. */
+  readonly align?: "center" | "right";
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
+
+/**
+ * The scope of the header cells of a row: in a row of nothing but header cells they head columns (`col`); a header cell among data
+ * cells heads its row (`row`). Written as `scope` in the HTML out and drawn in the editor, so assistive technology reads the same in both.
+ */
+export const headerScope = (row: readonly TableCell[]): "col" | "row" => (row.every((cell) => cell.header) ? "col" : "row");
 
 /** A row height the model accepts: a plain number with `px`. */
 export const ROW_HEIGHT = /^\d{1,4}(\.\d{1,2})?px$/;

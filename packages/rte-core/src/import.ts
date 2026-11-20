@@ -51,6 +51,11 @@ export interface ImportOptions {
   /** Recognizers for markup from particular sources, tried in order. */
   readonly recognizers?: readonly ImportRecognizer[];
   /**
+   * Which class names a block keeps (the presets plugin sets it): asked with the block's tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`)
+   * and each name in its `class`, in order; the first it accepts is kept. Without it no class is kept.
+   */
+  readonly blockClass?: ((tag: string, name: string) => boolean) | undefined;
+  /**
    * `semantic` keeps only meaning (bold, italic, underline, strike, super/subscript, list markers, spans).
    * `allowlist` also keeps text color, background color and alignment. Paste uses `semantic`.
    */
@@ -89,6 +94,7 @@ interface Settings {
   readonly relative: boolean;
   readonly svg: ((dataUrl: string) => string | undefined) | undefined;
   readonly recognizers: readonly ImportRecognizer[];
+  readonly cls: ImportOptions["blockClass"];
 }
 
 const DROP = DROPPED_ELEMENTS;
@@ -195,7 +201,14 @@ interface L {
   start?: number;
   style?: string;
   items: Li[];
+  class?: string;
 }
+
+/** The class a block keeps: the first name in its `class` that the host's list allows for its tag. */
+const classOf = (el: HElement, settings: Settings): { class?: string } => {
+  const name = settings.cls && (el.attrs.class ?? "").split(/\s+/).find((n) => n && settings.cls?.(el.tag, n));
+  return name ? { class: name } : {};
+};
 type Out = Block | L;
 
 class Sink {
@@ -513,7 +526,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const align = alignOf(el, settings);
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
-      sink.flush((content) => ({ type: "p", content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const cls = classOf(el, settings);
+      sink.flush((content) => ({ type: "p", content, ...cls, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": {
@@ -523,7 +537,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const align = alignOf(el, settings);
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
-      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const cls = classOf(el, settings);
+      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...cls, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "ul": case "ol":
@@ -643,6 +658,7 @@ function convertList(el: HElement, ctx: Ctx, settings: Settings, notes = false):
   const start = el.tag === "ol" && el.attrs.start !== undefined ? Number.parseInt(el.attrs.start, 10) : NaN;
   if (Number.isFinite(start) && start !== 1 && start >= 0 && start < 100000) list.start = start;
   let style = listStyleOf(el);
+  Object.assign(list, classOf(el, settings));
   for (const child of el.children) {
     if (child.type !== "el") continue;
     if (child.tag === "ul" || child.tag === "ol") {
@@ -759,6 +775,9 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
       inner.flush();
       let blocks = finishBlocks(inner.blocks);
       if (blocks.length === 0) blocks = [{ type: "p", content: [] }];
+      // The cell's own alignment is that of the paragraphs in it that say none.
+      const align = alignOf(cell, settings);
+      if (align) blocks = blocks.map((b) => ((b.type === "p" || b.type === "h") && !b.align ? { ...b, align } : b));
       cells.push({ header: cell.tag === "th", colspan: span(cell.attrs.colspan, 100), rowspan: span(cell.attrs.rowspan, 100), blocks, ...(settings.allowStyles ? cellLook(cell) : {}) } as TableCell);
     }
     if (cells.length > 0) rows.push(cells);
@@ -766,7 +785,16 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
   const padded = padRows(rows);
   const widths = columnWidths(el, padded);
   const heights = settings.allowStyles ? rowHeights(rowEls, rows.length) : undefined;
-  return { type: "table", rows: padded, ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) };
+  const caption = el.children.find((n): n is HElement => n.type === "el" && n.tag === "caption");
+  const name = caption && inlineText(inlineOf(caption.children, ctx, settings)).trim().slice(0, 1000);
+  const width = widthOf(el);
+  // Where it sits: auto margins (as written out), else the old `align` attribute or `text-align`.
+  const style = parseStyle(el.attrs.style);
+  const align = settings.allowStyles && style.get("margin-left") === "auto" ? (style.get("margin-right") === "auto" ? "center" : "right") : alignOf(el, settings);
+  return {
+    type: "table", rows: padded, ...(widths ? { widths } : {}), ...(heights ? { heights } : {}), ...classOf(el, settings),
+    ...(name ? { caption: name } : {}), ...(width ? { width } : {}), ...(align === "center" || align === "right" ? { align } : {}),
+  };
 }
 
 /** A width from an attribute or a style, in the forms the model accepts (a bare number is pixels). */
@@ -776,12 +804,14 @@ function widthOf(el: HElement): string | null {
   return COLUMN_WIDTH.test(value) ? value : null;
 }
 
-/** A cell's background color and lines, from its style: only plain colors; the lines `parseLine` understands, all round or side by side. */
-function cellLook(cell: HElement): { background?: string; border?: CellBorder | null; borders?: TableCell["borders"] } {
+/** A cell's background color, lines and vertical alignment, from its style: only plain colors; the lines `parseLine` understands, all round or side by side. */
+function cellLook(cell: HElement): Partial<TableCell> {
   const style = parseStyle(cell.attrs.style);
-  const out: { background?: string; border?: CellBorder | null; borders?: TableCell["borders"] } = {};
+  const out: { -readonly [K in keyof TableCell]?: TableCell[K] } = {};
   const bg = (style.get("background-color") ?? style.get("background") ?? cell.attrs.bgcolor ?? "").trim().toLowerCase();
   if (bg && COLOR_VALUE.test(bg) && bg !== "transparent" && bg !== "none") out.background = bg;
+  const valign = (style.get("vertical-align") ?? cell.attrs.valign ?? "").toLowerCase();
+  if (/^(top|middle|bottom)$/.test(valign)) out.valign = valign as "top";
   const all = parseLine(style.get("border"));
   const sides = Object.fromEntries(SIDES.map((side) => [side, parseLine(style.get(`border-${side}`))])) as Record<Side, Line>;
   if (SIDES.some((side) => sides[side] !== undefined)) {
@@ -930,7 +960,7 @@ function nestByLevel(lists: readonly L[]): List[] {
 function freezeList(list: L, depth: number): List {
   const items: ListItem[] = list.items.map((item) => ({ content: item.content, children: item.children.map((child): ItemChild => (child.type === "ul" || child.type === "ol" ? freezeList(child as L, depth + 1) : child)), ...(item.checked !== undefined ? { checked: item.checked } : {}), ...(item.id !== undefined ? { id: item.id } : {}), ...(item.bare ? { bare: true as const } : {}) }));
   const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? list.style : undefined;
-  return { type: list.type, ...(list.notes ? { notes: true as const } : {}), ...(list.start !== undefined ? { start: list.start } : {}), ...(style !== undefined ? { style } : {}), items };
+  return { type: list.type, ...(list.notes ? { notes: true as const } : {}), ...(list.class ? { class: list.class } : {}), ...(list.start !== undefined ? { start: list.start } : {}), ...(style !== undefined ? { style } : {}), items };
 }
 
 /**
@@ -961,6 +991,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     relative: options.relativeImages ?? true,
     svg: options.sanitizeSvg,
     recognizers: options.recognizers ?? [],
+    cls: options.blockClass,
   };
   const maxInput = options.maxInputLength ?? CONTENT_PROFILES.standard.maxInputLength;
   if (html.length > maxInput) {

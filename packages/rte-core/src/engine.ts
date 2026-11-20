@@ -452,9 +452,11 @@ export class Engine {
           ...(r.listItemStyle ? { listItemStyle: safe("a recognizer", r.listItemStyle.bind(r), () => undefined) } : {}),
         }));
         this.importOptions.recognizers = [...this.importOptions.recognizers, ...added];
+        if (options.blockClass) this.importOptions.blockClass = safe("the block class list", options.blockClass, () => false);
         // Taking the plugin away takes away what it added and nothing else.
         undo.push(() => {
           if (options.sanitizeSvg) delete this.importOptions.sanitizeSvg;
+          if (options.blockClass) delete this.importOptions.blockClass;
           this.importOptions.recognizers = this.importOptions.recognizers.filter((r) => !added.includes(r));
         });
       },

@@ -26,10 +26,11 @@
       "<td>$40</td>",
       "colspan=\"3\"",
       "Seniors pay half.",
-      "$20, returned in October"
+      "$20, returned in October",
+      "<caption>Plot fees for 2027</caption>"
     ],
     "excludes": [
-      "fees",
+      "class=\"fees\"",
       "<thead",
       "<small"
     ]

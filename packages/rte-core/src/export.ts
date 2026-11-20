@@ -3,7 +3,7 @@
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { lineCss, SIDES } from "./cellborder.ts";
 import { noteIds } from "./notes.ts";
-import { DEFAULT_MARKER, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
+import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
 const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"] as const;
 const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
@@ -70,6 +70,8 @@ const blockStyle = (block: { readonly align?: string | undefined; readonly inden
   return parts.length > 0 ? ` style="${parts.join("; ")};"` : "";
 };
 const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${dir}"` : "");
+/** A block's named style (the presets plugin). */
+const classAttr = (block: { readonly class?: string | undefined }): string => (block.class ? ` class="${escapeAttribute(block.class)}"` : "");
 
 
 function exportList(list: List, depth: number): string {
@@ -91,33 +93,36 @@ function exportList(list: List, depth: number): string {
   });
   // A note is an item with an address and a link back to its reference.
   if (list.notes) return `<section class="footnotes" role="doc-endnotes"><ol>${list.items.map((item, i) => `<li id="fn-${item.id}" data-note="${item.id}">${items[i]} <a href="#fnref-${item.id}" role="doc-backlink">\u21A9\uFE0E</a></li>`).join("")}</ol></section>`;
-  return `<${list.type}${start}${style}>${items.join("")}</${list.type}>`;
+  return `<${list.type}${classAttr(list)}${start}${style}>${items.join("")}</${list.type}>`;
 }
 
 /** The style of a cell: the color behind it and the lines round it. */
 function cellStyle(cell: TableCell): string {
   const parts: string[] = [];
   if (cell.background) parts.push(`background-color: ${cell.background}`);
+  if (cell.valign) parts.push(`vertical-align: ${cell.valign}`);
   if (cell.border !== undefined && !cell.borders) parts.push(`border: ${lineCss(cell.border)}`);
   else if (cell.borders) for (const side of SIDES) if (cell.borders[side] !== undefined) parts.push(`border-${side}: ${lineCss(cell.borders[side] as CellBorder | null)}`);
   return parts.length > 0 ? ` style="${escapeAttribute(parts.join("; "))};"` : "";
 }
 
-function exportCell(cell: TableCell, scope: "col" | "row" | undefined): string {
+function exportCell(cell: TableCell, scope: "col" | "row"): string {
   const tag = cell.header ? "th" : "td";
-  const attrs = `${cell.header && scope ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ""}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ""}${cellStyle(cell)}`;
+  const attrs = `${cell.header ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ""}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ""}${cellStyle(cell)}`;
   const only = cell.blocks.length === 1 ? cell.blocks[0] : undefined;
-  const body = only?.type === "p" && !only.align && !only.dir && !only.indent ? exportInline(only.content) : cell.blocks.map(exportBlock).join("");
+  const body = only?.type === "p" && !only.align && !only.dir && !only.indent && !only.class ? exportInline(only.content) : cell.blocks.map(exportBlock).join("");
   return `<${tag}${attrs}>${body}</${tag}>`;
 }
 
 function exportTable(table: Table): string {
   const rows = table.rows.map((row, r) => {
     const height = table.heights?.[r];
-    return `<tr${height ? ` style="height: ${height}"` : ""}>${row.map((cell, c) => exportCell(cell, r === 0 ? "col" : c === 0 ? "row" : undefined)).join("")}</tr>`;
+    return `<tr${height ? ` style="height: ${height}"` : ""}>${row.map((cell) => exportCell(cell, headerScope(row))).join("")}</tr>`;
   });
   const cols = table.widths ? `<colgroup>${table.widths.map((w) => (w ? `<col style="width: ${w}">` : "<col>")).join("")}</colgroup>` : "";
-  return `<table>${cols}<tbody>${rows.join("")}</tbody></table>`;
+  // Where the table sits is said with margins, not a float, so text never wraps round it.
+  const style = `${table.width ? `width: ${table.width}; ` : ""}${table.align ? `margin-left: auto; ${table.align === "center" ? "margin-right: auto; " : ""}` : ""}`;
+  return `<table${classAttr(table)}${style ? ` style="${style.trim()}"` : ""}>${table.caption ? `<caption>${escapeText(table.caption)}</caption>` : ""}${cols}<tbody>${rows.join("")}</tbody></table>`;
 }
 
 export function exportBlock(block: Block): string {
@@ -125,10 +130,10 @@ export function exportBlock(block: Block): string {
     case "p": {
       // An image alone in its paragraph with a caption is a figure; its alignment is the paragraph's.
       const only = block.content.length === 1 ? block.content[0] : undefined;
-      if (only?.type === "image" && only.caption) return `<figure${dirAttr(block.dir)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
-      return `<p${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
+      if (only?.type === "image" && only.caption) return `<figure${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
+      return `<p${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
     }
-    case "h": return `<h${block.level}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
+    case "h": return `<h${block.level}${classAttr(block)}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
     case "ul": case "ol": return exportList(block, 0);
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);
