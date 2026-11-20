@@ -56,8 +56,10 @@ export interface LinkCheckResult {
 }
 
 class Stop extends Error {
-  constructor(readonly reason: LinkCheckReason, message: string) {
+  readonly reason: LinkCheckReason;
+  constructor(reason: LinkCheckReason, message: string) {
     super(message);
+    this.reason = reason;
   }
 }
 

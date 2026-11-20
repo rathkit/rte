@@ -2,7 +2,10 @@
 // documentation, multicast and translation ranges are refused, so a link cannot make the server reach its own network.
 import { BlockList, isIP } from "node:net";
 
+// Two lists: a BlockList also matches an IPv4 address against IPv6 rules (through its mapped form), so one list with
+// ::ffff:0:0/96 in it would refuse every IPv4 address.
 const blocked = new BlockList();
+const blocked6 = new BlockList();
 for (const [net, bits] of [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
   ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.31.196.0", 24], ["192.52.193.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16],
@@ -19,7 +22,7 @@ for (const [net, bits] of [
   ["3fff::", 20], // documentation
   ["5f00::", 16], // segment routing
   ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
-] as const) blocked.addSubnet(net, bits, "ipv6");
+] as const) blocked6.addSubnet(net, bits, "ipv6");
 const globalV6 = new BlockList();
 globalV6.addSubnet("2000::", 3, "ipv6");
 
@@ -33,7 +36,7 @@ export function isPublicAddress(address: string): boolean {
   if (family === 4) return !blocked.check(bare, "ipv4");
   if (family === 6) {
     if (bare.includes("%")) return false; // a zone index names a local interface
-    return globalV6.check(bare, "ipv6") && !blocked.check(bare, "ipv6");
+    return globalV6.check(bare, "ipv6") && !blocked6.check(bare, "ipv6");
   }
   return false;
 }
