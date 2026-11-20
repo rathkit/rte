@@ -25,7 +25,7 @@
       "<code>Ctrl</code>",
       "SMS",
       "low",
-      "<pre>const total = plots * 2;\nif (total &gt; 10) alert(\"big\");",
+      "<pre><code class=\"language-js\">const total = plots * 2;\nif (total &gt; 10) alert(\"big\");",
       "<blockquote><p>The best time to plant a tree was twenty years ago.</p>",
       "Proverb",
       "<dl><dt>Mulch</dt><dd>A layer over the soil.</dd><dt>Tilth</dt>",
@@ -33,7 +33,6 @@
       "Line one<br>line two"
     ],
     "excludes": [
-      "language-js",
       "class=\"kw\"",
       "<abbr"
     ]

@@ -133,7 +133,7 @@ export function exportBlock(block: Block): string {
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);
     case "quote": return `<blockquote>${block.blocks.map(exportBlock).join("")}</blockquote>`;
-    case "pre": return `<pre>${escapeText(block.text)}</pre>`;
+    case "pre": return block.lang ? `<pre><code class="language-${escapeAttribute(block.lang)}">${escapeText(block.text)}</code></pre>` : `<pre>${escapeText(block.text)}</pre>`;
     case "hr": return "<hr>";
   }
 }

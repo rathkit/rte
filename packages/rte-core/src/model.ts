@@ -150,6 +150,11 @@ export interface Quote {
 export interface CodeBlock {
   readonly type: "pre";
   readonly text: string;
+  /**
+   * The language of the code, as a lowercase name such as `js` or `python` (letters, digits and `+ # . -`, at most 32). Written as
+   * `<pre><code class="language-js">`. Absent: no language, written as a plain `<pre>`.
+   */
+  readonly lang?: string;
 }
 export interface Rule {
   readonly type: "hr";

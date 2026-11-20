@@ -44,7 +44,7 @@ test("a list item keeps code, quotes, rules and later paragraphs, in order", () 
 
 test("quotes, code and tables", () => {
   assert.equal(html("> a\n> b\n>\n> c"), "<blockquote><p>a b</p><p>c</p></blockquote>");
-  assert.equal(html("```js\nlet a = 1;\n  b\n```"), "<pre>let a = 1;\n  b</pre>");
+  assert.equal(html("```js\nlet a = 1;\n  b\n```"), "<pre><code class=\"language-js\">let a = 1;\n  b</code></pre>");
   assert.equal(html("    indented\n    code"), "<pre>indented\ncode</pre>");
   const t = parseMarkdown("| a | b |\n|:--|--:|\n| 1 | x \\| y |\n| 2 |")[0] as Extract<Block, { type: "table" }>;
   assert.equal(t.rows.length, 3);

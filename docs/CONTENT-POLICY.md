@@ -127,7 +127,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `aria-checked` | task state |
 | `aria-level` | heading level, with role="heading" |
 | `bgcolor` | cell background (loading only) |
-| `class` | task state and note markers, by name only |
+| `class` | task state, note markers and code language (`language-*`, `lang-*`), by name only |
 | `color` | text color on font (loading only) |
 | `colspan` | cell width in columns (at most 100) |
 | `data-aria-level` | list level from a word processor |

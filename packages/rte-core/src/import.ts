@@ -560,7 +560,10 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       let value = "";
       for (const item of inner.run) value += item.type === "text" ? item.text : item.type === "br" ? "\n" : "";
       value = value.replace(/^\n/, "");
-      if (value.trim() !== "" || settings.keepEmpty) sink.blocks.push({ type: "pre", text: value });
+      // The language, from `language-x` or `lang-x` in the class of the pre or of the code inside it.
+      const code = el.children.find((c) => c.type === "el" && c.tag === "code") as HElement | undefined;
+      const lang = /(?:^|\s)lang(?:uage)?-([a-z0-9+#.-]{1,32})(?=\s|$)/i.exec(`${el.attrs.class ?? ""} ${code?.attrs.class ?? ""}`)?.[1]?.toLowerCase();
+      if (value.trim() !== "" || settings.keepEmpty) sink.blocks.push({ type: "pre", text: value, ...(lang ? { lang } : {}) });
       return;
     }
     case "a": {
