@@ -27,6 +27,18 @@ test("code block: paragraphs and headings become code (marks dropped), and back 
   assert.equal(html(e), "<pre>one two</pre><pre>three</pre><p>four</p>");
 });
 
+test("code block: its lines become line breaks when it turns back into a paragraph or heading (found by the property tests)", () => {
+  const e = make("<pre>one\ntwo\n</pre><pre>three\nfour</pre>");
+  sel(e, [[0], 1]);
+  e.commands.run("block.code");
+  assert.equal(html(e), "<p>one<br>two<br><br></p><pre>three\nfour</pre>");
+  assert.deepEqual(e.document.blocks[0], { type: "p", content: [{ type: "text", text: "one", marks: [] }, { type: "br" }, { type: "text", text: "two", marks: [] }, { type: "br" }] });
+  sel(e, [[1], 7]);
+  e.commands.run("block.heading", 2);
+  assert.equal(html(e), "<p>one<br>two<br><br></p><h2>three<br>four</h2>");
+  assert.deepEqual(e.selection.focus, { path: [1], offset: 7 });
+});
+
 test("quote: wraps the selected blocks, lifts them out again, and keeps the rest of the quote", () => {
   const e = make("<p>a</p><p>b</p><p>c</p><p>d</p>");
   sel(e, [[1], 0], [[2], 1]);

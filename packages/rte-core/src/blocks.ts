@@ -1,5 +1,5 @@
 // Block-level commands that are not about lists: paragraph and heading type, and alignment.
-import { inlineText, MAX_INDENT, type Align, type Block, type Direction, type Doc, type Inline } from "./model.ts";
+import { inlineText, MAX_INDENT, normalizeInline, type Align, type Block, type Direction, type Doc, type Inline } from "./model.ts";
 import { caret, clampPos, containerPaths, fixup, getBlock, kindAt, mapBlockList, pathKey, selectedContainers, type EditResult, type Path, type Pos, type Selection } from "./path.ts";
 
 export type BlockKind = { readonly type: "p" } | { readonly type: "h"; readonly level: 1 | 2 | 3 | 4 | 5 | 6 };
@@ -9,7 +9,8 @@ const sameKind = (block: Block, kind: BlockKind): boolean =>
 
 function textOf(block: Block): readonly Inline[] | undefined {
   if (block.type === "p" || block.type === "h") return block.content;
-  if (block.type === "pre") return block.text === "" ? [] : [{ type: "text", text: block.text, marks: [] }];
+  // A code block's lines are line breaks in a paragraph (both count one character, so offsets stay).
+  if (block.type === "pre") return normalizeInline(block.text.split("\n").flatMap((text, i): Inline[] => [...(i ? [{ type: "br" } as const] : []), { type: "text", text, marks: [] }]));
   return undefined;
 }
 
@@ -116,7 +117,7 @@ export function toggleCodeBlock(doc: Doc, sel: Selection): EditResult {
       const block = blocks[index] as Block;
       let replacement: Block | undefined;
       if (toCode && (block.type === "p" || block.type === "h")) replacement = { type: "pre", text: inlineText(block.content).replace(/￼/g, "") };
-      else if (!toCode && block.type === "pre") replacement = { type: "p", content: block.text === "" ? [] : [{ type: "text", text: block.text, marks: [] }] };
+      else if (!toCode && block.type === "pre") replacement = { type: "p", content: textOf(block) ?? [] };
       return replacement ? [...blocks.slice(0, index), replacement, ...blocks.slice(index + 1)] : blocks;
     });
   }
