@@ -22,7 +22,7 @@ It verifies the registry signatures and the provenance of everything in `node_mo
 
 ## The release files: checksums and signature
 
-Each GitHub release has the eleven tarballs, a bill of materials (`*.cdx.json`) for each, `SHA256SUMS` and `SHA256SUMS.sigstore.json`: 24 files. Download them into one folder.
+Each GitHub release has a tarball for each package (twelve from the first release with `rte-server`; eleven before it), a bill of materials (`*.cdx.json`) for each, `SHA256SUMS` and `SHA256SUMS.sigstore.json`: 26 files (24 before). Download them into one folder.
 
 Check the files against the list:
 

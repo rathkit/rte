@@ -4,7 +4,7 @@ How a release is made, what an alpha promises, and the steps only the owner can 
 
 ## Versions and tags
 
-- All eleven packages are released together under one version, and a release is a git tag `v<version>`.
+- All twelve packages are released together under one version, and a release is a git tag `v<version>`.
 - The first release is `0.1.0-alpha.0`. Later alphas count up (`0.1.0-alpha.1`), then betas and release candidates if there are any, then `0.1.0`.
 - **Every release while the project is in alpha or beta goes to the `next` dist-tag. None goes to `latest`.** `publishConfig.tag` is `next` in every package, `tools/check-release.mjs` refuses any tag that is not an alpha, beta or rc, and `pnpm check:packages` fails on a package that is not an alpha or beta version or does not name `next`. Installing `@rathkit/rte-core` with no tag therefore gets nothing until a stable release exists; to try a pre-release, ask for it: `npm install @rathkit/rte-core@next`.
 - Packages ask each other for the release they were built with or a later one below the next minor (`>=0.1.0-alpha.0 <0.2.0`): a prerelease range has to name its starting point, or npm will not match prereleases.
@@ -27,7 +27,7 @@ The first beta is `0.2.0-beta.0`. Everything an alpha promises still holds (noth
 
 `CHANGELOG.md` has no title: Nx Release always writes the newest section at the very top of the file, so a title there would end up in the middle. It is written newest first, and every release says which dist-tag it went to.
 
-Versions, the changelog, the release commit and the tag are made by [Nx Release](https://nx.dev/features/manage-releases), configured under `release` in `nx.json`: all eleven packages in one fixed group, tags like `v0.1.0-alpha.1`, a version and a changelog worked out from the Conventional Commits since the last tag. Nx's own version code for npm packages comes from the `@nx/js` plugin, which brings a large dependency tree and does not work with the TypeScript 7 this repository uses, so `tools/release/version-actions.cjs` (about 60 lines, tested) does the same for plain npm packages: it writes `version`, and keeps the range each package asks of its siblings at "this release or later, below the next minor". Nx is a development tool and does not touch the shipped packages.
+Versions, the changelog, the release commit and the tag are made by [Nx Release](https://nx.dev/features/manage-releases), configured under `release` in `nx.json`: all twelve packages in one fixed group, tags like `v0.1.0-alpha.1`, a version and a changelog worked out from the Conventional Commits since the last tag. Nx's own version code for npm packages comes from the `@nx/js` plugin, which brings a large dependency tree and does not work with the TypeScript 7 this repository uses, so `tools/release/version-actions.cjs` (about 60 lines, tested) does the same for plain npm packages: it writes `version`, and keeps the range each package asks of its siblings at "this release or later, below the next minor". Nx is a development tool and does not touch the shipped packages.
 
 **Every release after the first:**
 
@@ -35,7 +35,7 @@ Versions, the changelog, the release commit and the tag are made by [Nx Release]
 2. `pnpm release` (that is, `nx release --skip-publish`) works out the version from the Conventional Commits since the last tag, bumps every package to it, adds the entry to `CHANGELOG.md`, and makes one commit (`chore(release): <version>`) and the tag `v<version>`. It never publishes (`--skip-publish`): publishing is the workflow's.
 3. Read the entry and the diff (Nx writes the entry from the last tag of the same prerelease line, so after a move from alpha to beta it lists the whole history: write the entry with `nx release changelog <version> --from <last tag>` instead, with the `release.git` block taken out of `nx.json` for that one command); edit `CHANGELOG.md` and amend the release commit if the notes need words that commit subjects do not give.
 4. `pnpm check:release v<version>` (tag, packages and changelog agree; refuses a tag that is not an alpha, beta or rc), then push the commit and the tag: `git push --follow-tags`.
-5. The `release` workflow runs on the tag: the full set of checks (including the check of what would be published, with the oldest supported Node), then it packs the eleven tarballs, writes `SHA256SUMS` and a software bill of materials for each package (CycloneDX, zero runtime components, made by `tools/make-sbom.mjs`), signs `SHA256SUMS` with Sigstore (keyless), and creates a GitHub pre-release with all of it and the notes (the changelog entry for the version).
+5. The `release` workflow runs on the tag: the full set of checks (including the check of what would be published, with the oldest supported Node), then it packs the twelve tarballs, writes `SHA256SUMS` and a software bill of materials for each package (CycloneDX, zero runtime components, made by `tools/make-sbom.mjs`), signs `SHA256SUMS` with Sigstore (keyless), and creates a GitHub pre-release with all of it and the notes (the changelog entry for the version).
 6. The `publish` job (only when `NPM_PUBLISH` is `true`) checks the downloaded files against `SHA256SUMS` and stages exactly those tarballs with provenance, access public and the `next` tag (`npm stage publish`), through npm trusted publishing: no npm token is stored anywhere, and the job asks for `id-token: write` only. It cannot make a version live: the trusted publisher on each package does not allow a direct `npm publish`.
 7. The owner approves the staged versions (below). Only then are they on npm.
 
@@ -50,9 +50,9 @@ npm stage approve <stage-id>      # publishes it (asks for the two-factor code)
 npm stage reject <stage-id>       # removes it
 ```
 
-`pnpm release:approve v<version>` does the comparison for all eleven: it downloads each staged tarball and checks its hash against the release's `SHA256SUMS`, and approves nothing. With `--approve` it then asks once to confirm and once for a code from the authenticator app, and runs `npm stage approve --otp <code>` for each package, so one code serves all eleven while it is valid (about half a minute; if one expires it asks for a fresh one and retries that package). With an empty code, npm asks for each package on its own: it prints an address for the two-factor check, which you open in a browser yourself (the script sets `BROWSER` to a command that does nothing unless you have set one, so pressing Enter cannot make npm fail). It stops at the first failure, and running it again continues with the ones still staged (a package already on npm is skipped). It needs `npm login` as the owner.
+`pnpm release:approve v<version>` does the comparison for all twelve: it downloads each staged tarball and checks its hash against the release's `SHA256SUMS`, and approves nothing. With `--approve` it then asks once to confirm and once for a code from the authenticator app, and runs `npm stage approve --otp <code>` for each package, so one code serves all twelve while it is valid (about half a minute; if one expires it asks for a fresh one and retries that package). With an empty code, npm asks for each package on its own: it prints an address for the two-factor check, which you open in a browser yourself (the script sets `BROWSER` to a command that does nothing unless you have set one, so pressing Enter cannot make npm fail). It stops at the first failure, and running it again continues with the ones still staged (a package already on npm is skipped). It needs `npm login` as the owner.
 
-Approve all eleven, then check the tags (`npm view @rathkit/rte-core dist-tags`: `next` is the new version and `latest` has not moved) and install the packages in an empty project.
+Approve all twelve, then check the tags (`npm view @rathkit/rte-core dist-tags`: `next` is the new version and `latest` has not moved) and install the packages in an empty project.
 
 ### How the version is chosen
 
@@ -90,7 +90,7 @@ A trusted publisher is configured on a package that already exists on npm, and n
 
 From then on the workflow stages the packages with provenance and the owner approves them (above). `0.1.0-alpha.3` was the first version published that way. The requirements of trusted publishing, from npm's documentation: npm CLI 11.5.1 or later and Node 22.14.0 or later in the publish job (the workflow uses Node 26, which brings npm 12), `id-token: write`, and a publisher entry per package. npm assigns `latest` to a package's first published version whatever tag is given, and `latest` cannot be removed, only moved: the packages therefore have `latest` on npm's `0.0.0-stage` placeholder, and an alpha is installed with `@next`.
 
-A package added later has the same one-time steps: its first version is published by hand, then its trusted publisher is set.
+A package added later has the same one-time steps: its first version is published by hand, then its trusted publisher is set. `@rathkit/rte-server` is the first such package: until its trusted publisher is set, the staging step in the workflow cannot publish it.
 
 ## When a release goes wrong
 
