@@ -118,6 +118,12 @@ test("a line break at the end of a block survives export and import (found by th
   assert.equal(exportHtml(importHtml("<p>a<br>b</p>")), "<p>a<br>b</p>");
 });
 
+test("a space at the end of one run and another at the start of the next both survive export and import (found by the property tests)", () => {
+  const spaced: Doc = { blocks: [{ type: "p", content: [{ type: "text", text: "x ", marks: [{ type: "italic" }] }, { type: "text", text: " two", marks: [] }] }] };
+  assert.equal(exportHtml(spaced), "<p><em>x </em>&nbsp;two</p>");
+  assert.equal(exportHtml(importHtml(exportHtml(spaced))), exportHtml(spaced));
+});
+
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {
   assert.equal(load("<p></p><p><br></p><p>a</p>"), "<p></p><p></p><p>a</p>");
   assert.equal(paste("<p></p><p><br></p><p>a</p>"), "<p>a</p>");

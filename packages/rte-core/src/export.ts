@@ -54,7 +54,9 @@ export function exportInline(content: readonly Inline[]): string {
     else if (node.type === "image") out += exportImage(node, true);
     else {
       const sorted = [...node.marks].sort((a, b) => MARK_ORDER.indexOf(a.type) - MARK_ORDER.indexOf(b.type));
-      let body = escapeText(encodeSpaces(node.text, i === 0 || content[i - 1]?.type === "br", i === content.length - 1 || content[i + 1]?.type === "br"));
+      const before = content[i - 1];
+      // After a run that ends in a space, a leading space would collapse into it.
+      let body = escapeText(encodeSpaces(node.text, !before || before.type === "br" || (before.type === "text" && before.text.endsWith(" ")), i === content.length - 1 || content[i + 1]?.type === "br"));
       for (let k = sorted.length - 1; k >= 0; k--) {
         const [open, close] = openClose(sorted[k] as Mark);
         body = open + body + close;
