@@ -147,7 +147,11 @@ export function exportBlock(block: Block): string {
       const summary = head?.type === "p" ? exportInline(head.content) : "";
       return `<details${block.details === "open" ? " open" : ""}><summary>${summary}</summary>${(head?.type === "p" ? rest : block.blocks).map(exportBlock).join("")}</details>`;
     }
-    case "pre": return block.lang ? `<pre><code class="language-${escapeAttribute(block.lang)}">${escapeText(block.text)}</code></pre>` : `<pre>${escapeText(block.text)}</pre>`;
+    case "pre": {
+      if (block.lang) return `<pre><code class="language-${escapeAttribute(block.lang)}">${escapeText(block.text)}</code></pre>`;
+      // HTML drops a new line right after <pre>, so one the text starts with is written twice.
+      return `<pre>${block.text.startsWith("\n") ? "\n" : ""}${escapeText(block.text)}</pre>`;
+    }
     case "hr": return "<hr>";
   }
 }

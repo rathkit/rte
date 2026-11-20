@@ -39,6 +39,13 @@ test("code block: its lines become line breaks when it turns back into a paragra
   assert.deepEqual(e.selection.focus, { path: [1], offset: 7 });
 });
 
+test("code block: an empty first line survives export and import (found by the property tests)", () => {
+  // HTML drops a new line right after <pre>, so one the text starts with is written twice.
+  const doc = { blocks: [{ type: "pre" as const, text: "\nü" }] };
+  assert.equal(exportHtml(doc), "<pre>\n\nü</pre>");
+  assert.deepEqual(importHtml(exportHtml(doc)), doc);
+});
+
 test("quote: wraps the selected blocks, lifts them out again, and keeps the rest of the quote", () => {
   const e = make("<p>a</p><p>b</p><p>c</p><p>d</p>");
   sel(e, [[1], 0], [[2], 1]);

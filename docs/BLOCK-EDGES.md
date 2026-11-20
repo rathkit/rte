@@ -3,7 +3,8 @@
 What each of the four keys does at the edges of every kind of block. **Every row of the table below is a test**
 (`packages/rte-core/src/block-edges.test.ts` reads this file): the start is the document with `‸` where the caret is, each key column is
 the document after the key, with `‸` where the caret then is, and `(nothing)` means neither the document nor the caret moved. `\n` is
-a new line inside a code block. The keys are the editor's own handling of the browser's `insertParagraph`, `insertLineBreak`,
+a new line inside a code block (the rows show the exported HTML, which repeats a new line that starts a code block, because HTML drops
+the first one, and a line break that ends a block, because a browser shows no line for the last one). The keys are the editor's own handling of the browser's `insertParagraph`, `insertLineBreak`,
 `deleteContentBackward` and `deleteContentForward`, so the same thing happens on every platform; the browser checks repeat a sample in
 Chromium, Firefox and WebKit.
 
@@ -76,8 +77,8 @@ same note; Enter on an empty note leaves to an empty body paragraph. Shift+Enter
 | p start first doc | `<p>‸a</p>` | `<p></p><p>‸a</p>` | `<p><br>‸a</p>` | (nothing) | `<p>‸</p>` |
 | code mid | `<pre>ab‸cd</pre>` | `<pre>ab\n‸cd</pre>` | `<pre>ab\n‸cd</pre>` | `<pre>a‸cd</pre>` | `<pre>ab‸d</pre>` |
 | code end | `<pre>ab‸</pre>` | `<pre>ab\n‸</pre>` | `<pre>ab\n‸</pre>` | `<pre>a‸</pre>` | (nothing) |
-| code empty | `<pre>‸</pre>` | `<pre>\n‸</pre>` | `<pre>\n‸</pre>` | `<p>‸</p>` | (nothing) |
-| code start | `<pre>‸ab</pre>` | `<pre>\n‸ab</pre>` | `<pre>\n‸ab</pre>` | `<p>‸ab</p>` | `<pre>‸b</pre>` |
+| code empty | `<pre>‸</pre>` | `<pre>\n\n‸</pre>` | `<pre>\n\n‸</pre>` | `<p>‸</p>` | (nothing) |
+| code start | `<pre>‸ab</pre>` | `<pre>\n\n‸ab</pre>` | `<pre>\n\n‸ab</pre>` | `<p>‸ab</p>` | `<pre>‸b</pre>` |
 | p start after code | `<pre>a</pre><p>‸b</p>` | `<pre>a</pre><p></p><p>‸b</p>` | `<pre>a</pre><p><br>‸b</p>` | `<pre>a‸</pre><p>b</p>` | `<pre>a</pre><p>‸</p>` |
 | code end before p | `<pre>a‸</pre><p>b</p>` | `<pre>a\n‸</pre><p>b</p>` | `<pre>a\n‸</pre><p>b</p>` | `<pre>‸</pre><p>b</p>` | `<pre>a</pre><p>‸b</p>` |
 | empty p after code | `<pre>a</pre><p>‸</p>` | `<pre>a</pre><p></p><p>‸</p>` | `<pre>a</pre><p><br>‸</p>` | `<pre>a‸</pre>` | (nothing) |
