@@ -68,6 +68,15 @@ test("replace selects the next match first and then replaces the selected one; r
   assert.equal(html(e), "<p>fox dog cat</p><p>cat</p>", "one step");
 });
 
+test("replace all keeps the selection inside the shorter text (found by the property tests)", () => {
+  const e = make("<p>aaa b</p>");
+  e.setSelection({ anchor: { path: [0], offset: 1 }, focus: { path: [0], offset: 5 } });
+  e.commands.run("find.set", { query: "a" });
+  e.commands.run("find.replaceAll", { with: "" });
+  assert.equal(html(e), "<p>&nbsp;b</p>");
+  assert.deepEqual(e.selection, { anchor: { path: [0], offset: 1 }, focus: { path: [0], offset: 2 } });
+});
+
 test("replacing keeps the formatting of the text it replaces, and replacing with nothing deletes", () => {
   const e = make("<p>a <strong>cat</strong> b</p>");
   e.commands.run("find.set", { query: "cat" });
