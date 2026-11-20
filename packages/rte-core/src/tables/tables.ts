@@ -332,8 +332,10 @@ export function hasHeaderRow(doc: Doc, path: Path): boolean {
 /** Turns the first row into header cells, or back into plain cells when it already is. */
 export function toggleHeaderRow(doc: Doc, sel: Selection): EditResult {
   const on = !hasHeaderRow(doc, sel.focus.path);
+  // Turning it off leaves the corner to a header column that is still on.
+  const keep = !on && hasHeaderColumn(doc, sel.focus.path);
   return edit(doc, sel, (grid, at) => ({
-    grid: { ...grid, cells: grid.cells.map((p) => (p.row === 0 ? { ...p, cell: { ...p.cell, header: on } } : p)) },
+    grid: { ...grid, cells: grid.cells.map((p) => (p.row === 0 && !(keep && p.col === 0) ? { ...p, cell: { ...p.cell, header: on } } : p)) },
     target: { row: at.row, col: at.col },
   }));
 }
@@ -575,4 +577,110 @@ export function canMove(doc: Doc, path: Path, axis: "row" | "column", by: -1 | 1
   const place = axis === "row" ? here.placed.row : here.placed.col;
   const index = groups.findIndex((g) => place >= g.start && place < g.start + g.count);
   return index !== -1 && index + by >= 0 && index + by < groups.length;
+}
+
+// ---- header column, table properties, alignment, equal widths ---------------------------------------------
+
+/** The table the caret is in, as a grid. */
+function gridAt(doc: Doc, path: Path): Grid | undefined {
+  const here = locate(doc, path);
+  const table = here && getBlock(doc, here.table);
+  return table?.type === "table" ? toGrid(table) : undefined;
+}
+
+/** Whether every cell that starts in the first column is a header cell. */
+export function hasHeaderColumn(doc: Doc, path: Path): boolean {
+  const first = gridAt(doc, path)?.cells.filter((p) => p.col === 0) ?? [];
+  return first.length > 0 && first.every((p) => p.cell.header);
+}
+
+/** Turns the first column into header cells (each heads its row), or back into plain cells when it already is. */
+export function toggleHeaderColumn(doc: Doc, sel: Selection): EditResult {
+  const on = !hasHeaderColumn(doc, sel.focus.path);
+  // Turning it off leaves the corner to a header row that is still on.
+  const keep = !on && hasHeaderRow(doc, sel.focus.path);
+  return edit(doc, sel, (grid, at) => ({ grid: { ...grid, cells: grid.cells.map((p) => (p.col === 0 && !(keep && p.row === 0) ? { ...p, cell: { ...p.cell, header: on } } : p)) }, target: { row: at.row, col: at.col } }), true);
+}
+
+/** What the table properties dialog shows and sets. */
+export interface TableProperties {
+  /** Plain text; empty for none. It is the table's name to assistive technology. */
+  readonly caption?: string;
+  /** `600`, `600px` or `100%`; empty for as wide as the content needs. */
+  readonly width?: string;
+  /** `""` (at the start), `center` or `right`. */
+  readonly align?: string;
+  readonly headerRow?: boolean;
+  readonly headerColumn?: boolean;
+}
+
+/** The properties of the table the caret is in, or undefined outside a table. */
+export function tableProperties(doc: Doc, path: Path): TableProperties | undefined {
+  const own = gridAt(doc, path)?.own;
+  if (!own) return undefined;
+  return { caption: own.caption ?? "", width: own.width ?? "", align: own.align ?? "", headerRow: hasHeaderRow(doc, path), headerColumn: hasHeaderColumn(doc, path) };
+}
+
+/**
+ * Sets the properties of the table the caret is in; a property left out is left as it is. A width that is not a number with `px` or `%`
+ * (a bare number is pixels) changes nothing at all, so a mistyped width never half-applies the dialog.
+ */
+export function setTableProperties(doc: Doc, sel: Selection, props: TableProperties): EditResult {
+  const raw = (props.width ?? "").trim().toLowerCase();
+  const width = /^\d+(\.\d+)?$/.test(raw) ? `${raw}px` : raw;
+  if (width !== "" && !COLUMN_WIDTH.test(width)) return { doc, selection: sel };
+  const was = tableProperties(doc, sel.focus.path);
+  if (!was) return { doc, selection: sel };
+  return edit(doc, sel, (grid, at) => {
+    const { caption: _c, width: _w, align: _a, ...rest } = grid.own ?? {};
+    const caption = (props.caption ?? was.caption ?? "").trim().slice(0, 1000);
+    const w = props.width === undefined ? was.width : width;
+    const align = props.align ?? was.align;
+    const own = { ...rest, ...(caption ? { caption } : {}), ...(w ? { width: w } : {}), ...(align === "center" || align === "right" ? { align: align as "center" | "right" } : {}) };
+    const row = props.headerRow ?? was.headerRow;
+    const col = props.headerColumn ?? was.headerColumn;
+    // The header flags change only where the dialog changed them, so a lone header cell elsewhere stays as it is.
+    const cells = grid.cells.map((p) => {
+      const header = p.row === 0 && row !== was.headerRow ? row : p.col === 0 && col !== was.headerColumn ? col : p.cell.header;
+      return header === p.cell.header ? p : { ...p, cell: { ...p.cell, header: !!header } };
+    });
+    return { grid: { ...grid, own, cells }, target: { row: at.row, col: at.col } };
+  }, true);
+}
+
+/** The alignment of the first selected cell's first paragraph: `left` when it says none. */
+export function cellAlign(doc: Doc, sel: Selection): string {
+  const block = firstCell(doc, sel)?.blocks.find((b) => b.type === "p" || b.type === "h");
+  return (block?.type === "p" || block?.type === "h" ? block.align : undefined) ?? "left";
+}
+
+/** Aligns the paragraphs and headings of the selected cells: `left` (or empty) for the default, `center`, `right` or `justify`. */
+export function setCellAlign(doc: Doc, sel: Selection, align: string | undefined): EditResult {
+  const value = align === "center" || align === "right" || align === "justify" ? align : undefined;
+  if (align && align !== "left" && !value) return { doc, selection: sel };
+  return styled(doc, sel, (cell) => ({
+    ...cell,
+    blocks: cell.blocks.map((b): Block => {
+      if (b.type !== "p" && b.type !== "h") return b;
+      const { align: _old, ...rest } = b;
+      return value ? { ...rest, align: value } : rest;
+    }),
+  }));
+}
+
+/** The vertical alignment of the first selected cell, or "" when it says none. */
+export const cellVerticalAlign =(doc: Doc, sel: Selection): string => firstCell(doc, sel)?.valign ?? "";
+
+/** Where the content of the selected cells sits from top to bottom: `top`, `middle`, `bottom`, or empty for the stylesheet's choice. */
+export function setCellVerticalAlign(doc: Doc, sel: Selection, valign: string | undefined): EditResult {
+  if (valign && valign !== "top" && valign !== "middle" && valign !== "bottom") return { doc, selection: sel };
+  return styled(doc, sel, ({ valign: _old, ...rest }) => (valign ? { ...rest, valign: valign as "top" } : rest));
+}
+
+/** Gives every column the same share of the table's width, as a percentage. */
+export function equalizeWidths(doc: Doc, sel: Selection): EditResult {
+  return edit(doc, sel, (grid, at) => {
+    const share = `${Math.floor(10000 / grid.cols) / 100}%`;
+    return { grid: { ...grid, widths: grid.widths.map(() => share) }, target: { row: at.row, col: at.col } };
+  }, true);
 }

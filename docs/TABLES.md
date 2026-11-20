@@ -15,6 +15,23 @@ A cell may have a `background` (a plain color) and lines: `border`, one line all
 `bgcolor`, its `border` shorthand, and a row's (or its first cell's) `height`; `border-top`, `border-right`, `border-bottom` and `border-left` for lines that differ by side; anything else (images, gradients, double lines) is
 dropped. Cell styles are read when a document is loaded, not from a paste, like text colors. HTML out: `style` on the cell and the row.
 
+A cell may say where its content sits from top to bottom (`valign`: `top`, `middle` or `bottom`); absent leaves it to the stylesheet. Left and right
+alignment in a cell is the alignment of the paragraphs in it, so it needs nothing new in the model. HTML in (loading only): `vertical-align` or `valign`
+on the cell; `text-align` or `align` on the cell becomes the alignment of its paragraphs that say none. HTML out: `vertical-align` in the cell's style,
+and `text-align` on each paragraph.
+
+The table itself may carry a `caption` (plain text, at most 1,000 characters), a `width` (in the form a column width takes) and an `align`
+(`center` or `right`; absent is at the start). HTML in: `<caption>` inside the table, as text (on load and on paste: it is content, not looks);
+the table's `width` style or attribute (always, like column widths); auto margins or the old `align` attribute (loading only). HTML out:
+`<caption>` first, then `style="width: ...; margin-left: auto; margin-right: auto;"` as needed. The placement is margins, never a float,
+so text does not wrap round a table. A caption is drawn above the table in the editor and is not editable there: the properties dialog sets it.
+
+### Header cells and scope
+
+A header cell is written with a `scope` that follows its row: in a row of nothing but header cells each heads its column (`scope="col"`); a
+header cell among data cells heads its row (`scope="row"`). So a header row, a header column, and both, read right. The editor draws the
+same `scope` on its own cells, so assistive technology reads the table the same way while it is edited. The caption is the table's name.
+
 ## Commands
 
 | Command | Does |
@@ -24,7 +41,12 @@ dropped. Cell styles are read when a document is loaded, not from a paste, like 
 | `table.columnBefore`, `table.columnAfter` | The same for columns; widths follow their columns |
 | `table.deleteRow`, `table.deleteColumn` | Removes one. Cells that span it shrink or move; the last row or column takes the table away |
 | `table.delete` | Removes the table |
-| `table.header` | Turns the first row into header cells, or back |
+| `table.header` | Turns the first row into header cells, or back. Turning it off leaves the corner cell to a header column that is on |
+| `table.headerColumn` | The same for the first column: its cells head their rows |
+| `table.properties` | `{ caption, width, align, headerRow, headerColumn }`, any of them; what is left out stays. `width` is `600`, `600px`, `80%` or empty; `align` is `""`, `center` or `right`. A width the model cannot hold changes nothing at all. One undo step. Value: the same object for the caret's table. The styled interface has Table properties… in the Table menu, a dialog with these fields |
+| `table.cellAlign` | `left`, `center`, `right` or `justify`: the paragraphs and headings of the selected cells (`left` takes the alignment away). Value: the first cell's |
+| `table.cellVerticalAlign` | `top`, `middle`, `bottom`, or empty for the stylesheet's choice, for the selected cells. Value: the first cell's |
+| `table.equalWidths` | Gives every column the same share of the table's width (`33.33%` each for three) |
 | `table.mergeCells` | Joins the rectangle of cells the selection runs across (taken out to whole cells) into one that spans them; their content stays, in reading order, and empty paragraphs are dropped |
 | `table.splitCell` | Cuts a spanning cell back to single cells: content stays in the top left one |
 | `table.columnWidth` | `{ width }` for the caret's column: `120`, `120px`, `25%`, or empty for automatic. Anything else changes nothing |
@@ -37,7 +59,7 @@ dropped. Cell styles are read when a document is loaded, not from a paste, like 
 | `table.rowHeight` | `{ height }` | The least height of the rows the selection covers: `40`, `40px`, or empty for automatic |
 | `table.nextCell`, `table.previousCell` | Tab and Shift+Tab. Tab past the last cell adds a row; Shift+Tab in the first cell is left to the browser; Escape, then Tab, leaves the editor from any cell. Lists inside a cell get Tab first |
 
-The styled interface offers them in a Table menu, and the look of cells (fill, line, row height) in a Cell style menu.
+The styled interface offers them in a Table menu, and the look of cells (fill, line, alignment, row height) in a Cell style menu.
 
 ## Editing next to tables
 
@@ -82,6 +104,22 @@ elements outside the document. Touch dragging is checked with touch events in Ch
 ## Large tables
 
 A change to a cell redraws that cell only, and everything that reads the table's grid reads it once per table, so the editor's own cost of a keystroke does not grow with the table. The browser's layout of the table does. In Chromium typing in a cell takes about 9 ms at 5,000 cells and 24 ms at 20,000 (`MEASUREMENTS.md` has the figures and the method).
+
+## Nested tables
+
+A cell may hold a table, read from HTML and written back as it was (`table-props.test.ts`). Every table command acts on the innermost table the
+caret is in: inside a nested table, Insert row adds a row to it, not to the table around it, and its properties are its own. Tab moves
+between the cells of the innermost table. The editor does not make nested tables itself: Insert table with the caret in a cell puts the new
+table after the table the caret is in, and a table pasted into a cell fills the cells (above). So a nested table comes only from loaded
+content, and is kept and edited. The handles at the edges are drawn only for a table at the top level of the document.
+
+## A structure check for accessibility
+
+`tables/properties.test.ts` has a structure check that reads the HTML out and fails when a table has no caption first, a header cell without
+the scope its position calls for, an empty header cell, or rows of different widths. A table made with the commands (insert, Table
+properties with a caption, a header row and a header column, text in every cell) passes it, and so does a table read from HTML with header
+cells and no `scope`. The browser checks read the accessibility tree of a table in the editor in Chromium, Firefox and WebKit: the table
+is named by its caption, and its header cells are column and row headers. No screen reader has been used with it (see `KNOWN-ISSUES.md`).
 
 ## Not built
 
