@@ -140,7 +140,32 @@ export async function blockChecks({ engines, open, check }) {
     await d.page.evaluate(() => window.__editor.paste({ html: '<details open ontoggle="window.__bad=1"><summary onclick="window.__bad=1">P</summary><p>Q</p></details>' }));
     await d.page.waitForTimeout(50);
     check(`${name} (details) a pasted section is kept as a section, without its handlers`, (await d.html()).includes("<details open><summary>P</summary><p>Q</p></details>") && (await d.page.evaluate(() => window.__bad)) === undefined, await d.html());
+    // Copying a word from a section's content and pasting it in a paragraph pastes the word, not a section.
+    await d.reset("<details open><summary>Sum</summary><p>body text</p></details><p>x</p>");
+    await d.page.evaluate(() => { const t = document.querySelector("#ed details > p").firstChild; window.__editor.selectDom(t, 0, t, 4); });
+    await d.page.evaluate(() => document.addEventListener("copy", (e) => { window.__copied = e.clipboardData.getData("text/html"); }, { once: true }));
+    await d.page.keyboard.press("ControlOrMeta+c");
+    const word = await d.page.evaluate(() => window.__copied ?? "");
+    check(`${name} (details) a word copied from a section's content is copied as a word`, word.includes("body") && !word.includes("<details"), word);
+    // What the browser exposes for a summary, for the record (a screen reader itself is not checked).
+    await d.reset("<details><summary>Named</summary><p>b</p></details><details><summary></summary><p>c</p></details>");
+    const aria = await d.page.locator("#ed").ariaSnapshot().catch((e) => `unavailable: ${String(e).slice(0, 80)}`);
+    console.log(`note: ${name} accessibility tree of two sections, one with an empty summary: ${JSON.stringify(aria)}`);
+    check(`${name} (details) a section is a group named by its summary's text`, /group: Named/.test(aria), aria);
+    // Read-only: the browser opens and closes sections on its own, and the document does not change.
+    await d.reset(SECTION);
+    await d.page.evaluate(() => window.__editor.setReadOnly(true));
+    await d.page.click("#ed summary");
+    await d.page.waitForTimeout(80);
+    check(`${name} (details) in a read-only editor a click on the summary opens the section on the page only`, (await isOpen()) === true && (await d.html()) === SECTION, [await isOpen(), await d.html()]);
+    await d.page.evaluate(() => window.__editor.setReadOnly(false));
     check(`${name} (details) the page raised no errors`, d.errors.length === 0, d.errors);
+    // Without the plugin a section is still drawn and kept. None of the three engines opens a summary inside an editable area on a click.
+    await d.page.evaluate(() => window.__detailsStop());
+    await d.reset(SECTION);
+    await d.page.click("#ed summary");
+    await d.page.waitForTimeout(80);
+    check(`${name} (details) without the plugin a click on the summary leaves the section and the document as they were`, (await isOpen()) === false && (await d.html()) === SECTION, [await isOpen(), await d.html()]);
     await d.browser.close();
   }
 }

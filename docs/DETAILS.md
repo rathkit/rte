@@ -61,11 +61,24 @@ find in page does), the document follows. If the caret is put inside a closed se
 the section is shown while the caret is there, and the document still says closed. It closes again when the caret leaves.
 
 A section always keeps a summary first. If an edit leaves something else first (pasting a list over an empty summary), an empty summary
-is put back in front. The repair is part of the same undo step.
+is put back in front. A heading or code command, or a typed shortcut, used in the summary leaves it a summary with the same text. The
+repair is part of the same undo step.
+
+### Copy, cut and drag
+
+Copying keeps a section only when the copy has its summary and more. Text copied from the summary alone, or from the content alone, comes
+out as plain blocks, so pasting a copied word never makes a new section. This is in the core and applies with or without the plugin.
+
+### Accessibility
+
+The summary is a real `<summary>`. The browser checks read the accessibility tree that each engine reports through the test driver. In
+Chromium, Firefox and WebKit the section is a group named by its summary's text, and a section with an empty summary is a group with no
+name. Inside the editable area the summary is not exposed as a button, and its open or closed state is not announced. Opening and closing
+by keyboard is Alt+Enter. What a screen reader announces is not verified.
 
 ## Limits
 
-- Screen reader behavior is not verified. The summary is a real `<summary>`, so a browser exposes it as the section's button, named by
-  its text. In an editable area, what each screen reader announces has to be checked with each one.
-- Without the plugin, a section can still be edited, but the browser opens and closes it on a click, and that does not reach the
-  document.
+- Screen reader behavior is not verified; see Accessibility above.
+- In a read-only editor the browser opens and closes sections on a click. That is not a change to the document.
+- Without the plugin, a section can still be edited, but it cannot be opened or closed on the page: none of the three engines opens a
+  summary inside an editable area on a click.
