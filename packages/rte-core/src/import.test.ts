@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exportHtml } from "./export.ts";
-import { importBlocks, importHtml, importText } from "./import.ts";
+import { importBlocks, importHtml, importText, safeUrl } from "./import.ts";
 import { defaultPaste } from "./paste.ts";
 
 const load = (html: string): string => exportHtml({ blocks: importBlocks(html, { keepEmptyBlocks: true }) });
@@ -18,6 +18,15 @@ test("script-capable addresses never become links, however they are disguised", 
   assert.equal(load('<a href="https://x.test/">x</a>'), '<p><a href="https://x.test/">x</a></p>');
   assert.equal(load('<a href="#top">x</a><a href="mailto:a@b.test">m</a>'), '<p><a href="#top">x</a><a href="mailto:a@b.test">m</a></p>');
   assert.equal(load('<a href="C:\\Users\\someone\\a.docx">x</a>'), "<p>x</p>");
+});
+
+test("an address behind a Unicode space is checked as it will be used, after the space is trimmed (found by the fuzzer)", () => {
+  for (const space of ["&#x2006;", "&#xa0;", "&#x205f;", "&#x3000;", "&#xfeff;"]) {
+    assert.equal(load(`<a href="${space}javascript:alert(1)">x</a>`), "<p>x</p>", space);
+    assert.equal(load(`<a href="${space}file:///etc/passwd">x</a>`), "<p>x</p>", space);
+  }
+  assert.equal(safeUrl("\u2006javascript:alert(1)", new Set(["https"])), undefined);
+  assert.equal(safeUrl("\u2006https://x.test/", new Set(["https"])), "https://x.test/");
 });
 
 test("scripts, styles and document furniture produce nothing", () => {

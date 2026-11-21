@@ -132,12 +132,14 @@ const INVISIBLE = /[\u0000-\u0020\u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g
 export function safeUrl(raw: string | undefined, schemes: ReadonlySet<string>): string | undefined {
   if (raw === undefined) return undefined;
   // Browsers ignore control characters and spaces anywhere inside the scheme, so the check ignores them too.
-  const probe = raw.replace(INVISIBLE, "");
+  // The check is of the address as it is returned: trimmed, which also takes Unicode spaces off.
+  const value = raw.trim();
+  const probe = value.replace(INVISIBLE, "");
   // A backslash means a local or network path, which would leak the copier's folder names.
   if (probe === "" || probe.includes("\\")) return undefined;
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(probe);
   if (scheme && !schemes.has((scheme[1] as string).toLowerCase())) return undefined;
-  return raw.trim();
+  return value;
 }
 
 // A host name at the start of an address, with an optional port, followed by a path, query, fragment or nothing.
