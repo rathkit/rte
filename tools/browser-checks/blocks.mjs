@@ -79,5 +79,68 @@ export async function blockChecks({ engines, open, check }) {
     check(`${name} (code) outside a code block the picker is disabled`, await ui.page.evaluate((s) => { const el = document.querySelector(s); return el.disabled || el.getAttribute("aria-disabled") === "true"; }, select), "disabled");
     check(`${name} (code) the styled page raised no errors`, ui.errors.length === 0, ui.errors);
     await ui.browser.close();
+
+    // ---- collapsible sections
+    const d = await open(type);
+    await d.page.evaluate(async () => {
+      const m = await import("/dist/details/index.js");
+      window.__detailsStop = window.__editor.use(m.details());
+    });
+    const SECTION = "<details><summary>Summary text</summary><p>Body</p></details><p>after</p>";
+    const isOpen = () => d.page.evaluate(() => document.querySelector("#ed details").open);
+    await d.reset(SECTION);
+    check(`${name} (details) a closed section is drawn closed with its summary`, (await isOpen()) === false && (await d.page.evaluate(() => document.querySelector("#ed details > summary")?.textContent)) === "Summary text", await d.html());
+    // A click on the summary's text puts the caret there and leaves the section as it is.
+    const summaryBox = await d.page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector("#ed summary")); const b = r.getClientRects()[0]; const s = document.querySelector("#ed summary").getBoundingClientRect(); return { textLeft: b.left, textRight: b.right, top: s.top, height: s.height, left: s.left }; });
+    await d.page.mouse.click(summaryBox.textLeft + 20, summaryBox.top + summaryBox.height / 2);
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) a click on the summary's text does not open or close the section`, (await isOpen()) === false && (await d.html()) === SECTION, await d.html());
+    await d.page.keyboard.type("X ");
+    check(`${name} (details) typing and Space in the summary write text and do not toggle`, (await isOpen()) === false && /<summary>[^<]*X [^<]*<\/summary>/.test(await d.html()), await d.html());
+    await d.reset(SECTION);
+    await d.page.mouse.click(summaryBox.left + 4, summaryBox.top + summaryBox.height / 2);
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) a click on the marker opens the section, in the document too`, (await isOpen()) === true && (await d.html()).startsWith("<details open>"), await d.html());
+    await d.page.keyboard.press("ControlOrMeta+z");
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) and undo closes it again`, (await isOpen()) === false && (await d.html()) === SECTION, await d.html());
+    // Enter at the end of a closed summary opens it and starts its content.
+    await d.reset(SECTION);
+    await d.page.mouse.click(summaryBox.textLeft + 20, summaryBox.top + summaryBox.height / 2);
+    await d.page.keyboard.press("End");
+    await d.page.keyboard.press("Enter");
+    await d.page.keyboard.type("new");
+    check(`${name} (details) Enter at the end of a closed summary opens it and types into its content`, (await d.html()) === "<details open><summary>Summary text</summary><p>new</p><p>Body</p></details><p>after</p>" && (await isOpen()) === true, await d.html());
+    await d.page.keyboard.press("Alt+Enter");
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) Alt+Enter closes it and the caret goes to the summary`, (await isOpen()) === false && (await d.page.evaluate(() => getSelection().anchorNode?.parentElement?.closest("summary") !== null)), [await d.html(), await isOpen()]);
+    // Arrow keys: down from a closed summary skips its content; up from the block below comes back to the summary.
+    await d.page.keyboard.press("ArrowDown");
+    await d.page.keyboard.type("D");
+    check(`${name} (details) ArrowDown from a closed summary goes past its hidden content`, /<\/details><p>[^<]*D[^<]*<\/p>$/.test(await d.html()) && (await d.html()).includes("<p>new</p><p>Body</p>"), await d.html());
+    await d.page.keyboard.press("ArrowUp");
+    await d.page.keyboard.type("U");
+    check(`${name} (details) ArrowUp from below a closed section comes back to its summary`, /<summary>[^<]*U[^<]*<\/summary>/.test(await d.html()), await d.html());
+    // Backspace at the start of the summary takes the section away.
+    await d.reset(SECTION);
+    await d.page.mouse.click(summaryBox.textLeft + 20, summaryBox.top + summaryBox.height / 2);
+    await d.page.keyboard.press("Home");
+    await d.page.keyboard.press("Backspace");
+    check(`${name} (details) Backspace at the start of the summary takes the section away`, (await d.html()) === "<p>Summary text</p><p>Body</p><p>after</p>", await d.html());
+    // The caret put in a closed section's content (here by the program, as find does) shows it without changing the document.
+    await d.reset(SECTION);
+    await d.page.evaluate(() => { const ed = window.__editor; ed.engine.setSelection({ anchor: { path: [0, 1], offset: 1 }, focus: { path: [0, 1], offset: 1 } }); });
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) a caret put in a closed section's content shows it, and the document still says closed`, (await isOpen()) === true && (await d.html()) === SECTION, [await isOpen(), await d.html()]);
+    await d.page.evaluate(() => window.__editor.engine.setSelection({ anchor: { path: [1], offset: 0 }, focus: { path: [1], offset: 0 } }));
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) and it closes again when the caret leaves`, (await isOpen()) === false && (await d.html()) === SECTION, [await isOpen(), await d.html()]);
+    // Paste: a section pasted as HTML arrives as a section, and handlers on it do not.
+    await d.reset("<p>x</p>");
+    await d.page.evaluate(() => window.__editor.paste({ html: '<details open ontoggle="window.__bad=1"><summary onclick="window.__bad=1">P</summary><p>Q</p></details>' }));
+    await d.page.waitForTimeout(50);
+    check(`${name} (details) a pasted section is kept as a section, without its handlers`, (await d.html()).includes("<details open><summary>P</summary><p>Q</p></details>") && (await d.page.evaluate(() => window.__bad)) === undefined, await d.html());
+    check(`${name} (details) the page raised no errors`, d.errors.length === 0, d.errors);
+    await d.browser.close();
   }
 }

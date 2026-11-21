@@ -17,11 +17,10 @@ export function detailsView(host: ViewHost): Unsubscribe {
     return pos ? pos.path.slice(0, -1) : undefined;
   };
 
-  host.listen(root, "click", (event: MouseEvent) => {
+  /** The summary a press is on, and whether it is on its marker: what lies before the text (on the right in right-to-left text). */
+  const hit = (event: MouseEvent): { summary: Element; onMarker: boolean } | undefined => {
     const summary = (event.target as Element | null)?.closest?.("summary");
-    if (!summary || !root.contains(summary) || engine.readOnly) return;
-    event.preventDefault();
-    // The marker is what lies before the text: on the left, or on the right in right-to-left text.
+    if (!summary || !root.contains(summary) || engine.readOnly) return undefined;
     const range = document.createRange();
     range.selectNodeContents(summary);
     const box = summary.getBoundingClientRect();
@@ -29,9 +28,25 @@ export function detailsView(host: ViewHost): Unsubscribe {
     const rtl = getComputedStyle(summary).direction === "rtl";
     const size = parseFloat(getComputedStyle(summary).fontSize) * 1.25;
     const onMarker = rtl ? event.clientX > (first && first.width > 0 ? first.right : box.right - size) : event.clientX < (first && first.width > 0 ? first.left : box.left + size);
-    const details = summary.parentElement as HTMLDetailsElement;
-    const path = onMarker ? pathOf(details) : undefined;
+    return { summary, onMarker };
+  };
+  // A press on the marker neither moves the caret nor takes the focus from the editor.
+  host.listen(root, "mousedown", (event: MouseEvent) => {
+    if (!hit(event)?.onMarker) return;
+    event.preventDefault();
+    if (document.activeElement !== root) root.focus({ preventScroll: true });
+  });
+  host.listen(root, "click", (event: MouseEvent) => {
+    const at = hit(event);
+    if (!at) return;
+    event.preventDefault();
+    const path = at.onMarker ? pathOf(at.summary.parentElement as HTMLDetailsElement) : undefined;
     if (path) engine.commands.run("details.toggle", { path });
+  });
+  // A summary can take the focus itself; the focus stays on the editor, so keys keep reaching it when the summary is drawn again.
+  host.listen(root, "focusin", (event: FocusEvent) => {
+    const target = event.target as Element;
+    if (target !== root && target.tagName === "SUMMARY" && root.contains(target)) root.focus({ preventScroll: true });
   });
 
   // The browser opened or closed a section (its find in page, say): the document follows, unless the section is only being shown.
