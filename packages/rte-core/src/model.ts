@@ -198,8 +198,9 @@ export const emptyDoc: Doc = { blocks: [{ type: "p", content: [] }] };
 const sameMark = (a: Mark, b: Mark): boolean =>
   a.type === b.type && ("href" in a ? "href" in b && a.href === b.href : "value" in a ? "value" in b && a.value === b.value : true);
 
+/** The same marks, in any order. */
 export const sameMarks = (a: readonly Mark[], b: readonly Mark[]): boolean =>
-  a.length === b.length && a.every((mark, i) => sameMark(mark, b[i] as Mark));
+  a.length === b.length && a.every((m) => b.some((n) => sameMark(m, n))) && b.every((n) => a.some((m) => sameMark(m, n)));
 
 /** Merges neighbouring runs that carry the same marks and drops empty runs. */
 export function normalizeInline(content: readonly Inline[]): Inline[] {

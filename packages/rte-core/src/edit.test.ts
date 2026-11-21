@@ -4,6 +4,7 @@ import {
   caret, deleteBackward, deleteForward, deleteSelection, deleteToEdge, deleteWord, extractSelection, insertBlocks, moveSelection, insertLineBreak, insertText, splitBlock, toggleMark,
 } from "./edit.ts";
 import { exportHtml } from "./export.ts";
+import { normalizeInline, sameMarks } from "./model.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
 import type { Selection } from "./path.ts";
 
@@ -83,6 +84,15 @@ test("pasting several paragraphs in the middle of text splits and joins at both 
   const r = insertBlocks(doc("<p>abcd</p>"), at([0], 2), importText("1\n\n2\n\n3"));
   assert.equal(html(r), "<p>ab1</p><p>2</p><p>3cd</p>");
   assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
+});
+
+test("runs with the same marks in another order are one run (found by the property tests)", () => {
+  const bold = { type: "bold" as const };
+  const italic = { type: "italic" as const };
+  const merged = normalizeInline([{ type: "text", text: "a", marks: [bold, italic] }, { type: "text", text: "b", marks: [italic, bold] }]);
+  assert.deepEqual(merged, [{ type: "text", text: "ab", marks: [bold, italic] }]);
+  assert.equal(sameMarks([bold, italic], [italic, bold]), true);
+  assert.equal(sameMarks([bold, italic], [bold, bold]), false);
 });
 
 test("pasting blocks with a rule among them puts the caret before the text that followed (found by the property tests)", () => {
