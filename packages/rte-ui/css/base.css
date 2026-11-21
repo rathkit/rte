@@ -167,6 +167,10 @@
   [data-rte-part="content"] ::highlight(rte-code-string), [data-rte-part="content"] ::highlight(rte-code-attribute) { color: var(--rte-brand-text); }
   [data-rte-part="content"] ::highlight(rte-code-number), [data-rte-part="content"] ::highlight(rte-code-literal) { color: var(--rte-danger); }
   [data-rte-part="content"] ::highlight(rte-code-comment) { color: var(--rte-fg-muted); }
+  /* A collapsible section: its summary is text to write in, so it keeps the text cursor; the marker opens and closes it. */
+  [data-rte-part="content"] details { margin: 0 0 0.75em; padding-inline-start: var(--rte-space-3); border-inline-start: var(--rte-border-width) solid var(--rte-border); }
+  [data-rte-part="content"] summary { cursor: text; font-weight: 600; margin-bottom: 0.4em; }
+  [data-rte-part="content"] summary::marker { cursor: pointer; }
   [data-rte-part="content"] a { color: var(--rte-accent); text-decoration: underline; text-underline-offset: 0.15em; }
   [data-rte-part="content"] hr { border: 0; border-top: var(--rte-border-width) solid var(--rte-border); margin: 1em 0; }
   [data-rte-part="content"] img { max-width: 100%; height: auto; }
