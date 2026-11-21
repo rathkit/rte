@@ -224,6 +224,34 @@ Each wrapper is under its budget (see section 6) and needs only a conformance te
 
 ## 5. Accessibility
 
+### Dialogs
+
+`createDialog({ dialog, opener, editor })` is the bare behavior: focus in and back, Tab kept inside (the browser's `<dialog>` with
+`showModal()` when the element is one, a focus trap otherwise), Escape cancels, `role="dialog"` and `aria-modal`, and a
+`missing-label` warning for a dialog with no name. `createFormDialog` adds what a dialog that asks for values needs, and every
+dialog of the styled interface uses it, so a custom interface (or a plugin's own dialog, such as an upload) gets the same rules:
+
+```ts
+const dialog = createFormDialog({
+  dialog, form, editor, opener,                    // the elements you drew; fields are found by name="..."
+  fields: () => item.fields,                       // labels in the interface's language
+  messages: () => ({ required, url, failed, choose }),
+  schemes: () => editor.engine?.importOptions.linkSchemes,   // what an address field accepts
+  announce: (m) => announcer.announce(m),
+  validate: (values) => undefined,                 // or { message, field? } to keep it open
+  onSubmit: (values) => editor.commands.run(item.command, values),  // false or words: refused; a promise: busy until it settles
+});
+dialog.open(values, choices);                      // fills the fields; choices for fields with choicesFrom
+```
+
+The markup it expects: each field's input, select or textarea with the field's `name`; an element `data-rte-error="<name>"` for each
+field's problem and `data-rte-error=""` for the whole form's; a row `data-rte-field="<name>"` to hide a field with nothing to offer;
+a submit button. Enter submits from any field but a textarea (there Ctrl or Cmd+Enter) and never while an input method composes; the
+checks run in order (each field, then `validate`, then `onSubmit`) and stop at the first problem, which is tied to its field with
+`aria-describedby` and `aria-invalid`, focused and announced; the dialog closes only when `onSubmit` succeeds; while a promise from
+`onSubmit` runs, the form has `aria-busy` and its submit buttons are off. What is not built: an inert page behind the fallback
+(non-`<dialog>`) element, which traps Tab but does not make the page inert.
+
 ### The headless layer guarantees (consumer cannot easily get this wrong)
 
 1. **Toolbar machine** provides roving tabindex (one tab stop, arrows move, Home/End jump, Escape returns focus to the editor), `role="toolbar"`, `aria-orientation`, and wraps the item-to-element binding in a function `bindToolbar(root, items)` that sets `aria-pressed`, `aria-disabled` (not `disabled`, so disabled buttons remain focusable and discoverable) and `aria-keyshortcuts` from command state and keymap. Items without a label throw in development.
