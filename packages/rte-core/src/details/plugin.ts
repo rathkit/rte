@@ -74,7 +74,11 @@ export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => Edi
       if (block.type === "quote") {
         const inner = block.blocks.map((b, n) => fix(b, [...path, n]));
         const changed = inner.some((b, n) => b !== block.blocks[n]);
-        if (block.details && inner[0]?.type !== "p") { fixed.push(path); out = { ...block, blocks: [{ type: "p", content: [] }, ...inner] }; }
+        const head = inner[0];
+        // A summary turned into a heading or code (a block command, a typed shortcut) stays the summary, as a paragraph of the same text.
+        if (block.details && (head?.type === "h" || head?.type === "pre")) {
+          out = { ...block, blocks: [{ type: "p", content: head.type === "h" ? head.content : head.text === "" ? [] : [{ type: "text", text: head.text, marks: [] }] }, ...inner.slice(1)] };
+        } else if (block.details && head?.type !== "p") { fixed.push(path); out = { ...block, blocks: [{ type: "p", content: [] }, ...inner] }; }
         else if (changed) out = { ...block, blocks: inner };
       } else if (block.type === "ul" || block.type === "ol") {
         const items = block.items.map((item, i) => {
@@ -93,7 +97,7 @@ export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => Edi
       return out;
     };
     const blocks = doc.blocks.map((b, n) => fix(b, [n]));
-    if (fixed.length === 0) return { doc, selection: sel };
+    if (blocks.every((b, n) => b === doc.blocks[n])) return { doc, selection: sel };
     const move = (pos: Pos): Pos => {
       let p = pos.path;
       for (const f of fixed) if (p.length > f.length && f.every((n, i) => p[i] === n)) p = [...p.slice(0, f.length), (p[f.length] as number) + 1, ...p.slice(f.length + 1)];

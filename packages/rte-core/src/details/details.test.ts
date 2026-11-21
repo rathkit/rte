@@ -94,6 +94,15 @@ test("Enter on an empty last paragraph of a section's content leaves the section
   assert.equal(out(e), "<details open><summary>S</summary><p>a</p></details><p></p>");
 });
 
+test("a summary turned into a heading or code stays the summary, with its text", () => {
+  const e = make("<details open><summary>Sum</summary><p>body</p></details>");
+  e.setSelection(caret({ path: [0, 0], offset: 1 }));
+  e.commands.run("block.heading", 2);
+  assert.equal(out(e), "<details open><summary>Sum</summary><p>body</p></details>");
+  e.commands.run("block.code");
+  assert.equal(out(e), "<details open><summary>Sum</summary><p>body</p></details>");
+});
+
 test("the toolbar has a toggle for sections", () => {
   const e = make("<p>a</p>");
   assert.ok(e.ui.items("toolbar.main").some((i) => i.id === "details" && i.kind === "toggle" && i.command === "block.details"));
