@@ -63,11 +63,19 @@ export function unsafeHtml(html) {
 
 /** The first rule a cleaned SVG breaks, or undefined. */
 export function unsafeSvg(svg) {
-  if (/<\s*(script|foreignObject|iframe|animate|set|animateTransform|animateMotion|handler|listener)\b/i.test(svg)) return "script, animation or foreign content";
-  if (/\son[a-z]+\s*=/i.test(svg)) return "an event handler attribute";
-  for (const m of svg.matchAll(/\s(?:xlink:)?href\s*=\s*"([^"]*)"/gi)) if (!decode(m[1]).startsWith("#")) return `a link that is not inside the picture: ${m[1].slice(0, 60)}`;
-  if (/url\s*\(\s*['"]?\s*(?!#)/i.test(svg)) return "a url() that is not inside the picture";
-  if (/javascript:|<!ENTITY|<!DOCTYPE/i.test(svg)) return "a script address or a document type";
+  // Only what is inside tags counts: the cleaner writes text with < and & escaped, so a tag in the output is a real one.
+  for (const m of svg.matchAll(/<([a-zA-Z][\w:-]*)((?:\s+[^\s>=]+="[^"]*")*)\s*\/?>/g)) {
+    if (/^(script|foreignObject|iframe|animate|set|animateTransform|animateMotion|handler|listener|a|image|feImage|style)$/i.test(m[1])) return `an element that can run, move or link out: <${m[1]}>`;
+    for (const a of m[2].matchAll(/\s+([^\s>=]+)="([^"]*)"/g)) {
+      const name = a[1].toLowerCase();
+      const value = decode(a[2]);
+      if (name.startsWith("on")) return `an event handler attribute: ${name}`;
+      if ((name === "href" || name === "xlink:href") && !value.startsWith("#")) return `a link that is not inside the picture: ${value.slice(0, 60)}`;
+      for (const u of value.matchAll(/url\s*\(([^)]*)/gi)) if (!u[1].replace(/['"\s]/g, "").startsWith("#")) return `a url() that is not inside the picture: ${value.slice(0, 60)}`;
+      if (/javascript:|vbscript:|data:/i.test(value.replace(INVISIBLE, ""))) return `a script or data address: ${value.slice(0, 60)}`;
+    }
+  }
+  if (/<!ENTITY|<!DOCTYPE/i.test(svg)) return "a document type";
   return undefined;
 }
 

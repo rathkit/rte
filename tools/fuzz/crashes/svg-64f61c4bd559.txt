@@ -1,1 +1,0 @@
-<svg><tspan xlink:href="javascript:x;</tspan></svg>" style="fill:url(javascript:x)"><use>&x;</use>tspan xlink:href="javascript:x" sty&x;</tspan></svg>
