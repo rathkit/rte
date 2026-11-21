@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createEngine } from "../core.ts";
-import { insertBlocks, insertText } from "../edit.ts";
+import { insertBlocks, insertText, splitBlock } from "../edit.ts";
 import type { Engine } from "../engine.ts";
 import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
@@ -85,6 +85,13 @@ test("a section keeps a summary first: pasting a list over the summary puts an e
   assert.ok(section?.type === "quote" && section.details === "open");
   assert.equal(section.blocks[0]?.type, "p");
   assert.ok(out(e).startsWith("<details open><summary>"));
+});
+
+test("Enter on an empty last paragraph of a section's content leaves the section, as in a quote", () => {
+  const e = make("<details open><summary>S</summary><p>a</p><p></p></details>");
+  e.setSelection(caret({ path: [0, 2], offset: 0 }));
+  e.apply("enter", (d, s) => splitBlock(d, s));
+  assert.equal(out(e), "<details open><summary>S</summary><p>a</p></details><p></p>");
 });
 
 test("the toolbar has a toggle for sections", () => {
