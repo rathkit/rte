@@ -1706,13 +1706,14 @@ for (const [name, type] of engines) {
     document.head.appendChild(sheet);
     const element = document.createElement("div");
     document.body.appendChild(element);
-    const editor = new Editor({ element, html: '<p class="lead junk">a</p><p class="junk">b</p><table class="data"><tr><td>c</td></tr></table>', plugins: [presets({ styles: [{ name: "lead", label: "Lead" }, { name: "data", label: "Data", blocks: ["table"] }] })] });
+    const editor = new Editor({ element, html: '<p class="lead junk">a</p><p class="junk">b <span class="term">t</span></p><table class="data"><tr><td>c</td></tr></table>', plugins: [presets({ styles: [{ name: "lead", label: "Lead" }, { name: "data", label: "Data", blocks: ["table"] }, { name: "term", label: "Term", inline: true }] })] });
     const first = element.querySelector("p");
     const out = {
       html: editor.getHtml(),
       drawn: first.className, color: getComputedStyle(first).color,
       second: element.querySelectorAll("p")[1].getAttribute("class"),
       spacing: getComputedStyle(element.querySelector("table")).borderSpacing,
+      term: element.querySelectorAll("p")[1].querySelector("span")?.className,
     };
     editor.engine.setSelection({ anchor: { path: [1], offset: 0 }, focus: { path: [1], offset: 0 } });
     editor.commands.run("style.block", "lead");
@@ -1723,8 +1724,8 @@ for (const [name, type] of engines) {
     sheet.remove();
     return out;
   });
-  check(`${name} presets: a listed class is kept, drawn and styled by the host's stylesheet; an unlisted one is dropped`, result.html === '<p class="lead">a</p><p>b</p><table class="data"><tbody><tr><td>c</td></tr></tbody></table>' && result.drawn === "lead" && result.color === "rgb(1, 2, 3)" && result.second === null && (result.spacing === "7px 7px" || result.spacing === "7px"), result);
-  check(`${name} presets: the command styles the paragraph at the caret and the editor draws it`, result.after?.startsWith('<p class="lead">a</p><p class="lead">b</p>') && result.drawnAfter === "lead", result);
+  check(`${name} presets: a listed class is kept, drawn and styled by the host's stylesheet; an unlisted one is dropped`, result.html === '<p class="lead">a</p><p>b <span class="term">t</span></p><table class="data"><tbody><tr><td>c</td></tr></tbody></table>' && result.drawn === "lead" && result.color === "rgb(1, 2, 3)" && result.second === null && result.term === "term" && (result.spacing === "7px 7px" || result.spacing === "7px"), result);
+  check(`${name} presets: the command styles the paragraph at the caret and the editor draws it`, result.after?.startsWith('<p class="lead">a</p><p class="lead">b <span class="term">t</span></p>') && result.drawnAfter === "lead", result);
   check(`${name} presets: no page errors`, t.errors.length === 0, t.errors);
   await t.browser.close();
 }
