@@ -4,7 +4,8 @@
 export type Mark =
   | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" }
   | { readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean }
-  | { readonly type: "color" | "background"; readonly value: string };
+  /** `class`: a named inline style, one class name from the host's list (the presets plugin), written as `<span class>`. */
+  | { readonly type: "color" | "background" | "class"; readonly value: string };
 
 export type MarkType = Mark["type"];
 

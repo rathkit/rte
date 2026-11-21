@@ -128,7 +128,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `aria-checked` | task state |
 | `aria-level` | heading level, with role="heading" |
 | `bgcolor` | cell background (loading only) |
-| `class` | task state, note markers and code language (`language-*`, `lang-*`), by name only; a block's named style, only a name the host's presets allow |
+| `class` | task state, note markers and code language (`language-*`, `lang-*`), by name only; a block's or a span's named style, only a name the host's presets allow |
 | `color` | text color on font (loading only) |
 | `colspan` | cell width in columns (at most 100) |
 | `data-aria-level` | list level from a word processor |
@@ -209,7 +209,7 @@ The host picks a profile and may change single choices (`content: { profile: "st
 
 `semantic` keeps meaning (bold, italic, underline, strikethrough, superscript and subscript, code, links, list markers, column and table
 widths, table captions); `allowlist` also keeps text color, background color, alignment, indents, image placement, cell lines, cell
-vertical alignment, table placement and row heights. A block's `class` is kept in every profile, loading and pasting alike, but only a
+vertical alignment, table placement and row heights. A block's or a span's `class` is kept in every profile, loading and pasting alike, but only a
 name the host listed in the presets plugin for that kind of block ([PRESETS.md](PRESETS.md)); with no presets, no class is kept.
 Pasting is always `semantic`, whatever the profile.
 

@@ -51,7 +51,7 @@ export interface ImportOptions {
   /** Recognizers for markup from particular sources, tried in order. */
   readonly recognizers?: readonly ImportRecognizer[];
   /**
-   * Which class names a block keeps (the presets plugin sets it): asked with the block's tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`)
+   * Which class names a block, or a span of text, keeps (the presets plugin sets it): asked with the tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`, `span`)
    * and each name in its `class`, in order; the first it accepts is kept. Without it no class is kept.
    */
   readonly blockClass?: ((tag: string, name: string) => boolean) | undefined;
@@ -358,6 +358,9 @@ function styleMarks(el: HElement, ctx: Ctx, settings: Settings): MarkChange {
   const align = style.get("vertical-align");
   if (align === "super") add.push({ type: "sup" });
   else if (align === "sub") add.push({ type: "sub" });
+  // A named inline style: a class the host's list allows on a span, in every profile.
+  const named = tag === "span" && classOf(el, settings).class;
+  if (named) add.push({ type: "class", value: named });
   if (settings.allowStyles) {
     const color = tag === "font" ? el.attrs.color : style.get("color");
     if (color && COLOR.test(color.trim())) add.push({ type: "color", value: color.trim().toLowerCase() });

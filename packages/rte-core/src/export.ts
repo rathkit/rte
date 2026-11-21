@@ -5,7 +5,7 @@ import { lineCss, SIDES } from "./cellborder.ts";
 import { noteIds } from "./notes.ts";
 import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"] as const;
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"] as const;
 const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
 
 function openClose(mark: Mark): [string, string] {
@@ -13,6 +13,7 @@ function openClose(mark: Mark): [string, string] {
     case "link": return [`<a href="${escapeAttribute(mark.href)}"${mark.newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}>`, "</a>"];
     case "color": return [`<span style="color: ${escapeAttribute(mark.value)};">`, "</span>"];
     case "background": return [`<span style="background-color: ${escapeAttribute(mark.value)};">`, "</span>"];
+    case "class": return [`<span class="${escapeAttribute(mark.value)}">`, "</span>"];
     default: return [`<${TAGS[mark.type]}>`, `</${TAGS[mark.type]}>`];
   }
 }

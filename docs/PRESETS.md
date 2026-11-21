@@ -1,7 +1,8 @@
-# Block style presets
+# Block and inline style presets
 
-Named block styles come from a list the host gives. Each style is a class name, a label, and the kinds of block it can go on. A
-paragraph, heading, list or table carries at most one, written as `class="name"`. The editor never writes CSS for a style: what
+Named styles come from a list the host gives. Each style is a class name, a label, and where it can go. A block style goes on blocks: a
+paragraph, heading, list or table carries at most one, written as `class="name"`. An inline style goes on selected text, written as
+`<span class="name">`. The editor never writes CSS for a style: what
 `lead` or `note` looks like is up to the host's stylesheet. This is the opt-in `@rathkit/rte-core/presets` plugin. It is not in the
 standard editor, because a list only the host can write is what makes it useful.
 
@@ -17,6 +18,7 @@ const editor = createEditor({
       { name: "note", label: "Note", blocks: ["p", "h", "ul", "ol"] },             // `h` is every heading level
       { name: "kicker", label: "Kicker", blocks: ["h2"] },
       { name: "data", label: "Data table", blocks: ["table"] },
+      { name: "term", label: "Term", inline: true },                                // on selected text
     ],
   })],
 });
@@ -28,14 +30,15 @@ const editor = createEditor({
   is left out, and the editor's warning handler is told (`plugin-message`).
 - `blocks` names the tags it can go on: `p`, `h1` to `h6` (or `h` for all six), `ul`, `ol`, `table`. Without it, a style goes on
   paragraphs only.
-- Inline styles (a class on a run of text) are not built. Block styles cover paragraphs, headings, lists and tables. Quotes, code blocks,
-  rules and definition lists take no style.
+- `inline: true` makes it an inline style. `blocks` is then ignored. Text carries at most one inline style at a time.
+- Block styles cover paragraphs, headings, lists and tables. Quotes, code blocks, rules and definition lists take no block style.
 
 ## In and out
 
-- **HTML out:** `<p class="lead">`, `<ul class="note">`, `<table class="data">`. A styled paragraph alone in a table cell is written as a
+- **HTML out:** `<p class="lead">`, `<ul class="note">`, `<table class="data">`, `<span class="term">`. An inline style is a mark
+  (`{ type: "class", value }` in the model) and nests outside the other marks. A styled paragraph alone in a table cell is written as a
   `<p>`, so its class is kept.
-- **HTML in:** a block's `class` is read only through this list. For each name in the attribute, in order, the first that the list allows
+- **HTML in:** a block's or a span's `class` is read only through this list (asked with the tag `span` for text). For each name in the attribute, in order, the first that the list allows
   for that tag is kept, and the rest of the attribute is dropped. A class that is not in the list, or not allowed on that kind of block,
   is dropped. This applies to loading, `setHtml` and pasting alike, in every content profile, and the class is never used for anything
   else. Without the plugin, no class is kept (`docs/CONTENT-POLICY.md`, "Attributes"). Taking the plugin away stops classes from being
@@ -47,6 +50,7 @@ const editor = createEditor({
 | Command | Argument | Does |
 | --- | --- | --- |
 | `style.block` | a style's name, or `""` | For each selected container (paragraph, heading, list item, cell), puts the style on the innermost block around it that the style fits: the paragraph itself, the list an item is in, or the table a cell is in. If every such block already has that style, the style is taken away. `""` clears the style from the innermost styled block of each. One undo step. A name not in the list, or one that fits nothing at the selection, changes nothing. Value: the class of the innermost block at the caret that some style fits, or `""` |
+| `style.inline` | an inline style's name, or `""` | Puts the style on the selected text; if all of it already has that style, takes it away. `""` takes any inline style away, and so does Clear formatting (`format.clear`). Off with no selection. Value: the inline style of the first selected character, or of the character before the caret |
 
 - Enter at the end of a styled paragraph gives the new paragraph the same style, as it does the alignment.
 - A block that an edit turns into a kind its style does not fit loses the style. For example, a `lead` paragraph made into a heading
@@ -56,9 +60,10 @@ const editor = createEditor({
 
 ## The menu
 
-The plugin adds a Styles menu to the main toolbar (group `block`). It has one checkbox entry per style (`block-style-<name>`), checked when
-the block at the caret has that style. A No style entry (`block-style-none`) follows. Labels are the host's. A host that translates them
-gives `item.block-style-<name>` in its message pack. These keys are not in the shipped catalog, because the names are the host's.
+The plugin adds a Styles menu to the main toolbar (group `block`). It lists the block styles, one checkbox entry each (`block-style-<name>`),
+checked when the block at the caret has that style, then No block style (`block-style-none`). After a separator come the inline styles
+(`inline-style-<name>`) and No text style (`inline-style-none`). A kind with no styles is left out. Labels are the host's. A host that
+translates them gives `item.block-style-<name>` and `item.inline-style-<name>` in its message pack. These keys are not in the shipped catalog, because the names are the host's.
 
 ## Tests
 
@@ -71,6 +76,7 @@ gives `item.block-style-<name>` in its message pack. These keys are not in the s
 - one undo step;
 - Enter keeps the style;
 - a paragraph made a heading drops a style that does not fit it;
+- inline styles are read, written, pasted, set, toggled off and cleared;
 - the menu.
 
 The browser checks load a styled document in Chromium, Firefox and WebKit and check three things: the class is drawn on the element, the host's

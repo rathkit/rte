@@ -3,7 +3,7 @@
 import { insertRule, setAlign, setBlockType, toggleCodeBlock, toggleQuote } from "./blocks.ts";
 import {
   deleteBackward, deleteForward, deleteSelection, extractSelection, insertBlocks, insertLineBreak, insertText, moveSelection, rangeHasMark,
-  selectedText, sliceInline, splitBlock, toggleMark,
+  selectedText, sliceInline, splitBlock, toggleMark, setMark, removeMarks,
 } from "./edit.ts";
 import { exportBlock, exportHtml, exportInline } from "./export.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
@@ -30,7 +30,7 @@ export const ops = {
   parseStyle, checkImageSrc, escapeText, escapeAttribute, encodeBase64, decodeBase64,
   // Editing.
   insertText, insertBlocks, insertLineBreak, splitBlock, deleteSelection, deleteBackward, deleteForward, moveSelection,
-  extractSelection, selectedText, toggleMark, rangeHasMark, setBlockType, setAlign, setLink, toggleQuote, toggleCodeBlock, insertRule,
+  extractSelection, selectedText, toggleMark, setMark, removeMarks, rangeHasMark, setBlockType, setAlign, setLink, toggleQuote, toggleCodeBlock, insertRule,
   importHtml, importBlocks, importText, exportHtml, exportBlock, exportInline,
 } as const;
 

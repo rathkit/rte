@@ -17,6 +17,7 @@ const STYLES: readonly BlockStyle[] = [
   { name: "note", label: "Note", blocks: ["p", "h", "ul", "ol"] },
   { name: "data", label: "Data table", blocks: ["table"] },
   { name: "kicker", label: "Kicker", blocks: ["h2"] },
+  { name: "term", label: "Term", inline: true },
 ];
 const SOURCE = '<p class="x lead">a</p><h2 class="kicker">b</h2><h3 class="kicker note">c</h3><ul class="data"><li>d</li></ul><ol class="note"><li>e</li></ol><table class="data"><tr><td><p class="lead">f</p></td></tr></table><p class="evil" style="x">g</p>';
 
@@ -99,9 +100,32 @@ test("Enter keeps the style on the new paragraph; a block made into a kind the s
   assert.equal(html(e), '<p class="lead">a</p><h1>b</h1>');
 });
 
+test("inline styles: a listed class on a span is kept as a mark, written back, set and cleared on selected text", () => {
+  const e = make('<p>a <span class="term x">word</span> <span class="lead">b</span> <span class="nope">c</span></p>');
+  assert.equal(html(e), '<p>a <span class="term">word</span> b c</p>', "a block style is not an inline style, and an unlisted class goes");
+  assert.equal(exportHtml(importHtml(html(e), e.importOptions)), html(e));
+  // Pasted text goes through the same list.
+  assert.equal(exportHtml({ blocks: pasteBlocks({ html: '<p><span class="term">t</span><span class="evil">e</span></p>' }, [], e.importOptions) }), '<p><span class="term">t</span>e</p>');
+  e.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 1 } });
+  assert.equal(e.commands.state("style.inline").enabled, true);
+  e.commands.run("style.inline", "term");
+  assert.equal(html(e), '<p><span class="term">a</span> <span class="term">word</span> b c</p>');
+  assert.equal(e.commands.state("style.inline").value, "term");
+  e.commands.run("style.inline", "term");
+  assert.equal(html(e), '<p>a <span class="term">word</span> b c</p>', "the same style again takes it away");
+  // A block style name is not an inline style, and a collapsed selection is off.
+  assert.equal(e.commands.run("style.inline", "lead"), false);
+  e.setSelection(at([0], 3));
+  assert.equal(e.commands.state("style.inline").enabled, false);
+  // Clear formatting takes an inline style away too.
+  e.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 6 } });
+  e.commands.run("format.clear");
+  assert.equal(html(e), "<p>a word b c</p>");
+});
+
 test("the menu lists the styles, then a way to clear one", () => {
   const e = make("<p>a</p>");
   const menu = e.ui.items("toolbar.main").find((i) => i.id === "block-style");
   assert.ok(menu && menu.kind === "menu");
-  assert.deepEqual(menu.items.map((i) => i.id), ["block-style-lead", "block-style-note", "block-style-data", "block-style-kicker", "block-style-sep", "block-style-none"]);
+  assert.deepEqual(menu.items.map((i) => i.id), ["block-style-lead", "block-style-note", "block-style-data", "block-style-kicker", "block-style-none", "style-sep", "inline-style-term", "inline-style-none"]);
 });

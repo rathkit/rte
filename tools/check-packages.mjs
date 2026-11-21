@@ -103,7 +103,7 @@ if (problems.length === 0) {
   // The ones that run in Node import, entry point by entry point. Importing must not need a browser (a server-rendered app imports
   // everything it uses on the server); only what runs against a page, such as `define()`, is left until the client.
   const nodeSafe = {
-    "@rathkit/rte-core": ["", "/dom", "/standard", "/lists", "/tables", "/find", "/autoformat", "/markdown", "/footnotes", "/word", "/svg", "/images", "/presets"],
+    "@rathkit/rte-core": ["", "/dom", "/standard", "/lists", "/tables", "/find", "/autoformat", "/markdown", "/footnotes", "/word", "/svg", "/images", "/code", "/details", "/presets"],
     "@rathkit/rte-headless": [""],
     "@rathkit/rte-element": ["", "/define"],
     "@rathkit/rte-ui": ["", "/standard", "/element", "/element/define"],
