@@ -126,7 +126,7 @@ const ARGS: Record<string, (r: Rand) => unknown> = {
 // Commands that only move focus or open something a page draws; nothing in the model to check.
 const SKIP = new Set(["history.undo", "history.redo", "footnote.goto", "find.open", "find.toggle", "find.close"]);
 
-function makeEngine(html: string): { engine: Engine; warnings: string[] } {
+export function makeEngine(html: string): { engine: Engine; warnings: string[] } {
   const warnings: string[] = [];
   const engine = createEngine({ platform: "other", onWarning: (w) => warnings.push(`${w.code}: ${w.message}`) });
   engine.use(lists());
@@ -168,7 +168,7 @@ function posAt(doc: Doc, [c, o]: readonly [number, number]): Pos {
   return { path, offset: Math.round(o * inlineLength(getContent(doc, path))) };
 }
 
-function run(engine: Engine, step: Step): void {
+export function run(engine: Engine, step: Step): void {
   const b = engine.behaviors;
   switch (step.t) {
     case "sel": {
