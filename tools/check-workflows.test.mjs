@@ -100,6 +100,16 @@ test("the compatibility check between releases runs in CI and in the release wor
   }
 });
 
+test("the fuzzer runs briefly on every change and longer nightly, and the nightly job gives the property tests a random seed", () => {
+  assert.match(text("ci.yml"), /node tools\/fuzz\/fuzz\.mjs --seconds (\d|1\d|2\d) /, "a short, bounded run in CI");
+  const nightly = text("nightly.yml");
+  assert.match(nightly, /schedule:/);
+  assert.match(nightly, /node tools\/fuzz\/fuzz\.mjs --seconds \d+/);
+  assert.match(nightly, /RTE_PROPERTY_SEED=\$seed/);
+  assert.match(nightly, /permissions:\n\s+contents: read/);
+  assert.doesNotMatch(nightly, /write/);
+});
+
 test("the benchmark gate runs the benchmark repository's container at the commit tools/bench.ref names, never a branch", () => {
   const ref = readFileSync(new URL("./bench.ref", import.meta.url), "utf8").trim();
   assert.match(ref, /^[0-9a-f]{40}$/, "tools/bench.ref must hold one full commit hash");

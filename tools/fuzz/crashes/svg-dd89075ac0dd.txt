@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs></defs><feGaussianBlur fill="url(http:// 0 10 10"><defs></defs>x/#g)"><switch transform="scale(2)" fill="url(#g)"></switch><iframe to="javascript:x"><mask href="http://x" width="10" filter="url(#f)"></mask><animate><style xmlns:xlink="http://www.w3.org/1999/ጇxlink"></style></animate></iframe></feGaussianBlur></svg>

@@ -54,6 +54,9 @@ jobs:
       - run: pnpm test:tools
       - run: pnpm typecheck
       - run: pnpm test
+      # The fuzzer (docs/FUZZING.md) for 20 seconds, with a seed of its own each run; it prints the seed, and the nightly job runs it longer.
+      - name: Fuzz the importers, the SVG cleaner and the address check
+        run: node tools/fuzz/fuzz.mjs --seconds 20 --seed "$GITHUB_RUN_ID"
       - run: pnpm build
       # The test message packs against every word the built editor says: no key missing or unused, plural forms as the language has them.
       - run: pnpm check:messages
