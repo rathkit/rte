@@ -5,6 +5,7 @@ import type { Plugin, PluginHost } from "../plugin.ts";
 import type { FieldChoice } from "../ui.ts";
 import { anchorTargets, eachTextBlock } from "./anchors.ts";
 
+/** Options for `linking`. */
 export interface LinkingOptions {
   /**
    * Give every heading an id from its words, so each can be linked to from outside the document. A heading gets it once the caret has
@@ -87,6 +88,11 @@ const PROBLEMS = {
   "item.anchor.taken": "Another place in this document already has this name.",
 } as const;
 
+/**
+ * The linking plugin: `anchor.set` and its dialog, `anchor.targets` (the places a link can lead to, which the link dialog lists),
+ * `link.open` and its button with Ctrl or Cmd+click, the repairs that keep ids single and store a heading's id once a link points to
+ * it, and a web or mail address pasted over selected text linking it. See docs/LINKS.md.
+ */
 export function linking(options: LinkingOptions = {}): Plugin {
   return {
     id: "rathkit.linking",

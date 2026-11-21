@@ -173,6 +173,7 @@ export function checkFields(form: HTMLElement, fields: readonly Field[], message
 /** What a submit handler says: nothing (or true) closes the dialog; false or words keep it open with that problem shown for the whole form. */
 export type SubmitResult = void | boolean | string;
 
+/** What `createFormDialog` needs: the elements you drew, the fields, the words, and what a submit does. */
 export interface FormDialogOptions extends Omit<DialogOptions, "onClose"> {
   /** The form inside the dialog. Each field is an input, select or textarea with the field's `name`. */
   readonly form: HTMLFormElement;
@@ -191,6 +192,7 @@ export interface FormDialogOptions extends Omit<DialogOptions, "onClose"> {
   readonly onClose?: (result: "submit" | "cancel") => void;
 }
 
+/** A dialog that asks for values, from `createFormDialog`. */
 export interface FormDialog extends Dialog {
   /**
    * Fills the fields and opens the dialog. `values` fills the fields it names (a checkbox from `true`); `choices` gives the choices of
