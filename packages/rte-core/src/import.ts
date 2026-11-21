@@ -205,8 +205,8 @@ interface L {
 }
 
 /** The class a block keeps: the first name in its `class` that the host's list allows for its tag. */
-const classOf = (el: HElement, settings: Settings): { class?: string } => {
-  const name = settings.cls && (el.attrs.class ?? "").split(/\s+/).find((n) => n && settings.cls?.(el.tag, n));
+const classOf = (el: HElement, settings: Settings, tag = el.tag): { class?: string } => {
+  const name = settings.cls && (el.attrs.class ?? "").split(/\s+/).find((n) => n && settings.cls?.(tag, n));
   return name ? { class: name } : {};
 };
 type Out = Block | L;
@@ -517,7 +517,7 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       sink.flush();
       const align = alignOf(el, settings);
       const dir = dirOf(el);
-      sink.blocks.push({ type: "p", content: [{ ...image, caption }], ...(align ? { align } : {}), ...(dir ? { dir } : {}) });
+      sink.blocks.push({ type: "p", content: [{ ...image, caption }], ...classOf(el, settings, "p"), ...(align ? { align } : {}), ...(dir ? { dir } : {}) });
       return;
     }
     case "p": {
@@ -788,9 +788,9 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
   const caption = el.children.find((n): n is HElement => n.type === "el" && n.tag === "caption");
   const name = caption && inlineText(inlineOf(caption.children, ctx, settings)).trim().slice(0, 1000);
   const width = widthOf(el);
-  // Where it sits: auto margins (as written out), else the old `align` attribute or `text-align`.
+  // Where it sits: auto margins (as written out), else the old `align` attribute; `text-align` aligns the content, not the table.
   const style = parseStyle(el.attrs.style);
-  const align = settings.allowStyles && style.get("margin-left") === "auto" ? (style.get("margin-right") === "auto" ? "center" : "right") : alignOf(el, settings);
+  const align = settings.allowStyles && style.get("margin-left") === "auto" ? (style.get("margin-right") === "auto" ? "center" : "right") : settings.allowStyles ? el.attrs.align?.toLowerCase() : undefined;
   return {
     type: "table", rows: padded, ...(widths ? { widths } : {}), ...(heights ? { heights } : {}), ...classOf(el, settings),
     ...(name ? { caption: name } : {}), ...(width ? { width } : {}), ...(align === "center" || align === "right" ? { align } : {}),

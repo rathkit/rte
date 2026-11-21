@@ -218,11 +218,11 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
         if (caption.textContent !== block.caption) caption.textContent = block.caption;
         if (table.firstChild !== caption) table.prepend(caption);
       } else caption?.remove();
-      if (block.class) table.className = block.class;
-      else table.removeAttribute("class");
+      // Written only when they differ, so typing in a cell does not make the browser restyle the table.
       const style = `${block.width ? `width: ${block.width};` : ""}${block.align ? `margin-left: auto;${block.align === "center" ? " margin-right: auto;" : ""}` : ""}`;
-      if (style) table.style.cssText = style;
-      else table.removeAttribute("style");
+      for (const [name, value] of [["class", block.class ?? ""], ["style", style]] as const) {
+        if ((table.getAttribute(name) ?? "") !== value) value ? table.setAttribute(name, value) : table.removeAttribute(name);
+      }
       let body = table.querySelector(":scope > tbody") as HTMLElement | null;
       if (!body) table.appendChild((body = document.createElement("tbody")));
       const trs = block.rows.map((row, r) => {

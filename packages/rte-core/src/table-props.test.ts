@@ -28,6 +28,8 @@ test("the old forms are read: a width attribute, align on the table, align and v
   );
   // A paragraph that says its own alignment keeps it.
   assert.match(load('<table><tr><td align="center"><p style="text-align: right">a</p></td></tr></table>'), /<p style="text-align: right;">a<\/p>/);
+  // `text-align` on a table aligns its content, not the table, so it does not place the table.
+  assert.match(load('<table style="text-align: center"><tr><td>a</td></tr></table>'), /^<table><tbody>/);
   // Values outside the model are ignored.
   assert.equal(load('<table width="calc(10px)" style="margin-left: 3em"><tr><td valign="baseline">a</td></tr></table>'), "<table><tbody><tr><td>a</td></tr></tbody></table>");
 });
