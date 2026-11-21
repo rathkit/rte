@@ -2,7 +2,7 @@
 // the document, like the other edit operations. A cell can span rows and columns, so every change works on a grid of placed cells (each
 // cell with the row and column where it starts) and is turned back into rows afterwards.
 import { COLOR_VALUE, COLUMN_WIDTH, ROW_HEIGHT, inlineText, type Block, type CellBorder, type Doc, type Table, type TableCell } from "../model.ts";
-import { caret, containerPaths, fixup, getBlock, mapBlockList, type EditResult, type Path, type Selection } from "../path.ts";
+import { caret, clampPos, containerPaths, fixup, getBlock, mapBlockList, type EditResult, type Path, type Selection } from "../path.ts";
 import { sameLine, SIDES, sidesOf, withSides, type Line, type Side } from "../cellborder.ts";
 import { extent, fromGrid, inRow, locateCell as locate, meets, selectedCells, toGrid, type Grid, type Placed, type Where } from "../tablegrid.ts";
 
@@ -37,7 +37,7 @@ function edit(doc: Doc, sel: Selection, change: (grid: Grid, at: Placed) => { gr
   if (keepSelection) return { doc: next, selection: sel };
   const cell = cellCovering(changed.grid, changed.target.row, changed.target.col);
   const path = cell && firstContainerIn(next, here.table, cell.row, cell.index);
-  return { doc: next, selection: path ? caret({ path, offset: 0 }) : sel };
+  return { doc: next, selection: path ? caret({ path, offset: 0 }) : caret(clampPos(next, sel.focus)) };
 }
 
 // ---- rows -------------------------------------------------------------------------------------------------

@@ -5,6 +5,9 @@ import {
 } from "./edit.ts";
 import { exportHtml } from "./export.ts";
 import { normalizeInline, sameMarks } from "./model.ts";
+import { createEngine } from "./core.ts";
+import { tables } from "./tables/plugin.ts";
+import { containerPaths } from "./path.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
 import type { Selection } from "./path.ts";
 
@@ -84,6 +87,17 @@ test("pasting several paragraphs in the middle of text splits and joins at both 
   const r = insertBlocks(doc("<p>abcd</p>"), at([0], 2), importText("1\n\n2\n\n3"));
   assert.equal(html(r), "<p>ab1</p><p>2</p><p>3cd</p>");
   assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
+});
+
+test("deleting the last column of a table leaves a valid caret, and a paragraph when only rules are left (found by the property tests)", () => {
+  for (const [start, end, path] of [["<p>a</p><table><tr><td>x</td></tr><tr><td>y</td></tr></table>", "<p>a</p>", [0]], ["<hr><table><tr><td>x</td></tr></table>", "<hr><p></p>", [1]]] as const) {
+    const e = createEngine({ doc: importHtml(start), platform: "other", onWarning: () => undefined });
+    e.use(tables());
+    e.setSelection(caret({ path: containerPaths(e.document).at(-1) as number[], offset: 0 }));
+    e.commands.run("table.deleteColumn");
+    assert.equal(exportHtml(e.document), end);
+    assert.deepEqual(e.selection.focus.path, path);
+  }
 });
 
 test("runs with the same marks in another order are one run (found by the property tests)", () => {

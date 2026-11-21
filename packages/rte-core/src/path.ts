@@ -349,7 +349,9 @@ export function fixup(doc: Doc): Doc {
       }),
     })),
   });
-  return { blocks: fixBlocks(doc.blocks, true) };
+  const blocks = fixBlocks(doc.blocks, true);
+  // And somewhere to type: a document left with only rules gets an empty paragraph.
+  return { blocks: blocks.some((b) => blockContainers(b, []).length > 0) ? blocks : [...blocks, { type: "p", content: [] }] };
 }
 
 /** Keeps a position valid: the container must exist and the offset must lie inside it. */
