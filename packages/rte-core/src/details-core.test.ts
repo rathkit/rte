@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toggleQuote } from "./blocks.ts";
+import { extractSelection } from "./edit.ts";
 import { exportHtml } from "./export.ts";
 import { importHtml, importText } from "./import.ts";
 import type { Quote } from "./model.ts";
@@ -40,6 +41,18 @@ test("the quote toggle inside a section makes a quote inside it, not one that sp
   const doc = importHtml("<details open><summary>s</summary><p>a</p><p>b</p></details>");
   const next = toggleQuote(doc, caret({ path: [0, 1], offset: 0 })).doc;
   assert.equal(exportHtml(next), "<details open><summary>s</summary><blockquote><p>a</p></blockquote><p>b</p></details>");
+});
+
+test("copying from a section keeps it a section only with its summary and more; a word from it comes out plain", () => {
+  const doc = importHtml("<details open><summary>Sum</summary><p>body text</p><p>two</p></details>");
+  const copy = (a: [number[], number], f: [number[], number]) => exportHtml({ blocks: extractSelection(doc, { anchor: { path: a[0], offset: a[1] }, focus: { path: f[0], offset: f[1] } }) });
+  assert.equal(copy([[0, 1], 0], [[0, 1], 4]), "<p>body</p>");
+  assert.equal(copy([[0, 0], 0], [[0, 0], 3]), "<p>Sum</p>");
+  assert.equal(copy([[0, 1], 0], [[0, 2], 3]), "<p>body text</p><p>two</p>");
+  assert.equal(copy([[0, 0], 1], [[0, 1], 4]), "<details open><summary>um</summary><p>body</p></details>");
+  // Quotes are as before.
+  const quote = importHtml("<blockquote><p>a b</p></blockquote>");
+  assert.equal(exportHtml({ blocks: extractSelection(quote, { anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 1 } }) }), "<blockquote><p>a</p></blockquote>");
 });
 
 test("plain text never makes a section", () => {

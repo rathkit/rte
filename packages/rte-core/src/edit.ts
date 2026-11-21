@@ -688,7 +688,11 @@ export function extractSelection(doc: Doc, sel: Selection): Block[] {
           return entries.length > 0 ? [{ ...block, entries }] : [];
         }
         case "quote": {
+          // A collapsible section stays one only with its summary and more: text taken from its summary alone, or from its content
+          // alone, comes out as plain blocks, so a copied word never turns into a section.
+          const summary = block.details && block.blocks[0]?.type === "p" && inRange(n);
           const inner = cropBlocks(block.blocks);
+          if (block.details && !(summary && inner.length > 1)) return inner;
           return inner.length > 0 ? [{ ...block, blocks: inner }] : [];
         }
         case "table": {
