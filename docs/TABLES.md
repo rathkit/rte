@@ -118,8 +118,9 @@ content, and is kept and edited. The handles at the edges are drawn only for a t
 `tables/properties.test.ts` has a structure check that reads the HTML out and fails when a table has no caption first, a header cell without
 the scope its position calls for, an empty header cell, or rows of different widths. A table made with the commands (insert, Table
 properties with a caption, a header row and a header column, text in every cell) passes it, and so does a table read from HTML with header
-cells and no `scope`. The browser checks read the accessibility tree of a table in the editor in Chromium, Firefox and WebKit: the table
-is named by its caption, and its header cells are column and row headers. No screen reader has been used with it (see `KNOWN-ISSUES.md`).
+cells and no `scope`. The browser checks take the roles and names of a table in the editor as Playwright computes them from the page in
+Chromium, Firefox and WebKit (its own computation, not the browser's accessibility tree): the table is named by its caption, and its header
+cells are column and row headers. No screen reader has been used with it (see `KNOWN-ISSUES.md`).
 
 ## Not built
 
