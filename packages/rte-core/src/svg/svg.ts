@@ -126,7 +126,8 @@ const HAS_BAD_REFERENCE = /javascript:|vbscript:|data:|expression\s*\(|@import|&
 function safeValue(value: string): boolean {
   // Markup characters have no business in an attribute value of a picture.
   if (HAS_BAD_REFERENCE.test(value) || /[<>]/.test(value)) return false;
-  for (const match of value.matchAll(/url\s*\(([^)]*)\)/gi)) {
+  // A url( that is never closed runs to the end of the value, as CSS reads it.
+  for (const match of value.matchAll(/url\s*\(([^)]*)/gi)) {
     if (!/^\s*['"]?#[\w.-]+['"]?\s*$/.test(match[1] as string)) return false;
   }
   return true;

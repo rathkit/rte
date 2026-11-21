@@ -37,6 +37,8 @@ test("everything that can run script or load a file is removed", () => {
     "style attribute": wrap('<rect style="fill:url(https://evil.test/a.svg#x); background:url(x); behavior:url(x); stroke:red"/>'),
     "css expression": wrap('<rect style="width:expression(alert(1)); stroke:red"/>'),
     "external paint": wrap('<rect fill="url(https://evil.test/x#a)" stroke="url(data:image/svg+xml;base64,AAAA)"/>'),
+    // CSS reads a url( that is never closed to the end of the value (found by the fuzzer).
+    "unclosed external paint": wrap('<rect fill="url(https://evil.test/x#a" stroke="url( https://evil.test/y"/>'),
     "encoded scheme": wrap('<rect fill="java&#115;cript:alert(1)" stroke="&#106;avascript:alert(1)"/>'),
   };
   for (const [name, source] of Object.entries(attacks)) {
