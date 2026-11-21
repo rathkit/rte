@@ -1642,6 +1642,93 @@ for (const [name, type] of engines) {
   await t.browser.close();
 }
 
+// --- table properties and accessibility (docs/TABLES.md): caption, header scope, the properties dialog, cell alignment
+for (const [name, type] of engines) {
+  const t = await open(type, {}, "", "ui");
+  const { page } = t;
+  const get = () => page.evaluate(() => window.__one.editor.getHtml());
+  const content = "#root [data-rte-part=content]";
+  await page.evaluate(() => { const e = window.__one.editor; e.setHtml('<table><caption>Fees</caption><tr><th>Size</th><th>Price</th></tr><tr><th>Small</th><td>40</td></tr></table><p>after</p>'); e.focus(); });
+  await page.waitForTimeout(60);
+  check(`${name} (tables) the editor draws the caption first, not editable, and a scope on each header cell`, await page.evaluate((c) => {
+    const table = document.querySelector(`${c} table`);
+    const cap = table.firstElementChild;
+    const scopes = [...table.querySelectorAll("th")].map((th) => th.getAttribute("scope")).join();
+    return cap.tagName === "CAPTION" && cap.textContent === "Fees" && cap.getAttribute("contenteditable") === "false" && scopes === "col,col,row";
+  }, content), await page.evaluate((c) => document.querySelector(`${c} table`).outerHTML.slice(0, 300), content));
+  // Roles and names as Playwright computes them from the page (its own computation, not a screen reader).
+  const tree = await page.locator(`${content} table`).ariaSnapshot();
+  check(`${name} (tables) the table is named by its caption, and its header cells are column and row headers`, /table "Fees"/.test(tree) && /columnheader "Size"/.test(tree) && /columnheader "Price"/.test(tree) && /rowheader "Small"/.test(tree) && /cell "40"/.test(tree), tree);
+  // Clicking the caption and typing must not put text into it or break the mapping between page and model.
+  await page.click(`${content} caption`);
+  await page.keyboard.type("Z");
+  await page.waitForTimeout(60);
+  check(`${name} (tables) clicking the caption and typing leaves the caption as it was`, (await get()).includes("<caption>Fees</caption>") && t.errors.length === 0, await get());
+  // The properties dialog, from the Table menu, with the caret in a cell.
+  await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>"); e.focus(); });
+  await page.click(`${content} td`);
+  await page.click('#root [data-rte-item="table"]');
+  await page.waitForTimeout(80);
+  await page.click('#root [data-rte-menu-item="table-properties"]');
+  await page.waitForTimeout(80);
+  check(`${name} (tables) Table properties opens a dialog with the table's values, focus in the first field`, await page.evaluate(() => { const d = [...document.querySelectorAll("#root dialog[open]")][0]; return !!d && d.querySelector("[data-rte-part=dialog-title]").textContent === "Table properties…" && document.activeElement === d.querySelector("input[name=caption]") && d.querySelector("input[name=caption]").value === "" && d.querySelector("input[name=headerRow]").checked === false; }), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
+  await page.keyboard.type("Plot sizes");
+  await page.fill("#root dialog[open] input[name=width]", "60%");
+  await page.selectOption("#root dialog[open] select[name=align]", "center");
+  await page.click("#root dialog[open] input[name=headerRow]");
+  await page.click("#root dialog[open] input[name=headerColumn]");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(80);
+  const done = await get();
+  check(`${name} (tables) submitting it sets the caption, width, position and both headers as one undo step`, done === '<table style="width: 60%; margin-left: auto; margin-right: auto;"><caption>Plot sizes</caption><tbody><tr><th scope="col">a</th><th scope="col">b</th></tr><tr><th scope="row">c</th><td>d</td></tr></tbody></table>' && !(await page.evaluate(() => !!document.querySelector("#root dialog[open]"))), done);
+  check(`${name} (tables) the drawn table is centered at that width`, await page.evaluate((c) => { const table = document.querySelector(`${c} table`); const box = table.getBoundingClientRect(); const area = document.querySelector(c).getBoundingClientRect(); return Math.abs((box.left - area.left) - (area.right - box.right)) < 3; }, content), "centered");
+  await page.evaluate(() => window.__one.editor.commands.run("history.undo"));
+  check(`${name} (tables) and undo takes it all back`, (await get()) === "<table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>", await get());
+  // Cell alignment from the Cell style menu: a checked entry, and the cell's content moves.
+  await page.click(`${content} td:last-child`);
+  await page.click('#root [data-rte-item="cell-style"]');
+  await page.waitForTimeout(80);
+  await page.click('#root [data-rte-menu-item="cell-valign-bottom"]');
+  await page.waitForTimeout(60);
+  check(`${name} (tables) Content at the bottom puts the selected cell's content at its bottom`, (await get()).includes('<td style="vertical-align: bottom;">b</td>') && (await page.evaluate((c) => getComputedStyle(document.querySelector(`${c} tr td:last-child`)).verticalAlign, content)) === "bottom", await get());
+  check(`${name} (tables) no page errors`, t.errors.length === 0, t.errors);
+  await t.browser.close();
+}
+
+// --- block style presets (docs/PRESETS.md): a listed class is drawn on the element and the host's stylesheet styles it
+for (const [name, type] of engines) {
+  const t = await open(type);
+  const result = await t.page.evaluate(async () => {
+    const { Editor } = await import("/dist/dom/index.js");
+    const { presets } = await import("/dist/presets/index.js");
+    const sheet = document.createElement("style");
+    sheet.textContent = ".lead { color: rgb(1, 2, 3); } table.data { border-spacing: 7px; }";
+    document.head.appendChild(sheet);
+    const element = document.createElement("div");
+    document.body.appendChild(element);
+    const editor = new Editor({ element, html: '<p class="lead junk">a</p><p class="junk">b</p><table class="data"><tr><td>c</td></tr></table>', plugins: [presets({ styles: [{ name: "lead", label: "Lead" }, { name: "data", label: "Data", blocks: ["table"] }] })] });
+    const first = element.querySelector("p");
+    const out = {
+      html: editor.getHtml(),
+      drawn: first.className, color: getComputedStyle(first).color,
+      second: element.querySelectorAll("p")[1].getAttribute("class"),
+      spacing: getComputedStyle(element.querySelector("table")).borderSpacing,
+    };
+    editor.engine.setSelection({ anchor: { path: [1], offset: 0 }, focus: { path: [1], offset: 0 } });
+    editor.commands.run("style.block", "lead");
+    out.after = editor.getHtml();
+    out.drawnAfter = element.querySelectorAll("p")[1].className;
+    editor.destroy();
+    element.remove();
+    sheet.remove();
+    return out;
+  });
+  check(`${name} presets: a listed class is kept, drawn and styled by the host's stylesheet; an unlisted one is dropped`, result.html === '<p class="lead">a</p><p>b</p><table class="data"><tbody><tr><td>c</td></tr></tbody></table>' && result.drawn === "lead" && result.color === "rgb(1, 2, 3)" && result.second === null && (result.spacing === "7px 7px" || result.spacing === "7px"), result);
+  check(`${name} presets: the command styles the paragraph at the caret and the editor draws it`, result.after?.startsWith('<p class="lead">a</p><p class="lead">b</p>') && result.drawnAfter === "lead", result);
+  check(`${name} presets: no page errors`, t.errors.length === 0, t.errors);
+  await t.browser.close();
+}
+
 // --- the support window (docs/SUPPORT.md): every engine here has what the editor needs, and a browser without it is told so
 for (const [name, type] of engines) {
   const t = await open(type);

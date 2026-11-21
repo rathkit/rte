@@ -92,6 +92,10 @@
       "types": "./dist/details/index.d.ts",
       "default": "./dist/details/index.js"
     },
+    "./presets": {
+      "types": "./dist/presets/index.d.ts",
+      "default": "./dist/presets/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -114,7 +118,8 @@
       "svg",
       "images",
       "code",
-      "details"
+      "details",
+      "presets"
     ],
     "standard": [
       "standard"
@@ -193,6 +198,12 @@
       {
         "name": "details plugin",
         "entry": "dist/details/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "presets plugin",
+        "entry": "dist/presets/index.js",
         "gzipKB": 15,
         "plugin": true
       }

@@ -11,7 +11,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core` | Model, import and export, edit operations, the engine, commands, keys, the plugin host, paste | 17 KB |
 | `@rathkit/rte-core/dom` | The browser view (`Editor`) | 3.5 KB more |
 | `@rathkit/rte-core/lists` | Bulleted, numbered and definition lists: commands, Tab, Enter and Backspace in items, typed shortcuts | 3.5 KB |
-| `@rathkit/rte-core/tables` | Insert a table; add and remove rows and columns; merge and split cells; column widths; header row; Tab and Shift+Tab between cells. See `TABLES.md` | 5 KB |
+| `@rathkit/rte-core/tables` | Insert a table; add and remove rows and columns; merge and split cells; column widths; header row and column; caption, width and position; cell alignment; Tab and Shift+Tab between cells. See `TABLES.md` | 5 KB |
 | `@rathkit/rte-core/find` | Find and replace: case and whole-word options, next and previous, replace one or all in a single undo step. See `COMMANDS.md` | 2 KB |
 | `@rathkit/rte-core/autoformat` | Typed shortcuts: `# ` to `###### ` headings, `> ` quote, three backticks a code block, three dashes a rule, `**bold**`, `~~strike~~`, `*italic*`, `_italic_`, `` `code` ``, and a web address followed by a space becomes a link. One undo step takes a conversion back | 1.7 KB |
 | `@rathkit/rte-core/markdown` | Markdown in plain-text paste, and Markdown out: `parseMarkdown`, `exportMarkdown`, `looksLikeMarkdown`, and a paste plugin. Off by default; see [MARKDOWN.md](MARKDOWN.md) | 13.6 KB |
@@ -21,6 +21,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/images` | The image policy: upload hook, inline limit, reports | 1.2 KB |
 | `@rathkit/rte-core/code` | Code blocks: a language picker, Tab to indent, a copy command, and highlighting on the page only (a small built-in tokenizer or the host's own). Off by default; see [CODE-BLOCKS.md](CODE-BLOCKS.md) | 4.8 KB (unminified) |
 | `@rathkit/rte-core/details` | Collapsible sections (`details` and `summary`): make and remove them, open and close them, Enter, Backspace and Alt+Enter. Off by default; see [DETAILS.md](DETAILS.md) | 3.5 KB (unminified) |
+| `@rathkit/rte-core/presets` | Named block styles from a list the host gives: a class on paragraphs, headings, lists and tables, kept on load and paste only when listed, and a Styles menu. Opt-in, not in the standard editor; see [PRESETS.md](PRESETS.md) | |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find` and `autoformat`) | |
 
 Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
@@ -40,9 +41,9 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 | --- | --- |
 | `command(def)` | Add a named command with its state. |
 | `keybinding(binding)` | Bind a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it. |
-| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. |
+| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
 | `textTrigger(fn)` | See typed text before it is inserted and take it over (a list shortcut). |
-| `importOptions({ sanitizeSvg, recognizers })` | Teach the importer: clean SVG images; recognize a source's markup. Recognizers return data, not importer internals. |
+| `importOptions({ sanitizeSvg, recognizers, blockClass })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin). Recognizers return data, not importer internals. |
 | `pasteTransform(fn)` | Change pasted blocks before they go in; may take time (an upload). |
 | `fileHandler(fn)` | Turn pasted and dropped files into blocks. |
 | `pasteHandler(fn)` | See the raw clipboard before anything is sanitized. |
@@ -52,7 +53,7 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 
 A plugin names the plugin API versions it supports (`api: ">=1 <2"`), and a mismatch fails when it is added. Removing a plugin takes
 everything it added away. A plugin file should contain only `import type` lines from the core (`mentions.sample.ts` is checked for that).
-The lists, tables, find, word, SVG and images plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host.
+The lists, tables, find, word, SVG, images and presets plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host.
 
 ## The part that draws on the page (`view`)
 
