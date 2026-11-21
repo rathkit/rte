@@ -311,7 +311,8 @@ function mapListAt(doc: Doc, itemPath: Path, fn: (list: List, index: number) => 
  * `maxDepth` stops the move once an item already sits that many lists deep.
  */
 export function indentItems(doc: Doc, sel: Selection, maxDepth = Number.POSITIVE_INFINITY): EditResult {
-  const items = selectedContainers(doc, sel).filter((p) => kindAt(doc, p) === "li");
+  // A footnote is an item of the notes list, which stays flat.
+  const items = selectedContainers(doc, sel).filter((p) => kindAt(doc, p) === "li" && (doc.blocks[p[0] as number] as { notes?: boolean }).notes !== true);
   if (items.length === 0) return { doc, selection: sel };
   // Group neighbouring selected items of one list; each group moves together.
   const groups: Path[][] = [];

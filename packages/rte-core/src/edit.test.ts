@@ -7,6 +7,8 @@ import { exportHtml } from "./export.ts";
 import { normalizeInline, sameMarks } from "./model.ts";
 import { createEngine } from "./core.ts";
 import { tables } from "./tables/plugin.ts";
+import { lists } from "./lists/plugin.ts";
+import { footnotes } from "./footnotes/plugin.ts";
 import { containerPaths } from "./path.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
 import type { Selection } from "./path.ts";
@@ -98,6 +100,18 @@ test("deleting the last column of a table leaves a valid caret, and a paragraph 
     assert.equal(exportHtml(e.document), end);
     assert.deepEqual(e.selection.focus.path, path);
   }
+});
+
+test("a footnote is not indented into a list of its own (found by the property tests)", () => {
+  const e = createEngine({ doc: importHtml("<p>ab</p>"), platform: "other", onWarning: () => undefined });
+  e.use(lists());
+  e.use(footnotes());
+  e.commands.run("footnote.insert");
+  const before = exportHtml(e.document);
+  assert.equal(e.selection.focus.path[0], 1, "the caret is in the note");
+  assert.equal(e.commands.run("block.indent"), false);
+  assert.equal(e.commands.run("list.indent"), false);
+  assert.equal(exportHtml(e.document), before);
 });
 
 test("runs with the same marks in another order are one run (found by the property tests)", () => {
