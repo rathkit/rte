@@ -6,6 +6,7 @@ import type { EditResult, Path, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
 import type { Highlighter } from "./tokenize.ts";
 
+/** The id of the code blocks plugin. */
 export const CODE_ID = "rathkit.code";
 
 /** What a language may be called: lower case letters, digits and `+ # . -`, at most 32. The importer reads the same. */
@@ -23,6 +24,7 @@ export const DEFAULT_LANGUAGES: readonly CodeLanguage[] = [
   { value: "json", label: "JSON" }, { value: "python", label: "Python" }, { value: "sh", label: "Shell" },
 ];
 
+/** How the code blocks plugin behaves. Every option has a default. */
 export interface CodeOptions {
   /** The languages the picker offers, in order. "Plain text" (no language) always comes first. Default `DEFAULT_LANGUAGES`. */
   readonly languages?: readonly CodeLanguage[];

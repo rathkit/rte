@@ -6,6 +6,7 @@ import type { Ops } from "../ops.ts";
 import type { EditResult, Path, Pos, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
 
+/** The id of the collapsible sections plugin. */
 export const DETAILS_ID = "rathkit.details";
 
 /** A collapsible section: a quote with `details`. */
