@@ -5,7 +5,7 @@ import { CommandRegistry, type CommandDef, type Unsubscribe } from "./commands.t
 import { detectPlatform, Keymap, type KeyBinding, type KeyEventLike, type Platform } from "./keymap.ts";
 import { emptyDoc, type Block, type Doc, type Mark } from "./model.ts";
 import type { PasteHandler } from "./paste.ts";
-import { caret, containerPaths, isCollapsed, pathKey, type EditResult, type Path, type Selection } from "./path.ts";
+import { caret, containerPaths, fixup, isCollapsed, pathKey, type EditResult, type Path, type Selection } from "./path.ts";
 import { startOf } from "./edit.ts";
 import type { ImportOptions, ImportRecognizer } from "./import.ts";
 import { contentPolicy, type ContentOptions } from "./policy.ts";
@@ -71,7 +71,7 @@ const sameSelection = (a: Selection, b: Selection): boolean =>
 const MAX_HISTORY = 200;
 
 /** A document with nothing to type in (only rules) gets an empty paragraph after them, so the caret has somewhere to be. */
-const roomy = (doc: Doc): Doc => (containerPaths(doc).length > 0 ? doc : { blocks: [...doc.blocks, { type: "p", content: [] }] });
+const roomy = (doc: Doc): Doc => (containerPaths(doc).length > 0 ? doc : fixup(doc));
 
 export class Engine {
   readonly commands: CommandRegistry;
