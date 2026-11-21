@@ -85,6 +85,14 @@ test("pasting several paragraphs in the middle of text splits and joins at both 
   assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
 });
 
+test("pasting blocks with a rule among them puts the caret before the text that followed (found by the property tests)", () => {
+  const r = insertBlocks(doc("<p>abcd</p><h3>z</h3>"), at([0], 2), importBlocks("<p>1</p><hr><p>2</p>"));
+  assert.equal(html(r), "<p>ab1</p><hr><p>2cd</p><h3>z</h3>");
+  assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
+  const end = insertBlocks(doc("<p>ab</p><h3>z</h3>"), at([0], 2), importBlocks("<p>1</p><hr><p>2</p>"));
+  assert.deepEqual(end.selection.focus, { path: [2], offset: 1 });
+});
+
 test("pasting a table in the middle of text keeps the text on both sides", () => {
   const r = insertBlocks(doc("<p>abcd</p>"), at([0], 2), importBlocks("<table><tr><td>x</td></tr></table>"));
   assert.equal(html(r), "<p>ab</p><table><tbody><tr><td>x</td></tr></tbody></table><p>cd</p>");

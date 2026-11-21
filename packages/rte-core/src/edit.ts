@@ -609,8 +609,9 @@ export function insertBlocks(doc: Doc, sel: Selection, blocks: readonly Block[],
   const result = fixup(mapBlockList(d, pos.path, (list, index) => [...list.slice(0, index), ...out, ...list.slice(index + 1)]));
   // The caret goes where the pasted content ends: the end of the last block, or just before the text that followed.
   const caretBlock = out.length - 1;
-  const counts = out.map((block) => Math.max(1, blockContainers(block, [0]).length));
-  const within = mode === "end" ? (counts[caretBlock] as number) - 1 : 0;
+  // A rule holds no text, so it counts for nothing.
+  const counts = out.map((block) => blockContainers(block, [0]).length);
+  const within = mode === "end" ? Math.max(1, counts[caretBlock] as number) - 1 : 0;
   const caretOrdinal = ordinal + counts.slice(0, caretBlock).reduce((n, c) => n + c, 0) + within;
   const path = ordinalToPath(result, caretOrdinal);
   const length = inlineLength(getContent(result, path));
