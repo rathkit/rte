@@ -135,6 +135,11 @@ test("a row that only a cell from above reaches into survives export and import 
   assert.equal(exportHtml(importHtml("<table><tbody><tr><td>a</td></tr><tr></tr></tbody></table>")), "<table><tbody><tr><td>a</td></tr></tbody></table>", "an empty row nothing reaches into still goes");
 });
 
+test("a numbered list that starts at 1 is written without a start (found by the property tests)", () => {
+  const doc: Doc = { blocks: [{ type: "ol", start: 1, items: [{ content: [{ type: "text", text: "a", marks: [] }], children: [] }] }] };
+  assert.equal(exportHtml(doc), "<ol><li>a</li></ol>");
+});
+
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {
   assert.equal(load("<p></p><p><br></p><p>a</p>"), "<p></p><p></p><p>a</p>");
   assert.equal(paste("<p></p><p><br></p><p>a</p>"), "<p>a</p>");

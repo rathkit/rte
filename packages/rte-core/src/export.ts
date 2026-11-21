@@ -80,7 +80,7 @@ const classAttr = (block: { readonly class?: string | undefined }): string => (b
 
 function exportList(list: List, depth: number): string {
   const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? ` style="list-style-type: ${list.style};"` : "";
-  const start = list.type === "ol" && list.start !== undefined ? ` start="${list.start}"` : "";
+  const start = list.type === "ol" && list.start !== undefined && list.start !== 1 ? ` start="${list.start}"` : "";
   // A bare item (no text, only a nested list) shows no marker, and neither does a task: it has its checkbox instead.
   const items = list.items.map((item): string => {
     const noMarker = item.checked !== undefined || (item.bare === true && item.content.length === 0 && (item.children[0]?.type === "ul" || item.children[0]?.type === "ol"));
