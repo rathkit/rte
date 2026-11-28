@@ -136,7 +136,7 @@ const words = (r) => Array.from({ length: 1 + int(r, 4) }, () => pick(r, WORDS))
 const BAD_URLS = ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "java&#x09;script:x", "&#106;avascript:x", "javascript&colon;x",
   " javascript:x", "\u0000javascript:x", "vbscript:x", "data:text/html,<script>x</script>", "data:image/svg+xml,<svg onload=x>", "file:///etc/passwd",
   "\\\\server\\share", "//evil.example/", "https://example.com/a?b=1&c=2", "mailto:a@example.com", "#top", "/relative", "x:y", "ja\u200bvascript:x",
-  "data:image/png;base64,iVBORw0KGgo=", "https://example.com/\" onerror=\"x", "jav&#97;script:x", "%6A%61vascript:x", "javascript\u2028:x"];
+  "data:image/png;base64,iVBORw0KGgo=", "https://example.com/\" onerror=\"x", "jav&#97;script:x", "%6A%61vascript:x", "javascript\u2028:x", "\u2006javascript:x", "\u3000javascript:x", "\u00a0data:text/html,x", "\ufeffvbscript:x"];
 export const url = (r) => (r() < 0.7 ? pick(r, BAD_URLS) : `${pick(r, BAD_URLS)}${words(r)}${pick(r, BAD_URLS)}`);
 
 const TAG_LIST = ["p", "div", "span", "b", "strong", "i", "em", "u", "s", "a", "img", "ul", "ol", "li", "table", "tr", "td", "th", "tbody", "thead",

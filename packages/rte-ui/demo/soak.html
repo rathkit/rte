@@ -31,19 +31,26 @@ const caretIn = (el, offset) => { const t = el.firstChild ?? el; editor.selectDo
 const start = editor.getHtml();
 
 function round(times) {
-  const timed = (kind, fn) => { const t0 = performance.now(); fn(); (times[kind] ??= []).push(performance.now() - t0); };
+  // Each action must change something, or the round would be lighter than it says and a flat result would mean less.
+  const timed = (kind, fn) => {
+    const before = editor.getHtml();
+    const t0 = performance.now();
+    const result = fn();
+    (times[kind] ??= []).push(performance.now() - t0);
+    if (result === false || (kind !== "find" && editor.getHtml() === before)) throw new Error(`the ${kind} action did nothing`);
+  };
   editor.focus();
   const p = editor.element.querySelector("p");
   caretIn(p, 4);
-  for (const c of "typing a few words") timed("type", () => type("insertText", c));
-  timed("enter", () => type("insertParagraph"));
-  timed("format", () => { editor.selectDom(p.firstChild, 0, p.firstChild, 4); document.dispatchEvent(new Event("selectionchange")); key("b", { ctrlKey: true }); });
+  for (const c of "typing a few words") timed("type", () => { type("insertText", c); });
+  timed("enter", () => { type("insertParagraph"); });
+  timed("format", () => { const q = editor.element.querySelector("p"); editor.selectDom(q.firstChild, 0, q.firstChild, 4); document.dispatchEvent(new Event("selectionchange")); key("b", { ctrlKey: true }); });
   timed("paste", () => editor.paste({ html: "<p>pasted <b>html</b> with <a href=\"https://example.com\">a link</a></p><ul><li>item</li></ul>" }));
-  timed("find", () => { editor.commands.run("find.set", { query: "words" }); editor.commands.run("find.next"); });
+  timed("find", () => editor.commands.run("find.set", { query: "words" }) && editor.commands.run("find.next"));
   timed("replace", () => editor.commands.run("find.replaceAll", { with: "terms" }));
   editor.commands.run("find.set", { query: "" });
   caretIn(editor.element.querySelector("td"), 0);
-  timed("table", () => { editor.commands.run("table.rowAfter"); editor.commands.run("table.columnAfter"); });
+  timed("table", () => editor.commands.run("table.rowAfter") && editor.commands.run("table.columnAfter"));
   timed("undo", () => editor.undo());
   // Back to the start, so every round begins with the same document.
   for (let i = 0; i < 100 && editor.getHtml() !== start && editor.canUndo; i++) timed("undo", () => editor.undo());
@@ -56,6 +63,7 @@ window.__soak = {
     for (let i = 0; i < n; i++) round(times);
     return times;
   },
+  editor,
   html: () => editor.getHtml(),
   start,
 };

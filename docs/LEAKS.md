@@ -51,7 +51,7 @@ RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh         
 RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh --minutes 480 --window 60   # eight hours
 ```
 
-Each window is printed as a line of JSON, so a long run can be plotted. Measured on 2026-11-28 on a Linux desk (WSL2, Chromium from `tools/browser-checks`), four minutes in 30-second windows: 12,560 rounds (about 375,000 timed actions), the heap 4.1 MB in the first window and 4.3 to 4.4 MB from the second on, 107 KB more in the last third than the first; the 95th percentile of an action 1.2 to 1.5 ms throughout. The eight-hour run has not been made yet.
+Each window is printed as a line of JSON, so a long run can be plotted. Every action in a round must change the document (a round stops with an error if one does nothing), so the load is what is described. Measured on 2026-11-28 on a Linux desk (WSL2, Chromium from `tools/browser-checks`), four minutes in 30-second windows: 10,495 rounds (about 320,000 timed actions), the heap 4.1 MB in the first window and 4.2 to 4.4 MB after, 177 KB more in the last third than the first; the 95th percentile of an action 1.2 to 1.3 ms throughout. The eight-hour run has not been made yet.
 
 ## Memory per undo step
 
