@@ -42,6 +42,17 @@ RTE_PLAYWRIGHT=... RTE_PACK=... tools/framework-checks/run.sh                   
 
 The page that makes the editors is `packages/rte-ui/demo/leak.html`. The wrapper checks are not part of CI: they need the frameworks installed and the bundler (`docs/SUPPORT.md`).
 
+## Long sessions
+
+The checks above make and destroy many editors. The soak test (`tools/soak`) keeps one: the standard editor with its interface, the selection toolbar and the context menu, used round after round in Chromium. A round types a few words, presses Enter, bolds a word, pastes HTML, finds and replaces, adds a table row and column, and undoes back to where it started, so the document is the same at the start of every round and memory has no reason to grow (`packages/rte-ui/demo/soak.html`). After a warm-up longer than the undo history, the heap (after two forced collections) and the 95th percentile of the time of each action are sampled once a window; the mean of the last third of the windows must be within 2 MB of the first third, and its 95th percentile within twice the first plus 1 ms.
+
+```sh
+RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh                 # one minute, as CI runs it
+RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh --minutes 480 --window 60   # eight hours
+```
+
+Each window is printed as a line of JSON, so a long run can be plotted. Measured on 2026-11-28 on a Linux desk (WSL2, Chromium from `tools/browser-checks`), four minutes in 30-second windows: 12,560 rounds (about 375,000 timed actions), the heap 4.1 MB in the first window and 4.3 to 4.4 MB from the second on, 107 KB more in the last third than the first; the 95th percentile of an action 1.2 to 1.5 ms throughout. The eight-hour run has not been made yet.
+
 ## Memory per undo step
 
 The cost of one undo step is held by the benchmark budgets, not here: one step adds 0.4% of a 5,000-paragraph document, against a budget of 1% (`docs/MEASUREMENTS.md`, "Budgets").

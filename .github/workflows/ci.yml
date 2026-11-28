@@ -136,6 +136,10 @@ jobs:
       - run: tools/leak/run.sh
         env:
           RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
+      # One editor used for a minute in Chromium (docs/LEAKS.md, "Long sessions"): memory and the time of each action must stay flat.
+      - run: tools/soak/run.sh --minutes 1 --window 10
+        env:
+          RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
 
   # The benchmark harness lives in its own repository (rathkit/rte-bench) and runs here in its pinned, offline container. tools/bench.ref names the commit
   # of that repository this change is gated by. The gate builds this commit and the one it builds on, measures both twice, fails when this commit is

@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>rte soak page</title>
+<script type="importmap">
+{ "imports": {
+  "@rathkit/rte-core/standard": "/dist/standard/index.js",
+  "@rathkit/rte-core/dom": "/dist/dom/index.js",
+  "@rathkit/rte-headless": "/headless/dist/index.js",
+  "@rathkit/rte-icons": "/icons/dist/index.js"
+} }
+</script>
+<link rel="stylesheet" href="/ui/css/base.css">
+<link rel="stylesheet" href="/themes/css/light.css">
+<script type="module">
+// One editor, used for a long time (tools/soak, docs/LEAKS.md). Each round types, formats, pastes, finds and replaces, edits a
+// table and undoes, then undoes back to where it started, so the document stays the same size and memory has no reason to grow.
+//   window.__soak.rounds(n)  runs n rounds; returns the time of every timed action in milliseconds, by kind
+import { createEditor } from "@rathkit/rte-core/standard";
+import { createStandardUi } from "/ui/dist/standard.js";
+
+const html = `<h1>Soak</h1><p>Some <strong>bold</strong> and <em>italic</em> text with a <a href="https://example.com">link</a>.</p>
+<ul><li>one<ul><li>nested</li></ul></li><li>two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>
+${"<p>Filler paragraph with words to find and replace in a longer document.</p>".repeat(60)}`;
+const surface = document.createElement("div");
+const root = document.body.appendChild(document.createElement("div"));
+const editor = createEditor({ element: surface, html });
+createStandardUi(editor, { root, style: { theme: "light" }, selectionToolbar: true, contextMenu: true });
+const type = (inputType, data) => editor.element.dispatchEvent(new InputEvent("beforeinput", { inputType, data, bubbles: true, cancelable: true }));
+const key = (k, extra = {}) => editor.element.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
+const caretIn = (el, offset) => { const t = el.firstChild ?? el; editor.selectDom(t, Math.min(offset, t.textContent.length), t, Math.min(offset, t.textContent.length)); document.dispatchEvent(new Event("selectionchange")); };
+const start = editor.getHtml();
+
+function round(times) {
+  const timed = (kind, fn) => { const t0 = performance.now(); fn(); (times[kind] ??= []).push(performance.now() - t0); };
+  editor.focus();
+  const p = editor.element.querySelector("p");
+  caretIn(p, 4);
+  for (const c of "typing a few words") timed("type", () => type("insertText", c));
+  timed("enter", () => type("insertParagraph"));
+  timed("format", () => { editor.selectDom(p.firstChild, 0, p.firstChild, 4); document.dispatchEvent(new Event("selectionchange")); key("b", { ctrlKey: true }); });
+  timed("paste", () => editor.paste({ html: "<p>pasted <b>html</b> with <a href=\"https://example.com\">a link</a></p><ul><li>item</li></ul>" }));
+  timed("find", () => { editor.commands.run("find.set", { query: "words" }); editor.commands.run("find.next"); });
+  timed("replace", () => editor.commands.run("find.replaceAll", { with: "terms" }));
+  editor.commands.run("find.set", { query: "" });
+  caretIn(editor.element.querySelector("td"), 0);
+  timed("table", () => { editor.commands.run("table.rowAfter"); editor.commands.run("table.columnAfter"); });
+  timed("undo", () => editor.undo());
+  // Back to the start, so every round begins with the same document.
+  for (let i = 0; i < 100 && editor.getHtml() !== start && editor.canUndo; i++) timed("undo", () => editor.undo());
+  if (editor.getHtml() !== start) throw new Error("undo did not bring the document back");
+}
+
+window.__soak = {
+  rounds(n) {
+    const times = {};
+    for (let i = 0; i < n; i++) round(times);
+    return times;
+  },
+  html: () => editor.getHtml(),
+  start,
+};
+window.__soakReady = true;
+</script>
