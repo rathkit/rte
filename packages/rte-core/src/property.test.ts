@@ -183,7 +183,7 @@ export function run(engine: Engine, step: Step): void {
     case "enter": engine.apply("split", (d, s) => splitBlock(d, s, b)); return;
     case "br": engine.apply("type", (d, s) => insertLineBreak(d, s)); return;
     case "paste": {
-      const blocks = pasteBlocks({ html: step.html, text: step.text }, engine.pasteHandlers, engine.importOptions);
+      const blocks = pasteBlocks(step.html !== undefined ? { html: step.html } : { text: step.text ?? "" }, engine.pasteHandlers, engine.importOptions);
       engine.apply("paste", (d, s) => insertBlocks(d, s, blocks, b));
       return;
     }
