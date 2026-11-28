@@ -56,6 +56,14 @@ const PROBLEMS = {
   "item.anchor.taken": "Another place in this document already has this name.",
 } as const;
 
+/** The parts of a click this plugin reads, so that it type-checks without the DOM types. */
+interface LinkClick {
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly target: { closest?(selector: string): { getAttribute(name: string): string | null } | null } | null;
+  preventDefault(): void;
+}
+
 /**
  * The linking plugin: `anchor.set` and its dialog, `anchor.targets` (the places a link can lead to, which the link dialog lists),
  * `link.open` and its button with Ctrl or Cmd+click, the repairs that keep ids single and store a heading's id once a link points to
@@ -205,9 +213,9 @@ export function linking(options: LinkingOptions = {}): Plugin {
     },
     // Ctrl+click (Cmd+click on Apple systems) on a link opens it, as a browser does outside the editor.
     view: (view) => {
-      view.listen(view.element, "click", (e: MouseEvent) => {
+      view.listen(view.element, "click", (e: LinkClick) => {
         if (!(e.ctrlKey || e.metaKey)) return;
-        const a = (e.target as Element | null)?.closest?.("a[href]");
+        const a = e.target?.closest?.("a[href]");
         if (!a) return;
         e.preventDefault();
         view.engine.commands.run("link.open", a.getAttribute("href") ?? "");
