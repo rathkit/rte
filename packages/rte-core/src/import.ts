@@ -614,8 +614,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const href = safeUrl(settings.addLinkScheme ? withHostScheme(el.attrs.href) : el.attrs.href, settings.schemes);
       const change = styleMarks(el, ctx, settings);
       const newTab = (el.attrs.target ?? "").toLowerCase() === "_blank";
-      // Link types from the allowed list; for a new tab, `noopener noreferrer` are written anyway, so they are not kept twice.
-      const rel = (el.attrs.rel ?? "").toLowerCase().split(/\s+/).filter((t) => LINK_REL.test(t) && !(newTab && /^no(op|re)/.test(t))).join(" ");
+      // Link types from the allowed list. `noopener noreferrer` are not kept: they matter only for a new tab, where they are always written.
+      const rel = (el.attrs.rel ?? "").toLowerCase().split(/\s+/).filter((t) => LINK_REL.test(t)).join(" ");
       const title = el.attrs.title?.trim();
       if (href !== undefined) change.add.push({ type: "link", href, ...(newTab ? { newTab } : {}), ...(title ? { title } : {}), ...(rel ? { rel } : {}) });
       // An anchor (`<a id>` or the old `<a name>`) becomes the id of the paragraph or heading it is in, if that has none.

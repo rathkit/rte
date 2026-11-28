@@ -146,7 +146,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `id` | note id; anchor of a paragraph, heading or `a` (loading only) |
 | `name` | anchor of an `a`, the old form (loading only) |
 | `open` | a collapsible section shows its content |
-| `rel` | link types: nofollow, sponsored, ugc, noopener, noreferrer, external |
+| `rel` | link types: nofollow, sponsored, ugc, external |
 | `role` | heading, note and backlink roles |
 | `rowspan` | cell height in rows (at most 100) |
 | `span` | column span on col (at most 100) |

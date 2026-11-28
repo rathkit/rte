@@ -21,6 +21,7 @@ const sel = (e: ReturnType<typeof make>, from: [Path, number], to: [Path, number
 test("a link's title and link types are read and written, and only the allowed link types are kept", () => {
   assert.equal(load('<p><a href="https://x.test" title=" Home " rel="nofollow Bogus ugc">x</a></p>'), '<p><a href="https://x.test" title="Home" rel="nofollow ugc">x</a></p>');
   assert.equal(load('<p><a href="https://x.test" rel="me">x</a></p>'), '<p><a href="https://x.test">x</a></p>', "a link type that is not allowed is dropped");
+  assert.equal(load('<p><a href="https://x.test" rel="noopener noreferrer nofollow">x</a></p>'), '<p><a href="https://x.test" rel="nofollow">x</a></p>', "noopener and noreferrer are not stored: they are written with a new tab");
   assert.equal(load('<p><a href="https://x.test" title="a &quot;b&quot; &lt;c&gt;">x</a></p>'), '<p><a href="https://x.test" title="a &quot;b&quot; &lt;c&gt;">x</a></p>', "a title is escaped");
 });
 

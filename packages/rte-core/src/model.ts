@@ -6,7 +6,7 @@ export type Mark =
   | {
     readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean;
     /** Words a browser shows as a tip over the link. */ readonly title?: string;
-    /** Link types (`rel`), space separated, from `LINK_REL`; `noopener noreferrer` are written for a new tab and not stored. */ readonly rel?: string;
+    /** Link types (`rel`), space separated, from `LINK_REL`. `noopener noreferrer` are written for a new tab, and never stored. */ readonly rel?: string;
   }
   /** `class`: a named inline style, one class name from the host's list (the presets plugin), written as `<span class>`. */
   | { readonly type: "color" | "background" | "class"; readonly value: string };
@@ -44,8 +44,8 @@ export interface Note {
   readonly id: string;
 }
 export type Inline = TextRun | LineBreak | Image | Note;
-/** The link types (`rel`) a link may carry. Others are dropped when read. */
-export const LINK_REL = /^(nofollow|sponsored|ugc|noopener|noreferrer|external)$/;
+/** The link types (`rel`) a link may carry. Others are dropped when read (`noopener noreferrer` too: they are written for a new tab). */
+export const LINK_REL = /^(nofollow|sponsored|ugc|external)$/;
 /**
  * What the id of a paragraph or heading (its anchor) may be: a letter, then letters, digits, `-` and `_`. Ids that start like the
  * footnotes' own (`fn-`, `fnref-`) are not allowed. Anything else is dropped when read, so an id is always safe in an attribute.

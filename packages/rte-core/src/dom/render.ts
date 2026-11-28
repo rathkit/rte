@@ -15,7 +15,8 @@ function wrap(inner: Node, mark: Mark): Node {
     case "link":
       el = document.createElement("a");
       el.setAttribute("href", mark.href);
-      el.setAttribute("rel", "noopener noreferrer");
+      el.setAttribute("rel", `noopener noreferrer ${mark.rel ?? ""}`.trim());
+      if (mark.title) el.setAttribute("title", mark.title);
       if (mark.newTab) el.setAttribute("target", "_blank");
       break;
     case "color": el = document.createElement("span"); el.style.color = mark.value; break;
