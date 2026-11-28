@@ -5,7 +5,7 @@ import { insertBlocks } from "../edit.ts";
 import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
 import type { Path } from "../path.ts";
-import { anchorTargets, slugOf, tableOfContents } from "./anchors.ts";
+import { anchorTargets, slugOf, tableOfContents, withHeadingIds } from "./anchors.ts";
 import { linking, type LinkingOptions } from "./plugin.ts";
 
 const make = (html: string, options: LinkingOptions = {}) => {
@@ -129,10 +129,19 @@ test("an address pasted over selected text links that text, keeping its formatti
   assert.equal(paste({ text: "javascript:alert(1)" }), undefined);
   assert.equal(paste({ text: "https://x.test", html: "<p>A whole paragraph</p>" }), undefined, "rich content that is more than the address");
   sel(e, [[0], 1]);
-  assert.equal(paste({ text: "https://x.test" }), undefined, "nothing selected: an ordinary paste");
+  const atCaret = paste({ text: "https://x.test/b" });
+  assert.equal(exportHtml(insertBlocks(e.document, e.selection, atCaret ?? []).doc), '<p>r<a href="https://x.test/b">https://x.test/b</a>ead <strong>this</strong> now</p><pre>code</pre>', "at a caret, the address comes in as a link");
   sel(e, [[1], 0], [[1], 2]);
   assert.equal(paste({ text: "https://x.test" }), undefined, "not in code");
   const off = make("<p>abc</p>", { pasteLinks: false });
   sel(off, [[0], 0], [[0], 3]);
   assert.equal((off as unknown as { pasteHandlers: unknown[] }).pasteHandlers.length, 0);
+});
+
+test("withHeadingIds stores the ids a table of contents reports, so its links lead somewhere in the HTML", () => {
+  const doc = importHtml('<h1>Intro</h1><p>x</p><h2 id="kept">Kept</h2><h2>Intro</h2>');
+  const out = exportHtml(withHeadingIds(doc));
+  assert.equal(out, '<h1 id="intro">Intro</h1><p>x</p><h2 id="kept">Kept</h2><h2 id="intro-2">Intro</h2>');
+  for (const entry of tableOfContents(doc)) assert.ok(out.includes(`id="${entry.id}"`), entry.id);
+  assert.equal(withHeadingIds(importHtml("<p>no headings</p>")).blocks.length, 1);
 });

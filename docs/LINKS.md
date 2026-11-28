@@ -12,7 +12,7 @@ A link has an address (`href`) and can also have:
 | --- | --- | --- |
 | New tab | `target="_blank"` | Written with `rel="noopener noreferrer"`, so the new page cannot reach back to this one. |
 | Title | `title` | Words a browser shows as a tip. |
-| Link types | `rel` | Only `nofollow`, `sponsored`, `ugc`, `noopener`, `noreferrer` and `external` are kept; others are dropped when read. |
+| Link types | `rel` | Only `nofollow`, `sponsored`, `ugc` and `external` are kept; others are dropped when read. `noopener noreferrer` are written with a new tab and are not stored. |
 
 Two links side by side are one link only when all of these are the same. A round trip through HTML changes nothing.
 
@@ -37,8 +37,11 @@ field ("Address is not an address this editor allows."). An address that starts 
 - **Remove** (toolbar `unlink`, `link.remove`): from a caret inside a link the whole link goes; on a selection, the link goes from
   the selected text.
 - **Typing an address** followed by a space makes it a link (the `autoformat` plugin).
-- **Pasting an address over selected text** links that text instead of replacing it, keeping its formatting (`linking`, on unless
-  `pasteLinks: false`). Only a single `http`, `https` or `mailto` address does this, and not in a code block; anything else pastes as usual.
+- **Pasting an address** on its own at the caret puts it in as a link; pasted over selected text it links that text instead of
+  replacing it, keeping its formatting (`linking`, on unless `pasteLinks: false`). Only a single `http`, `https` or `mailto` address
+  does this, and not in a code block; anything else pastes as usual.
+- There is no small edit bubble at a caret in a link: the link dialog, the open-link button and remove link are the ways to edit,
+  open and remove it from there.
 
 ## Opening a link
 
@@ -69,6 +72,8 @@ where they could clash with the page's own.
   them in "Or a place in this document", and choosing one fills the address. Running it with an id moves the caret there.
 - **Table of contents.** `tableOfContents(doc)` from `@rathkit/rte-core/linking` returns `{ level, text, id }` for each heading,
   read from the model alone, so it runs on a server too; `anchorTargets(doc)` returns every place, with whether its id is stored.
+  An id that is not stored is not in the HTML, so before writing out a document whose contents list links to its headings, store
+  them with `withHeadingIds(doc)` (or use `headingIds: true`).
 
 ## Limits
 

@@ -221,10 +221,10 @@ export async function linkSuite({ engines, open, check }) {
     await page.selectOption(field("anchor"), "#notes");
     await page.waitForTimeout(40);
     check(`${label}: choosing a place fills the address`, (await page.inputValue(field("href"))) === "#notes");
-    await page.focus(field("href"));
+    await page.focus(field("anchor"));
     await page.keyboard.press("Enter");
     await page.waitForTimeout(100);
-    check(`${label}: the link leads to the heading, which now keeps its id`, (await html()) === '<h2>Getting started</h2><p>see <a href="#notes">below</a></p><h2 id="notes">Notes</h2>', await html());
+    check(`${label}: Enter on the list submits, and the link leads to the heading, which now keeps its id`, (await html()) === '<h2>Getting started</h2><p>see <a href="#notes">below</a></p><h2 id="notes">Notes</h2>', await html());
     await page.evaluate(() => window.__one.editor.setHtml("<p>nothing to link to</p>"));
     await page.waitForTimeout(40);
     await page.click('#root [data-rte-item="link"]').catch(() => undefined);
@@ -259,6 +259,11 @@ export async function linkSuite({ engines, open, check }) {
     await page.evaluate(() => window.__one.editor.paste({ text: "https://x.test/a" }));
     await page.waitForTimeout(60);
     check(`${label}: a pasted address over selected text makes it a link, keeping its formatting`, (await html()) === '<p>read <a href="https://x.test/a"><strong>this</strong></a> now</p>', await html());
+    await set("<p>see it</p>", ["p", 4, 4]);
+    await page.waitForTimeout(60);
+    await page.evaluate(() => window.__one.editor.paste({ text: "https://x.test/b" }));
+    await page.waitForTimeout(60);
+    check(`${label}: an address pasted at a caret comes in as a link`, (await html()) === '<p>see <a href="https://x.test/b">https://x.test/b</a>it</p>', await html());
     // Anchors: name a paragraph, a taken name is refused, ids round trip.
     await set('<p id="taken">one</p><p>two</p>', ["p", 1, 1, 1]);
     await page.waitForTimeout(60);
@@ -275,6 +280,23 @@ export async function linkSuite({ engines, open, check }) {
     const source = '<h2 id="a">A</h2><p id="b">B <a href="#a" title="T" rel="nofollow">to a</a></p>';
     await page.evaluate((h) => window.__one.editor.setHtml(h), source);
     check(`${name} anchors: ids, titles and link types come back out as they went in`, (await html()) === source, await html());
+    // Text an input method wrote is read back from the page: a link's title and link types must come back with it unchanged.
+    await set('<p>x <a href="https://x.test" title="T" rel="nofollow">y</a> <a href="https://x.test">w</a> z</p>', ["p", 1, 1]);
+    await page.waitForTimeout(60);
+    await page.evaluate(() => {
+      const el = window.__one.editor.element;
+      el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      const text = el.querySelector("p").firstChild;
+      text.data = "x日本 ";
+      const range = document.createRange();
+      range.setStart(text, 3);
+      range.collapse(true);
+      document.getSelection().removeAllRanges();
+      document.getSelection().addRange(range);
+      el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "日本" }));
+    });
+    await page.waitForTimeout(120);
+    check(`${name} anchors: after an input method writes in the paragraph, its links keep their title and link types`, (await html()) === '<p>x日本 <a href="https://x.test" title="T" rel="nofollow">y</a> <a href="https://x.test">w</a> z</p>', await html());
     check(`${name} anchors: ids are not put on the page inside the editor, where they could clash with the page's own`, await page.evaluate(() => !document.querySelector("#root [data-rte-part=content] [id='a'], #root [data-rte-part=content] [id='b']")));
     check(`${label}: no page errors, nothing fetched`, t.errors.length === 0 && t.outside.length === 0, [t.errors, t.outside]);
     await t.browser.close();

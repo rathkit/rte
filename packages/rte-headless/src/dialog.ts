@@ -64,8 +64,13 @@ export function createDialog(options: DialogOptions): Dialog {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   };
-  const onCancel = (e: Event): void => { e.preventDefault(); close("cancel"); };
+  // The browser's own dialog cancels on Escape by itself, so while an input method is composing that is held back here too.
+  let composing = false;
+  const onComposition = (e: Event): void => { composing = e.type === "compositionstart"; };
+  const onCancel = (e: Event): void => { e.preventDefault(); if (!composing) close("cancel"); };
   dialog.addEventListener("keydown", onKeyDown);
+  dialog.addEventListener("compositionstart", onComposition);
+  dialog.addEventListener("compositionend", onComposition);
   if (native) dialog.addEventListener("cancel", onCancel);
 
   function close(how: "submit" | "cancel" = "cancel"): void {
@@ -92,6 +97,8 @@ export function createDialog(options: DialogOptions): Dialog {
     destroy() {
       dialog.removeEventListener("keydown", onKeyDown);
       dialog.removeEventListener("cancel", onCancel);
+      dialog.removeEventListener("compositionstart", onComposition);
+      dialog.removeEventListener("compositionend", onComposition);
     },
   };
 }

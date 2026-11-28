@@ -2,6 +2,8 @@
 // given, and a table of contents. Nothing here imports the editor, so it runs on a server too.
 import type { Block, Doc, Heading, Inline, Paragraph } from "../model.ts";
 
+type TextBlock = Paragraph | Heading;
+
 /** A place in the document a link can lead to (`#id`). */
 export interface AnchorTarget {
   readonly id: string;
@@ -18,7 +20,10 @@ export interface AnchorTarget {
 export interface TocEntry {
   readonly level: number;
   readonly text: string;
-  /** Its id: the stored one, or the one it would be given (the same one `linking` stores when a link points to it). */
+  /**
+   * Its id: the stored one, or the one it would be given (the same one `linking` stores when a link points to it). An id that is not
+   * stored is not in the HTML: store them with `withHeadingIds(doc)` before writing the document out.
+   */
   readonly id: string;
 }
 
@@ -70,3 +75,47 @@ export function anchorTargets(doc: Doc): AnchorTarget[] {
 /** The headings of a document, with their ids, for a table of contents. Headings with no words are left out. */
 export const tableOfContents = (doc: Doc): TocEntry[] =>
   anchorTargets(doc).filter((t) => t.level > 0).map(({ level, text, id }) => ({ level, text, id }));
+
+/** The document with `fn` applied to each paragraph and heading; blocks that come back the same are kept, so nothing else is copied. */
+export function mapTextBlocks(doc: Doc, fn: (block: TextBlock, top: number) => TextBlock): Doc {
+  let top = 0;
+  const list = (blocks: readonly Block[]): readonly Block[] => {
+    let changed = false;
+    const out = blocks.map((block): Block => {
+      const next = one(block);
+      changed ||= next !== block;
+      return next;
+    });
+    return changed ? out : blocks;
+  };
+  const one = (block: Block): Block => {
+    if (block.type === "p" || block.type === "h") return fn(block, top);
+    if (block.type === "quote") { const blocks = list(block.blocks); return blocks === block.blocks ? block : { ...block, blocks }; }
+    if (block.type === "ul" || block.type === "ol") {
+      let changed = false;
+      const items = block.items.map((item) => { const children = list(item.children); if (children === item.children) return item; changed = true; return { ...item, children: children as typeof item.children }; });
+      return changed ? { ...block, items } : block;
+    }
+    if (block.type === "table") {
+      let changed = false;
+      const rows = block.rows.map((row) => row.map((cell) => { const blocks = list(cell.blocks); if (blocks === cell.blocks) return cell; changed = true; return { ...cell, blocks }; }));
+      return changed ? { ...block, rows } : block;
+    }
+    return block;
+  };
+  let blocks = doc.blocks;
+  const out = doc.blocks.map((block, i) => { top = i; return one(block); });
+  if (out.some((b, i) => b !== doc.blocks[i])) blocks = out;
+  return blocks === doc.blocks ? doc : { ...doc, blocks };
+}
+
+
+/**
+ * The document with every heading's id stored: the ones `tableOfContents` and `anchorTargets` report for headings that have none.
+ * Call it before writing the document out when a table of contents made from it must lead somewhere.
+ */
+export function withHeadingIds(doc: Doc): Doc {
+  const given = new Map<TextBlock, string>();
+  for (const t of anchorTargets(doc)) if (!t.stored) given.set(t.block, t.id);
+  return mapTextBlocks(doc, (b) => { const id = given.get(b); return id ? { ...b, id } : b; });
+}

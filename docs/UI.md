@@ -82,7 +82,8 @@ plugin adds) is drawn the same way and behaves the same way, because all of them
 - It opens as a modal `<dialog>` named by its title, with the page behind out of reach, and the focus on its first field. Every
   field has a visible label. Tab and Shift+Tab stay inside.
 - Escape closes it and changes nothing; the focus goes back to the control that opened it (the menu's button for a menu entry), or
-  to the editor if that control is gone. Keys that belong to an input method's composition are left to it, Escape and Enter included.
+  to the editor if that control is gone. Keys that belong to an input method's composition are left to it, Escape and Enter included
+  (checked with synthetic composition events; not yet with a real input method).
 - Enter submits from any field, a checkbox or a list included, except a several-line field, where Ctrl+Enter (Cmd+Enter) does.
 - On submit each field is checked (required, an address against the editor's link schemes), then the item's own `validate`, and
   then its command runs. The dialog closes only when the command succeeds. A problem is shown next to its field (`field-error`),

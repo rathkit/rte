@@ -3,7 +3,7 @@
 import type { Block, Doc, Heading, Inline, Mark, Paragraph } from "../model.ts";
 import type { Plugin, PluginHost } from "../plugin.ts";
 import type { FieldChoice } from "../ui.ts";
-import { anchorTargets, eachTextBlock } from "./anchors.ts";
+import { anchorTargets, eachTextBlock, mapTextBlocks } from "./anchors.ts";
 
 /** Options for `linking`. */
 export interface LinkingOptions {
@@ -14,7 +14,7 @@ export interface LinkingOptions {
   readonly headingIds?: boolean;
   /** Opens an address that is not a place in the document. Default: a new tab, with no access back to this page. */
   readonly openLink?: (href: string) => void;
-  /** A web or mail address pasted over selected text links that text instead of replacing it. Default on. */
+  /** A web or mail address pasted on its own becomes a link; pasted over selected text, it links that text instead of replacing it. Default on. */
   readonly pasteLinks?: boolean;
 }
 
@@ -24,38 +24,6 @@ const withId = (block: TextBlock, id: string): TextBlock => {
   return id ? { ...rest, id } : rest;
 };
 
-/** The document with `fn` applied to each paragraph and heading; blocks that come back the same are kept, so nothing else is copied. */
-function mapTextBlocks(doc: Doc, fn: (block: TextBlock, top: number) => TextBlock): Doc {
-  let top = 0;
-  const list = (blocks: readonly Block[]): readonly Block[] => {
-    let changed = false;
-    const out = blocks.map((block): Block => {
-      const next = one(block);
-      changed ||= next !== block;
-      return next;
-    });
-    return changed ? out : blocks;
-  };
-  const one = (block: Block): Block => {
-    if (block.type === "p" || block.type === "h") return fn(block, top);
-    if (block.type === "quote") { const blocks = list(block.blocks); return blocks === block.blocks ? block : { ...block, blocks }; }
-    if (block.type === "ul" || block.type === "ol") {
-      let changed = false;
-      const items = block.items.map((item) => { const children = list(item.children); if (children === item.children) return item; changed = true; return { ...item, children: children as typeof item.children }; });
-      return changed ? { ...block, items } : block;
-    }
-    if (block.type === "table") {
-      let changed = false;
-      const rows = block.rows.map((row) => row.map((cell) => { const blocks = list(cell.blocks); if (blocks === cell.blocks) return cell; changed = true; return { ...cell, blocks }; }));
-      return changed ? { ...block, rows } : block;
-    }
-    return block;
-  };
-  let blocks = doc.blocks;
-  const out = doc.blocks.map((block, i) => { top = i; return one(block); });
-  if (out.some((b, i) => b !== doc.blocks[i])) blocks = out;
-  return blocks === doc.blocks ? doc : { ...doc, blocks };
-}
 
 /** What a top-level block holds that the repairs care about. Worked out once per block: blocks are never changed in place. */
 interface Info { readonly ids: readonly string[]; readonly hashes: readonly string[]; readonly bare: boolean }
@@ -197,13 +165,13 @@ export function linking(options: LinkingOptions = {}): Plugin {
         },
       });
 
-      // ---- pasting an address over selected text ---------------------------------------------------------------
+      // ---- pasting an address: at a caret it comes in as a link, over selected text it links that text ----------
       if (options.pasteLinks !== false) {
         host.pasteHandler((data) => {
           const { doc, selection } = editor.snapshot;
           const text = data.text?.trim() ?? "";
           const path = selection.focus.path;
-          if (ops.isCollapsed(selection) || ops.pathKey(selection.anchor.path) !== ops.pathKey(path) || ops.kindAt(doc, path) === "pre") return undefined;
+          if (ops.pathKey(selection.anchor.path) !== ops.pathKey(path) || ops.kindAt(doc, path) === "pre") return undefined;
           if (!/^(https?:\/\/|mailto:)[^\s<>"]+$/i.test(text)) return undefined;
           // Rich clipboard content that is more than the address (a whole linked paragraph, say) is pasted as it is.
           if (data.html && ops.inlineText(ops.importHtml(data.html, editor.importOptions).blocks.flatMap((b) => (b.type === "p" ? b.content : []))).trim() !== text) return undefined;
@@ -212,6 +180,7 @@ export function linking(options: LinkingOptions = {}): Plugin {
           const first = read?.type === "p" ? read.content[0] : undefined;
           const link = first?.type === "text" ? first.marks.find((m) => m.type === "link") : undefined;
           if (!link) return undefined;
+          if (ops.isCollapsed(selection)) return [{ type: "p", content: [{ type: "text", text, marks: [link] }] }];
           const from = Math.min(selection.anchor.offset, selection.focus.offset);
           const to = Math.max(selection.anchor.offset, selection.focus.offset);
           const content = ops.sliceInline(ops.getContent(doc, path), from, to)
