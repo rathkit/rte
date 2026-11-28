@@ -107,6 +107,7 @@ test("the fuzzer runs briefly on every change and longer nightly, and the nightl
   assert.match(nightly, /node tools\/fuzz\/fuzz\.mjs --seconds \d+/);
   assert.match(nightly, /RTE_PROPERTY_SEED=\$seed/);
   assert.match(nightly, /permissions:\n\s+contents: read/);
+  assert.match(nightly, /node tools\/check-reproducible\.mjs/, "the reproducible build check runs nightly");
   assert.doesNotMatch(nightly, /write/);
 });
 
