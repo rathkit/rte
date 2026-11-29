@@ -28,6 +28,8 @@ const withId = (block: TextBlock, id: string): TextBlock => {
 /** What a top-level block holds that the repairs care about. Worked out once per block: blocks are never changed in place. */
 interface Info { readonly ids: readonly string[]; readonly hashes: readonly string[]; readonly bare: boolean }
 const infos = new WeakMap<Block, Info>();
+/** Shared by every block with nothing in it, which is most of them: a record of its own for each would add up in a large document. */
+const NOTHING: Info = { ids: [], hashes: [], bare: false };
 function infoOf(block: Block): Info {
   let info = infos.get(block);
   if (info) return info;
@@ -46,7 +48,7 @@ function infoOf(block: Block): Info {
     else if (b.type === "table") for (const row of b.rows) for (const cell of row) cell.blocks.forEach(walk);
   };
   walk(block);
-  infos.set(block, (info = { ids, hashes, bare }));
+  infos.set(block, (info = ids.length === 0 && hashes.length === 0 && !bare ? NOTHING : { ids, hashes, bare }));
   return info;
 }
 
