@@ -124,6 +124,16 @@ test("link.open opens only an address the content policy allows, also when it is
   assert.deepEqual(opened, ["https://x.test/a"]);
 });
 
+test("the repairs still run after edits that needed none: a new link to a heading, and an id used twice", () => {
+  const e = make('<h2>Notes</h2><p>one</p><p id="a">two</p>');
+  const put = (name: string, html: string) => e.apply(name, () => ({ doc: importHtml(html), selection: e.selection }));
+  put("type", '<h2>Notes</h2><p>one more</p><p id="a">two</p>');
+  put("type", '<h2>Notes</h2><p>one <a href="#notes">more</a></p><p id="a">two</p>');
+  assert.match(html(e), /^<h2 id="notes">Notes<\/h2>/);
+  put("type", '<h2 id="notes">Notes</h2><p id="a">one <a href="#notes">more</a></p><p id="a">two</p>');
+  assert.equal((html(e).match(/id="a"/g) ?? []).length, 1);
+});
+
 test("an address pasted over selected text links that text, keeping its formatting; other pastes are left alone", () => {
   const e = make("<p>read <strong>this</strong> now</p><pre>code</pre>");
   const handlers = (e as unknown as { pasteHandlers: ((d: { text?: string; html?: string }) => unknown)[] }).pasteHandlers;

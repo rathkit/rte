@@ -50,6 +50,20 @@ function infoOf(block: Block): Info {
   return info;
 }
 
+const sameWords = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((word, i) => word === b[i]);
+
+/** Whether an edit left everything the repairs care about as it was: the same number of top-level blocks, each holding the same. */
+function holdsTheSame(now: readonly Block[], before: readonly Block[]): boolean {
+  if (now.length !== before.length) return false;
+  for (let i = 0; i < now.length; i++) {
+    const a = now[i] as Block, b = before[i] as Block;
+    if (a === b) continue;
+    const x = infoOf(a), y = infoOf(b);
+    if (x.bare !== y.bare || !sameWords(x.ids, y.ids) || !sameWords(x.hashes, y.hashes)) return false;
+  }
+  return true;
+}
+
 /** Problems with an anchor's name, for the anchor dialog: the words in English, by message id. */
 const PROBLEMS = {
   "item.anchor.invalid": "A name starts with a letter and has only letters, digits, - and _.",
@@ -87,7 +101,15 @@ export function linking(options: LinkingOptions = {}): Plugin {
       };
 
       // ---- repairs after every edit ----------------------------------------------------------------------------
+      // The blocks of the last document that needed no repair. Typing changes one block and none of what the repairs read, so most
+      // edits are settled by comparing with these, without going through the whole document.
+      let sound: readonly Block[] | undefined;
       host.normalize((doc, selection) => {
+        if (sound && holdsTheSame(doc.blocks, sound)) {
+          sound = doc.blocks;
+          return { doc, selection };
+        }
+        sound = undefined;
         const ids = new Set<string>();
         let twice = false;
         let bare = false;
@@ -95,11 +117,14 @@ export function linking(options: LinkingOptions = {}): Plugin {
         for (const block of doc.blocks) {
           const info = infoOf(block);
           for (const id of info.ids) { if (ids.has(id)) twice = true; ids.add(id); }
-          hashes.push(...info.hashes);
+          if (info.hashes.length > 0) hashes.push(...info.hashes);
           bare ||= info.bare;
         }
         const wanted = new Set(hashes.filter((h) => !ids.has(h)));
-        if (!twice && wanted.size === 0 && !(options.headingIds && bare)) return { doc, selection };
+        if (!twice && wanted.size === 0 && !(options.headingIds && bare)) {
+          sound = doc.blocks;
+          return { doc, selection };
+        }
         // The same id twice (a heading split, a block copied): the first keeps it.
         const seen = new Set<string>();
         let next = mapTextBlocks(doc, (b) => (!b.id ? b : seen.has(b.id) ? withId(b, "") : (seen.add(b.id), b)));
