@@ -3,7 +3,7 @@
 import { header, readBody, sendError, sendJson, ServerError, type RequestLike, type ResponseLike } from "./http.ts";
 import { checkLink, type LinkCheckOptions } from "./links.ts";
 import { sniffImageType, RASTER_TYPES } from "./sniff.ts";
-import { isUploadKey, joinUrl, newUploadKey, type UploadStorage } from "./storage.ts";
+import { isUploadKey, joinUrl, newUploadKey, withoutEndSlashes, type UploadStorage } from "./storage.ts";
 
 /** What a request asks to do, as the hooks are told. */
 export type ServerAction = "upload" | "read" | "link-check";
@@ -56,7 +56,7 @@ const LINK_BODY_MAX = 8 * 1024;
 
 /** A handler for `http.createServer`: uploads, served uploads and link checks, as docs/SERVER.md describes. */
 export function createRequestHandler(options: ServerOptions = {}): (req: RequestLike, res: ResponseLike) => Promise<void> {
-  const base = (options.basePath ?? "").replace(/\/+$/, "");
+  const base = withoutEndSlashes(options.basePath ?? "");
   const uploadsPath = `${base}/uploads`;
   const linkPath = `${base}/link-check`;
   const imageTypes = new Set((options.imageTypes ?? Object.keys(RASTER_TYPES)).filter((t) => t in RASTER_TYPES));

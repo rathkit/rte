@@ -91,5 +91,12 @@ export function memoryStorage(): UploadStorage {
   };
 }
 
+/** The text without the slashes at its end. A loop, so that many slashes cost no more than their number. */
+export function withoutEndSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 47) end--;
+  return text.slice(0, end);
+}
+
 /** Joins a base address and a key: `/uploads` and `ab.png` give `/uploads/ab.png`. */
-export const joinUrl = (base: string, key: string): string => `${base.replace(/\/+$/, "")}/${key}`;
+export const joinUrl = (base: string, key: string): string => `${withoutEndSlashes(base)}/${key}`;
