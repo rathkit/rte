@@ -15,7 +15,7 @@
     "@rathkit/rte-core find plugin": 2543,
     "@rathkit/rte-core footnotes plugin": 3878,
     "@rathkit/rte-core images plugin": 6050,
-    "@rathkit/rte-core linking plugin": 4125,
+    "@rathkit/rte-core linking plugin": 4357,
     "@rathkit/rte-core lists plugin": 9580,
     "@rathkit/rte-core markdown plugin": 15282,
     "@rathkit/rte-core presets plugin": 2558,
@@ -27,7 +27,7 @@
     "@rathkit/rte-icons all icons": 2278,
     "@rathkit/rte-jquery jquery": 777,
     "@rathkit/rte-react react": 1088,
-    "@rathkit/rte-server server": 7337,
+    "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
     "@rathkit/rte-ui ui": 15250,
@@ -455,6 +455,20 @@
       "from": 15652,
       "to": 16088,
       "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core linking plugin",
+      "from": 4125,
+      "to": 4357,
+      "reason": "linking: a fast path so typing does not walk the whole document"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-server server",
+      "from": 7337,
+      "to": 7415,
+      "reason": "linking: a fast path so typing does not walk the whole document"
     }
   ]
 }
