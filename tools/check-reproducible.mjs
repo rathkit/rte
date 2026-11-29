@@ -39,9 +39,12 @@ export function differences(a, b) {
 
 function build(rev, label, env) {
   const dir = mkdtempSync(join(tmpdir(), `rte-repro-${label}-`));
-  const { UMASK, ...vars } = env;
-  const run = (cmd, args, cwd = dir) => execFileSync("bash", ["-c", `umask ${UMASK}; exec "$@"`, "bash", cmd, ...args], { cwd, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", env: { ...process.env, NX_DAEMON: "false", NX_NO_CLOUD: "true", ...vars } });
-  execFileSync("bash", ["-c", `git -C "$1" archive "$2" | tar -x -C "$3"`, "bash", root, rev, dir]);
+  const run = (cmd, args, cwd = dir) => execFileSync(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", env: { ...process.env, NX_DAEMON: "false", NX_NO_CLOUD: "true", ...env } });
+  // No shell: the revision and the paths are passed as arguments, and a revision cannot be taken for an option.
+  const archive = join(dir, ".source.tar");
+  execFileSync("git", ["-C", root, "archive", `--output=${archive}`, "--end-of-options", rev]);
+  execFileSync("tar", ["-xf", archive, "-C", dir]);
+  rmSync(archive);
   run("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"]);
   run("pnpm", ["exec", "nx", "run-many", "-t", "build", "--skip-nx-cache"]);
   const packed = join(dir, ".packed");
@@ -55,10 +58,11 @@ function build(rev, label, env) {
 if (import.meta.main) {
   const rev = process.argv[2] ?? "HEAD";
   const started = Date.now();
-  const a = build(rev, "a", { UMASK: "022", TZ: "UTC", LANG: "C.UTF-8", LC_ALL: "C.UTF-8" });
   // Both with the usual file mask (022), as the release workflow has: npm keeps the permission bits of the built files in the tarball,
-  // so a build made with another mask (077 gives 0600 files) differs in those bits and only there.
-  const b = build(rev, "second-build", { UMASK: "022", TZ: "Pacific/Kiritimati", LANG: "de_DE.UTF-8", LC_ALL: "de_DE.UTF-8" });
+  // so a build made with another mask (077 gives 0600 files) differs in those bits and only there. Child processes inherit it.
+  process.umask(0o022);
+  const a = build(rev, "a", { TZ: "UTC", LANG: "C.UTF-8", LC_ALL: "C.UTF-8" });
+  const b = build(rev, "second-build", { TZ: "Pacific/Kiritimati", LANG: "de_DE.UTF-8", LC_ALL: "de_DE.UTF-8" });
   const ta = hashTree(a.packed);
   const tb = hashTree(b.packed);
   const diff = differences(ta, tb);
