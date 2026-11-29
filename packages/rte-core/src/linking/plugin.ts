@@ -105,10 +105,12 @@ export function linking(options: LinkingOptions = {}): Plugin {
       // ---- repairs after every edit ----------------------------------------------------------------------------
       // The blocks of the last document that needed no repair. Typing changes one block and none of what the repairs read, so most
       // edits are settled by comparing with these, without going through the whole document.
-      let sound: readonly Block[] | undefined;
+      // Held weakly: a document the editor has let go of (a new one was set) is not kept alive by this.
+      let sound: WeakRef<readonly Block[]> | undefined;
       host.normalize((doc, selection) => {
-        if (sound && holdsTheSame(doc.blocks, sound)) {
-          sound = doc.blocks;
+        const before = sound?.deref();
+        if (before && holdsTheSame(doc.blocks, before)) {
+          sound = new WeakRef(doc.blocks);
           return { doc, selection };
         }
         sound = undefined;
@@ -124,7 +126,7 @@ export function linking(options: LinkingOptions = {}): Plugin {
         }
         const wanted = new Set(hashes.filter((h) => !ids.has(h)));
         if (!twice && wanted.size === 0 && !(options.headingIds && bare)) {
-          sound = doc.blocks;
+          sound = new WeakRef(doc.blocks);
           return { doc, selection };
         }
         // The same id twice (a heading split, a block copied): the first keeps it.
