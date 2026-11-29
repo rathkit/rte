@@ -13,7 +13,7 @@ The rule: **after many editors have been made and destroyed, the page has the sa
 
 Chromium also gets two checks the other engines cannot give, because only it can force a collection and read the heap:
 
-5. **The heap**: after 3,000 editors made and destroyed, the heap (after two forced collections) is under 1 MB larger than after the first 200. A leak of one editor's size would be hundreds of megabytes.
+5. **The heap**: after 3,000 editors made and destroyed, the heap (after two forced collections) is under 1 MB larger than after the 3,000 made before them. The first 3,000 are warm-up: measured on 2026-11-28 in Chromium on a Linux desk (WSL2), the first 3,000 editors after a warm-up of 200 added 707 KB with the 0.3.0-beta.1 build and 1,175 KB with the build that has the 0.4.0 features, and each further 3,000 added between -7 and 26 KB with either, so the growth is the engine compiling the code once, which is more where there is more code. A leak of one editor's size would be hundreds of megabytes.
 6. **Collection**: 50 destroyed editors are held only by weak references; after a collection none is alive.
 
 ## What is made and destroyed
