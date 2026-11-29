@@ -8,25 +8,31 @@
     "@rathkit/rte-angular angular": 1598,
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
-    "@rathkit/rte-core core": 49240,
-    "@rathkit/rte-core core + browser view": 62475,
-    "@rathkit/rte-core find plugin": 2495,
+    "@rathkit/rte-core code plugin": 4827,
+    "@rathkit/rte-core core": 51523,
+    "@rathkit/rte-core core + browser view": 65148,
+    "@rathkit/rte-core details plugin": 3537,
+    "@rathkit/rte-core find plugin": 2543,
     "@rathkit/rte-core footnotes plugin": 3878,
-    "@rathkit/rte-core images plugin": 6035,
-    "@rathkit/rte-core lists plugin": 9413,
-    "@rathkit/rte-core markdown plugin": 15211,
-    "@rathkit/rte-core svg plugin": 3813,
-    "@rathkit/rte-core tables plugin": 13307,
+    "@rathkit/rte-core images plugin": 6050,
+    "@rathkit/rte-core linking plugin": 4125,
+    "@rathkit/rte-core lists plugin": 9580,
+    "@rathkit/rte-core markdown plugin": 15282,
+    "@rathkit/rte-core presets plugin": 2558,
+    "@rathkit/rte-core svg plugin": 3811,
+    "@rathkit/rte-core tables plugin": 14694,
     "@rathkit/rte-core word plugin": 1918,
     "@rathkit/rte-element element": 3476,
-    "@rathkit/rte-headless headless": 7739,
-    "@rathkit/rte-icons all icons": 2181,
+    "@rathkit/rte-headless headless": 9098,
+    "@rathkit/rte-icons all icons": 2278,
     "@rathkit/rte-jquery jquery": 777,
     "@rathkit/rte-react react": 1088,
+    "@rathkit/rte-server server": 7337,
+    "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 14814,
-    "@rathkit/rte-ui ui element": 15652,
-    "@rathkit/rte-ui ui with default icons": 14889,
+    "@rathkit/rte-ui ui": 15250,
+    "@rathkit/rte-ui ui element": 16088,
+    "@rathkit/rte-ui ui with default icons": 15325,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [
@@ -316,6 +322,139 @@
       "from": 60737,
       "to": 62475,
       "reason": "combined 0.3.0 items: message packs and plural forms (5.6), clipboard fixes (1.9), support-window feature check (5.8), link scheme and table row paste fixes (1.10)"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core core",
+      "from": 49240,
+      "to": 51523,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 62475,
+      "to": 65148,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core lists plugin",
+      "from": 9413,
+      "to": 9580,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core tables plugin",
+      "from": 13307,
+      "to": 14694,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core markdown plugin",
+      "from": 15211,
+      "to": 15282,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core find plugin",
+      "from": 2495,
+      "to": 2543,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core svg plugin",
+      "from": 3813,
+      "to": 3811,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 6035,
+      "to": 6050,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core code plugin",
+      "from": null,
+      "to": 4827,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core details plugin",
+      "from": null,
+      "to": 3537,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core presets plugin",
+      "from": null,
+      "to": 2558,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-core linking plugin",
+      "from": null,
+      "to": 4125,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-headless headless",
+      "from": 7739,
+      "to": 9098,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-icons all icons",
+      "from": 2181,
+      "to": 2278,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-server server",
+      "from": null,
+      "to": 7337,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-server server clean",
+      "from": null,
+      "to": 437,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 14814,
+      "to": 15250,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 14889,
+      "to": 15325,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
+    },
+    {
+      "date": "2026-11-29",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 15652,
+      "to": 16088,
+      "reason": "content features for 0.4.0 (links and anchors, code blocks, collapsible sections, tables, presets, list polish), dialogs, round-trip fixes and the reference server"
     }
   ]
 }
