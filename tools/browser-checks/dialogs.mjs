@@ -2,6 +2,9 @@
 // The dialogs are found by reading the editor's interface items, not listed by hand, and each needs a fixture here: a dialog added
 // later with no fixture fails the suite, so it cannot skip these rules. Called from run.mjs with its helpers, so the checks are counted.
 
+/** For a press on a control that is off, or one that may not be there. */
+const PRESS_DISABLED = { force: true, timeout: 500 };
+
 const TABLE = "<table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>";
 
 /**
@@ -138,9 +141,10 @@ export async function dialogSuite({ engines, open, check }) {
       await setUp();
       await page.evaluate(() => window.__one.editor.setReadOnly(true));
       await page.waitForTimeout(40);
-      await page.click(opener).catch(() => undefined);
+      // The control is disabled, so a plain click would wait for it to be enabled until it timed out: press it anyway, and briefly.
+      await page.click(opener, PRESS_DISABLED).catch(() => undefined);
       await page.waitForTimeout(80);
-      if (item.menu) { await page.click(`#root [data-rte-menu-item="${item.id}"]`).catch(() => undefined); await page.waitForTimeout(80); }
+      if (item.menu) { await page.click(`#root [data-rte-menu-item="${item.id}"]`, PRESS_DISABLED).catch(() => undefined); await page.waitForTimeout(80); }
       check(`${label} does not open in a read-only editor`, (await openDialog()) === null, await openDialog());
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.__one.editor.setReadOnly(false));
@@ -228,7 +232,7 @@ export async function linkSuite({ engines, open, check }) {
     check(`${label}: Enter on the list submits, and the link leads to the heading, which now keeps its id`, (await html()) === '<h2>Getting started</h2><p>see <a href="#notes">below</a></p><h2 id="notes">Notes</h2>', await html());
     await page.evaluate(() => window.__one.editor.setHtml("<p>nothing to link to</p>"));
     await page.waitForTimeout(40);
-    await page.click('#root [data-rte-item="link"]').catch(() => undefined);
+    await page.click('#root [data-rte-item="link"]', PRESS_DISABLED).catch(() => undefined);
     await page.waitForTimeout(80);
     check(`${label}: with no places in the document the list is not shown`, await page.evaluate(() => { const s = document.querySelector("#root dialog[open] [name=anchor]"); return !s || !!s.closest("[hidden]"); }));
     await page.keyboard.press("Escape");
