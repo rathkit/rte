@@ -12,7 +12,7 @@ npm install @rathkit/rte-core@next
 
 Install with `@next`: the `latest` tag is npm's placeholder (`0.0.0-stage`), not a release.
 
-Site: <https://rathkit.com>. Start with the [quick start](https://rathkit.com/docs/quick-start/) or the [RTE overview](https://rathkit.com/docs/rte/); to check what you installed, see [Verify a release](https://rathkit.com/docs/verify/).
+Site: <https://rathkit.com>. Start with the [quick start](https://rathkit.com/docs/rte/quick-start/) or the [RTE overview](https://rathkit.com/docs/rte/); to check what you installed, see [Verify a release](https://rathkit.com/docs/verify/).
 
 ## What this is
 
@@ -89,6 +89,8 @@ docs/         design notes
 
 Questions and discussion happen on [Discord](https://discord.gg/A5VBxgPaex). It is best-effort and
 not a support commitment.
+
+One person maintains this project. Issues and Discord posts are answered Monday to Friday; weekends are best effort.
 
 ## Contributing
 
