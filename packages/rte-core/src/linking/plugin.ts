@@ -156,6 +156,13 @@ export function linking(options: LinkingOptions = {}): Plugin {
         },
       });
 
+      /** The link the editor would read for an address, so its content policy decides; undefined when it would refuse it. */
+      const readLink = (href: string): Extract<Mark, { type: "link" }> | undefined => {
+        const read = ops.importHtml(`<a href="${ops.escapeAttribute(href)}">.</a>`, editor.importOptions).blocks[0];
+        const first = read?.type === "p" ? read.content[0] : undefined;
+        return first?.type === "text" ? first.marks.find((m): m is Extract<Mark, { type: "link" }> => m.type === "link") : undefined;
+      };
+
       // ---- opening a link --------------------------------------------------------------------------------------
       host.command<string, string>({
         name: "link.open", label: "Open link", mutates: false,
@@ -164,7 +171,10 @@ export function linking(options: LinkingOptions = {}): Plugin {
           if (!href) return false;
           // A place in this document: the caret goes there. Anything else opens outside the editor.
           if (href.startsWith("#")) return ctx.run("anchor.targets", href);
-          (options.openLink ?? ((h: string) => void (globalThis as { open?: (u: string, t: string, f: string) => unknown }).open?.(h, "_blank", "noopener,noreferrer")))(href);
+          // The address may come from the caller or from a document set in code, so it is checked again before it is opened.
+          const allowed = readLink(href)?.href;
+          if (!allowed) return false;
+          (options.openLink ?? ((h: string) => void (globalThis as { open?: (u: string, t: string, f: string) => unknown }).open?.(h, "_blank", "noopener,noreferrer")))(allowed);
           return true;
         },
         state: () => {
@@ -184,9 +194,7 @@ export function linking(options: LinkingOptions = {}): Plugin {
           // Rich clipboard content that is more than the address (a whole linked paragraph, say) is pasted as it is.
           if (data.html && ops.inlineText(ops.importHtml(data.html, editor.importOptions).blocks.flatMap((b) => (b.type === "p" ? b.content : []))).trim() !== text) return undefined;
           // Read the way the editor reads any link, so its content policy decides.
-          const read = ops.importHtml(`<a href="${ops.escapeAttribute(text)}">.</a>`, editor.importOptions).blocks[0];
-          const first = read?.type === "p" ? read.content[0] : undefined;
-          const link = first?.type === "text" ? first.marks.find((m) => m.type === "link") : undefined;
+          const link = readLink(text);
           if (!link) return undefined;
           if (ops.isCollapsed(selection)) return [{ type: "p", content: [{ type: "text", text, marks: [link] }] }];
           const from = Math.min(selection.anchor.offset, selection.focus.offset);

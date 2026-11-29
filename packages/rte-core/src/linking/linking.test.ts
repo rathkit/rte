@@ -115,6 +115,15 @@ test("anchor.targets moves the caret to a place; link.open does the same for a #
   assert.equal(e.commands.run("anchor.targets", "#nowhere"), false);
 });
 
+test("link.open opens only an address the content policy allows, also when it is handed one", () => {
+  const opened: string[] = [];
+  const e = make('<p><a href="https://x.test/b">x</a></p>', { openLink: (h) => opened.push(h) });
+  sel(e, [[0], 1]);
+  for (const href of ["javascript:alert(1)", " javascript:alert(1)", "\u2006javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,x", "vbscript:x"]) assert.equal(e.commands.run("link.open", href), false, JSON.stringify(href));
+  assert.equal(e.commands.run("link.open", "https://x.test/a"), true);
+  assert.deepEqual(opened, ["https://x.test/a"]);
+});
+
 test("an address pasted over selected text links that text, keeping its formatting; other pastes are left alone", () => {
   const e = make("<p>read <strong>this</strong> now</p><pre>code</pre>");
   const handlers = (e as unknown as { pasteHandlers: ((d: { text?: string; html?: string }) => unknown)[] }).pasteHandlers;
