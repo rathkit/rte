@@ -16,6 +16,7 @@ const FIXTURES = {
   "image-properties": { html: '<p>a<img src="https://example.test/x.png" alt="dot" width="100">b</p>', image: true, fill: { alt: "a dot" }, changed: (h) => h.includes('alt="a dot"') },
   "list-start": { html: "<ol><li>one</li><li>two</li></ol>", select: ["li", 1, 1], fill: { start: "4" }, changed: (h) => h.includes('start="4"') },
   "table-column-width": { html: TABLE, select: ["td p", 0, 0], fill: { width: "30%" }, changed: (h) => h.includes("30%") },
+  "table-properties": { html: TABLE, select: ["td p", 0, 0], fill: { caption: "Results", width: "80%" }, changed: (h) => h.includes("<caption>Results</caption>") },
   "cell-row-height": { html: TABLE, select: ["td p", 0, 0], fill: { height: "80" }, changed: (h) => h.includes("80px") },
 };
 
