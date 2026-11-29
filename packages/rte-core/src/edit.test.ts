@@ -4,6 +4,12 @@ import {
   caret, deleteBackward, deleteForward, deleteSelection, deleteToEdge, deleteWord, extractSelection, insertBlocks, moveSelection, insertLineBreak, insertText, splitBlock, toggleMark,
 } from "./edit.ts";
 import { exportHtml } from "./export.ts";
+import { normalizeInline, sameMarks } from "./model.ts";
+import { createEngine } from "./core.ts";
+import { tables } from "./tables/plugin.ts";
+import { lists } from "./lists/plugin.ts";
+import { footnotes } from "./footnotes/plugin.ts";
+import { containerPaths } from "./path.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
 import type { Selection } from "./path.ts";
 
@@ -83,6 +89,46 @@ test("pasting several paragraphs in the middle of text splits and joins at both 
   const r = insertBlocks(doc("<p>abcd</p>"), at([0], 2), importText("1\n\n2\n\n3"));
   assert.equal(html(r), "<p>ab1</p><p>2</p><p>3cd</p>");
   assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
+});
+
+test("deleting the last column of a table leaves a valid caret, and a paragraph when only rules are left (found by the property tests)", () => {
+  for (const [start, end, path] of [["<p>a</p><table><tr><td>x</td></tr><tr><td>y</td></tr></table>", "<p>a</p>", [0]], ["<hr><table><tr><td>x</td></tr></table>", "<hr><p></p>", [1]]] as const) {
+    const e = createEngine({ doc: importHtml(start), platform: "other", onWarning: () => undefined });
+    e.use(tables());
+    e.setSelection(caret({ path: containerPaths(e.document).at(-1) as number[], offset: 0 }));
+    e.commands.run("table.deleteColumn");
+    assert.equal(exportHtml(e.document), end);
+    assert.deepEqual(e.selection.focus.path, path);
+  }
+});
+
+test("a footnote is not indented into a list of its own (found by the property tests)", () => {
+  const e = createEngine({ doc: importHtml("<p>ab</p>"), platform: "other", onWarning: () => undefined });
+  e.use(lists());
+  e.use(footnotes());
+  e.commands.run("footnote.insert");
+  const before = exportHtml(e.document);
+  assert.equal(e.selection.focus.path[0], 1, "the caret is in the note");
+  assert.equal(e.commands.run("block.indent"), false);
+  assert.equal(e.commands.run("list.indent"), false);
+  assert.equal(exportHtml(e.document), before);
+});
+
+test("runs with the same marks in another order are one run (found by the property tests)", () => {
+  const bold = { type: "bold" as const };
+  const italic = { type: "italic" as const };
+  const merged = normalizeInline([{ type: "text", text: "a", marks: [bold, italic] }, { type: "text", text: "b", marks: [italic, bold] }]);
+  assert.deepEqual(merged, [{ type: "text", text: "ab", marks: [bold, italic] }]);
+  assert.equal(sameMarks([bold, italic], [italic, bold]), true);
+  assert.equal(sameMarks([bold, italic], [bold, bold]), false);
+});
+
+test("pasting blocks with a rule among them puts the caret before the text that followed (found by the property tests)", () => {
+  const r = insertBlocks(doc("<p>abcd</p><h3>z</h3>"), at([0], 2), importBlocks("<p>1</p><hr><p>2</p>"));
+  assert.equal(html(r), "<p>ab1</p><hr><p>2cd</p><h3>z</h3>");
+  assert.deepEqual(r.selection.focus, { path: [2], offset: 1 });
+  const end = insertBlocks(doc("<p>ab</p><h3>z</h3>"), at([0], 2), importBlocks("<p>1</p><hr><p>2</p>"));
+  assert.deepEqual(end.selection.focus, { path: [2], offset: 1 });
 });
 
 test("pasting a table in the middle of text keeps the text on both sides", () => {

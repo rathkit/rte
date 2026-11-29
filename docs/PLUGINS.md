@@ -11,7 +11,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core` | Model, import and export, edit operations, the engine, commands, keys, the plugin host, paste | 17 KB |
 | `@rathkit/rte-core/dom` | The browser view (`Editor`) | 3.5 KB more |
 | `@rathkit/rte-core/lists` | Bulleted, numbered and definition lists: commands, Tab, Enter and Backspace in items, typed shortcuts | 3.5 KB |
-| `@rathkit/rte-core/tables` | Insert a table; add and remove rows and columns; merge and split cells; column widths; header row; Tab and Shift+Tab between cells. See `TABLES.md` | 5 KB |
+| `@rathkit/rte-core/tables` | Insert a table; add and remove rows and columns; merge and split cells; column widths; header row and column; caption, width and position; cell alignment; Tab and Shift+Tab between cells. See `TABLES.md` | 5 KB |
 | `@rathkit/rte-core/find` | Find and replace: case and whole-word options, next and previous, replace one or all in a single undo step. See `COMMANDS.md` | 2 KB |
 | `@rathkit/rte-core/autoformat` | Typed shortcuts: `# ` to `###### ` headings, `> ` quote, three backticks a code block, three dashes a rule, `**bold**`, `~~strike~~`, `*italic*`, `_italic_`, `` `code` ``, and a web address followed by a space becomes a link. One undo step takes a conversion back | 1.7 KB |
 | `@rathkit/rte-core/markdown` | Markdown in plain-text paste, and Markdown out: `parseMarkdown`, `exportMarkdown`, `looksLikeMarkdown`, and a paste plugin. Off by default; see [MARKDOWN.md](MARKDOWN.md) | 13.6 KB |
@@ -19,7 +19,11 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/word` | Reads lists the way word processors write them | 1.1 KB |
 | `@rathkit/rte-core/svg` | The SVG cleaner; lets content carry SVG images once cleaned | 2.5 KB |
 | `@rathkit/rte-core/images` | The image policy: upload hook, inline limit, reports | 1.2 KB |
-| `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find` and `autoformat`) | |
+| `@rathkit/rte-core/code` | Code blocks: a language picker, Tab to indent, a copy command, and highlighting on the page only (a small built-in tokenizer or the host's own). Off by default; see [CODE-BLOCKS.md](CODE-BLOCKS.md) | 4.8 KB (unminified) |
+| `@rathkit/rte-core/details` | Collapsible sections (`details` and `summary`): make and remove them, open and close them, Enter, Backspace and Alt+Enter. Off by default; see [DETAILS.md](DETAILS.md) | 3.5 KB (unminified) |
+| `@rathkit/rte-core/presets` | Named block styles from a list the host gives: a class on paragraphs, headings, lists and tables, kept on load and paste only when listed, and a Styles menu. Opt-in, not in the standard editor; see [PRESETS.md](PRESETS.md) | |
+| `@rathkit/rte-core/linking` | Anchors on paragraphs and headings, heading ids that stay put, the places a link can lead to, a table of contents, opening links, and an address pasted over text. See [LINKS.md](LINKS.md) | 4.0 KB, unminified upper bound (not yet measured minified) |
+| `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 
 Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
 while that is still changing; CI checks the stricter unminified number. `pnpm check:graph` fails if a core file imports a
@@ -38,9 +42,9 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 | --- | --- |
 | `command(def)` | Add a named command with its state. |
 | `keybinding(binding)` | Bind a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it. |
-| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. |
+| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
 | `textTrigger(fn)` | See typed text before it is inserted and take it over (a list shortcut). |
-| `importOptions({ sanitizeSvg, recognizers })` | Teach the importer: clean SVG images; recognize a source's markup. Recognizers return data, not importer internals. |
+| `importOptions({ sanitizeSvg, recognizers, blockClass })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin). Recognizers return data, not importer internals. |
 | `pasteTransform(fn)` | Change pasted blocks before they go in; may take time (an upload). |
 | `fileHandler(fn)` | Turn pasted and dropped files into blocks. |
 | `pasteHandler(fn)` | See the raw clipboard before anything is sanitized. |
@@ -50,7 +54,7 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 
 A plugin names the plugin API versions it supports (`api: ">=1 <2"`), and a mismatch fails when it is added. Removing a plugin takes
 everything it added away. A plugin file should contain only `import type` lines from the core (`mentions.sample.ts` is checked for that).
-The lists, tables, find, word, SVG and images plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host.
+The lists, tables, find, word, SVG, images and presets plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host.
 
 ## The part that draws on the page (`view`)
 
@@ -86,6 +90,9 @@ Every name each package exports is listed in `tools/exports.snapshot.txt`, one l
 is a reviewed change: run `node tools/check-exports.mjs --update` and commit the new list with the change. The check also fails for a new
 export with no doc comment; the names that still lack one are in `tools/exports.undocumented.txt`, and the check asks for a line to be
 removed once its declaration has a comment.
+
+`pnpm check:api` compares the list with the one the last release shipped with, and fails when a name or an entry point is gone (or a value
+became only a type) unless `tools/api-breaks.txt` lists the break: see "The compatibility check between releases" in `docs/RELEASING.md`.
 
 A name is exported from one entry point only, so two imports in one file never clash and one name never means two things. The check fails
 on a repeat. The one exception is among the framework wrappers (React, Vue, Svelte, Angular, jQuery), which share names such as

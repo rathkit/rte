@@ -3,6 +3,7 @@
 import type { CommandDef } from "../commands.ts";
 import type { EditorSnapshot } from "../engine.ts";
 import type { Plugin } from "../plugin.ts";
+import { clampPos } from "../path.ts";
 import { currentMatch, findMatches, replaceMatches, replaceOne, selectMatch, stepMatch, type Match } from "./find.ts";
 
 export const FIND_ID = "rathkit.find";
@@ -122,7 +123,8 @@ export function find(): Plugin {
           const matches = matchesOf(ctx.snapshot);
           if (matches.length === 0) return false;
           const text = typeof arg?.with === "string" ? arg.with : "";
-          return ctx.apply("replace", (doc, sel) => ({ doc: replaceMatches(doc, matches, text), selection: sel }));
+          // The text may be shorter now: keep both ends of the selection inside it.
+          return ctx.apply("replace", (doc, sel) => { const next = replaceMatches(doc, matches, text); return { doc: next, selection: { anchor: clampPos(next, sel.anchor), focus: clampPos(next, sel.focus) } }; });
         },
         state: (snap) => ({ enabled: matchesOf(snap).length > 0 }),
       });

@@ -46,7 +46,7 @@ test("links: set on a selection, edit the whole link from a caret, remove, and r
   assert.equal(html(setLink(linked, at([0], 5), undefined)), "<p>one two three</p>");
   assert.equal(html(setLink(doc("<p>abc</p>"), range([0], 0, [0], 3), "javascript:alert(1)")), "<p>abc</p>");
   assert.equal(html(setLink(doc("<p>abc</p>"), range([0], 0, [0], 3), "C:\\Users\\x")), "<p>abc</p>");
-  assert.equal(html(setLink(doc("<p>abc</p>"), at([0], 1), "https://x.test")), "<p>abc</p>", "a caret outside a link has nothing to link");
+  assert.equal(html(setLink(doc("<p>abc</p>"), at([0], 1), "https://x.test")), '<p>a<a href="https://x.test">https://x.test</a>bc</p>', "at a caret outside a link, the link is put in with its address as its words");
 });
 
 test("a link can span two paragraphs", () => {

@@ -22,7 +22,7 @@ It verifies the registry signatures and the provenance of everything in `node_mo
 
 ## The release files: checksums and signature
 
-Each GitHub release has the eleven tarballs, a bill of materials (`*.cdx.json`) for each, `SHA256SUMS` and `SHA256SUMS.sigstore.json`: 24 files. Download them into one folder.
+Each GitHub release has a tarball for each package (twelve from the first release with `rte-server`; eleven before it), a bill of materials (`*.cdx.json`) for each, `SHA256SUMS` and `SHA256SUMS.sigstore.json`: 26 files (24 before). Download them into one folder.
 
 Check the files against the list:
 
@@ -70,3 +70,13 @@ npm ls --omit=dev --all     # only @rathkit/* packages, nothing else
 ```
 
 and, for nothing running at install time, each package's `package.json` has no `preinstall`, `install`, `postinstall` or `prepare` script (`npm install --ignore-scripts` changes nothing for these packages).
+
+## Building it yourself
+
+The tarballs can be rebuilt from the source of a release tag, byte for byte. `pnpm check:reproducible` (`tools/check-reproducible.mjs`) does it twice from the committed source, in two fresh folders with different names, time zones and locales, packs each package as it is published, and fails if any tarball differs; it names the files inside that differ. It runs in the nightly workflow. To compare with a release, check out its tag and run it, then compare the hashes it prints with `SHA256SUMS`:
+
+```sh
+git checkout v$version && pnpm install && node tools/check-reproducible.mjs
+```
+
+Build with the usual file mask (`umask 022`, as the release workflow has): npm keeps the permission bits of the built files in the tarball, so a build made with a stricter mask (`077`) differs in those bits, and only there. The same Node, pnpm and TypeScript versions as the release are needed (`.node-version` and the lockfile name them). Checked on 2026-11-28: the eleven tarballs rebuilt from `v0.3.0-beta.0` on a Linux desk (WSL2, Node 26.12, pnpm 12.14) have the hashes in that release's `SHA256SUMS`.

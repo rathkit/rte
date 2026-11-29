@@ -4,7 +4,7 @@ export { createToolbar, type BindOptions, type ItemState, type Toolbar, type Too
 export { createAnnouncer, type Announcer } from "./announcer.ts";
 export { createDisclosure, type Disclosure, type DisclosureOptions } from "./disclosure.ts";
 export { createMenu, type Menu, type MenuOptions } from "./menu.ts";
-export { checkFields, createDialog, type Dialog, type DialogOptions, type FormCheck } from "./dialog.ts";
+export { checkFields, createDialog, createFormDialog, type Dialog, type DialogOptions, type FieldMessages, type FormCheck, type FormDialog, type FormDialogOptions, type SubmitResult } from "./dialog.ts";
 export { commandStore, selectStore, snapshotStore, toReadable, type ExternalStore, type Readable } from "./stores.ts";
 export type { HeadlessEditor } from "./types.ts";
 export { createTooltip, type Tooltip, type TooltipOptions } from "./tooltip.ts";

@@ -232,7 +232,8 @@ function render(block: Block, flip: boolean): string {
       let longest = 0;
       for (const run of block.text.match(/`+/g) ?? []) longest = Math.max(longest, run.length);
       const fence = "`".repeat(Math.max(3, longest + 1));
-      return block.text === "" ? `${fence}\n${fence}` : `${fence}\n${block.text}\n${fence}`;
+      const open = fence + (block.lang ?? "");
+      return block.text === "" ? `${open}\n${fence}` : `${open}\n${block.text}\n${fence}`;
     }
     case "hr": return "---";
   }

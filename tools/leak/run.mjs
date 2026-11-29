@@ -56,9 +56,11 @@ for (const [name, type] of engines) {
     await client.send("HeapProfiler.enable");
     const heap = async () => { await client.send("HeapProfiler.collectGarbage"); await client.send("HeapProfiler.collectGarbage"); return (await client.send("Runtime.getHeapUsage")).usedSize; };
     await load();
-    await cycle("core", 200);
-    const h0 = await heap();
+    // The first batch is warm-up, as large as the one measured: the engine goes on compiling and optimizing for thousands of editors,
+    // which grows the heap once and then stops. A leak grows it by the same again in every batch.
     const n = quick ? 300 : 3000;
+    await cycle("core", n);
+    const h0 = await heap();
     await cycle("core", n);
     const h1 = await heap();
     console.log(`chromium heap: ${((h1 - h0) / 1024).toFixed(0)} KB more after ${n} editors (${(h0 / 1e6).toFixed(1)} MB before)`);

@@ -5,9 +5,10 @@ import { insertText, marksAt, rangeHasMark, removeMarks, setMark, startOf, toggl
 import type { EditorSnapshot } from "./engine.ts";
 import type { KeyBinding } from "./keymap.ts";
 import type { UiItem, UiSlot } from "./ui.ts";
-import { linkAt, linkNewTabAt, setLink } from "./links.ts";
+import { linkAt, linkMarkAt, linkTextAt, setLink } from "./links.ts";
+import { exportInline } from "./export.ts";
 import { COLOR_VALUE, MAX_INDENT, type Align, type Mark, type MarkType } from "./model.ts";
-import { caret, comparePath, getContent, isCollapsed } from "./path.ts";
+import { caret, comparePath, getContent, isCollapsed, kindAt } from "./path.ts";
 
 type Def = CommandDef<never, unknown>;
 const def = <A, V>(d: CommandDef<A, V>): Def => d as unknown as Def;
@@ -36,7 +37,7 @@ function mark(name: string, label: string, type: MarkType): Def {
 }
 
 /** The marks that formatting, as people mean it, covers: everything but a link, which has its own command. */
-const FORMATTING: readonly MarkType[] = ["bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"];
+const FORMATTING: readonly MarkType[] = ["bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"];
 
 /** The color of the text where the caret is (or the selection starts): "" when there is none. */
 function colorAt(snap: EditorSnapshot, type: "color" | "background"): string {
@@ -65,13 +66,16 @@ function colorCommand(name: string, label: string, type: "color" | "background")
   });
 }
 
-// The value `link.set` reports: the address, and whether the link opens in a new tab. A new object only when one of them changes.
-let lastLink: { readonly href: string; readonly newTab: boolean } | undefined;
-function linkValue(s: EditorSnapshot, href: string): { readonly href: string; readonly newTab: boolean } {
-  const newTab = linkNewTabAt(s.doc, s.selection);
-  if (lastLink?.href === href && lastLink.newTab === newTab) return lastLink;
-  lastLink = { href, newTab };
-  return lastLink;
+/** What `link.set` takes. `text`, when given and different, replaces the words of the link; at a caret it is the words of a new link. */
+interface LinkArg { readonly href: string; readonly newTab?: boolean; readonly title?: string; readonly rel?: string; readonly text?: string }
+/** What `link.set` reports: the link at the selection (`href` is "" when there is none) and the words it shows (see `linkTextAt`). */
+type LinkValue = { readonly [K in keyof LinkArg]-?: K extends "newTab" ? boolean : string };
+// A new object only when something in it changes.
+let lastLink: LinkValue | undefined;
+function linkValue(s: EditorSnapshot): LinkValue {
+  const m = linkMarkAt(s.doc, s.selection);
+  const next: LinkValue = { href: m?.href ?? "", newTab: m?.newTab === true, title: m?.title ?? "", rel: m?.rel ?? "", text: linkTextAt(s.doc, s.selection) ?? "" };
+  return lastLink && (Object.keys(next) as (keyof LinkValue)[]).every((k) => lastLink?.[k] === next[k]) ? lastLink : (lastLink = next);
 }
 
 export function coreCommands(): readonly Def[] {
@@ -180,13 +184,18 @@ export function coreCommands(): readonly Def[] {
       },
     }),
 
-    def<{ readonly href: string; readonly newTab?: boolean }, { readonly href: string; readonly newTab: boolean }>({
+    def<LinkArg, LinkValue>({
       name: "link.set", label: "Link",
-      run: (ctx, arg) => ctx.apply("link", (doc, sel) => setLink(doc, sel, arg?.href, arg?.newTab === true)),
-      state: (s) => {
-        const href = linkAt(s.doc, s.selection);
-        return { enabled: !isCollapsed(s.selection) || href !== undefined, active: href !== undefined, ...(href !== undefined ? { value: linkValue(s, href) } : {}) };
+      run: (ctx, arg) => {
+        if (!arg?.href) return false;
+        // The link is written as HTML and read back the way the editor reads anything, so its content policy (the schemes, the link types) decides.
+        const { text, ...given } = arg;
+        const asHtml = exportInline([{ type: "text", text: ".", marks: [{ type: "link", ...given, newTab: given.newTab === true }] }]);
+        const read = ctx.parseHtml(asHtml).blocks[0];
+        const mark = read?.type === "p" ? linkMarkAt({ blocks: [read] }, caret({ path: [0], offset: 1 })) : undefined;
+        return !!mark && ctx.apply("link", (doc, sel) => setLink(doc, sel, mark, false, text?.trim()));
       },
+      state: (s) => ({ enabled: kindAt(s.doc, s.selection.focus.path) !== "pre", active: linkAt(s.doc, s.selection) !== undefined, value: linkValue(s) }),
     }),
     def<void, never>({
       name: "link.remove", label: "Remove link",
@@ -265,6 +274,14 @@ export const coreItems: readonly (readonly [UiSlot, UiItem])[] = [
   }],
   ["toolbar.main", { kind: "button", id: "outdent", command: "block.outdent", icon: "outdent", group: "direction", order: 2 }],
   ["toolbar.main", { kind: "button", id: "indent", command: "block.indent", icon: "indent", group: "direction", order: 3 }],
-  ["toolbar.main", { kind: "dialog", id: "link", command: "link.set", label: "Link", icon: "link", group: "insert", order: 1, fields: [{ name: "href", type: "url", label: "Address", required: true }, { name: "newTab", type: "checkbox", label: "Open in a new tab" }] }],
+  ["toolbar.main", { kind: "dialog", id: "link", command: "link.set", label: "Link", icon: "link", group: "insert", order: 1, fields: [
+    { name: "href", type: "url", label: "Address", required: true },
+    // Filled from the document by a plugin that lists its anchors (`linking`); without one there is nothing to choose and it is not shown.
+    { name: "anchor", type: "choice", label: "Or a place in this document", choicesFrom: "anchor.targets", fills: "href" },
+    { name: "text", type: "text", label: "Text" },
+    { name: "title", type: "text", label: "Title" },
+    { name: "rel", type: "text", label: "Relationship (rel)" },
+    { name: "newTab", type: "checkbox", label: "Open in a new tab" },
+  ] }],
   ["toolbar.main", { kind: "button", id: "unlink", command: "link.remove", icon: "unlink", group: "insert", order: 2 }],
 ];

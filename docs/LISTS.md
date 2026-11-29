@@ -16,7 +16,10 @@ What the list commands do, in the terms of the requirements.
   lists, each keeping its own type, so pressing Shift+Tab again and again brings every line to the left edge. With a selection, every
   selected line moves out together and the top one stops at the edge while the rest keep going.
 - **Enter** adds an item. Enter on an empty item leaves: an outermost item becomes a paragraph (the list splits if it was in the
-  middle), a nested one moves out a level. **Backspace** at the start of the first item of a list does the same; at the start of
+  middle), a nested one moves out a level. Enter in an empty paragraph that is the last thing in an item (after a code block, a quote or a
+  nested list) leaves the item: the paragraph goes and a new item follows (a task if the item is one, not done), and a second Enter on that
+  empty item leaves the list as above. An empty paragraph that is not the last child stays a paragraph break. Enter at the start of a later
+  paragraph of an item's text makes that paragraph the new item and leaves no empty paragraph behind. **Backspace** at the start of the first item of a list does the same; at the start of
   a later item it joins the item before.
 - **Shortcuts** (`shortcuts`, on by default): typing a space after a lone `*` or `-` at the start of a paragraph starts a bulleted
   list; after a lone `1.` a numbered one. `2.` and `1)` do nothing. The conversion is its own undo step.
@@ -45,6 +48,32 @@ What the list commands do, in the terms of the requirements.
   (written `<li style="list-style-type: none;">`): indenting the first item makes one, and Backspace at the start of an empty item with a nested list
   turns it into one. Shift+Tab on such an item moves it out a level, and at the left margin it stays. An item that starts with code keeps its bullet. Outdenting an item with a code child brings the code out with it. In the model the
   field is `ListItem.children`, and a path to a child is `[block, item, child]` (or `[block, item, child, n, …]` inside a quote child), the same numbers a nested list already used.
+
+## Lists in quotes and table cells
+
+A list can sit in a quote or a table cell, and it works the same there (`src/lists/polish.test.ts`):
+
+- the list commands turn a paragraph in the quote or cell into an item;
+- Enter adds an item;
+- Enter on an empty item makes a paragraph that stays in the quote or cell;
+- Backspace at the start of the first item makes it a paragraph;
+- Tab and Shift+Tab indent and outdent;
+- Mod-Enter ticks a task.
+
+In a cell, Tab in a list item belongs to the list: it indents the item rather than moving to the next cell ("Sharing a key" in
+`PLUGINS.md`). To move to the next cell, leave the list with Enter on an empty item first.
+
+## The interface
+
+The styled interface offers the following from its toolbar:
+
+- **Bulleted list**, **Numbered list**, **Definition list** and **Task list** toggles.
+- A **List style** menu, which has:
+  - the marker styles above, checked when the list at the caret has that style;
+  - New paragraph in item;
+  - **Start at…**, a dialog for `list.start`.
+
+All of these are keyboard reachable, like the rest of the toolbar (`ACCESSIBILITY.md`). Ticking a task from the keyboard is Mod-Enter.
 
 ## Tasks
 

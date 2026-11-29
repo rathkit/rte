@@ -27,6 +27,25 @@ test("code block: paragraphs and headings become code (marks dropped), and back 
   assert.equal(html(e), "<pre>one two</pre><pre>three</pre><p>four</p>");
 });
 
+test("code block: its lines become line breaks when it turns back into a paragraph or heading (found by the property tests)", () => {
+  const e = make("<pre>one\ntwo\n</pre><pre>three\nfour</pre>");
+  sel(e, [[0], 1]);
+  e.commands.run("block.code");
+  assert.equal(html(e), "<p>one<br>two<br><br></p><pre>three\nfour</pre>");
+  assert.deepEqual(e.document.blocks[0], { type: "p", content: [{ type: "text", text: "one", marks: [] }, { type: "br" }, { type: "text", text: "two", marks: [] }, { type: "br" }] });
+  sel(e, [[1], 7]);
+  e.commands.run("block.heading", 2);
+  assert.equal(html(e), "<p>one<br>two<br><br></p><h2>three<br>four</h2>");
+  assert.deepEqual(e.selection.focus, { path: [1], offset: 7 });
+});
+
+test("code block: an empty first line survives export and import (found by the property tests)", () => {
+  // HTML drops a new line right after <pre>, so one the text starts with is written twice.
+  const doc = { blocks: [{ type: "pre" as const, text: "\nü" }] };
+  assert.equal(exportHtml(doc), "<pre>\n\nü</pre>");
+  assert.deepEqual(importHtml(exportHtml(doc)), doc);
+});
+
 test("quote: wraps the selected blocks, lifts them out again, and keeps the rest of the quote", () => {
   const e = make("<p>a</p><p>b</p><p>c</p><p>d</p>");
   sel(e, [[1], 0], [[2], 1]);
@@ -176,9 +195,9 @@ test("links can open in a new tab: read from target, written with rel, set and r
   const e = make('<p><a href="https://x.test" target="_blank">one</a> <a href="https://y.test" target="_self">two</a></p>');
   assert.equal(html(e), '<p><a href="https://x.test" target="_blank" rel="noopener noreferrer">one</a> <a href="https://y.test">two</a></p>');
   sel(e, [[0], 1]);
-  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: true });
+  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: true, title: "", rel: "", text: "one" });
   sel(e, [[0], 5]);
-  assert.deepEqual(e.commands.state("link.set").value, { href: "https://y.test", newTab: false });
+  assert.deepEqual(e.commands.state("link.set").value, { href: "https://y.test", newTab: false, title: "", rel: "", text: "two" });
   e.commands.run("link.set", { href: "https://y.test", newTab: true });
   assert.match(html(e), /<a href="https:\/\/y\.test" target="_blank" rel="noopener noreferrer">two<\/a>/);
   e.commands.run("link.set", { href: "https://y.test" });

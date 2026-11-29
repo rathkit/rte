@@ -19,7 +19,7 @@ export type HNode = HElement | HText;
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 const RAW = new Set(["script", "style", "textarea", "title", "noscript", "template"]);
 const BLOCKS_CLOSING_P = new Set([
-  "p", "div", "ul", "ol", "dl", "table", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "hr",
+  "p", "div", "ul", "ol", "dl", "table", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "details", "summary", "pre", "hr",
   "li", "dd", "dt", "address", "section", "article", "header", "footer", "aside", "nav", "figure", "form",
 ]);
 

@@ -5,10 +5,10 @@ import { parseHtml, type HElement, type HNode } from "./html/parse.ts";
 import { CONTENT_PROFILES, DATA_IMAGE_SIGNATURES, DEFAULT_LINK_SCHEMES, DROPPED_ELEMENTS, GROUPING_ELEMENTS, IMAGE_SCHEMES } from "./policy.ts";
 import { parseLine, SIDES, withSides, type Line, type Side } from "./cellborder.ts";
 import {
-  COLOR_VALUE, COLUMN_WIDTH, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
+  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
   type TableCell,
 } from "./model.ts";
-import { asChildren } from "./path.ts";
+import { asChildren, fixup } from "./path.ts";
 import { DEFAULT_MARKER } from "./model.ts";
 
 /** Handed to a recognizer so it can read content without knowing how the importer works inside. */
@@ -51,6 +51,11 @@ export interface ImportOptions {
   /** Recognizers for markup from particular sources, tried in order. */
   readonly recognizers?: readonly ImportRecognizer[];
   /**
+   * Which class names a block, or a span of text, keeps (the presets plugin sets it): asked with the tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`, `span`)
+   * and each name in its `class`, in order; the first it accepts is kept. Without it no class is kept.
+   */
+  readonly blockClass?: ((tag: string, name: string) => boolean) | undefined;
+  /**
    * `semantic` keeps only meaning (bold, italic, underline, strike, super/subscript, list markers, spans).
    * `allowlist` also keeps text color, background color and alignment. Paste uses `semantic`.
    */
@@ -64,6 +69,8 @@ export interface ImportOptions {
   readonly addLinkScheme?: boolean;
   /** Keep empty paragraphs. Content that is loaded keeps them; pasted content does not. */
   readonly keepEmptyBlocks?: boolean;
+  /** Keep the anchors of paragraphs and headings (`id`, and `<a id>` or `<a name>` in them). Default true; pasting turns it off, since another page's ids mean nothing here. */
+  readonly keepIds?: boolean;
   /** Largest `data:` image address, in characters. 0 refuses every `data:` image. Default 12 million. */
   readonly maxDataImageLength?: number;
   /** Longest markup read, in characters. Longer markup is refused whole: nothing is read, `onLimit` is told. Default 50 million. */
@@ -85,10 +92,12 @@ interface Settings {
   readonly schemes: ReadonlySet<string>;
   readonly addLinkScheme: boolean;
   readonly keepEmpty: boolean;
+  readonly ids: boolean;
   readonly maxData: number;
   readonly relative: boolean;
   readonly svg: ((dataUrl: string) => string | undefined) | undefined;
   readonly recognizers: readonly ImportRecognizer[];
+  readonly cls: ImportOptions["blockClass"];
 }
 
 const DROP = DROPPED_ELEMENTS;
@@ -195,12 +204,21 @@ interface L {
   start?: number;
   style?: string;
   items: Li[];
+  class?: string;
 }
+
+/** The class a block keeps: the first name in its `class` that the host's list allows for its tag. */
+const classOf = (el: HElement, settings: Settings, tag = el.tag): { class?: string } => {
+  const name = settings.cls && (el.attrs.class ?? "").split(/\s+/).find((n) => n && settings.cls?.(tag, n));
+  return name ? { class: name } : {};
+};
 type Out = Block | L;
 
 class Sink {
   blocks: Out[] = [];
   run: Inline[] = [];
+  /** An anchor met in the text, waiting for the paragraph or heading it belongs to. */
+  anchor: string | undefined;
   readonly settings: Settings;
   constructor(settings: Settings) {
     this.settings = settings;
@@ -244,7 +262,10 @@ class Sink {
     }
     // Only a paragraph or heading the author actually wrote may be empty. Boundaries between containers never add one.
     if (content.length === 0 && !(explicit && this.settings.keepEmpty)) return;
-    this.blocks.push(make(content));
+    const block = make(content);
+    const id = this.anchor;
+    this.anchor = undefined;
+    this.blocks.push(id && (block.type === "p" || block.type === "h") && !block.id ? { ...block, id } : block);
   }
 }
 
@@ -256,6 +277,8 @@ const levelOf = (value: string | undefined): number | undefined => {
   const n = value === undefined ? NaN : Number.parseInt(value, 10);
   return Number.isFinite(n) && n >= 1 && n <= 12 ? n : undefined;
 };
+
+const anchorOf = (raw: string | undefined, settings: Settings): string | undefined => (settings.ids && raw !== undefined && ANCHOR_ID.test(raw) ? raw : undefined);
 
 const ALIGNS = new Set(["left", "center", "right", "justify"]);
 function alignOf(el: HElement, settings: Settings): Align | undefined {
@@ -345,6 +368,9 @@ function styleMarks(el: HElement, ctx: Ctx, settings: Settings): MarkChange {
   const align = style.get("vertical-align");
   if (align === "super") add.push({ type: "sup" });
   else if (align === "sub") add.push({ type: "sub" });
+  // A named inline style: a class the host's list allows on a span, in every profile.
+  const named = tag === "span" && classOf(el, settings).class;
+  if (named) add.push({ type: "class", value: named });
   if (settings.allowStyles) {
     const color = tag === "font" ? el.attrs.color : style.get("color");
     if (color && COLOR.test(color.trim())) add.push({ type: "color", value: color.trim().toLowerCase() });
@@ -504,7 +530,7 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       sink.flush();
       const align = alignOf(el, settings);
       const dir = dirOf(el);
-      sink.blocks.push({ type: "p", content: [{ ...image, caption }], ...(align ? { align } : {}), ...(dir ? { dir } : {}) });
+      sink.blocks.push({ type: "p", content: [{ ...image, caption }], ...classOf(el, settings, "p"), ...(align ? { align } : {}), ...(dir ? { dir } : {}) });
       return;
     }
     case "p": {
@@ -513,7 +539,9 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const align = alignOf(el, settings);
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
-      sink.flush((content) => ({ type: "p", content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const cls = classOf(el, settings);
+      const id = anchorOf(el.attrs.id, settings);
+      sink.flush((content) => ({ type: "p", content, ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": {
@@ -523,7 +551,9 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       const align = alignOf(el, settings);
       const dir = dirOf(el);
       const indent = indentOf(el, settings);
-      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const cls = classOf(el, settings);
+      const id = anchorOf(el.attrs.id, settings);
+      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
       return;
     }
     case "ul": case "ol":
@@ -538,6 +568,20 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       sink.flush();
       sink.blocks.push(...convertDefinitionList(el, ctx, settings));
       return;
+    case "details": {
+      // A collapsible section: its summary, as inline content, becomes its first block, a paragraph; the rest follows.
+      sink.flush();
+      const summary = el.children.find((c) => c.type === "el" && c.tag === "summary") as HElement | undefined;
+      const head = new Sink(settings);
+      convertNodes(summary?.children ?? [], head, ctx, settings);
+      head.flush();
+      const inner = new Sink(settings);
+      convertNodes(el.children.filter((c) => c !== summary), inner, ctx, settings);
+      inner.flush();
+      const content = head.blocks.flatMap((b) => (b.type === "p" || b.type === "h" ? b.content : []));
+      sink.blocks.push({ type: "quote", details: el.attrs.open !== undefined ? "open" : "closed", blocks: [{ type: "p", content }, ...finishBlocks(inner.blocks)] });
+      return;
+    }
     case "blockquote": {
       sink.flush();
       const inner = new Sink(settings);
@@ -560,13 +604,22 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       let value = "";
       for (const item of inner.run) value += item.type === "text" ? item.text : item.type === "br" ? "\n" : "";
       value = value.replace(/^\n/, "");
-      if (value.trim() !== "" || settings.keepEmpty) sink.blocks.push({ type: "pre", text: value });
+      // The language, from `language-x` or `lang-x` in the class of the pre or of the code inside it.
+      const code = el.children.find((c) => c.type === "el" && c.tag === "code") as HElement | undefined;
+      const lang = /(?:^|\s)lang(?:uage)?-([a-z0-9+#.-]{1,32})(?=\s|$)/i.exec(`${el.attrs.class ?? ""} ${code?.attrs.class ?? ""}`)?.[1]?.toLowerCase();
+      if (value.trim() !== "" || settings.keepEmpty) sink.blocks.push({ type: "pre", text: value, ...(lang ? { lang } : {}) });
       return;
     }
     case "a": {
       const href = safeUrl(settings.addLinkScheme ? withHostScheme(el.attrs.href) : el.attrs.href, settings.schemes);
       const change = styleMarks(el, ctx, settings);
-      if (href !== undefined) change.add.push({ type: "link", href, ...((el.attrs.target ?? "").toLowerCase() === "_blank" ? { newTab: true } : {}) });
+      const newTab = (el.attrs.target ?? "").toLowerCase() === "_blank";
+      // Link types from the allowed list. `noopener noreferrer` are not kept: they matter only for a new tab, where they are always written.
+      const rel = (el.attrs.rel ?? "").toLowerCase().split(/\s+/).filter((t) => LINK_REL.test(t)).join(" ");
+      const title = el.attrs.title?.trim();
+      if (href !== undefined) change.add.push({ type: "link", href, ...(newTab ? { newTab } : {}), ...(title ? { title } : {}), ...(rel ? { rel } : {}) });
+      // An anchor (`<a id>` or the old `<a name>`) becomes the id of the paragraph or heading it is in, if that has none.
+      sink.anchor ??= anchorOf(el.attrs.id ?? el.attrs.name, settings);
       // A link with no usable address is plain text, never an empty anchor. Its underline was the link's styling either way.
       convertNodes(el.children, sink, withMarks(ctx, change, { inLink: true }), settings);
       return;
@@ -626,6 +679,7 @@ function convertList(el: HElement, ctx: Ctx, settings: Settings, notes = false):
   const start = el.tag === "ol" && el.attrs.start !== undefined ? Number.parseInt(el.attrs.start, 10) : NaN;
   if (Number.isFinite(start) && start !== 1 && start >= 0 && start < 100000) list.start = start;
   let style = listStyleOf(el);
+  Object.assign(list, classOf(el, settings));
   for (const child of el.children) {
     if (child.type !== "el") continue;
     if (child.tag === "ul" || child.tag === "ol") {
@@ -648,9 +702,10 @@ function convertList(el: HElement, ctx: Ctx, settings: Settings, notes = false):
     // The item's text is its leading paragraphs (two paragraphs in one item stay two paragraphs). What comes after the first
     // block that is not a paragraph, whatever it is, is kept in order as the item's children.
     let leading = true;
+    let paragraphs = 0;
     for (const block of inner.blocks) {
       if (leading && (block.type === "p" || block.type === "h")) {
-        if (item.content.length > 0) item.content.push({ type: "br", paragraph: true });
+        if (paragraphs++ > 0) item.content.push({ type: "br", paragraph: true });
         item.content.push(...block.content);
         continue;
       }
@@ -729,6 +784,7 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
     return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : 1;
   };
   const rows: TableCell[][] = [];
+  let reach = 0;
   for (const row of rowEls) {
     const cells: TableCell[] = [];
     for (const cell of row.children) {
@@ -742,14 +798,30 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
       inner.flush();
       let blocks = finishBlocks(inner.blocks);
       if (blocks.length === 0) blocks = [{ type: "p", content: [] }];
+      // The cell's own alignment is that of the paragraphs in it that say none.
+      const align = alignOf(cell, settings);
+      if (align) blocks = blocks.map((b) => ((b.type === "p" || b.type === "h") && !b.align ? { ...b, align } : b));
       cells.push({ header: cell.tag === "th", colspan: span(cell.attrs.colspan, 100), rowspan: span(cell.attrs.rowspan, 100), blocks, ...(settings.allowStyles ? cellLook(cell) : {}) } as TableCell);
     }
-    if (cells.length > 0) rows.push(cells);
+    // An empty row stays when a cell from a row above reaches into it (a merge down a column leaves such rows).
+    if (cells.length > 0 || rows.length < reach) {
+      for (const c of cells) reach = Math.max(reach, rows.length + c.rowspan);
+      rows.push(cells);
+    }
   }
   const padded = padRows(rows);
   const widths = columnWidths(el, padded);
   const heights = settings.allowStyles ? rowHeights(rowEls, rows.length) : undefined;
-  return { type: "table", rows: padded, ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) };
+  const caption = el.children.find((n): n is HElement => n.type === "el" && n.tag === "caption");
+  const name = caption && inlineText(inlineOf(caption.children, ctx, settings)).trim().slice(0, 1000);
+  const width = widthOf(el);
+  // Where it sits: auto margins (as written out), else the old `align` attribute; `text-align` aligns the content, not the table.
+  const style = parseStyle(el.attrs.style);
+  const align = settings.allowStyles && style.get("margin-left") === "auto" ? (style.get("margin-right") === "auto" ? "center" : "right") : settings.allowStyles ? el.attrs.align?.toLowerCase() : undefined;
+  return {
+    type: "table", rows: padded, ...(widths ? { widths } : {}), ...(heights ? { heights } : {}), ...classOf(el, settings),
+    ...(name ? { caption: name } : {}), ...(width ? { width } : {}), ...(align === "center" || align === "right" ? { align } : {}),
+  };
 }
 
 /** A width from an attribute or a style, in the forms the model accepts (a bare number is pixels). */
@@ -759,12 +831,14 @@ function widthOf(el: HElement): string | null {
   return COLUMN_WIDTH.test(value) ? value : null;
 }
 
-/** A cell's background color and lines, from its style: only plain colors; the lines `parseLine` understands, all round or side by side. */
-function cellLook(cell: HElement): { background?: string; border?: CellBorder | null; borders?: TableCell["borders"] } {
+/** A cell's background color, lines and vertical alignment, from its style: only plain colors; the lines `parseLine` understands, all round or side by side. */
+function cellLook(cell: HElement): Partial<TableCell> {
   const style = parseStyle(cell.attrs.style);
-  const out: { background?: string; border?: CellBorder | null; borders?: TableCell["borders"] } = {};
+  const out: { -readonly [K in keyof TableCell]?: TableCell[K] } = {};
   const bg = (style.get("background-color") ?? style.get("background") ?? cell.attrs.bgcolor ?? "").trim().toLowerCase();
   if (bg && COLOR_VALUE.test(bg) && bg !== "transparent" && bg !== "none") out.background = bg;
+  const valign = (style.get("vertical-align") ?? cell.attrs.valign ?? "").toLowerCase();
+  if (/^(top|middle|bottom)$/.test(valign)) out.valign = valign as "top";
   const all = parseLine(style.get("border"));
   const sides = Object.fromEntries(SIDES.map((side) => [side, parseLine(style.get(`border-${side}`))])) as Record<Side, Line>;
   if (SIDES.some((side) => sides[side] !== undefined)) {
@@ -913,7 +987,7 @@ function nestByLevel(lists: readonly L[]): List[] {
 function freezeList(list: L, depth: number): List {
   const items: ListItem[] = list.items.map((item) => ({ content: item.content, children: item.children.map((child): ItemChild => (child.type === "ul" || child.type === "ol" ? freezeList(child as L, depth + 1) : child)), ...(item.checked !== undefined ? { checked: item.checked } : {}), ...(item.id !== undefined ? { id: item.id } : {}), ...(item.bare ? { bare: true as const } : {}) }));
   const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? list.style : undefined;
-  return { type: list.type, ...(list.notes ? { notes: true as const } : {}), ...(list.start !== undefined ? { start: list.start } : {}), ...(style !== undefined ? { style } : {}), items };
+  return { type: list.type, ...(list.notes ? { notes: true as const } : {}), ...(list.class ? { class: list.class } : {}), ...(list.start !== undefined ? { start: list.start } : {}), ...(style !== undefined ? { style } : {}), items };
 }
 
 /**
@@ -940,10 +1014,12 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     schemes: new Set(options.linkSchemes ?? DEFAULT_LINK_SCHEMES),
     addLinkScheme: options.addLinkScheme ?? false,
     keepEmpty: options.keepEmptyBlocks ?? false,
+    ids: options.keepIds ?? true,
     maxData: options.maxDataImageLength ?? CONTENT_PROFILES.standard.maxDataImageLength,
     relative: options.relativeImages ?? true,
     svg: options.sanitizeSvg,
     recognizers: options.recognizers ?? [],
+    cls: options.blockClass,
   };
   const maxInput = options.maxInputLength ?? CONTENT_PROFILES.standard.maxInputLength;
   if (html.length > maxInput) {
@@ -965,7 +1041,8 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
 
 export function importHtml(html: string, options: ImportOptions = {}): Doc {
   const blocks = importBlocks(html, { keepEmptyBlocks: true, ...options });
-  return { blocks: blocks.length > 0 ? blocks : [{ type: "p", content: [] }] };
+  // Something to type in: a document of only rules (or nothing) gets an empty paragraph at the end.
+  return blocks.some((b) => b.type !== "hr") ? { blocks } : fixup({ blocks });
 }
 
 /** Plain text: a blank line starts a paragraph, a single line break stays a line break, spaces are kept. */

@@ -3,7 +3,7 @@ import type { CommandDef } from "../commands.ts";
 import type { EditorSnapshot } from "../engine.ts";
 import { SIDES, type Side } from "../cellborder.ts";
 import type { KeyBinding } from "../keymap.ts";
-import { canMove, canSort, moveColumn, moveRow, sortRows, cellBackground, cellBorderPreset, hasEdgeLine, toggleEdgeLine, columnWidth, canMerge, canSplit, deleteColumn, deleteRow, deleteTable, hasHeaderRow, inTable, insertColumn, insertRow, insertTable, mergeCells, moveToCell, rowHeight, setCellBackground, setCellBorder, setTableBorder, setColumnWidth, setRowHeight, splitCell, toggleHeaderRow, type InsertTableOptions } from "./tables.ts";
+import { canMove, canSort, moveColumn, moveRow, sortRows, cellBackground, cellBorderPreset, hasEdgeLine, toggleEdgeLine, columnWidth, canMerge, canSplit, deleteColumn, deleteRow, deleteTable, hasHeaderRow, inTable, insertColumn, insertRow, insertTable, mergeCells, moveToCell, rowHeight, setCellBackground, setCellBorder, setTableBorder, setColumnWidth, setRowHeight, splitCell, toggleHeaderRow, type InsertTableOptions, cellAlign, cellVerticalAlign, equalizeWidths, hasHeaderColumn, setCellAlign, setCellVerticalAlign, setTableProperties, tableProperties, toggleHeaderColumn, type TableProperties } from "./tables.ts";
 
 type Def = CommandDef<never, unknown>;
 const def = <A, V>(d: CommandDef<A, V>): Def => d as unknown as Def;
@@ -28,6 +28,27 @@ export function tableCommands(): readonly Def[] {
       run: (ctx) => ctx.apply("table", toggleHeaderRow),
       state: (s) => ({ enabled: here(s), active: hasHeaderRow(s.doc, s.selection.focus.path) }),
     }),
+    def<void, never>({
+      name: "table.headerColumn", label: "Header column",
+      run: (ctx) => ctx.apply("table", toggleHeaderColumn),
+      state: (s) => ({ enabled: here(s), active: hasHeaderColumn(s.doc, s.selection.focus.path) }),
+    }),
+    def<TableProperties | undefined, TableProperties>({
+      name: "table.properties", label: "Table properties",
+      run: (ctx, props) => ctx.apply("table", (doc, sel) => setTableProperties(doc, sel, props ?? {})),
+      state: (s) => { const value = tableProperties(s.doc, s.selection.focus.path); return value ? { enabled: true, value } : { enabled: false }; },
+    }),
+    def<string | undefined, string>({
+      name: "table.cellAlign", label: "Cell alignment",
+      run: (ctx, align) => ctx.apply("table", (doc, sel) => setCellAlign(doc, sel, align)),
+      state: (s) => ({ enabled: here(s), value: cellAlign(s.doc, s.selection) }),
+    }),
+    def<string | undefined, string>({
+      name: "table.cellVerticalAlign", label: "Cell vertical alignment",
+      run: (ctx, valign) => ctx.apply("table", (doc, sel) => setCellVerticalAlign(doc, sel, valign)),
+      state: (s) => ({ enabled: here(s), value: cellVerticalAlign(s.doc, s.selection) }),
+    }),
+    def<void, never>({ name: "table.equalWidths", label: "Equal column widths", run: (ctx) => ctx.apply("table", equalizeWidths), state: (s) => ({ enabled: here(s) }) }),
     def<void, never>({ name: "table.mergeCells", label: "Merge cells", run: (ctx) => ctx.apply("table", mergeCells), state: (s) => ({ enabled: canMerge(s.doc, s.selection) }) }),
     def<void, never>({ name: "table.splitCell", label: "Split cell", run: (ctx) => ctx.apply("table", splitCell), state: (s) => ({ enabled: canSplit(s.doc, s.selection.focus.path) }) }),
     def<{ readonly width?: string | null; readonly cell?: readonly number[]; readonly edge?: boolean } | undefined, string>({

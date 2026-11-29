@@ -16,6 +16,8 @@ export interface Grid {
   readonly widths: readonly (string | null)[];
   /** The least height of each row, or null where it is automatic. */
   readonly heights: readonly (string | null)[];
+  /** What the table says of itself (caption, width, placement, class), kept through a change to its grid. */
+  readonly own?: Partial<Table>;
 }
 
 
@@ -56,7 +58,8 @@ export function toGrid(table: Table): Grid {
       }
     });
   }
-  const grid: Grid = { cells, rows, cols, widths: Array.from({ length: cols }, (_, i) => table.widths?.[i] ?? null), heights: Array.from({ length: rows }, (_, i) => table.heights?.[i] ?? null) };
+  const { rows: _r, widths: _w, heights: _h, ...own } = table;
+  const grid: Grid = { own, cells, rows, cols, widths: Array.from({ length: cols }, (_, i) => table.widths?.[i] ?? null), heights: Array.from({ length: rows }, (_, i) => table.heights?.[i] ?? null) };
   gridCache.set(table, grid);
   return grid;
 }
@@ -66,7 +69,7 @@ export const inRow = (cells: readonly Placed[], row: number): Placed[] => cells.
 export function fromGrid(grid: Grid): Table {
   const rows = Array.from({ length: grid.rows }, (_, r) => inRow(grid.cells, r).map((p) => p.cell));
   return {
-    type: "table", rows,
+    ...grid.own, type: "table", rows,
     ...(grid.widths.some((w) => w !== null) ? { widths: grid.widths } : {}),
     ...(grid.heights.some((h) => h !== null) ? { heights: grid.heights.slice(0, grid.rows) } : {}),
   };

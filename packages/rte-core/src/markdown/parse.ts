@@ -359,7 +359,8 @@ function parseBlocks(lines: readonly string[], depth: number, options: InlineCon
         body.push(l.slice(Math.min(leading(l), fence.indent)));
         i++;
       }
-      out.push({ type: "pre", text: body.join("\n") });
+      const lang = /^[a-z0-9+#.-]{1,32}/i.exec(fence.info)?.[0].toLowerCase();
+      out.push({ type: "pre", text: body.join("\n"), ...(lang ? { lang } : {}) });
       continue;
     }
 

@@ -54,12 +54,17 @@ jobs:
       - run: pnpm test:tools
       - run: pnpm typecheck
       - run: pnpm test
+      # The fuzzer (docs/FUZZING.md) for 20 seconds, with a seed of its own each run; it prints the seed, and the nightly job runs it longer.
+      - name: Fuzz the importers, the SVG cleaner and the address check
+        run: node tools/fuzz/fuzz.mjs --seconds 20 --seed "$GITHUB_RUN_ID"
       - run: pnpm build
       # The test message packs against every word the built editor says: no key missing or unused, plural forms as the language has them.
       - run: pnpm check:messages
       - run: pnpm check:size
       # The public surface: every name each package exports, against the list checked in (tools/exports.snapshot.txt).
       - run: pnpm check:exports
+      # The compatibility check between releases: a name or entry point the last release had and this one lacks fails, unless tools/api-breaks.txt lists it.
+      - run: pnpm check:api
       # What would be published: packed, installed together from the tarballs, imported and type-checked. Nothing is published.
       - run: pnpm check:packages
       # The release tooling still works with the installed dev tools (a patched dependency once broke it unseen). Nothing is written.
@@ -129,6 +134,10 @@ jobs:
           retention-days: 90
       # Editors made and destroyed thousands of times, in all three engines (docs/LEAKS.md): nothing may be left on the page.
       - run: tools/leak/run.sh
+        env:
+          RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
+      # One editor used for a minute in Chromium (docs/LEAKS.md, "Long sessions"): memory and the time of each action must stay flat.
+      - run: tools/soak/run.sh --minutes 1 --window 10
         env:
           RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
 

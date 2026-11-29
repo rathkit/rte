@@ -33,7 +33,7 @@ The interface mirrors in a right-to-left language (toolbar order and arrow keys,
 
 - Fidelity is tested with 80 real captures and 84 hand-reconstructed approximations of word processors, online editors, spreadsheets, mail and web pages (`docs/PASTE.md`). The reconstructions show structure, not what a particular product writes. More real captures are wanted ([#24](https://github.com/rathkit/rte/issues/24)).
 - Pasted spreadsheet styling (fills, number formats, typed values) and headings inferred from looks are not in the free tier (`docs/PASTE.md`).
-- Seen and not fixed: word-processor comment text pastes as body text between rules; word-processor footnotes paste as `[1]` links that point nowhere; a lazy-load placeholder picture on a web page pastes as a blank picture; a heading's `#` permalink stays inside the heading; task-list items keep a `list-style-type: none` style; table captions are dropped.
+- Seen and not fixed: word-processor comment text pastes as body text between rules; word-processor footnotes paste as `[1]` links that point nowhere; a lazy-load placeholder picture on a web page pastes as a blank picture; a heading's `#` permalink stays inside the heading; task-list items keep a `list-style-type: none` style.
 - Android removes formatting from the clipboard before any page sees it, so formatted paste on a phone gives plain text (`docs/SUPPORT.md`).
 - `docs/CLIPBOARD.md`, "Known gaps": a clipboard with only `text/markdown` is ignored; text wins over files; an image pasted into a code block is dropped without a message; an image on the clipboard is not checked in Firefox and in the older WebKit; a drag between two editors copies instead of moving.
 - WebKit writes some spaces next to inline tags as non-breaking spaces, and the editor keeps them (`docs/CONFORMANCE.md`).
@@ -41,13 +41,16 @@ The interface mirrors in a right-to-left language (toolbar order and arrow keys,
 ## Editing
 
 - With a caret, a mark command (bold, italic) chooses the mark for the next typed text, but not for text typed through an input method or pasted (`docs/CONFORMANCE.md`).
-- Lists with several blocks in one item, and numbering styles beyond what import reads, are not built (`docs/LISTS.md`). Tables are measured up to 20,000 cells (`docs/MEASUREMENTS.md`); beyond that is not measured.
+- Numbering styles beyond what import reads are not built (`docs/LISTS.md`). Tables are measured up to 20,000 cells (`docs/MEASUREMENTS.md`); beyond that is not measured.
+- Some content is changed by a save and load, on purpose: bold inside a heading, empty paragraphs and trailing spaces in table cells, footnotes and definition entries, and tabs outside code blocks.
+- Links and anchors: the linking repairs run only after an edit, so a document loaded and written out unchanged comes out as it came in; cutting and pasting a heading loses its anchor name; in a browser without `<dialog>` the fallback keeps Tab inside but does not make the page behind inert.
+- Collapsible sections need the `details` plugin to be opened and closed on the page. Code highlighting needs the browser's custom highlights; older browsers show code plain, and a screen reader is not told a block's language.
 - Remote images are kept but not drawn unless the host passes `loadRemoteImages: true`, so that pasting never makes the browser fetch anything.
 - Undo and redo are tested, including a phone keyboard's autocorrect (one step) and typing runs (`docs/HISTORY.md`); a very long session (hours) has not been soaked ([#73](https://github.com/rathkit/rte/issues/73)).
 
 ## Security and checking
 
-- The sanitizer and the model have unit tests, browser checks and a leak check, but no fuzzing in CI ([#69](https://github.com/rathkit/rte/issues/69)), no property tests ([#70](https://github.com/rathkit/rte/issues/70)) and no independent review ([#68](https://github.com/rathkit/rte/issues/68)). Report a suspected vulnerability privately (the organization's security policy, linked from the issue chooser).
+- The sanitizer and the model have unit tests, property tests, a short fuzzing run in CI (`docs/FUZZING.md`), browser checks and a leak check, but no long record of fuzzing yet ([#69](https://github.com/rathkit/rte/issues/69)) and no independent review ([#68](https://github.com/rathkit/rte/issues/68)). Report a suspected vulnerability privately (the organization's security policy, linked from the issue chooser).
 - Packages have no dependencies and nothing that runs on install, and every release can be verified (`docs/VERIFY.md`).
 
 ## Speed, size and memory

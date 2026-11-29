@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exportHtml } from "./export.ts";
 import { importBlocks, importHtml, importText, safeUrl } from "./import.ts";
+import type { Doc } from "./model.ts";
 import { defaultPaste } from "./paste.ts";
 
 const load = (html: string): string => exportHtml({ blocks: importBlocks(html, { keepEmptyBlocks: true }) });
 const paste = (html: string): string => exportHtml({ blocks: importBlocks(html, { styles: "semantic" }) });
 
 test("attributes outside the allow-list are dropped", () => {
-  assert.equal(load('<p onclick="x()" id="i" data-x="1">a</p>'), "<p>a</p>");
+  assert.equal(load('<p onclick="x()" id="i" data-x="1">a</p>'), '<p id="i">a</p>', "an id is the paragraph's anchor");
+  assert.equal(load('<p onclick="x()" id="1 bad" data-x="1">a</p>'), "<p>a</p>", "an id that is not a safe name is dropped");
 });
 
 test("script-capable addresses never become links, however they are disguised", () => {
@@ -107,6 +109,36 @@ test("images: raster data and remote addresses are kept, everything else is drop
 test("whitespace collapses like a browser and entities decode", () => {
   assert.equal(load("<p>  a \n  b&nbsp;&nbsp;c &amp; &#169; &copy; &lt;</p>"), "<p>a b&nbsp;&nbsp;c &amp; © © &lt;</p>");
   assert.equal(load("<p>a</p>\n  <p>b</p>"), "<p>a</p><p>b</p>");
+});
+
+test("a line break at the end of a block survives export and import (found by the property tests)", () => {
+  // A browser shows no line for a last <br>, and the importer reads one as padding; so a break the text ends with is written twice.
+  const ending: Doc = { blocks: [{ type: "p", content: [{ type: "text", text: "a", marks: [] }, { type: "br" }] }, { type: "h", level: 2, content: [{ type: "br" }] }] };
+  assert.equal(exportHtml(ending), "<p>a<br><br></p><h2><br><br></h2>");
+  assert.deepEqual(importHtml(exportHtml(ending)), ending);
+  assert.equal(exportHtml(importHtml("<p>a<br>b</p>")), "<p>a<br>b</p>");
+});
+
+test("a space at the end of one run and another at the start of the next both survive export and import (found by the property tests)", () => {
+  const spaced: Doc = { blocks: [{ type: "p", content: [{ type: "text", text: "x ", marks: [{ type: "italic" }] }, { type: "text", text: " two", marks: [] }] }] };
+  assert.equal(exportHtml(spaced), "<p><em>x </em>&nbsp;two</p>");
+  assert.equal(exportHtml(importHtml(exportHtml(spaced))), exportHtml(spaced));
+});
+
+test("an empty first paragraph in a list item survives export and import (found by the property tests)", () => {
+  const html = "<ul><li><p></p><p>a</p></li></ul>";
+  assert.equal(exportHtml(importHtml(html)), html);
+});
+
+test("a row that only a cell from above reaches into survives export and import (found by the property tests)", () => {
+  const html = '<table><tbody><tr><td rowspan="3">a</td></tr><tr></tr><tr></tr></tbody></table>';
+  assert.equal(exportHtml(importHtml(html)), html);
+  assert.equal(exportHtml(importHtml("<table><tbody><tr><td>a</td></tr><tr></tr></tbody></table>")), "<table><tbody><tr><td>a</td></tr></tbody></table>", "an empty row nothing reaches into still goes");
+});
+
+test("a numbered list that starts at 1 is written without a start (found by the property tests)", () => {
+  const doc: Doc = { blocks: [{ type: "ol", start: 1, items: [{ content: [{ type: "text", text: "a", marks: [] }], children: [] }] }] };
+  assert.equal(exportHtml(doc), "<ol><li>a</li></ol>");
 });
 
 test("empty blocks are kept on load, written without padding, and dropped on paste", () => {

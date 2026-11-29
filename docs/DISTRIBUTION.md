@@ -31,12 +31,12 @@ These are the packages that exist today (the package table in `README.md` is the
 | Package | Scope | Notes |
 |---|---|---|
 | `rte-core`, `rte-headless`, `rte-element`, `rte-ui`, `rte-themes`, `rte-icons`, `rte-react`, `rte-vue`, `rte-svelte`, `rte-angular`, `rte-jquery` | `@rathkit/` | Built and on npm |
+| `rte-server` | `@rathkit/` | Built; the reference server (`docs/SERVER.md`), free. Not on npm yet |
 
 Ideas only, none of which exists:
 
 | Package | Scope | Notes |
 |---|---|---|
-| `rte-server` | `@rathkit/` | A reference server package. Planned; the reference one would stay free |
 | `rte-license` | `@rathkit/` | Open-source license verifier and public keys. Open so customers can audit exactly what the check does |
 | `rte-telemetry` | `@rathkit/` | Optional, opt-in, never imported by any other package (section 5) |
 | `rte-cli` | `@rathkit/` | A command-line tool |

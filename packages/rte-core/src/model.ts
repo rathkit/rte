@@ -3,8 +3,13 @@
 
 export type Mark =
   | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" }
-  | { readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean }
-  | { readonly type: "color" | "background"; readonly value: string };
+  | {
+    readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean;
+    /** Words a browser shows as a tip over the link. */ readonly title?: string;
+    /** Link types (`rel`), space separated, from `LINK_REL`. `noopener noreferrer` are written for a new tab, and never stored. */ readonly rel?: string;
+  }
+  /** `class`: a named inline style, one class name from the host's list (the presets plugin), written as `<span class>`. */
+  | { readonly type: "color" | "background" | "class"; readonly value: string };
 
 export type MarkType = Mark["type"];
 
@@ -39,6 +44,13 @@ export interface Note {
   readonly id: string;
 }
 export type Inline = TextRun | LineBreak | Image | Note;
+/** The link types (`rel`) a link may carry. Others are dropped when read (`noopener noreferrer` too: they are written for a new tab). */
+export const LINK_REL = /^(nofollow|sponsored|ugc|external)$/;
+/**
+ * What the id of a paragraph or heading (its anchor) may be: a letter, then letters, digits, `-` and `_`. Ids that start like the
+ * footnotes' own (`fn-`, `fnref-`) are not allowed. Anything else is dropped when read, so an id is always safe in an attribute.
+ */
+export const ANCHOR_ID = /^(?!fn-|fnref-)[A-Za-z][\w-]{0,79}$/;
 /** What an id of a note may be. Anything else is replaced when read, so an id is always safe in an attribute. */
 export const NOTE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
@@ -51,19 +63,27 @@ export type Direction = "ltr" | "rtl";
 export interface Paragraph {
   readonly type: "p";
   readonly content: readonly Inline[];
+  /** The block's anchor: a link to `#id` leads here. See `ANCHOR_ID`. */
+  readonly id?: string;
   readonly align?: Align;
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
   readonly indent?: number;
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 export interface Heading {
   readonly type: "h";
   readonly level: 1 | 2 | 3 | 4 | 5 | 6;
   readonly content: readonly Inline[];
+  /** The heading's anchor: a link to `#id` leads here. See `ANCHOR_ID`. */
+  readonly id?: string;
   readonly align?: Align;
   readonly dir?: Direction;
   /** How far the block is moved in from its start edge: whole steps of 2em, 1 to 8. Absent means not at all. */
   readonly indent?: number;
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 export interface ListItem {
   readonly content: readonly Inline[];
@@ -93,6 +113,8 @@ export interface List {
   /** The footnotes of the document: a numbered list whose items are the notes, kept in the order of their references. */
   readonly notes?: true;
   readonly items: readonly ListItem[];
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
 /** The marker a list has when it names none: numbers for an ordered list, and a bullet by depth for the rest. */
 export const DEFAULT_MARKER = (type: "ul" | "ol", depth: number): string => (type === "ol" ? "decimal" : (["disc", "circle", "square"] as const)[Math.min(depth, 2)] as string);
@@ -125,6 +147,8 @@ export interface TableCell {
    */
   readonly border?: CellBorder | null;
   readonly borders?: { readonly top?: CellBorder | null; readonly right?: CellBorder | null; readonly bottom?: CellBorder | null; readonly left?: CellBorder | null };
+  /** Where the content sits from top to bottom. Absent: as the stylesheet says. Left and right are the alignment of the paragraphs in the cell. */
+  readonly valign?: "top" | "middle" | "bottom";
 }
 export interface Table {
   readonly type: "table";
@@ -133,7 +157,21 @@ export interface Table {
   readonly widths?: readonly (string | null)[];
   /** The least height of each row of the grid in `px`, or null for automatic. Absent when every row is automatic. */
   readonly heights?: readonly (string | null)[];
+  /** The caption, as plain text: what the table is about, and its name to assistive technology. Written as `<caption>`. */
+  readonly caption?: string;
+  /** The width of the whole table, in the form `COLUMN_WIDTH` accepts. Absent: as wide as its content needs. */
+  readonly width?: string;
+  /** Where a table narrower than the page sits. Absent: at the start. */
+  readonly align?: "center" | "right";
+  /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
+  readonly class?: string;
 }
+
+/**
+ * The scope of the header cells of a row: in a row of nothing but header cells they head columns (`col`); a header cell among data
+ * cells heads its row (`row`). Written as `scope` in the HTML out and drawn in the editor, so assistive technology reads the same in both.
+ */
+export const headerScope = (row: readonly TableCell[]): "col" | "row" => (row.every((cell) => cell.header) ? "col" : "row");
 
 /** A row height the model accepts: a plain number with `px`. */
 export const ROW_HEIGHT = /^\d{1,4}(\.\d{1,2})?px$/;
@@ -146,10 +184,20 @@ export const COLUMN_WIDTH = /^\d{1,5}(\.\d{1,2})?(px|%)$/;
 export interface Quote {
   readonly type: "quote";
   readonly blocks: readonly Block[];
+  /**
+   * Set when the block is a collapsible section (`<details>`) and not a quote: whether it shows its content. Its first block, a
+   * paragraph, is the summary that is always shown (`<summary>`); the blocks after it are the content.
+   */
+  readonly details?: "open" | "closed";
 }
 export interface CodeBlock {
   readonly type: "pre";
   readonly text: string;
+  /**
+   * The language of the code, as a lowercase name such as `js` or `python` (letters, digits and `+ # . -`, at most 32). Written as
+   * `<pre><code class="language-js">`. Absent: no language, written as a plain `<pre>`.
+   */
+  readonly lang?: string;
 }
 export interface Rule {
   readonly type: "hr";
@@ -162,11 +210,15 @@ export interface Doc {
 
 export const emptyDoc: Doc = { blocks: [{ type: "p", content: [] }] };
 
-const sameMark = (a: Mark, b: Mark): boolean =>
-  a.type === b.type && ("href" in a ? "href" in b && a.href === b.href : "value" in a ? "value" in b && a.value === b.value : true);
+// Marks hold only plain values, so two are the same when they have the same fields with the same values.
+const sameMark = (a: Mark, b: Mark): boolean => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => (a as never)[k] === (b as never)[k]);
+};
 
+/** The same marks, in any order (a run never holds two marks of one type). */
 export const sameMarks = (a: readonly Mark[], b: readonly Mark[]): boolean =>
-  a.length === b.length && a.every((mark, i) => sameMark(mark, b[i] as Mark));
+  a.length === b.length && a.every((m) => b.some((n) => sameMark(m, n)));
 
 /** Merges neighbouring runs that carry the same marks and drops empty runs. */
 export function normalizeInline(content: readonly Inline[]): Inline[] {

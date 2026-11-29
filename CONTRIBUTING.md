@@ -138,3 +138,5 @@ contribution.
 ## Questions
 
 [Discord](https://discord.gg/A5VBxgPaex). It is best-effort and not a support commitment.
+
+One person maintains this project. Issues and Discord posts are answered Monday to Friday; weekends are best effort.

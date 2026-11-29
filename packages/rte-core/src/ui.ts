@@ -2,17 +2,39 @@
 // (the styled one, a custom one, or none) reads the items and draws them however it likes. Items never hold markup, CSS or
 // state: whether a button is pressed or disabled always comes from the command it points at. EXPERIMENTAL.
 import type { Unsubscribe } from "./commands.ts";
+import type { EditorSnapshot } from "./engine.ts";
 
 /** The name of an icon. What it looks like is up to whoever draws it. */
 export type IconName = string;
 
 
+/** One choice of a `choice` field. */
+export interface FieldChoice { readonly value: string; readonly label: string }
+
+/**
+ * One value a dialog asks for. A `url` field is checked against the editor's link schemes before the command runs; `textarea` is
+ * text on several lines (Enter makes a new line there, Ctrl+Enter or Cmd+Enter submits).
+ */
 export interface Field {
   readonly name: string;
-  readonly type: "text" | "url" | "number" | "color" | "choice" | "checkbox";
+  readonly type: "text" | "url" | "number" | "color" | "choice" | "checkbox" | "textarea";
   readonly label: string;
   readonly required?: boolean;
-  readonly choices?: readonly { readonly value: string; readonly label: string }[];
+  readonly choices?: readonly FieldChoice[];
+  /**
+   * The name of a command whose state `value` is a list of choices (`FieldChoice[]`), read each time the dialog opens: choices that
+   * depend on the document, such as its headings. When the command is missing or the list is empty, the field is not shown.
+   */
+  readonly choicesFrom?: string;
+  /** Choosing a value writes it into this other field (a list of places that fills in an address, say) instead of being a value of its own. */
+  readonly fills?: string;
+}
+
+/** What a dialog's own check found wrong: the words in English, a message id that translates them, and the field they are about, if one. */
+export interface DialogProblem {
+  readonly message: string;
+  readonly key?: string;
+  readonly field?: string;
 }
 
 interface Placement {
@@ -31,7 +53,16 @@ export type UiItem =
   /** Choose one of several values; each runs the command with its value as the argument. */
   | (Placement & { readonly kind: "select"; readonly command: string; readonly label: string; readonly options: readonly { readonly value: unknown; readonly label: string }[] })
   /** Opens a dialog that collects fields and then runs the command with them as the argument. */
-  | (Placement & { readonly kind: "dialog"; readonly command: string; readonly label: string; readonly icon?: IconName; readonly fields: readonly Field[] })
+  | (Placement & {
+    readonly kind: "dialog"; readonly command: string; readonly label: string; readonly icon?: IconName; readonly fields: readonly Field[];
+    /**
+     * A check of the values as a whole, after each field's own (required, address): return what is wrong and the dialog stays open and
+     * shows it; return nothing and the command runs. Given the editor's state now, so it can look at the document.
+     */
+    readonly validate?: (values: Readonly<Record<string, string | boolean>>, snapshot: EditorSnapshot) => DialogProblem | undefined;
+    /** The English words `validate` can say, by message id (`item.<id>.<name>`), so a translation can be checked for them. */
+    readonly messages?: Readonly<Record<string, string>>;
+  })
   /** A place for a plugin's own interface; each user interface supplies a renderer for the panel name. */
   | (Placement & { readonly kind: "panel"; readonly name: string; readonly label: string; readonly icon?: IconName })
   | (Placement & { readonly kind: "separator" });

@@ -2,11 +2,11 @@
 // Every container (paragraph, heading, code block, list item) carries `data-rte="<path>"`; that is how the
 // view finds a container again. The attributes live only in the editing surface, never in saved HTML.
 import { lineCss, SIDES } from "../cellborder.ts";
-import type { Block, CellBorder, Doc, Inline, List, Mark, TableCell } from "../model.ts";
+import { headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type Mark, type TableCell } from "../model.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
 
-const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "PRE", "HR", "LI"]);
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"] as const;
+const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "DETAILS", "PRE", "HR", "LI"]);
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"] as const;
 const MARK_TAG = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
 
 function wrap(inner: Node, mark: Mark): Node {
@@ -15,11 +15,13 @@ function wrap(inner: Node, mark: Mark): Node {
     case "link":
       el = document.createElement("a");
       el.setAttribute("href", mark.href);
-      el.setAttribute("rel", "noopener noreferrer");
+      el.setAttribute("rel", `noopener noreferrer ${mark.rel ?? ""}`.trim());
+      if (mark.title) el.setAttribute("title", mark.title);
       if (mark.newTab) el.setAttribute("target", "_blank");
       break;
     case "color": el = document.createElement("span"); el.style.color = mark.value; break;
     case "background": el = document.createElement("span"); el.style.backgroundColor = mark.value; break;
+    case "class": el = document.createElement("span"); el.className = mark.value; break;
     default: el = document.createElement(MARK_TAG[mark.type]);
   }
   el.appendChild(inner);
@@ -119,6 +121,7 @@ function tag(name: string, path: Path): HTMLElement {
 
 function renderList(list: List, path: readonly number[], options: RenderOptions): HTMLElement {
   const el = document.createElement(list.type);
+  if (list.class) el.className = list.class;
   if (list.start !== undefined) el.setAttribute("start", String(list.start));
   if (list.style !== undefined) el.style.listStyleType = list.style;
   if (list.notes) { el.setAttribute("data-rte-notes", ""); el.setAttribute("role", "doc-endnotes"); el.setAttribute("aria-label", say(options, "content.notes")); }
@@ -146,10 +149,11 @@ function renderList(list: List, path: readonly number[], options: RenderOptions)
   return el;
 }
 
-function renderBlock(block: Block, path: readonly number[], options: RenderOptions, cache?: RenderCache): HTMLElement {
+function renderBlock(block: Block, path: readonly number[], options: RenderOptions, cache?: RenderCache, summary?: boolean): HTMLElement {
   switch (block.type) {
     case "p": case "h": {
-      const el = tag(block.type === "p" ? "p" : `h${block.level}`, path);
+      const el = tag(block.type === "p" ? (summary ? "summary" : "p") : `h${block.level}`, path);
+      if (block.class) el.className = block.class;
       if (block.align) el.style.textAlign = block.align;
       if (block.dir) el.dir = block.dir;
       if (block.indent) el.style[block.dir === "rtl" ? "marginRight" : "marginLeft"] = `${block.indent * 2}em`;
@@ -173,8 +177,10 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       return el;
     }
     case "quote": {
-      const el = document.createElement("blockquote");
-      block.blocks.forEach((inner, n) => el.appendChild(renderBlock(inner, [...path, n], options, cache)));
+      // A collapsible section draws its first paragraph as its summary.
+      const el = document.createElement(block.details ? "details" : "blockquote");
+      if (block.details === "open") el.setAttribute("open", "");
+      block.blocks.forEach((inner, n) => el.appendChild(renderBlock(inner, [...path, n], options, cache, !!block.details && n === 0)));
       return el;
     }
     case "table": {
@@ -206,6 +212,19 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
           }));
         }
       } else group?.remove();
+      // The table element may be the one drawn before, so what the table says of itself is set, or taken away, every time.
+      let caption = table.querySelector(":scope > caption");
+      if (block.caption) {
+        if (!caption) (caption = document.createElement("caption")).setAttribute("data-rte-caption", "");
+        caption.setAttribute("contenteditable", "false");
+        if (caption.textContent !== block.caption) caption.textContent = block.caption;
+        if (table.firstChild !== caption) table.prepend(caption);
+      } else caption?.remove();
+      // Written only when they differ, so typing in a cell does not make the browser restyle the table.
+      const style = `${block.width ? `width: ${block.width};` : ""}${block.align ? `margin-left: auto;${block.align === "center" ? " margin-right: auto;" : ""}` : ""}`;
+      for (const [name, value] of [["class", block.class ?? ""], ["style", style]] as const) {
+        if ((table.getAttribute(name) ?? "") !== value) value ? table.setAttribute(name, value) : table.removeAttribute(name);
+      }
       let body = table.querySelector(":scope > tbody") as HTMLElement | null;
       if (!body) table.appendChild((body = document.createElement("tbody")));
       const trs = block.rows.map((row, r) => {
@@ -215,12 +234,16 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
         const tr = document.createElement("tr");
         const height = block.heights?.[r];
         if (height) tr.style.height = height;
+        // The scope depends on the row's other cells, so it is part of what a kept cell must match.
+        const scope = headerScope(row);
         const tds = row.map((cell, c) => {
-          const key = `${where},${r},${c}|${options.loadRemoteImages}`;
+          const key = `${where},${r},${c}|${options.loadRemoteImages}|${scope}`;
           const hit = cache?.cells.get(cell);
           if (hit && hit.key === key && !claimed?.has(hit.el) && !cache?.dirty.has(hit.el)) { claimed?.add(hit.el); return hit.el; }
           const td = document.createElement(cell.header ? "th" : "td");
+          if (cell.header) td.setAttribute("scope", scope);
           if (cell.background) td.style.backgroundColor = cell.background;
+          if (cell.valign) td.style.verticalAlign = cell.valign;
           if (cell.border !== undefined && !cell.borders) td.style.border = lineCss(cell.border);
           else if (cell.borders) for (const side of SIDES) if (cell.borders[side] !== undefined) td.style.setProperty(`border-${side}`, lineCss(cell.borders[side] as CellBorder | null));
           if (cell.colspan > 1) td.setAttribute("colspan", String(cell.colspan));

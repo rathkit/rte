@@ -8,8 +8,10 @@ export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
   "context.label": "Editing commands",
   "dialog.ok": "OK",
   "dialog.cancel": "Cancel",
+  "dialog.failed": "That could not be done here. Check the values and try again.",
   "field.required": "{label} is required.",
-  "field.url": "{label} must be a web, mail or phone address.",
+  "field.url": "{label} is not an address this editor allows.",
+  "field.choose": "Choose…",
   "toggle.on": "{label} on",
   "toggle.off": "{label} off",
   "status.words": { one: "{count} word", other: "{count} words" },
@@ -107,6 +109,7 @@ export function messageCatalog(editor: CatalogEditor): Record<string, Message> {
         out[keyOf.field(item.id, f.name)] = f.label;
         for (const c of f.choices ?? []) out[keyOf.choice(item.id, f.name, c.value)] = c.label;
       }
+      for (const [key, words] of Object.entries(item.messages ?? {})) out[key] = words;
     }
   };
   for (const slot of editor.ui.slotNames()) editor.ui.items(slot).forEach(add);

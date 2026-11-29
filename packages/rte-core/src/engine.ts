@@ -5,7 +5,7 @@ import { CommandRegistry, type CommandDef, type Unsubscribe } from "./commands.t
 import { detectPlatform, Keymap, type KeyBinding, type KeyEventLike, type Platform } from "./keymap.ts";
 import { emptyDoc, type Block, type Doc, type Mark } from "./model.ts";
 import type { PasteHandler } from "./paste.ts";
-import { caret, isCollapsed, pathKey, type EditResult, type Path, type Selection } from "./path.ts";
+import { caret, containerPaths, fixup, isCollapsed, pathKey, type EditResult, type Path, type Selection } from "./path.ts";
 import { startOf } from "./edit.ts";
 import type { ImportOptions, ImportRecognizer } from "./import.ts";
 import { contentPolicy, type ContentOptions } from "./policy.ts";
@@ -70,6 +70,9 @@ const sameSelection = (a: Selection, b: Selection): boolean =>
 
 const MAX_HISTORY = 200;
 
+/** A document with nothing to type in (only rules) gets an empty paragraph after them, so the caret has somewhere to be. */
+const roomy = (doc: Doc): Doc => (containerPaths(doc).length > 0 ? doc : fixup(doc));
+
 export class Engine {
   readonly commands: CommandRegistry;
   readonly keymap: Keymap;
@@ -119,7 +122,7 @@ export class Engine {
   readonly warn = (message: string): void => this.report({ code: "plugin-message", message });
 
   constructor(options: EngineOptions = {}) {
-    this.doc = options.doc ?? emptyDoc;
+    this.doc = roomy(options.doc ?? emptyDoc);
     this.sel = caret(startOf(this.doc));
     this.readOnlyMode = options.readOnly ?? false;
     this.beforeAccess = options.beforeAccess;
@@ -300,7 +303,8 @@ export class Engine {
 
   /** Replaces the whole document and empties the history. */
   setDocument(doc: Doc, selection?: Selection): void {
-    const settled = this.settle({ doc, selection: selection ?? caret(startOf(doc)) });
+    const given = roomy(doc);
+    const settled = this.settle({ doc: given, selection: selection ?? caret(startOf(given)) });
     this.doc = settled.doc;
     this.sel = settled.selection;
     this.undoStack = [];
@@ -452,9 +456,11 @@ export class Engine {
           ...(r.listItemStyle ? { listItemStyle: safe("a recognizer", r.listItemStyle.bind(r), () => undefined) } : {}),
         }));
         this.importOptions.recognizers = [...this.importOptions.recognizers, ...added];
+        if (options.blockClass) this.importOptions.blockClass = safe("the block class list", options.blockClass, () => false);
         // Taking the plugin away takes away what it added and nothing else.
         undo.push(() => {
           if (options.sanitizeSvg) delete this.importOptions.sanitizeSvg;
+          if (options.blockClass) delete this.importOptions.blockClass;
           this.importOptions.recognizers = this.importOptions.recognizers.filter((r) => !added.includes(r));
         });
       },

@@ -162,6 +162,15 @@
   [data-rte-part="content"] pre { margin: 0 0 0.75em; padding: var(--rte-space-2) var(--rte-space-3); font-family: var(--rte-font-mono); font-size: 0.9em; background: var(--rte-surface); border: var(--rte-border-width) solid var(--rte-border-subtle); border-radius: var(--rte-radius-s); overflow-x: auto; }
   [data-rte-part="content"] code { font-family: var(--rte-font-mono); font-size: 0.9em; padding: 0.1em 0.3em; background: var(--rte-surface); border-radius: var(--rte-radius-s); }
   [data-rte-part="content"] pre code { padding: 0; background: none; }
+  /* Code highlighting from the code plugin (@rathkit/rte-core/code): drawn over the text by the browser, never part of the document. */
+  [data-rte-part="content"] ::highlight(rte-code-keyword), [data-rte-part="content"] ::highlight(rte-code-tag) { color: var(--rte-accent); }
+  [data-rte-part="content"] ::highlight(rte-code-string), [data-rte-part="content"] ::highlight(rte-code-attribute) { color: var(--rte-brand-text); }
+  [data-rte-part="content"] ::highlight(rte-code-number), [data-rte-part="content"] ::highlight(rte-code-literal) { color: var(--rte-danger); }
+  [data-rte-part="content"] ::highlight(rte-code-comment) { color: var(--rte-fg-muted); }
+  /* A collapsible section: its summary is text to write in, so it keeps the text cursor; the marker opens and closes it. */
+  [data-rte-part="content"] details { margin: 0 0 0.75em; padding-inline-start: var(--rte-space-3); border-inline-start: var(--rte-border-width) solid var(--rte-border); }
+  [data-rte-part="content"] summary { cursor: text; font-weight: 600; margin-bottom: 0.4em; }
+  [data-rte-part="content"] summary::marker { cursor: pointer; }
   [data-rte-part="content"] a { color: var(--rte-accent); text-decoration: underline; text-underline-offset: 0.15em; }
   [data-rte-part="content"] hr { border: 0; border-top: var(--rte-border-width) solid var(--rte-border); margin: 1em 0; }
   [data-rte-part="content"] img { max-width: 100%; height: auto; }
@@ -220,7 +229,11 @@
 
   /* ---- dialog ---- */
   [data-rte-part="dialog"] {
+    /* Fits a 320px wide window (400% zoom) and a short one: what does not fit scrolls inside the dialog. */
     width: min(26rem, calc(100vw - 2 * var(--rte-space-4)));
+    max-height: calc(100dvh - 2 * var(--rte-space-4));
+    overflow: auto;
+    box-sizing: border-box;
     padding: var(--rte-space-4);
     color: var(--rte-fg);
     background: var(--rte-surface-raised);
@@ -240,6 +253,11 @@
   [data-rte-part="field-check"] { display: flex; align-items: center; gap: var(--rte-space-2); margin-top: var(--rte-space-2); }
   [data-rte-part="field-check"] [data-rte-part="field"] { width: 1.1em; height: 1.1em; padding: 0; accent-color: var(--rte-accent); }
   [data-rte-part="field-check"] [data-rte-part="field-label"] { display: inline; margin: 0; font-weight: 400; }
+  [data-rte-part="field-row"] { margin-top: var(--rte-space-2); }
+  [data-rte-part="field-row"][hidden], [data-rte-part="field-check"][hidden] { display: none; }
+  textarea[data-rte-part="field"] { height: auto; min-height: 6em; padding: var(--rte-space-2); resize: vertical; }
+  [data-rte-part="dialog-error"] { margin: var(--rte-space-2) 0 0; color: var(--rte-danger); font-weight: 600; }
+  [data-rte-part="dialog-error"]:empty { display: none; }
   [data-rte-part="field-error"] { display: block; min-height: 1.4em; margin-top: var(--rte-space-1); color: var(--rte-danger); font-size: 0.9em; }
   [data-rte-part="actions"] { display: flex; justify-content: flex-end; gap: var(--rte-space-2); margin-top: var(--rte-space-3); }
   [data-rte-part="action"] {

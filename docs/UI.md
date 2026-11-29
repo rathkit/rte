@@ -17,7 +17,7 @@ All shipped CSS is in cascade layers, so your own unlayered CSS wins without a s
 ## Parts
 
 Every element carries `data-rte-part`: `root`, `toolbar`, `button`, `select`, `separator`, `icon`, `label`, `content`, `menu-host`, `menu`, `menu-item`, `menu-separator`, `menu-keys`, `floating`, `tooltip`, `dialog`, `dialog-title`,
-`field-label`, `field`, `field-error`, `actions`, `action`. Selectors and the `classes` option address parts by these names, never by class,
+`field-row`, `field-label`, `field-check`, `field`, `field-error`, `dialog-error`, `actions`, `action`. Selectors and the `classes` option address parts by these names, never by class,
 so the inside of the interface can change without breaking a theme. The only class is `rte-root`, which scopes everything to one editor.
 Nothing reaches outside it, and tokens are never set on `:root`, so two editors on a page can differ.
 
@@ -72,6 +72,33 @@ Other languages, plural forms, the keys and right-to-left interfaces are in [LOC
 A visible focus ring (on the editor, inside its border, while the writing area has the focus), a pressed state that does not rely on color (a thicker bottom edge and a border), tooltips with the key (`Bold (Ctrl+B)`; see below), forced-colors rendering with real borders and outlines, no animation when the person prefers reduced motion, and spoken confirmation
 when a toggle is pressed. Controls keep their name from `aria-label`, so an icon-only toolbar is still named. The headless layer supplies roving focus,
 `aria-pressed`, `aria-disabled`, and the dialog and menu behavior. The keyboard, contrast, motion and zoom audit, with a result for each surface, is [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+## Dialogs
+
+Every dialog an interface item asks for (`kind: "dialog"`: the link, anchor and image dialogs, the list and table ones, and any a
+plugin adds) is drawn the same way and behaves the same way, because all of them are built on one headless contract,
+`createFormDialog` (see [HEADLESS.md](HEADLESS.md#dialogs)):
+
+- It opens as a modal `<dialog>` named by its title, with the page behind out of reach, and the focus on its first field. Every
+  field has a visible label. Tab and Shift+Tab stay inside.
+- Escape closes it and changes nothing; the focus goes back to the control that opened it (the menu's button for a menu entry), or
+  to the editor if that control is gone. Keys that belong to an input method's composition are left to it, Escape and Enter included
+  (checked with synthetic composition events; not yet with a real input method).
+- Enter submits from any field, a checkbox or a list included, except a several-line field, where Ctrl+Enter (Cmd+Enter) does.
+- On submit each field is checked (required, an address against the editor's link schemes), then the item's own `validate`, and
+  then its command runs. The dialog closes only when the command succeeds. A problem is shown next to its field (`field-error`),
+  tied to it by `aria-describedby`, marked `aria-invalid`, announced, and the field takes the focus; a refusal of the whole form
+  (the command changed nothing although the values were changed) is shown in `dialog-error`. Submitting values that were not
+  changed just closes the dialog.
+- A dialog whose command is unavailable, as in a read-only editor, does not open.
+- It is at most 26rem wide and fits a 320 by 256 window (400% zoom): what does not fit scrolls inside the dialog, never sideways.
+
+A dialog item can describe more than plain fields: `choicesFrom` names a command whose state value is the choices of a list (the
+places a link can lead to), and the field is hidden when there are none; `fills` makes choosing write into another field; a
+`textarea` field takes several lines; `validate(values, snapshot)` checks the values together and returns
+`{ message, key, field }`; and `messages` lists the words that check can say by message id, so a translation can be checked for them.
+The browser checks run one suite against every dialog item they find (`tools/browser-checks/dialogs.mjs`); a dialog without a
+fixture there fails it.
 
 ## Menus and tooltips
 

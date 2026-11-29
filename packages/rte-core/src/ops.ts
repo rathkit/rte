@@ -3,7 +3,7 @@
 import { insertRule, setAlign, setBlockType, toggleCodeBlock, toggleQuote } from "./blocks.ts";
 import {
   deleteBackward, deleteForward, deleteSelection, extractSelection, insertBlocks, insertLineBreak, insertText, moveSelection, rangeHasMark,
-  selectedText, sliceInline, splitBlock, toggleMark,
+  selectedText, sliceInline, splitBlock, toggleMark, setMark, removeMarks,
 } from "./edit.ts";
 import { exportBlock, exportHtml, exportInline } from "./export.ts";
 import { importBlocks, importHtml, importText } from "./import.ts";
@@ -15,7 +15,7 @@ import { checkImageSrc, parseStyle } from "./import.ts";
 import { imageSelection, selectedImage } from "./imageselect.ts";
 import { sameLine, SIDES, sidesOf, withSides } from "./cellborder.ts";
 import { extent, fromGrid, inRow, locateCell, meets, selectedCells, selectedRect, toGrid } from "./tablegrid.ts";
-import { NOTE_ID, COLOR_VALUE, COLUMN_WIDTH, ROW_HEIGHT, inlineLength, inlineText, normalizeInline } from "./model.ts";
+import { ANCHOR_ID, NOTE_ID, COLOR_VALUE, COLUMN_WIDTH, ROW_HEIGHT, inlineLength, inlineText, normalizeInline } from "./model.ts";
 import {
   asChildren, caret, clampPos, containerPaths, fixup, getBlock, getContent, isCollapsed, kindAt, mapBlockList, pathKey, selectedContainers, setContent,
 } from "./path.ts";
@@ -23,14 +23,14 @@ import {
 export const ops = {
   // Reading and changing the document by position.
   isNotes, noteIds, asChildren, caret, clampPos, containerPaths, selectedContainers, getContent, setContent, getBlock, kindAt, mapBlockList, fixup, pathKey, isCollapsed,
-  inlineLength, inlineText, normalizeInline, sliceInline, NOTE_ID, COLUMN_WIDTH, COLOR_VALUE, ROW_HEIGHT, imageSelection, selectedImage, sameLine, SIDES, sidesOf, withSides,
+  inlineLength, inlineText, normalizeInline, sliceInline, ANCHOR_ID, NOTE_ID, COLUMN_WIDTH, COLOR_VALUE, ROW_HEIGHT, imageSelection, selectedImage, sameLine, SIDES, sidesOf, withSides,
   // The grid behind a table.
   toGrid, fromGrid, inRow, extent, meets, selectedRect, selectedCells, locateCell,
   // Importing, with the same address checks the editor uses.
   parseStyle, checkImageSrc, escapeText, escapeAttribute, encodeBase64, decodeBase64,
   // Editing.
   insertText, insertBlocks, insertLineBreak, splitBlock, deleteSelection, deleteBackward, deleteForward, moveSelection,
-  extractSelection, selectedText, toggleMark, rangeHasMark, setBlockType, setAlign, setLink, toggleQuote, toggleCodeBlock, insertRule,
+  extractSelection, selectedText, toggleMark, setMark, removeMarks, rangeHasMark, setBlockType, setAlign, setLink, toggleQuote, toggleCodeBlock, insertRule,
   importHtml, importBlocks, importText, exportHtml, exportBlock, exportInline,
 } as const;
 

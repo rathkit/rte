@@ -105,15 +105,15 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 - [ ] [5.4](https://github.com/rathkit/rte/issues/18) Screen reader pass `P0` *(needs a real screen reader; moved from 0.3.0-beta.0)*
 - [ ] [1.10](https://github.com/rathkit/rte/issues/24) Grow the scrubbed paste captures `P1` *(84 reconstructed fixtures added; real captures are still 80; moved from 0.3.0-beta.0)*
 - [ ] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0`
-- [ ] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0`
+- [x] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0` ([LINKS.md](LINKS.md))
 - [ ] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0`
-- [ ] [2.4](https://github.com/rathkit/rte/issues/28) Code blocks: language and highlighting `P0`
-- [ ] [2.5](https://github.com/rathkit/rte/issues/29) Tables: properties and accessibility `P0`
-- [ ] [2.6](https://github.com/rathkit/rte/issues/30) Block style presets `P0`
+- [x] [2.4](https://github.com/rathkit/rte/issues/28) Code blocks: language and highlighting `P0` ([CODE-BLOCKS.md](CODE-BLOCKS.md))
+- [x] [2.5](https://github.com/rathkit/rte/issues/29) Tables: properties and accessibility `P0` ([TABLES.md](TABLES.md); no screen reader run)
+- [x] [2.6](https://github.com/rathkit/rte/issues/30) Block style presets `P0` ([PRESETS.md](PRESETS.md))
 - [ ] [2.7](https://github.com/rathkit/rte/issues/31) Font family and font size marks `P1`
-- [ ] [2.8](https://github.com/rathkit/rte/issues/32) Named anchors and heading ids `P1`
-- [ ] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1`
-- [ ] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1`
+- [x] [2.8](https://github.com/rathkit/rte/issues/32) Named anchors and heading ids `P1` ([LINKS.md](LINKS.md))
+- [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([DETAILS.md](DETAILS.md))
+- [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))
 - [ ] [2.11](https://github.com/rathkit/rte/issues/35) Decide the extra inline elements *(spike)* `P2`
 - [ ] [2.12](https://github.com/rathkit/rte/issues/36) Find and replace extras `P2`
 
@@ -122,7 +122,7 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 Interface and modes: toolbar configuration, consistent dialogs, the suggestion popup and range decorations, editing modes, the textarea upgrade, and embeds (phase 1).
 
 - [ ] [6.1](https://github.com/rathkit/rte/issues/37) Toolbar configuration and responsive layout `P0`
-- [ ] [6.2](https://github.com/rathkit/rte/issues/38) Dialogs: one consistent behavior `P0`
+- [x] [6.2](https://github.com/rathkit/rte/issues/38) Dialogs: one consistent behavior `P0` ([UI.md](UI.md), "Dialogs")
 - [ ] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
 - [ ] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0`
 - [ ] [6.5](https://github.com/rathkit/rte/issues/41) Textarea upgrade path `P0`
@@ -151,7 +151,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 - [ ] [4.4](https://github.com/rathkit/rte/issues/54) Content filtering profiles for legacy content `P1`
 - [ ] [4.5](https://github.com/rathkit/rte/issues/55) Compatibility layer, if decided `P1`
 - [ ] [4.6](https://github.com/rathkit/rte/issues/56) Starter templates and examples `P1`
-- [ ] [4.7](https://github.com/rathkit/rte/issues/57) Reference server package (rte-server) `P0`
+- [ ] [4.7](https://github.com/rathkit/rte/issues/57) Reference server package (rte-server) `P0` *(built and tested ([SERVER.md](SERVER.md)); not published)*
 - [ ] [4.8](https://github.com/rathkit/rte/issues/58) Interactive playground `P2`
 - [ ] [4.9](https://github.com/rathkit/rte/issues/59) One-package install `P2`
 - [ ] [4.10](https://github.com/rathkit/rte/issues/60) Contribution guide for plugins `P2`
@@ -162,7 +162,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 Frozen surface: the plugin API frozen, the API reference, guides, the support and deprecation policy, and the compatibility check between releases.
 
 - [ ] [1.11](https://github.com/rathkit/rte/issues/62) Freeze the plugin API for beta `P0`
-- [ ] [1.12](https://github.com/rathkit/rte/issues/63) Public API compatibility check `P0`
+- [x] [1.12](https://github.com/rathkit/rte/issues/63) Public API compatibility check `P0` ([RELEASING.md](RELEASING.md); names and kinds only)
 - [ ] [4.12](https://github.com/rathkit/rte/issues/64) API reference `P0`
 - [ ] [4.13](https://github.com/rathkit/rte/issues/65) Guides and recipes `P0`
 - [ ] [4.14](https://github.com/rathkit/rte/issues/66) Support, deprecation and version policy `P0`
@@ -173,11 +173,11 @@ Frozen surface: the plugin API frozen, the API reference, guides, the support an
 Release candidate: security review, fuzzing, property tests, the accessibility conformance report, a soak test, reproducible builds, the alpha-only release rules lifted, two weeks with no new P0.
 
 - [ ] [7.1](https://github.com/rathkit/rte/issues/68) Independent security review `P0`
-- [ ] [7.2](https://github.com/rathkit/rte/issues/69) Fuzzing in CI `P0`
-- [ ] [7.3](https://github.com/rathkit/rte/issues/70) Property tests for the model `P0`
+- [ ] [7.2](https://github.com/rathkit/rte/issues/69) Fuzzing in CI `P0` *(built ([FUZZING.md](FUZZING.md)); two weeks of nightly runs without a crash still to come)*
+- [x] [7.3](https://github.com/rathkit/rte/issues/70) Property tests for the model `P0` (`packages/rte-core/src/property.test.ts`; the nightly run has not run in CI yet)
 - [ ] [7.4](https://github.com/rathkit/rte/issues/71) Accessibility conformance statement `P0`
-- [ ] [7.5](https://github.com/rathkit/rte/issues/72) Reproducible build check `P0`
-- [ ] [7.6](https://github.com/rathkit/rte/issues/73) Long-session soak test `P2`
+- [ ] [7.5](https://github.com/rathkit/rte/issues/72) Reproducible build check `P0` *(built (`pnpm check:reproducible`); not yet run in CI)*
+- [ ] [7.6](https://github.com/rathkit/rte/issues/73) Long-session soak test `P2` *(built ([LEAKS.md](LEAKS.md)); the eight-hour run has not been made)*
 - [ ] [7.7](https://github.com/rathkit/rte/issues/74) Copyright holder, trademark notice and security contact *(maintainer)* `P0`
 - [ ] [8.1](https://github.com/rathkit/rte/issues/75) Release candidate cycle: two weeks with no new P0 *(maintainer)* `P0`
 - [ ] [8.2](https://github.com/rathkit/rte/issues/76) Lift the alpha-only release rules `P0`

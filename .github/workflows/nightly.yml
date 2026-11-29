@@ -1,0 +1,48 @@
+name: nightly
+
+# The long runs that would slow every change down: the fuzzer for ten minutes, the property tests with a random seed (docs/FUZZING.md)
+# and two builds compared byte for byte (docs/VERIFY.md). Each prints its seed, so a failure can be replayed. Nothing is published or changed.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  deep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4
+        with:
+          cache: true
+          require-lockfile: true
+      - name: Property tests of the model, with a random seed
+        working-directory: packages/rte-core
+        run: |
+          seed=$(( GITHUB_RUN_ID % 1000000000 ))
+          echo "property seed: $seed (replay: RTE_PROPERTY_SEED=$seed RTE_PROPERTY_RUNS=2000 node --test src/property.test.ts)"
+          RTE_PROPERTY_SEED=$seed RTE_PROPERTY_RUNS=2000 node --test src/property.test.ts
+      - name: Fuzz for ten minutes
+        run: node tools/fuzz/fuzz.mjs --seconds 600 --seed "$GITHUB_RUN_ID"
+      # Two builds from the committed source in fresh folders, with different time zones and locales; fails if a tarball differs (docs/VERIFY.md).
+      - name: The packages build the same twice
+        if: always()
+        run: node tools/check-reproducible.mjs
+      # The inputs that failed, to be added to tools/fuzz/crashes with the fix.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-findings
+          path: tools/fuzz/crashes/
+          if-no-files-found: ignore
+          retention-days: 30

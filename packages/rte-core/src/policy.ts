@@ -10,7 +10,7 @@ export const DROPPED_ELEMENTS: ReadonlySet<string> = new Set([
 /** Elements that only group blocks: they end the paragraph before and after, and what is inside is kept. */
 export const GROUPING_ELEMENTS: ReadonlySet<string> = new Set([
   "div", "section", "article", "header", "footer", "aside", "nav", "figure", "figcaption", "address", "main", "form",
-  "body", "html", "center", "details", "summary", "dd", "dt", "fieldset", "hgroup",
+  "body", "html", "center", "summary", "dd", "dt", "fieldset", "hgroup",
 ]);
 
 export const DEFAULT_LINK_SCHEMES: readonly string[] = ["http", "https", "mailto", "tel"];

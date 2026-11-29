@@ -1,5 +1,5 @@
 // Block-level commands that are not about lists: paragraph and heading type, and alignment.
-import { inlineText, MAX_INDENT, type Align, type Block, type Direction, type Doc, type Inline } from "./model.ts";
+import { inlineText, MAX_INDENT, normalizeInline, type Align, type Block, type Direction, type Doc, type Inline } from "./model.ts";
 import { caret, clampPos, containerPaths, fixup, getBlock, kindAt, mapBlockList, pathKey, selectedContainers, type EditResult, type Path, type Pos, type Selection } from "./path.ts";
 
 export type BlockKind = { readonly type: "p" } | { readonly type: "h"; readonly level: 1 | 2 | 3 | 4 | 5 | 6 };
@@ -9,7 +9,8 @@ const sameKind = (block: Block, kind: BlockKind): boolean =>
 
 function textOf(block: Block): readonly Inline[] | undefined {
   if (block.type === "p" || block.type === "h") return block.content;
-  if (block.type === "pre") return block.text === "" ? [] : [{ type: "text", text: block.text, marks: [] }];
+  // A code block's lines are line breaks in a paragraph (both count one character, so offsets stay).
+  if (block.type === "pre") return normalizeInline(block.text.split("\n").flatMap((text, i): Inline[] => [...(i ? [{ type: "br" } as const] : []), { type: "text", text, marks: [] }]));
   return undefined;
 }
 
@@ -47,12 +48,9 @@ export function setBlockType(doc: Doc, sel: Selection, kind: BlockKind): EditRes
       const block = blocks[index] as Block;
       const content = textOf(block);
       if (!content) return blocks;
-      const align = block.type === "p" || block.type === "h" ? block.align : undefined;
-      const dir = block.type === "p" || block.type === "h" ? block.dir : undefined;
-      const indent = block.type === "p" || block.type === "h" ? block.indent : undefined;
-      const replacement: Block = target.type === "p"
-        ? { type: "p", content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }
-        : { type: "h", level: target.level, content, ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) };
+      // What a paragraph or heading says besides its words (alignment, direction, indent, anchor) stays with it.
+      const { type: _t, level: _l, content: _c, ...kept } = block.type === "p" || block.type === "h" ? { level: 0, ...block } : { type: "", level: 0, content: [] };
+      const replacement: Block = target.type === "p" ? { type: "p", content, ...kept } : { type: "h", level: target.level, content, ...kept };
       return [...blocks.slice(0, index), replacement, ...blocks.slice(index + 1)];
     }));
   }
@@ -116,7 +114,7 @@ export function toggleCodeBlock(doc: Doc, sel: Selection): EditResult {
       const block = blocks[index] as Block;
       let replacement: Block | undefined;
       if (toCode && (block.type === "p" || block.type === "h")) replacement = { type: "pre", text: inlineText(block.content).replace(/￼/g, "") };
-      else if (!toCode && block.type === "pre") replacement = { type: "p", content: block.text === "" ? [] : [{ type: "text", text: block.text, marks: [] }] };
+      else if (!toCode && block.type === "pre") replacement = { type: "p", content: textOf(block) ?? [] };
       return replacement ? [...blocks.slice(0, index), replacement, ...blocks.slice(index + 1)] : blocks;
     });
   }
@@ -149,11 +147,14 @@ function listDepth(doc: Doc, path: Path): number {
   return path.length;
 }
 
+/** A quote, and not a collapsible section (which is a quote with `details`). */
+const isQuote = (block: Block | undefined): boolean => block?.type === "quote" && !block.details;
+
 /** Whether the block where the selection starts sits directly in a quote. */
 export function inQuote(doc: Doc, sel: Selection): boolean {
   const paths = blockPathsOf(doc, sel);
   const first = paths?.[0];
-  return first !== undefined && first.length >= 2 && getBlock(doc, first.slice(0, -1))?.type === "quote";
+  return first !== undefined && first.length >= 2 && isQuote(getBlock(doc, first.slice(0, -1)));
 }
 
 /**
@@ -169,7 +170,7 @@ export function toggleQuote(doc: Doc, sel: Selection): EditResult {
   const parent = paths[0]!.slice(0, -1);
   const first = [...parent, low];
   let next: Doc;
-  if (parent.length >= 1 && getBlock(doc, parent)?.type === "quote") {
+  if (parent.length >= 1 && isQuote(getBlock(doc, parent))) {
     next = fixup(mapBlockList(doc, parent, (blocks, at) => {
       const quote = blocks[at];
       if (quote?.type !== "quote") return blocks;

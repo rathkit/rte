@@ -22,6 +22,8 @@ export const defaultIcons: Readonly<Record<string, string>> = {
   "list-definition": icons.listDefinition,
   "checklist": icons.checklist,
   "footnote": icons.footnote,
+  "anchor": icons.anchor,
+  "link-open": icons.linkOpen,
   "indent": icons.indent,
   "outdent": icons.outdent,
   "table": icons.table,

@@ -44,7 +44,9 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `th` | kept: header cell |
 | `colgroup` | kept: column widths |
 | `col` | kept: column width |
+| `caption` | kept: table caption, as plain text (inside a table only) |
 | `blockquote` | kept: quote |
+| `details` | kept: collapsible section (its summary is its first paragraph) |
 | `pre` | kept: code block |
 | `hr` | kept: rule |
 | `br` | kept: line break |
@@ -76,7 +78,6 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `body` | grouping: ends the paragraph around it, its content is kept |
 | `center` | grouping: ends the paragraph around it, its content is kept |
 | `dd` | grouping: ends the paragraph around it, its content is kept |
-| `details` | grouping: ends the paragraph around it, its content is kept |
 | `div` | grouping: ends the paragraph around it, its content is kept |
 | `dt` | grouping: ends the paragraph around it, its content is kept |
 | `fieldset` | grouping: ends the paragraph around it, its content is kept |
@@ -127,7 +128,7 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `aria-checked` | task state |
 | `aria-level` | heading level, with role="heading" |
 | `bgcolor` | cell background (loading only) |
-| `class` | task state and note markers, by name only |
+| `class` | task state, note markers and code language (`language-*`, `lang-*`), by name only; a block's or a span's named style, only a name the host's presets allow |
 | `color` | text color on font (loading only) |
 | `colspan` | cell width in columns (at most 100) |
 | `data-aria-level` | list level from a word processor |
@@ -142,7 +143,10 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `height` | image or row height |
 | `hidden` | element and its content dropped |
 | `href` | link address, or note id |
-| `id` | note id |
+| `id` | note id; anchor of a paragraph, heading or `a` (loading only) |
+| `name` | anchor of an `a`, the old form (loading only) |
+| `open` | a collapsible section shows its content |
+| `rel` | link types: nofollow, sponsored, ugc, external |
 | `role` | heading, note and backlink roles |
 | `rowspan` | cell height in rows (at most 100) |
 | `span` | column span on col (at most 100) |
@@ -150,8 +154,10 @@ listed) and the like never reach the model. Rows marked "loading only" are not r
 | `start` | first number of a numbered list (0 to 99999) |
 | `style` | the style properties below |
 | `target` | _blank opens a link in a new tab |
+| `title` | link title |
 | `type` | list marker (a, A, i, I, 1) and checkbox |
-| `width` | image or column width |
+| `valign` | cell vertical alignment (loading only) |
+| `width` | image, column or table width |
 
 ## Style properties
 
@@ -175,14 +181,14 @@ length is a number with a known unit. Anything else, `url()`, `expression()` and
 | `height` | row height (loading only) |
 | `list-style-type` | list marker |
 | `margin` | image centering (loading only) |
-| `margin-left` | indent, image centering (loading only) |
-| `margin-right` | indent (right to left), image centering (loading only) |
+| `margin-left` | indent, image centering, table placement (loading only) |
+| `margin-right` | indent (right to left), image centering, table placement (loading only) |
 | `padding-left` | indent (loading only) |
 | `text-align` | alignment (loading only) |
 | `text-decoration` | underline and strikethrough |
 | `text-decoration-line` | underline and strikethrough |
-| `vertical-align` | superscript and subscript |
-| `width` | column width |
+| `vertical-align` | superscript and subscript; cell vertical alignment (loading only) |
+| `width` | column or table width |
 
 ## URL schemes
 
@@ -204,12 +210,14 @@ The host picks a profile and may change single choices (`content: { profile: "st
 | `maxDepth` (nested elements) | 32 | 100 | 200 |
 | `maxInputLength` (characters) | 1,000,000 | 50,000,000 | 200,000,000 |
 
-`semantic` keeps meaning (bold, italic, underline, strikethrough, superscript and subscript, code, links, list markers, column widths);
-`allowlist` also keeps text color, background color, alignment, indents, image placement, cell lines and row heights.
+`semantic` keeps meaning (bold, italic, underline, strikethrough, superscript and subscript, code, links, list markers, column and table
+widths, table captions); `allowlist` also keeps text color, background color, alignment, indents, image placement, cell lines, cell
+vertical alignment, table placement and row heights. A block's or a span's `class` is kept in every profile, loading and pasting alike, but only a
+name the host listed in the presets plugin for that kind of block ([PRESETS.md](PRESETS.md)); with no presets, no class is kept.
 Pasting is always `semantic`, whatever the profile.
 
 Other fixed limits: a cell spans at most 100 columns or rows, a list starts at 0 to 99,999, an image is under 100,000 pixels either
-way, an image caption is cut at 1,000 characters, an indent is at most 8 steps, and a note id is 1 to 40 letters, digits, `_` or `-`.
+way, an image or table caption is cut at 1,000 characters, an indent is at most 8 steps, and a note id is 1 to 40 letters, digits, `_` or `-`.
 
 ## Loading and pasting
 
@@ -250,8 +258,8 @@ Each rule has a hostile-markup test, `rule N` in `policy.test.ts`.
 9. **Input is bounded.** Markup (or pasted text) longer than `maxInputLength` is refused whole: nothing is read, `onLimit` is told
    and the editor's warning handler is called. The document is not changed by a refused paste; a refused load gives an empty
    document.
-10. **An unknown element is unwrapped.** A custom element, `label`, `mark` and the like give their text and nothing else. A table
-    caption is not kept. Comments, doctypes, processing instructions and CDATA are dropped.
+10. **An unknown element is unwrapped.** A custom element, `label`, `mark` and the like give their text and nothing else. A `caption`
+    outside a table is unwrapped the same way (inside one it is the table's caption, as plain text). Comments, doctypes, processing instructions and CDATA are dropped.
 11. **Pasting reads meaning, not looks.** Colors, backgrounds, alignment, indents, image placement, cell lines and row heights are not
     read when pasting, in any profile.
 12. **A profile only changes what this page says it changes.** `strict` has no `data:` images and no color or alignment on load;

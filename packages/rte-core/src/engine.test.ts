@@ -155,7 +155,7 @@ test("commands: bold, headings, alignment, links, lists and history, through the
   assert.equal(e.commands.run("block.align", "center"), true);
   assert.equal(e.commands.state("block.align").value, "center");
   assert.equal(e.commands.run("link.set", { href: "https://x.test" }), true);
-  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: false });
+  assert.deepEqual(e.commands.state("link.set").value, { href: "https://x.test", newTab: false, title: "", rel: "", text: "one" });
   assert.equal(e.commands.run("link.set", { href: "javascript:alert(1)" }), false);
   assert.equal(e.commands.run("link.remove"), true);
   assert.equal(e.commands.run("block.paragraph"), true);
@@ -274,6 +274,21 @@ test("removing a plugin takes away only what it added to the importer", () => {
   assert.match(told.join("\n"), /plugin-failed acme\.s2 .*already set/, "the second cleaner is left out and reported");
   removeS();
   assert.equal(e.importOptions.sanitizeSvg, undefined);
+});
+
+test("a document of only rules gets a paragraph after them, so the caret has somewhere to be (found by the property tests)", () => {
+  const e = engine("<hr>");
+  assert.equal(html(e), "<hr><p></p>");
+  assert.deepEqual(e.selection.focus, { path: [1], offset: 0 });
+  e.apply("type", (d, s) => insertText(d, s, "x", []));
+  assert.equal(html(e), "<hr><p>x</p>");
+  e.setDocument({ blocks: [{ type: "hr" }, { type: "hr" }] });
+  assert.equal(html(e), "<hr><hr><p></p>");
+  const doc = importHtml("<p>a</p>");
+  assert.equal(createEngine({ doc }).document, doc, "a document with text is kept as it is");
+  e.commands.run("document.setHtml", { html: "<hr><hr>" });
+  assert.equal(html(e), "<hr><hr><p></p>");
+  assert.deepEqual(e.selection.focus, { path: [2], offset: 0 });
 });
 
 test("shortcuts for aria-keyshortcuts use the names assistive technology expects", () => {

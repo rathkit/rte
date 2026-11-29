@@ -3,16 +3,20 @@
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { lineCss, SIDES } from "./cellborder.ts";
 import { noteIds } from "./notes.ts";
-import { DEFAULT_MARKER, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
+import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background"] as const;
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"] as const;
 const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
 
 function openClose(mark: Mark): [string, string] {
   switch (mark.type) {
-    case "link": return [`<a href="${escapeAttribute(mark.href)}"${mark.newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}>`, "</a>"];
+    case "link": {
+      const rel = `${mark.newTab ? "noopener noreferrer " : ""}${mark.rel ?? ""}`.trim();
+      return [`<a href="${escapeAttribute(mark.href)}"${mark.title ? ` title="${escapeAttribute(mark.title)}"` : ""}${mark.newTab ? ' target="_blank"' : ""}${rel ? ` rel="${escapeAttribute(rel)}"` : ""}>`, "</a>"];
+    }
     case "color": return [`<span style="color: ${escapeAttribute(mark.value)};">`, "</span>"];
     case "background": return [`<span style="background-color: ${escapeAttribute(mark.value)};">`, "</span>"];
+    case "class": return [`<span class="${escapeAttribute(mark.value)}">`, "</span>"];
     default: return [`<${TAGS[mark.type]}>`, `</${TAGS[mark.type]}>`];
   }
 }
@@ -53,7 +57,9 @@ export function exportInline(content: readonly Inline[]): string {
     else if (node.type === "image") out += exportImage(node, true);
     else {
       const sorted = [...node.marks].sort((a, b) => MARK_ORDER.indexOf(a.type) - MARK_ORDER.indexOf(b.type));
-      let body = escapeText(encodeSpaces(node.text, i === 0 || content[i - 1]?.type === "br", i === content.length - 1 || content[i + 1]?.type === "br"));
+      const before = content[i - 1];
+      // After a run that ends in a space, a leading space would collapse into it.
+      let body = escapeText(encodeSpaces(node.text, !before || before.type === "br" || (before.type === "text" && before.text.endsWith(" ")), i === content.length - 1 || content[i + 1]?.type === "br"));
       for (let k = sorted.length - 1; k >= 0; k--) {
         const [open, close] = openClose(sorted[k] as Mark);
         body = open + body + close;
@@ -61,7 +67,8 @@ export function exportInline(content: readonly Inline[]): string {
       out += body;
     }
   });
-  return out;
+  // A last <br> shows no line and reads back as padding, so a break the content ends with is written twice.
+  return content.at(-1)?.type === "br" ? `${out}<br>` : out;
 }
 
 /** The style of a paragraph or heading: its alignment and how far it is indented (from the right for a right-to-left block). */
@@ -70,11 +77,15 @@ const blockStyle = (block: { readonly align?: string | undefined; readonly inden
   return parts.length > 0 ? ` style="${parts.join("; ")};"` : "";
 };
 const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${dir}"` : "");
+/** A block's named style (the presets plugin). */
+const classAttr = (block: { readonly class?: string | undefined }): string => (block.class ? ` class="${escapeAttribute(block.class)}"` : "");
+/** A paragraph's or heading's own attributes: its anchor and its direction. */
+const blockAttrs = (block: { readonly id?: string; readonly dir?: string }): string => `${block.id ? ` id="${escapeAttribute(block.id)}"` : ""}${dirAttr(block.dir)}`;
 
 
 function exportList(list: List, depth: number): string {
   const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? ` style="list-style-type: ${list.style};"` : "";
-  const start = list.type === "ol" && list.start !== undefined ? ` start="${list.start}"` : "";
+  const start = list.type === "ol" && list.start !== undefined && list.start !== 1 ? ` start="${list.start}"` : "";
   // A bare item (no text, only a nested list) shows no marker, and neither does a task: it has its checkbox instead.
   const items = list.items.map((item): string => {
     const noMarker = item.checked !== undefined || (item.bare === true && item.content.length === 0 && (item.children[0]?.type === "ul" || item.children[0]?.type === "ol"));
@@ -91,33 +102,36 @@ function exportList(list: List, depth: number): string {
   });
   // A note is an item with an address and a link back to its reference.
   if (list.notes) return `<section class="footnotes" role="doc-endnotes"><ol>${list.items.map((item, i) => `<li id="fn-${item.id}" data-note="${item.id}">${items[i]} <a href="#fnref-${item.id}" role="doc-backlink">\u21A9\uFE0E</a></li>`).join("")}</ol></section>`;
-  return `<${list.type}${start}${style}>${items.join("")}</${list.type}>`;
+  return `<${list.type}${classAttr(list)}${start}${style}>${items.join("")}</${list.type}>`;
 }
 
 /** The style of a cell: the color behind it and the lines round it. */
 function cellStyle(cell: TableCell): string {
   const parts: string[] = [];
   if (cell.background) parts.push(`background-color: ${cell.background}`);
+  if (cell.valign) parts.push(`vertical-align: ${cell.valign}`);
   if (cell.border !== undefined && !cell.borders) parts.push(`border: ${lineCss(cell.border)}`);
   else if (cell.borders) for (const side of SIDES) if (cell.borders[side] !== undefined) parts.push(`border-${side}: ${lineCss(cell.borders[side] as CellBorder | null)}`);
   return parts.length > 0 ? ` style="${escapeAttribute(parts.join("; "))};"` : "";
 }
 
-function exportCell(cell: TableCell, scope: "col" | "row" | undefined): string {
+function exportCell(cell: TableCell, scope: "col" | "row"): string {
   const tag = cell.header ? "th" : "td";
-  const attrs = `${cell.header && scope ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ""}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ""}${cellStyle(cell)}`;
+  const attrs = `${cell.header ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ""}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ""}${cellStyle(cell)}`;
   const only = cell.blocks.length === 1 ? cell.blocks[0] : undefined;
-  const body = only?.type === "p" && !only.align && !only.dir && !only.indent ? exportInline(only.content) : cell.blocks.map(exportBlock).join("");
+  const body = only?.type === "p" && !only.align && !only.dir && !only.indent && !only.class ? exportInline(only.content) : cell.blocks.map(exportBlock).join("");
   return `<${tag}${attrs}>${body}</${tag}>`;
 }
 
 function exportTable(table: Table): string {
   const rows = table.rows.map((row, r) => {
     const height = table.heights?.[r];
-    return `<tr${height ? ` style="height: ${height}"` : ""}>${row.map((cell, c) => exportCell(cell, r === 0 ? "col" : c === 0 ? "row" : undefined)).join("")}</tr>`;
+    return `<tr${height ? ` style="height: ${height}"` : ""}>${row.map((cell) => exportCell(cell, headerScope(row))).join("")}</tr>`;
   });
   const cols = table.widths ? `<colgroup>${table.widths.map((w) => (w ? `<col style="width: ${w}">` : "<col>")).join("")}</colgroup>` : "";
-  return `<table>${cols}<tbody>${rows.join("")}</tbody></table>`;
+  // Where the table sits is said with margins, not a float, so text never wraps round it.
+  const style = `${table.width ? `width: ${table.width}; ` : ""}${table.align ? `margin-left: auto; ${table.align === "center" ? "margin-right: auto; " : ""}` : ""}`;
+  return `<table${classAttr(table)}${style ? ` style="${style.trim()}"` : ""}>${table.caption ? `<caption>${escapeText(table.caption)}</caption>` : ""}${cols}<tbody>${rows.join("")}</tbody></table>`;
 }
 
 export function exportBlock(block: Block): string {
@@ -125,15 +139,24 @@ export function exportBlock(block: Block): string {
     case "p": {
       // An image alone in its paragraph with a caption is a figure; its alignment is the paragraph's.
       const only = block.content.length === 1 ? block.content[0] : undefined;
-      if (only?.type === "image" && only.caption) return `<figure${dirAttr(block.dir)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
-      return `<p${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
+      if (only?.type === "image" && only.caption) return `<figure${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
+      return `<p${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
     }
-    case "h": return `<h${block.level}${dirAttr(block.dir)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
+    case "h": return `<h${block.level}${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
     case "ul": case "ol": return exportList(block, 0);
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);
-    case "quote": return `<blockquote>${block.blocks.map(exportBlock).join("")}</blockquote>`;
-    case "pre": return `<pre>${escapeText(block.text)}</pre>`;
+    case "quote": {
+      if (!block.details) return `<blockquote>${block.blocks.map(exportBlock).join("")}</blockquote>`;
+      const [head, ...rest] = block.blocks;
+      const summary = head?.type === "p" ? exportInline(head.content) : "";
+      return `<details${block.details === "open" ? " open" : ""}><summary>${summary}</summary>${(head?.type === "p" ? rest : block.blocks).map(exportBlock).join("")}</details>`;
+    }
+    case "pre": {
+      if (block.lang) return `<pre><code class="language-${escapeAttribute(block.lang)}">${escapeText(block.text)}</code></pre>`;
+      // HTML drops a new line right after <pre>, so one the text starts with is written twice.
+      return `<pre>${block.text.startsWith("\n") ? "\n" : ""}${escapeText(block.text)}</pre>`;
+    }
     case "hr": return "<hr>";
   }
 }

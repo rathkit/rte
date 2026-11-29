@@ -1,7 +1,7 @@
 // Editing operations as pure functions: (document, selection) in, (document, selection) out.
 // Nothing here touches a DOM, so every operation can be tested on its own and replayed on a server.
 import {
-  inlineLength, inlineText, normalizeInline, type Block, type TableCell, type Doc, type Inline, type List, type Mark, type MarkType, type TextRun,
+  inlineLength, inlineText, normalizeInline, type Block, type Heading, type Paragraph, type TableCell, type Doc, type Inline, type List, type Mark, type MarkType, type TextRun,
 } from "./model.ts";
 import type { Behaviors, ContainerKind } from "./behaviors.ts";
 import { setBlockType } from "./blocks.ts";
@@ -274,14 +274,19 @@ export function splitBlock(doc: Doc, sel: Selection, behaviors?: Behaviors): Edi
   if (kind === "p" && content.length === 0) {
     const parent = quoteParent(d, pos.path);
     if (parent && parent.index === parent.count - 1) return liftFromQuote(d, pos.path, "after", cleared.selection);
+    // An empty paragraph inside a list item: the list's behavior may take it out of the item.
+    const out = kindAt(d, pos.path.slice(0, -1)) === "li" ? behaviorOf(behaviors, "li")?.split?.(d, pos) : undefined;
+    if (out) return out;
   }
   if (kind === "li" || kind === "dt" || kind === "dd") return behaviorOf(behaviors, kind)?.split?.(d, pos) ?? insertLineBreak(d, cleared.selection);
 
   // Paragraphs and headings split in place. A heading split at its end continues as a paragraph.
   const continueAsParagraph = kind === "h" && after.length === 0;
   const next = mapBlockList(setContent(d, pos.path, before), pos.path, (blocks, index) => {
-    const current = blocks[index] as Block;
-    const second: Block = continueAsParagraph || current.type !== "h" ? { type: "p", content: after, ...(current.type === "p" && current.align ? { align: current.align } : {}), ...((current.type === "p" || current.type === "h") && current.dir ? { dir: current.dir } : {}), ...((current.type === "p" || current.type === "h") && current.indent ? { indent: current.indent } : {}) } : { ...current, content: after };
+    const current = blocks[index] as Paragraph | Heading;
+    // The new paragraph keeps the old one's alignment, direction, indent and named style (never its anchor); after a heading, only direction and indent.
+    const { id: _id, ...rest } = current;
+    const second: Block = !continueAsParagraph ? { ...rest, content: after } : { type: "p", content: after, ...(current.dir ? { dir: current.dir } : {}), ...(current.indent ? { indent: current.indent } : {}) };
     return [...blocks.slice(0, index + 1), second, ...blocks.slice(index + 1)];
   });
   return { doc: next, selection: caret({ path: ordinalToPath(next, ordinal + 1), offset: 0 }) };
@@ -605,8 +610,9 @@ export function insertBlocks(doc: Doc, sel: Selection, blocks: readonly Block[],
   const result = fixup(mapBlockList(d, pos.path, (list, index) => [...list.slice(0, index), ...out, ...list.slice(index + 1)]));
   // The caret goes where the pasted content ends: the end of the last block, or just before the text that followed.
   const caretBlock = out.length - 1;
-  const counts = out.map((block) => Math.max(1, blockContainers(block, [0]).length));
-  const within = mode === "end" ? (counts[caretBlock] as number) - 1 : 0;
+  // A rule holds no text, so it counts for nothing.
+  const counts = out.map((block) => blockContainers(block, [0]).length);
+  const within = mode === "end" ? Math.max(1, counts[caretBlock] as number) - 1 : 0;
   const caretOrdinal = ordinal + counts.slice(0, caretBlock).reduce((n, c) => n + c, 0) + within;
   const path = ordinalToPath(result, caretOrdinal);
   const length = inlineLength(getContent(result, path));
@@ -688,7 +694,11 @@ export function extractSelection(doc: Doc, sel: Selection): Block[] {
           return entries.length > 0 ? [{ ...block, entries }] : [];
         }
         case "quote": {
+          // A collapsible section stays one only with its summary and more: text taken from its summary alone, or from its content
+          // alone, comes out as plain blocks, so a copied word never turns into a section.
+          const summary = block.details && block.blocks[0]?.type === "p" && inRange(n);
           const inner = cropBlocks(block.blocks);
+          if (block.details && !(summary && inner.length > 1)) return inner;
           return inner.length > 0 ? [{ ...block, blocks: inner }] : [];
         }
         case "table": {
