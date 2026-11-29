@@ -1,3 +1,19 @@
+## 0.3.0-beta.1 (2026-11-29)
+
+Published to the `next` dist-tag only. A security release: nothing else changed since 0.3.0-beta.0.
+
+### Security
+
+- A link address starting with a Unicode space (a no-break space, for example) passed the scheme check and was kept as a `javascript:` link, in loading, pasting, Markdown import and the link command. Every earlier published version is affected ([GHSA-9mwr-pxj2-w3h9](https://github.com/rathkit/rte/security/advisories/GHSA-9mwr-pxj2-w3h9)).
+- The SVG cleaner kept a `url(` that was never closed, which could refer to another file.
+
+The fix is in `@rathkit/rte-core`, so upgrading it is enough; upgrading every `@rathkit/rte-*` package together is simplest. Content saved by an earlier version stays as it was saved; load it through this version, or filter it, before showing it.
+
+### Fixes
+
+- **core:** check an address after trimming it, so a Unicode space cannot hide its scheme ([6393743](https://github.com/rathkit/rte/commit/6393743))
+- **svg:** refuse a url( that is never closed unless it points inside the picture ([3e5312b](https://github.com/rathkit/rte/commit/3e5312b))
+
 ## 0.3.0-beta.0 (2026-11-18)
 
 Published to the `next` dist-tag only. This beta is about platforms and accessibility: server rendering of every wrapper, a touch and phone pass (tried by hand on one Android phone), a keyboard, contrast, motion and zoom audit with its checklist in `docs/ACCESSIBILITY.md`, message packs with plural forms and a mirrored right-to-left interface (`docs/LOCALIZATION.md`), a support window with an older-browser CI job and a feature check, a compatibility matrix made from the runs, a source-and-target clipboard matrix (`docs/CLIPBOARD.md`), and 84 more reconstructed paste fixtures. Fixed on the way: pasting into a code block no longer drops the first pasted block, a selection across a horizontal rule no longer leaves the rule behind, Tab can leave a document that ends in a list or table, and a phone keyboard's autocorrect is one undo step. `docs/KNOWN-ISSUES.md` lists what has not been tried and what does not work. A beta can still change options, output and plugin support.
