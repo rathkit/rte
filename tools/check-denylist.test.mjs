@@ -98,3 +98,26 @@ test("history: a name that is not approved fails in a compat package and in a pa
   fails(check(repo(t, { "packages/compat-acme/a.md": "Globex\n" }, "docs: add"), { history: true }), /packages\/compat-acme\/a\.md/);
   fails(check(repo(t, {}, "feat: add compat-globex"), { history: true }), /message or author/);
 });
+
+test("history: a listed false positive is skipped, only that commit and file, and only its lines", (t) => {
+  const dir = repo(t, { "src/notes.ts": "Acme\n" }, "docs: add");
+  const hit = `${git(dir, "rev-parse", "HEAD").toString().slice(0, 10)}:src/notes.ts`;
+  write(dir, "tools/denylist-history-skip.txt", `# why\n${hit}\n`);
+  const result = check(dir, { history: true });
+  passes(result);
+  assert.match(result.output, /1 known false positive skipped/);
+  // The same words in a later commit, in another file, or in a message are still found.
+  write(dir, "src/notes.ts", "Acme again\n");
+  git(dir, "commit", "-q", "-a", "-m", "docs: change");
+  fails(check(dir, { history: true }), /:src\/notes\.ts/);
+  const other = repo(t, { "src/notes.ts": "text\n", "src/other.ts": "Acme\n" }, "docs: Acme");
+  const head = git(other, "rev-parse", "HEAD").toString().slice(0, 10);
+  write(other, "tools/denylist-history-skip.txt", `${head}:src/notes.ts\n`);
+  fails(check(other, { history: true }), /message or author[\s\S]*:src\/other\.ts/);
+});
+
+test("history: a listed entry does not excuse the file as it is now", (t) => {
+  const dir = repo(t, { "src/notes.ts": "Acme\n" }, "docs: add");
+  write(dir, "tools/denylist-history-skip.txt", `${git(dir, "rev-parse", "HEAD").toString().slice(0, 10)}:src/notes.ts\n`);
+  fails(check(dir), /src\/notes\.ts:1/);
+});

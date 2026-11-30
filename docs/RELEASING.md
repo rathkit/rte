@@ -116,7 +116,7 @@ If one leg of a run fails for a reason that has nothing to do with the code (a f
 
 All of this was done before the flip (2026-10-30) and is the list to repeat for any repository that is added later:
 
-1. The word check over the whole history, not only the files: `RATHKIT_DENYLIST=... node tools/check-denylist.mjs --history` (and read the files once more for references to other products outside `packages/compat-*`; see "Naming other products" in `CONTRIBUTING.md`). The `history-scan` workflow runs it.
+1. The word check over the whole history, not only the files: `RATHKIT_DENYLIST=... node tools/check-denylist.mjs --history` (and read the files once more for references to other products outside `packages/compat-*`; see "Naming other products" in `CONTRIBUTING.md`). The `history-scan` workflow runs it. A match that is harmless and already published is listed in `tools/denylist-history-skip.txt`.
 2. `node tools/scan-secrets.mjs --history`: it looks through every commit for private keys and the common token formats. Confirm by hand that nothing it reports is real, and rotate anything that is.
 3. Confirm `fixtures/` holds only scrubbed captures (`pnpm check:fixtures`).
 4. Then flip the repository to public, turn on private vulnerability reporting, secret scanning and push protection, and a ruleset on `main` (the settings in `PUBLISH-READINESS.md`, items 8 and 9). The ruleset names the required checks by job name (`browsers`, `check`, `dco`, `title`): if a job in `ci.yml` is renamed or split, change the ruleset in the same change, or the old name never reports and every pull request is blocked.
