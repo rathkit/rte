@@ -166,6 +166,6 @@ The limits the checks enforce (the speed section fails above them): 10 ms per co
 
 ## Memory
 
-The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. They will be replaced by the next published run.
+The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. What the first load leaves in the heap after the editor is emptied is measured and compared as a figure of its own. The published figures will be replaced by the next published run.
 
 One undo step in a 5,000-paragraph document (6.2 MB of heap) adds 22.9 KB, 0.37% of the document. The check fails above 1%. Measured with Chromium's heap usage after a forced garbage collection, before and after 100 line breaks.
