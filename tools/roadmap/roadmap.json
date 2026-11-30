@@ -578,7 +578,7 @@
       "priority": "P0",
       "size": "M",
       "flags": [],
-      "body": "A guide for moving an existing integration: how options, content and plugins map to RTE, written without naming other products (decision on where product-specific mappings live is open).\n\nDone when: a team can follow it on a sample app."
+      "body": "A guide for moving an existing integration: how options, content and plugins map to RTE, written without naming other products (what is specific to one product belongs in its compatibility package, `packages/compat-*`).\n\nDone when: a team can follow it on a sample app."
     },
     {
       "id": "4.2",
@@ -618,7 +618,7 @@
       "priority": "P1",
       "size": "M",
       "flags": [],
-      "body": "If the decision above says yes: an adapter that accepts a familiar options shape and returns an RTE instance, kept outside the zero-dependency core.\n\nDone when: shipped where the decision says, with its own tests."
+      "body": "An adapter that accepts a familiar options shape and returns an RTE instance, in a compatibility package (`packages/compat-*`), outside the zero-dependency core.\n\nDone when: shipped in that package, with its own tests."
     },
     {
       "id": "4.6",
@@ -680,7 +680,7 @@
       "flags": [
         "maintainer"
       ],
-      "body": "Owner decision: the repository rule forbids naming other products. Choose where option mappings and a compatibility layer can live (private package, separate repository, paid migration kit) and who maintains them.\n\nDone when: decision recorded."
+      "body": "Decided: option mappings and compatibility layers live in this repository, in `packages/compat-*`, which name the products they relate to. The editor's own source and documentation do not (`CONTRIBUTING.md`, \"Naming other products\").\n\nDone when: decision recorded."
     },
     {
       "id": "1.11",

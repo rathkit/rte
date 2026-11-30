@@ -45,8 +45,9 @@ Waiting on the maintainer, tracked outside the milestones: the copyright holder 
 The *(maintainer)* items ask for these; each issue says what is being decided.
 
 1. **Font family and size** (2.1): allow-listed values from a host-defined list, or leave them to host styles.
-2. **Where product-specific migration mappings live** (4.11, 0.7.0-beta.0): the repository rule forbids naming other products, so option
-   mappings and a compatibility layer need a home outside it (a private package, a separate repository, or a paid migration kit).
+2. **Where product-specific migration mappings live** (decided; item 4.11): in compatibility packages in this repository,
+   `packages/compat-*`, which name the products they relate to. The editor's own source and documentation do not name other
+   products; the rule is in `CONTRIBUTING.md`, "Naming other products".
 3. **`rte-server` is part of 1.0** (decided; item 4.7, 0.7.0-beta.0): a zero-dependency reference server for uploads and link checks, not a hosted service.
 4. **How performance is described publicly** (decided; item 3.6): only measured numbers with their method, no comparison with other products, named or not. The rule is in `CONTRIBUTING.md`.
 5. **Whether beta follows the first four milestones or fewer.** The plan calls the first beta 0.2.0-beta.0 and keeps feature work
@@ -155,7 +156,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 - [ ] [4.8](https://github.com/rathkit/rte/issues/58) Interactive playground `P2`
 - [ ] [4.9](https://github.com/rathkit/rte/issues/59) One-package install `P2`
 - [ ] [4.10](https://github.com/rathkit/rte/issues/60) Contribution guide for plugins `P2`
-- [ ] [4.11](https://github.com/rathkit/rte/issues/61) Decide how product-specific mappings are offered *(maintainer)* `P0`
+- [x] [4.11](https://github.com/rathkit/rte/issues/61) Decide how product-specific mappings are offered *(maintainer)* `P0`
 
 ### 0.8.0-beta.0
 

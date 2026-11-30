@@ -1,7 +1,9 @@
 // Scans the shipped zone for words that must never appear in it (the private project plan).
 // The word list is NOT stored in the repo. It comes from the RATHKIT_DENYLIST environment variable
-// (comma or newline separated), set from CI secrets. Names that are allowed inside migration
-// packages (packages/compat-*) come from RATHKIT_DENYLIST_COMPAT_ALLOW in the same format.
+// (comma or newline separated), set from CI secrets. Names that compatibility packages may use come
+// from RATHKIT_DENYLIST_COMPAT_ALLOW in the same format. They pass in any file under packages/compat-*;
+// everywhere else only a package name made of them (compat-<name>) passes. Both modes apply the same
+// rules (CONTRIBUTING.md, "Naming other products").
 //   node tools/check-denylist.mjs            the files now
 //   node tools/check-denylist.mjs --history  every commit on every branch and tag: messages, author names and every added line and path
 // (the second is for the day before a repository is made public, when history becomes public too).
@@ -26,14 +28,27 @@ if (denied.length === 0) {
   process.exit(0);
 }
 
+// A whole package name: "compat-<name>", not the end of a longer word.
+const PACKAGE_NAME = /(?<![a-z0-9])compat-[a-z0-9]+(?:-[a-z0-9]+)*/g;
+const withoutPackageNames = (text) =>
+  text.replace(PACKAGE_NAME, (name) => (denied.every((word) => compatAllowed.has(word) || !name.includes(word)) ? " " : name));
+const deniedInCompat = denied.filter((word) => !compatAllowed.has(word));
+// Whether text found in `file` (or in no file, for a commit message) holds a word that may not be there.
+const holdsDenied = (text, file = "") => {
+  const inCompat = file.startsWith("packages/compat-");
+  const checked = inCompat ? text.toLowerCase() : withoutPackageNames(text.toLowerCase());
+  return (inCompat ? deniedInCompat : denied).some((word) => checked.includes(word));
+};
+// Integrity hashes are random base64, so short words match them by chance.
+const withoutHashes = (line) => line.replace(/sha\d+-[a-z0-9+/=]+/gi, "");
+
 if (process.argv.includes("--history")) {
   const hits = [];
   const git = (args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 30 });
-  const lowerAll = (text) => text.toLowerCase().replace(/sha\d+-[a-z0-9+/=]+/g, "");
   // Messages and who wrote them.
   for (const record of git(["log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%B%x01"]).split("\x01")) {
     const [hash, ...rest] = record.trim().split("\x00");
-    if (hash && denied.some((word) => lowerAll(rest.join("\n")).includes(word))) hits.push(`${hash.slice(0, 10)} (message or author)`);
+    if (hash && holdsDenied(withoutHashes(rest.join("\n")))) hits.push(`${hash.slice(0, 10)} (message or author)`);
   }
   // Every line any commit added, and every path any commit touched.
   let commit = "";
@@ -42,10 +57,10 @@ if (process.argv.includes("--history")) {
     if (line.startsWith("@@@")) { commit = line.slice(3, 13); continue; }
     if (line.startsWith("diff --git ")) {
       file = line.slice(line.indexOf(" b/") + 3);
-      if (denied.some((word) => file.toLowerCase().includes(word))) hits.push(`${commit}:${file} (path)`);
+      if (holdsDenied(file, file)) hits.push(`${commit}:${file} (path)`);
       continue;
     }
-    if (line.startsWith("+") && !line.startsWith("+++") && denied.some((word) => lowerAll(line).includes(word))) hits.push(`${commit}:${file}`);
+    if (line.startsWith("+") && !line.startsWith("+++") && holdsDenied(withoutHashes(line), file)) hits.push(`${commit}:${file}`);
   }
   const unique = [...new Set(hits)];
   if (unique.length > 0) {
@@ -71,12 +86,8 @@ for (const file of files) {
     continue;
   }
   if (text.includes("\0")) continue;
-  const inCompat = file.startsWith("packages/compat-");
-  const words = inCompat ? denied.filter((word) => !compatAllowed.has(word)) : denied;
-  // Integrity hashes are random base64, so short words match them by chance.
-  const lower = [file.toLowerCase(), ...text.toLowerCase().split("\n").map((line) => line.replace(/sha\d+-[a-z0-9+/=]+/g, ""))];
-  lower.forEach((line, index) => {
-    if (words.some((word) => line.includes(word))) hits.push(index === 0 ? `${file} (path)` : `${file}:${index}`);
+  [file, ...text.split("\n").map(withoutHashes)].forEach((line, index) => {
+    if (holdsDenied(line, file)) hits.push(index === 0 ? `${file} (path)` : `${file}:${index}`);
   });
 }
 
