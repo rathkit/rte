@@ -7,8 +7,11 @@
 //   node tools/check-denylist.mjs            the files now
 //   node tools/check-denylist.mjs --history  every commit on every branch and tag: messages, author names and every added line and path
 // (the second is for the day before a repository is made public, when history becomes public too).
+// History cannot be rewritten once it is published, so a match there that was looked at and is harmless is listed in
+// tools/denylist-history-skip.txt as <commit>:<file>, copied from the report. Only the lines that commit added to that file are
+// skipped; paths, messages, other commits and the files as they are now are still checked.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const split = (value) =>
   (value ?? "")
@@ -62,12 +65,22 @@ if (process.argv.includes("--history")) {
     }
     if (line.startsWith("+") && !line.startsWith("+++") && holdsDenied(withoutHashes(line), file)) hits.push(`${commit}:${file}`);
   }
-  const unique = [...new Set(hits)];
+  const skipFile = "tools/denylist-history-skip.txt";
+  const listed = new Set(
+    (existsSync(skipFile) ? readFileSync(skipFile, "utf8") : "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#")),
+  );
+  const found = [...new Set(hits)];
+  const unique = found.filter((hit) => !listed.has(hit));
+  const skipped = found.length - unique.length;
+  const note = skipped > 0 ? ` (${skipped} known false positive${skipped === 1 ? "" : "s"} skipped)` : "";
   if (unique.length > 0) {
-    console.error(`denylist (history): ${unique.length} hit(s). Words are not printed; see commits and files:\n${unique.join("\n")}`);
+    console.error(`denylist (history): ${unique.length} hit(s)${note}. Words are not printed; see commits and files:\n${unique.join("\n")}`);
     process.exit(1);
   }
-  console.log("denylist (history): ok");
+  console.log(`denylist (history): ok${note}`);
   process.exit(0);
 }
 

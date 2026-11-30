@@ -1,0 +1,3 @@
+# Matches in published history that were looked at and are harmless, one <commit>:<file> per line (see check-denylist.mjs).
+# 2026-11-30: a listed word matched inside a longer word of the code. The lines have since changed.
+b39deb7492:packages/rte-core/src/notes.ts
