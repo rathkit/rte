@@ -13,7 +13,7 @@ the site is edited before launch, not after.
 
 1. **Repos public first (owner, build).** npm provenance needs a public source repository, so
    flipping `rte` and `pack` to public comes before the first publish. Before flipping: run the
-   denylist scan on the full history, re-read every file for references to other products, and
+   denylist scan on the full history, re-read every file for references to other products (outside `packages/compat-*`), and
    confirm no secret is in any commit.
 2. **Package metadata (build).** All 10 packages are `"private": true` with no `repository`,
    `bugs` or `engines` fields. Per package: remove `private`,
