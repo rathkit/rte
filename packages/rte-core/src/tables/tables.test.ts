@@ -435,3 +435,11 @@ test("a spanning cell keeps the rows or columns it covers together when they mov
   assert.equal(wide.commands.run("table.moveColumn", { by: 1 }), true);
   assert.equal(html(wide), '<table><tbody><tr><td>z</td><td colspan="2">w</td></tr><tr><td>c</td><td>a</td><td>b</td></tr></tbody></table>');
 });
+
+test("row heights stay with their rows when a cell above reaches into an empty row", () => {
+  // The empty row is kept because the cell above covers it; its height, and every height after it, belong to the rows as written.
+  const covered = '<table><tbody><tr style="height: 10px"><td rowspan="3">a</td></tr><tr style="height: 20px"></tr><tr style="height: 30px"></tr></tbody></table>';
+  assert.equal(html(make(covered)), covered, "the empty rows keep their own heights");
+  const after = '<table><tbody><tr style="height: 10px"><td rowspan="2">a</td></tr><tr style="height: 20px"></tr><tr style="height: 30px"><td>b</td></tr></tbody></table>';
+  assert.equal(html(make(after)), after, "a row after an empty one keeps its height");
+});
