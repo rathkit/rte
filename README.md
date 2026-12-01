@@ -4,7 +4,7 @@ A rich text editor built from scratch, with zero runtime dependencies.
 
 > Built from scratch. Ships with nothing else.
 
-**Status: beta.** `0.2.0-beta.0` of the first eleven packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+**Status: beta.** `0.3.0-beta.1` of the first eleven packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ```sh
 npm install @rathkit/rte-core@next
@@ -41,7 +41,24 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 | `@rathkit/rte-jquery` | Early. `$(el).rteEditor(options)` over the custom element, with `rte:change` events |
 | `@rathkit/rte-server` | Early. A reference server on `node:http`: image uploads, link checks that keep to the public network, and the clean-up of an HTML value before it is stored. A reference to build on, not a hosted service. See `docs/SERVER.md` |
 
-The first eleven are on npm at `0.2.0-beta.0` under `next`. `rte-server` is new and not on npm yet.
+The first eleven are on npm at `0.3.0-beta.1` under `next`. `rte-server` is new and not on npm yet.
+
+## Using with a coding agent
+
+Point the agent at the package for your kind of page. Each README has a section with this heading.
+
+| For | Start with |
+| --- | --- |
+| A plain page, with your own controls | [`@rathkit/rte-core`](packages/rte-core/README.md) |
+| A plain page or form, as a custom element | [`@rathkit/rte-element`](packages/rte-element/README.md) |
+| The styled interface | [`@rathkit/rte-ui`](packages/rte-ui/README.md) |
+| Your own toolbar markup | [`@rathkit/rte-headless`](packages/rte-headless/README.md) |
+| React | [`@rathkit/rte-react`](packages/rte-react/README.md) |
+| Vue | [`@rathkit/rte-vue`](packages/rte-vue/README.md) |
+| Svelte | [`@rathkit/rte-svelte`](packages/rte-svelte/README.md) |
+| Angular | [`@rathkit/rte-angular`](packages/rte-angular/README.md) |
+| jQuery | [`@rathkit/rte-jquery`](packages/rte-jquery/README.md) |
+| A Node server for uploads and cleaning | [`@rathkit/rte-server`](packages/rte-server/README.md) |
 
 ## Development
 

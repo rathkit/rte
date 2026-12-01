@@ -30,9 +30,20 @@ editor.subscribe(() => console.log(editor.getHtml()));
 createStandardUi(editor, { root, style: { theme: "light" } });
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install the five packages in the line above. Import `@rathkit/rte-ui/base.css` and one theme file from `@rathkit/rte-themes`.
+- Create the editor with `createEditor`, then call `createStandardUi(editor, { root, style: { theme } })`; the theme name matches the CSS file (`light`, `dark`, `auto`, `high-contrast`).
+- Give the editing element an `aria-label`. Read and write content through the editor (`getHtml`, `setHtml`, `on("change", …)`), not through the interface.
+- To use it as an element, also install `@rathkit/rte-element@next`, import `@rathkit/rte-element/define` and `@rathkit/rte-ui/element/define`, and wrap `<rte-editor>` in `<rte-ui>`.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [UI.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/UI.md), [LOCALIZATION.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/LOCALIZATION.md).
+
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/main/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/main/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/main/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).
 
 ## License
 

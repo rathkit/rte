@@ -36,9 +36,20 @@ document.body.prepend(bar);
 toolbar.bind(bar);                            // roving focus, aria-pressed, focus kept in the editor
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install `@rathkit/rte-headless@next` with `@rathkit/rte-core@next`. It gives behavior only: you write the markup and CSS.
+- `createToolbar(editor, { label })` returns the toolbar. `toolbar.items` are the editor's interface items and `toolbar.state(item.id)` is what to draw for one.
+- Mark each control with `data-rte-item="<item id>"` and call `toolbar.bind(element)`; it handles keyboard focus and the pressed state. An item id is not a command name.
+- To act without a toolbar, use the editor's commands: `editor.commands.run` and `editor.commands.state`.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [HEADLESS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/HEADLESS.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/COMMANDS.md).
+
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/main/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/main/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/main/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).
 
 ## License
 

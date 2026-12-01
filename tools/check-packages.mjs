@@ -4,6 +4,10 @@
 //   - every file `exports` points at is in it, and the license is the repository's;
 //   - the packages install together with nothing from a registry, and the ones that run in Node import;
 //   - the types resolve for someone who installed them.
+//   - the imports in every package README, and its examples that need no framework, compile against the installed packages;
+//   - the command names in the package READMEs exist in an editor with every free plugin;
+//   - every package README and the main one has the section "Using with a coding agent";
+//   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
 //   - with RTE_SMOKE_NODES=<node binary>,<node binary> the entry points are also imported with those Node versions (CI uses the oldest
@@ -13,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const packagesDir = join(root, "packages");
@@ -22,6 +27,13 @@ const work = mkdtempSync(join(tmpdir(), "rte-pack-"));
 const problems = [];
 const fail = (message) => problems.push(message);
 const run = (cmd, args, options = {}) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
+
+const SECTION = /^## Using with a coding agent$/m;
+/** Whether `path` is in the repository at the tag of `version`; before that tag exists, whether it is in the working tree. */
+function existsAt(version, path) {
+  const git = (...args) => { try { run("git", ["-C", root, ...args]); return true; } catch { return false; } };
+  return git("rev-parse", "-q", "--verify", `refs/tags/v${version}`) ? git("cat-file", "-e", `v${version}:${path}`) : existsSync(join(root, path));
+}
 
 const packages = readdirSync(packagesDir).filter((d) => existsSync(join(packagesDir, d, "package.json"))).sort();
 const tarballs = [];
@@ -62,6 +74,8 @@ for (const dir of packages) {
   }
   if (!/alpha|beta/i.test(readFileSync(join(pkgDir, "README.md"), "utf8"))) fail(`${pkg.name}: the README does not say alpha or beta`);
   if (!pkg.repository || !pkg.homepage) fail(`${pkg.name}: repository or homepage is missing`);
+  for (const problem of linkProblems(readFileSync(join(pkgDir, "README.md"), "utf8"), pkg.version, (path) => existsAt(pkg.version, path))) fail(`${pkg.name}: README: ${problem}`);
+  if (!SECTION.test(readFileSync(join(pkgDir, "README.md"), "utf8"))) fail(`${pkg.name}: the README has no "Using with a coding agent" section`);
   const targets = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(targets) : []);
   for (const target of targets(pkg.exports)) {
     const file = target.replace(/^\.\//, "");
@@ -72,6 +86,9 @@ for (const dir of packages) {
     if (/sourceMappingURL=/.test(readFileSync(join(pkgDir, f), "utf8"))) fail(`${pkg.name}: ${f} points at a source map that is not shipped`);
   }
 }
+
+if (!SECTION.test(readFileSync(join(root, "README.md"), "utf8"))) fail('README.md: there is no "Using with a coding agent" section');
+for (const problem of rootVersionProblems(readFileSync(join(root, "README.md"), "utf8"), [...meta.values()][0]?.pkg.version)) fail(`README.md: ${problem}`);
 
 if (problems.length === 0) {
   // An empty project that installs all of them from the tarballs, with no registry and no scripts.
@@ -142,6 +159,46 @@ if (problems.length === 0) {
     run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(project, "tsconfig.json")], { cwd: project });
   } catch (error) {
     fail(`the types do not compile for a consumer: ${String(error.stdout ?? error).split("\n").slice(0, 8).join(" | ")}`);
+  }
+
+  // The command names the READMEs use, against an editor with every free plugin.
+  const listing = `
+    import { createEngine } from "@rathkit/rte-core";
+    const engine = createEngine({ onWarning: () => {} });
+    for (const [entry, factory] of ${JSON.stringify([["lists", "lists"], ["tables", "tables"], ["autoformat", "autoformat"], ["find", "find"], ["footnotes", "footnotes"], ["markdown", "markdown"], ["word", "word"], ["svg", "svg"], ["images", "images"], ["code", "codeBlocks"], ["details", "details"], ["presets", "presets"], ["linking", "linking"]])}) engine.use((await import("@rathkit/rte-core/" + entry))[factory]());
+    console.log(JSON.stringify(engine.commands.list().map((c) => c.name)));
+  `;
+  try {
+    const commands = new Set(JSON.parse(run("node", ["--input-type=module", "-e", listing], { cwd: project })));
+    for (const expected of ["format.bold", "list.bulleted", "table.insert"]) if (!commands.has(expected)) fail(`the list of commands lacks ${expected}, so the READMEs were not checked against a full editor`);
+    for (const [name, { dir }] of meta) {
+      for (const unknown of unknownCommands(readFileSync(join(packagesDir, dir, "README.md"), "utf8"), commands)) fail(`${name}: README: there is no command ${unknown}`);
+    }
+  } catch (error) {
+    fail(`listing the commands failed: ${String(error.stderr ?? error).split("\n").find((l) => /Error/.test(l)) ?? error}`);
+  }
+
+  // The README examples. The frameworks are not installed here, so their types are skipped (skipLibCheck) and only what an example
+  // imports from us is checked for them; a name we do not export still fails.
+  const examples = [];
+  const example = (file, source) => { writeFileSync(join(project, file), `${source}\nexport {};\n`); examples.push(file); };
+  for (const [name, { dir }] of meta) {
+    try {
+      const blocks = codeBlocks(readFileSync(join(packagesDir, dir, "README.md"), "utf8"));
+      const statements = importsOf(blocks);
+      if (statements.length === 0) fail(`${name}: the README has no example that imports from our packages`);
+      statements.forEach((statement, i) => example(`readme-${dir}-import-${i}.ts`, statement));
+      plainSources(blocks).forEach((source, i) => example(`readme-${dir}-example-${i}.js`, source));
+    } catch (error) {
+      fail(`${name}: README: ${error.message}`);
+    }
+  }
+  const options = { target: "ES2023", module: "NodeNext", moduleResolution: "NodeNext", noEmit: true, skipLibCheck: true, allowJs: true, checkJs: true, strict: false, lib: ["ES2023", "DOM"], types: ["node"], typeRoots: [join(root, "node_modules/@types")] };
+  writeFileSync(join(project, "tsconfig.readme.json"), JSON.stringify({ compilerOptions: options, files: examples }));
+  try {
+    run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(project, "tsconfig.readme.json")], { cwd: project });
+  } catch (error) {
+    fail(`README examples do not compile: ${String(error.stdout ?? error).split("\n").filter((l) => l.includes("error")).slice(0, 12).join(" | ")}`);
   }
 }
 

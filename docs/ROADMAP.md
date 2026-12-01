@@ -117,6 +117,7 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 - [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))
 - [ ] [2.11](https://github.com/rathkit/rte/issues/35) Decide the extra inline elements *(spike)* `P2`
 - [ ] [2.12](https://github.com/rathkit/rte/issues/36) Find and replace extras `P2`
+- [ ] [4.15](https://github.com/rathkit/rte/issues/91) Usable with a coding agent: README sections and a test `P1`
 
 ### 0.5.0-beta.0
 

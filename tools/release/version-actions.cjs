@@ -12,6 +12,17 @@ const nextBoundary = (version) => {
   return major === 0 ? `0.${minor + 1}.0` : `${major + 1}.0.0`;
 };
 
+// The READMEs name the version too: links into the repository point at the release's tag, and the main README says what is on npm.
+// `pnpm check:packages` fails when they disagree with package.json (tools/readme-checks.mjs).
+const retagLinks = (text, version) => text.replace(/(github\.com\/rathkit\/rte\/(?:blob|tree)\/)(?:main|v\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?)(?![\w.-])/g, `$1v${version}`);
+const restate = (readme, version) => readme.replace(/(\*\*Status: beta\.\*\* `)[^`]+/, `$1${version}`).replace(/(on npm at `)[^`]+(?=` under `next`)/, `$1${version}`);
+const rewrite = (tree, file, change) => {
+  const text = tree.read(file, "utf8");
+  if (!text) return;
+  const next = change(text);
+  if (next !== text) tree.write(file, next);
+};
+
 class NpmPackageVersionActions extends VersionActions {
   validManifestFilenames = ["package.json"];
 
@@ -44,6 +55,8 @@ class NpmPackageVersionActions extends VersionActions {
     const json = this.read(tree);
     json.version = newVersion;
     this.write(tree, json);
+    rewrite(tree, path.join(this.projectGraphNode.data.root, "README.md"), (text) => retagLinks(text, newVersion));
+    rewrite(tree, "README.md", (text) => restate(text, newVersion));
     return [`Set version ${newVersion} in ${this.manifest}`];
   }
   async updateProjectDependencies(tree, graph, dependenciesToUpdate) {
@@ -62,3 +75,5 @@ class NpmPackageVersionActions extends VersionActions {
 
 module.exports = NpmPackageVersionActions;
 module.exports.default = NpmPackageVersionActions;
+module.exports.retagLinks = retagLinks;
+module.exports.restate = restate;
