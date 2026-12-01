@@ -29,8 +29,6 @@ This package has no dependencies of its own. It works with `@rathkit/rte-core`, 
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install `@rathkit/rte-element@next` with `@rathkit/rte-core@next` and `@rathkit/rte-headless@next`, and import `@rathkit/rte-element/define` once.
 - `<rte-editor>` needs a `label` attribute, which names the editing surface (an `aria-label` on the element does not reach it). Its starting content is the `value` attribute, else what is written inside the element.
 - In a `<form>` it submits its HTML under its `name`, resets with the form, and blocks an empty submit when `required`.

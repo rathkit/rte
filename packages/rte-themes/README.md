@@ -34,8 +34,6 @@ The other presets are `light.css`, `auto.css` (follows the system's dark setting
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - This package is stylesheets and token names; it has no editor. Use it with `@rathkit/rte-ui`.
 - Import one of `light.css`, `dark.css`, `auto.css` or `high-contrast.css`, and name the same theme in `style.theme`; `density.css` is for the spacing options.
 

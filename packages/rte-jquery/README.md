@@ -28,8 +28,6 @@ $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the four packages in the line above (the element needs `@rathkit/rte-headless`); `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
 - `$(element).rteEditor({ label, html })` creates the editor inside the element; `label` is required.
 - `rteEditor("html")` reads the document and `rteEditor("html", value)` replaces it. Changes arrive as `rte:change`, with the HTML as the second argument of the handler.

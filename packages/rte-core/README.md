@@ -38,8 +38,6 @@ Give the element an `aria-label` (or `aria-labelledby`): an unnamed editor is an
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install `@rathkit/rte-core@next`. In a browser import `createEditor` from `@rathkit/rte-core/standard`; the package root has the document model and engine and does not touch the DOM.
 - Give the element you pass an `aria-label` or `aria-labelledby`.
 - Without a bundler, use an import map that points each specifier you import at its file under `dist/` (the `exports` field of `package.json` lists them).

@@ -31,8 +31,6 @@ const bold = useCommand(editor, "format.bold");
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the three packages in the line above; `vue` comes from your project. Start from the example above.
 - `RteEditor` requires `label`. `default-value` is the starting HTML; to replace the document later call `setHtml` on the editor given by `@ready`.
 - `@change` receives the HTML. `read-only` and `disabled` can change at any time.

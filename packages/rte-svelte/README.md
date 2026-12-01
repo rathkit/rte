@@ -27,8 +27,6 @@ This package has no dependencies of its own. It works with `@rathkit/rte-core`, 
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the three packages in the line above. Start from the example above: `use:rteEditor` on an element that has an `aria-label`.
 - The action's options are `html`, `readOnly`, `disabled`, `onChange` (receives the HTML) and `onReady` (receives the editor).
 - To replace the document later, call `editor.setHtml`. `command(editor, name)` is a store of the command's state; run it with `editor.commands.run(name, argument)`.

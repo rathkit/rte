@@ -36,8 +36,6 @@ export function Field() {
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the three packages in the line above; `react` comes from your project. Start from the example above.
 - `RteEditor` requires `label`. `defaultValue` is read once; to replace the document later call `editor.setHtml`, with the editor given to `onReady`.
 - `onChange` receives the HTML after each change. `readOnly` and `disabled` can change at any time.

@@ -37,8 +37,6 @@ const stored = cleanHtml('<p onclick="x()">Hi<script>x()</script></p>'); // "<p>
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - A reference server to build on, for Node. It is not the editor.
 - `createRequestHandler(options)` gives a handler for `node:http`. Set `authorize`: without it every request is allowed.
 - `cleanHtml` from `@rathkit/rte-server/clean` cleans an HTML value before it is stored.

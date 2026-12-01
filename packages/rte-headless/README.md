@@ -38,8 +38,6 @@ toolbar.bind(bar);                            // roving focus, aria-pressed, foc
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install `@rathkit/rte-headless@next` with `@rathkit/rte-core@next`. It gives behavior only: you write the markup and CSS.
 - `createToolbar(editor, { label })` returns the toolbar. `toolbar.items` are the editor's interface items and `toolbar.state(item.id)` is what to draw for one.
 - Mark each control with `data-rte-item="<item id>"` and call `toolbar.bind(element)`; it handles keyboard focus and the pressed state. An item id is not a command name.

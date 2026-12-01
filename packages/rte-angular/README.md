@@ -52,8 +52,6 @@ import { RteValueAccessor } from "@rathkit/rte-angular/forms";
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the three packages in the line above; Angular comes from your project. Start from the example above: the `rteEditor` directive, with a required `label`.
 - `defaultValue` is read once; replace the document with `setValue(html)` on the directive. `(change)` gives the HTML and `(ready)` the editor.
 - `commandState` is a signal of a command's state; run it with `commands.run(name, argument)` on the editor.
