@@ -32,8 +32,6 @@ createStandardUi(editor, { root, style: { theme: "light" } });
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - Install the five packages in the line above. Import `@rathkit/rte-ui/base.css` and one theme file from `@rathkit/rte-themes`.
 - Create the editor with `createEditor`, then call `createStandardUi(editor, { root, style: { theme } })`; the theme name matches the CSS file (`light`, `dark`, `auto`, `high-contrast`).
 - Give the editing element an `aria-label`. Read and write content through the editor (`getHtml`, `setHtml`, `on("change", …)`), not through the interface.

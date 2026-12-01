@@ -27,8 +27,6 @@ console.log(Object.keys(defaultIcons).length, "icons by the names interface item
 
 ## Using with a coding agent
 
-What an agent needs to use this package without reading its compiled code.
-
 - This package is icons as SVG strings; it has no editor.
 - Import an icon by name, or `defaultIcons` for all of them by the names interface items use. Give a button that shows only an icon an `aria-label`.
 

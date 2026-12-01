@@ -3,6 +3,9 @@
 Whether someone's coding agent, knowing nothing about the editor, can use it from the installed packages. Run by hand, only with the
 maintainer's approval, never in CI.
 
+A pass shows that an agent can use that release, not that the READMEs are what let it: runs with and without their coding agent
+sections have all passed.
+
 ```sh
 node tools/agent-test/prepare.mjs <empty folder> --version <published version>   # or without --version, after pnpm build
 # run the agent in that folder (below)
