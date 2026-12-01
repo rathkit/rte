@@ -26,6 +26,17 @@ $("#editor").on("rte:change", (event, html) => console.log(html));
 $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>x</p>") replaces it
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install the three packages in the line above; `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
+- `$(element).rteEditor({ label, html })` creates the editor inside the element; `label` is required.
+- `rteEditor("html")` reads the document and `rteEditor("html", value)` replaces it. Changes arrive as `rte:change`, with the HTML as the second argument of the handler.
+- `await $(element).rteEditor("editor")` gives the editor, for `commands.run` and `commands.state`. `rteEditor("destroy")` removes it.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/EVENTS.md).
+
 ## More
 
 Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).

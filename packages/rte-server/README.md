@@ -35,6 +35,16 @@ createServer(handler).listen(8080);
 const stored = cleanHtml('<p onclick="x()">Hi<script>x()</script></p>'); // "<p>Hi</p>"
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- A reference server to build on, for Node. It is not the editor.
+- `createRequestHandler(options)` gives a handler for `node:http`. Set `authorize`: without it every request is allowed.
+- `cleanHtml` from `@rathkit/rte-server/clean` cleans an HTML value before it is stored.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package.
+
 ## More
 
 Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).

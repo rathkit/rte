@@ -27,6 +27,20 @@ This package has no dependencies of its own. It works with `@rathkit/rte-core`, 
 </script>
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install `@rathkit/rte-element@next` with `@rathkit/rte-core@next` and `@rathkit/rte-headless@next`, and import `@rathkit/rte-element/define` once.
+- `<rte-editor>` needs a `label` (or `aria-label`). Its starting content is the `value` attribute, else what is written inside the element.
+- In a `<form>` it submits its HTML under its `name`, resets with the form, and blocks an empty submit when `required`.
+- Read or replace the document with the `value` property; setting it also clears the undo history. Listen for `rte-change` (`event.detail.html`).
+- For commands, wait for `await element.whenReady()`, which gives the editor: `commands.run`, `commands.state` and `commands.subscribe` (names are in the reference below; `commands.list()` lists them).
+- `<rte-toolbar for="…">`, with the editor's `id`, is a plain working toolbar. In Vue, bind starting content as `:value.attr`.
+- Without a bundler, the import map also needs entries for `@rathkit/rte-core`, `@rathkit/rte-core/standard` and `@rathkit/rte-headless`, which these packages import.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [ELEMENT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/ELEMENT.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/EVENTS.md).
+
 ## More
 
 Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).

@@ -50,6 +50,17 @@ import { RteValueAccessor } from "@rathkit/rte-angular/forms";
 
 `ngModel`, `formControl` and `formControlName` work on an element with `rteEditor`. The value is the document's HTML; a disabled control makes the editor read-only; leaving the editor marks the control touched.
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install the three packages in the line above; Angular comes from your project. Start from the example above: the `rteEditor` directive, with a required `label`.
+- `defaultValue` is read once; replace the document with `setValue(html)` on the directive. `(change)` gives the HTML and `(ready)` the editor.
+- `commandState` is a signal of a command's state; run it with `commands.run(name, argument)` on the editor.
+- For forms, import `RteValueAccessor` from `@rathkit/rte-angular/forms` and use `ngModel` or a form control.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/EVENTS.md).
+
 ## More
 
 Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).

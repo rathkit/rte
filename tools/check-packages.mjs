@@ -6,6 +6,7 @@
 //   - the types resolve for someone who installed them.
 //   - the imports in every package README, and its examples that need no framework, compile against the installed packages;
 //   - the command names in the package READMEs exist in an editor with every free plugin;
+//   - every package README and the main one has the section "Using with a coding agent";
 //   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
@@ -27,6 +28,7 @@ const problems = [];
 const fail = (message) => problems.push(message);
 const run = (cmd, args, options = {}) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
 
+const SECTION = /^## Using with a coding agent$/m;
 /** Whether `path` is in the repository at the tag of `version`; before that tag exists, whether it is in the working tree. */
 function existsAt(version, path) {
   const git = (...args) => { try { run("git", ["-C", root, ...args]); return true; } catch { return false; } };
@@ -73,6 +75,7 @@ for (const dir of packages) {
   if (!/alpha|beta/i.test(readFileSync(join(pkgDir, "README.md"), "utf8"))) fail(`${pkg.name}: the README does not say alpha or beta`);
   if (!pkg.repository || !pkg.homepage) fail(`${pkg.name}: repository or homepage is missing`);
   for (const problem of linkProblems(readFileSync(join(pkgDir, "README.md"), "utf8"), pkg.version, (path) => existsAt(pkg.version, path))) fail(`${pkg.name}: README: ${problem}`);
+  if (!SECTION.test(readFileSync(join(pkgDir, "README.md"), "utf8"))) fail(`${pkg.name}: the README has no "Using with a coding agent" section`);
   const targets = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(targets) : []);
   for (const target of targets(pkg.exports)) {
     const file = target.replace(/^\.\//, "");
@@ -84,6 +87,7 @@ for (const dir of packages) {
   }
 }
 
+if (!SECTION.test(readFileSync(join(root, "README.md"), "utf8"))) fail('README.md: there is no "Using with a coding agent" section');
 for (const problem of rootVersionProblems(readFileSync(join(root, "README.md"), "utf8"), [...meta.values()][0]?.pkg.version)) fail(`README.md: ${problem}`);
 
 if (problems.length === 0) {

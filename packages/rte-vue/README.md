@@ -29,6 +29,17 @@ const bold = useCommand(editor, "format.bold");
 </template>
 ```
 
+## Using with a coding agent
+
+What an agent needs to use this package without reading its compiled code.
+
+- Install the three packages in the line above; `vue` comes from your project. Start from the example above.
+- `RteEditor` requires `label`. `default-value` is the starting HTML; to replace the document later call `setHtml` on the editor given by `@ready`.
+- `@change` receives the HTML. `read-only` and `disabled` can change at any time.
+- `useCommand(editor, name)` takes a ref holding the editor and gives the command's state; run it with `editor.value?.commands.run(name, argument)`.
+
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/EVENTS.md).
+
 ## More
 
 Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).

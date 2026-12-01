@@ -43,6 +43,23 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 
 The first eleven are on npm at `0.3.0-beta.1` under `next`. `rte-server` is new and not on npm yet.
 
+## Using with a coding agent
+
+Point the agent at the package for your kind of page. Each README has a section with this heading, and it ships inside the installed package.
+
+| For | Start with |
+| --- | --- |
+| A plain page, with your own controls | [`@rathkit/rte-core`](packages/rte-core/README.md) |
+| A plain page or form, as a custom element | [`@rathkit/rte-element`](packages/rte-element/README.md) |
+| The styled interface | [`@rathkit/rte-ui`](packages/rte-ui/README.md) |
+| Your own toolbar markup | [`@rathkit/rte-headless`](packages/rte-headless/README.md) |
+| React | [`@rathkit/rte-react`](packages/rte-react/README.md) |
+| Vue | [`@rathkit/rte-vue`](packages/rte-vue/README.md) |
+| Svelte | [`@rathkit/rte-svelte`](packages/rte-svelte/README.md) |
+| Angular | [`@rathkit/rte-angular`](packages/rte-angular/README.md) |
+| jQuery | [`@rathkit/rte-jquery`](packages/rte-jquery/README.md) |
+| A Node server for uploads and cleaning | [`@rathkit/rte-server`](packages/rte-server/README.md) |
+
 ## Development
 
 Requires Node 26 and pnpm 12. Use pnpm, not npm.
