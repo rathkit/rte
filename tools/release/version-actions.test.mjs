@@ -43,3 +43,24 @@ test("after 1.0 the range stops below the next major", async () => {
   await actionsFor("packages/ui").updateProjectDependencies(treeOf(files), graph, { core: "1.2.0" });
   assert.equal(JSON.parse(files["packages/ui/package.json"]).peerDependencies["@rathkit/rte-core"], ">=1.2.0 <2.0.0");
 });
+
+test("links to this repository in a README follow the release, and links elsewhere do not", () => {
+  const text = "[a](https://github.com/rathkit/rte/blob/main/docs/A.md) [b](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/B.md) [c](https://github.com/other/repo/blob/main/C.md)";
+  assert.equal(Actions.retagLinks(text, "0.3.0-beta.2"), "[a](https://github.com/rathkit/rte/blob/v0.3.0-beta.2/docs/A.md) [b](https://github.com/rathkit/rte/blob/v0.3.0-beta.2/B.md) [c](https://github.com/other/repo/blob/main/C.md)");
+});
+
+test("the main README's status lines follow the release, and its history does not", () => {
+  const text = "**Status: beta.** `0.2.0-beta.0` of it.\non npm at `0.2.0-beta.0` under `next`.\n`0.1.0-alpha.3` is the first version.\n";
+  assert.equal(Actions.restate(text, "0.3.0-beta.2"), "**Status: beta.** `0.3.0-beta.2` of it.\non npm at `0.3.0-beta.2` under `next`.\n`0.1.0-alpha.3` is the first version.\n");
+});
+
+test("a new version rewrites the package's README and the main one", async () => {
+  const files = {
+    "packages/ui/package.json": manifest(),
+    "packages/ui/README.md": "[a](https://github.com/rathkit/rte/blob/v0.1.0-alpha.0/docs/UI.md)",
+    "README.md": "**Status: beta.** `0.1.0-alpha.0`",
+  };
+  await actionsFor("packages/ui").updateProjectVersion(treeOf(files), "0.1.0-alpha.1");
+  assert.match(files["packages/ui/README.md"], /blob\/v0\.1\.0-alpha\.1\/docs/);
+  assert.equal(files["README.md"], "**Status: beta.** `0.1.0-alpha.1`");
+});

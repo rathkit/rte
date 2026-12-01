@@ -4,7 +4,7 @@
 
 A reference server for the editor, on `node:http`: image uploads, link checks, and the clean-up of an HTML value before it is
 stored. It is a reference to build on, not a hosted service. The contract (routes, request and response shapes, limits and error
-codes) is in [SERVER.md](https://github.com/rathkit/rte/blob/main/docs/SERVER.md).
+codes) is in `docs/SERVER.md` in the repository.
 
 ## Install
 
@@ -37,7 +37,7 @@ const stored = cleanHtml('<p onclick="x()">Hi<script>x()</script></p>'); // "<p>
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/main/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/main/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.3.0-beta.1/docs/VERIFY.md).
 
 ## License
 

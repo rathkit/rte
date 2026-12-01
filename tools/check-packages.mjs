@@ -4,6 +4,7 @@
 //   - every file `exports` points at is in it, and the license is the repository's;
 //   - the packages install together with nothing from a registry, and the ones that run in Node import;
 //   - the types resolve for someone who installed them.
+//   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
 //   - with RTE_SMOKE_NODES=<node binary>,<node binary> the entry points are also imported with those Node versions (CI uses the oldest
@@ -13,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { linkProblems, rootVersionProblems } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const packagesDir = join(root, "packages");
@@ -22,6 +24,12 @@ const work = mkdtempSync(join(tmpdir(), "rte-pack-"));
 const problems = [];
 const fail = (message) => problems.push(message);
 const run = (cmd, args, options = {}) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
+
+/** Whether `path` is in the repository at the tag of `version`; before that tag exists, whether it is in the working tree. */
+function existsAt(version, path) {
+  const git = (...args) => { try { run("git", ["-C", root, ...args]); return true; } catch { return false; } };
+  return git("rev-parse", "-q", "--verify", `refs/tags/v${version}`) ? git("cat-file", "-e", `v${version}:${path}`) : existsSync(join(root, path));
+}
 
 const packages = readdirSync(packagesDir).filter((d) => existsSync(join(packagesDir, d, "package.json"))).sort();
 const tarballs = [];
@@ -62,6 +70,7 @@ for (const dir of packages) {
   }
   if (!/alpha|beta/i.test(readFileSync(join(pkgDir, "README.md"), "utf8"))) fail(`${pkg.name}: the README does not say alpha or beta`);
   if (!pkg.repository || !pkg.homepage) fail(`${pkg.name}: repository or homepage is missing`);
+  for (const problem of linkProblems(readFileSync(join(pkgDir, "README.md"), "utf8"), pkg.version, (path) => existsAt(pkg.version, path))) fail(`${pkg.name}: README: ${problem}`);
   const targets = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(targets) : []);
   for (const target of targets(pkg.exports)) {
     const file = target.replace(/^\.\//, "");
@@ -72,6 +81,8 @@ for (const dir of packages) {
     if (/sourceMappingURL=/.test(readFileSync(join(pkgDir, f), "utf8"))) fail(`${pkg.name}: ${f} points at a source map that is not shipped`);
   }
 }
+
+for (const problem of rootVersionProblems(readFileSync(join(root, "README.md"), "utf8"), [...meta.values()][0]?.pkg.version)) fail(`README.md: ${problem}`);
 
 if (problems.length === 0) {
   // An empty project that installs all of them from the tarballs, with no registry and no scripts.
