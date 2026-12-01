@@ -733,6 +733,16 @@
       "body": "How long a major version is supported, how deprecations are announced and removed, what a patch may change, and how security fixes are backported.\n\nDone when: published in `docs/RELEASING.md` and on the site."
     },
     {
+      "id": "4.15",
+      "title": "Usable with a coding agent: README sections and a test",
+      "milestone": "0.4.0-beta.0",
+      "track": "docs",
+      "priority": "P1",
+      "size": "M",
+      "flags": [],
+      "body": "Every README says how to use its package with a coding agent; CI checks its links, versions, imports, plain examples and command names against the packed packages; a hand-run test gives a fresh agent only the installed packages and four tasks (`tools/agent-test`).\n\nDone when: the sections are merged with their checks, and a fresh agent passes all four tasks with the released packages and no help."
+    },
+    {
       "id": "1.13",
       "title": "Stability policy for the options, events and plugin API",
       "milestone": "0.8.0-beta.0",
