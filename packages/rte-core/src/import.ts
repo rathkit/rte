@@ -784,6 +784,7 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
     return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : 1;
   };
   const rows: TableCell[][] = [];
+  const keptEls: HElement[] = [];
   let reach = 0;
   for (const row of rowEls) {
     const cells: TableCell[] = [];
@@ -807,11 +808,12 @@ function convertTable(el: HElement, ctx: Ctx, settings: Settings): Block {
     if (cells.length > 0 || rows.length < reach) {
       for (const c of cells) reach = Math.max(reach, rows.length + c.rowspan);
       rows.push(cells);
+      keptEls.push(row);
     }
   }
   const padded = padRows(rows);
   const widths = columnWidths(el, padded);
-  const heights = settings.allowStyles ? rowHeights(rowEls, rows.length) : undefined;
+  const heights = settings.allowStyles ? rowHeights(keptEls) : undefined;
   const caption = el.children.find((n): n is HElement => n.type === "el" && n.tag === "caption");
   const name = caption && inlineText(inlineOf(caption.children, ctx, settings)).trim().slice(0, 1000);
   const width = widthOf(el);
@@ -863,10 +865,9 @@ function rowHeightOf(row: HElement): string | null {
   return null;
 }
 
-/** One height for each row that has cells (rows without any were dropped), or undefined when no row asks for one. */
-function rowHeights(rowEls: readonly HElement[], kept: number): (string | null)[] | undefined {
-  const withCells = rowEls.filter((row) => row.children.some((c) => c.type === "el" && (c.tag === "td" || c.tag === "th")));
-  const heights = withCells.slice(0, kept).map(rowHeightOf);
+/** One height for each row kept, in order (an empty row that a cell above reaches into is kept), or undefined when no row asks for one. */
+function rowHeights(kept: readonly HElement[]): (string | null)[] | undefined {
+  const heights = kept.map(rowHeightOf);
   return heights.some((h) => h !== null) ? heights : undefined;
 }
 
