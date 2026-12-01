@@ -25,6 +25,15 @@ cd <that folder> && claude -p "Read TASK.md and do it." --safe-mode --restricted
   --tools "Read,Write,Edit,Glob,Grep" --permission-mode acceptEdits --permission-prompts none --model <model>
 ```
 
+## What the judge cannot see
+
+It serves the folder, defines `window.upload` for the picture task and pastes the picture (it does not drop one). The theme task needs a
+stylesheet of `@rathkit/rte-themes` to be loaded and a dark background behind the toolbar. The sheet had four tasks until `c32135d`
+(`index.html` only); results from the two sheets are not comparable.
+
 ## What to record
 
-The editor version, the agent and model, the result of each task, and what failed and why. Pass: all four tasks, with no help.
+The editor version, the commit of the task sheet, the agent and model, the result of each task, what failed and why, the number of
+compiled files read, turns and cost. Pass: all seven tasks, with no help, in two of three runs on released packages. To see what a change
+to the READMEs does, run three times without it and three times with it, same model and flags: a task that already passes without the
+change says nothing about it.
