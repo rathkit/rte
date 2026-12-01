@@ -5,6 +5,7 @@
 //   - the packages install together with nothing from a registry, and the ones that run in Node import;
 //   - the types resolve for someone who installed them.
 //   - the imports in every package README, and its examples that need no framework, compile against the installed packages;
+//   - the command names in the package READMEs exist in an editor with every free plugin;
 //   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
@@ -15,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const packagesDir = join(root, "packages");
@@ -154,6 +155,23 @@ if (problems.length === 0) {
     run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(project, "tsconfig.json")], { cwd: project });
   } catch (error) {
     fail(`the types do not compile for a consumer: ${String(error.stdout ?? error).split("\n").slice(0, 8).join(" | ")}`);
+  }
+
+  // The command names the READMEs use, against an editor with every free plugin.
+  const listing = `
+    import { createEngine } from "@rathkit/rte-core";
+    const engine = createEngine({ onWarning: () => {} });
+    for (const [entry, factory] of ${JSON.stringify([["lists", "lists"], ["tables", "tables"], ["autoformat", "autoformat"], ["find", "find"], ["footnotes", "footnotes"], ["markdown", "markdown"], ["word", "word"], ["svg", "svg"], ["images", "images"], ["code", "codeBlocks"], ["details", "details"], ["presets", "presets"], ["linking", "linking"]])}) engine.use((await import("@rathkit/rte-core/" + entry))[factory]());
+    console.log(JSON.stringify(engine.commands.list().map((c) => c.name)));
+  `;
+  try {
+    const commands = new Set(JSON.parse(run("node", ["--input-type=module", "-e", listing], { cwd: project })));
+    for (const expected of ["format.bold", "list.bulleted", "table.insert"]) if (!commands.has(expected)) fail(`the list of commands lacks ${expected}, so the READMEs were not checked against a full editor`);
+    for (const [name, { dir }] of meta) {
+      for (const unknown of unknownCommands(readFileSync(join(packagesDir, dir, "README.md"), "utf8"), commands)) fail(`${name}: README: there is no command ${unknown}`);
+    }
+  } catch (error) {
+    fail(`listing the commands failed: ${String(error.stderr ?? error).split("\n").find((l) => /Error/.test(l)) ?? error}`);
   }
 
   // The README examples. The frameworks are not installed here, so their types are skipped (skipLibCheck) and only what an example

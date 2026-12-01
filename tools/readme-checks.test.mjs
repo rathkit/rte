@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const at = "https://github.com/rathkit/rte";
 const v = "0.3.0-beta.1";
@@ -59,4 +59,19 @@ test("whole examples are the ones that need no framework: js blocks, without the
 test("from a page, the module script is taken and the classic script is not", () => {
   const html = `<script type="module">\n  import "@rathkit/rte-element/define";\n</script>\n<p></p>\n<script>\n  classic();\n</script>`;
   assert.deepEqual(plainSources([{ lang: "html", code: html }]), [`\n  import "@rathkit/rte-element/define";\n`]);
+});
+
+const names = new Set(["format.bold", "list.bulleted", "document.setHtml"]);
+
+test("a command name that does not exist is reported, however it is passed or quoted", () => {
+  assert.deepEqual(unknownCommands(`editor.commands.run("formt.bold")`, names), ["formt.bold"]);
+  assert.deepEqual(unknownCommands(`(click)="editor()?.commands.run('formt.bold')"`, names), ["formt.bold"]);
+  assert.deepEqual(unknownCommands(`editor.commands.state("format.bld"); commandState(this.editor, 'bold')`, names), ["format.bld", "bold"]);
+  assert.deepEqual(unknownCommands("Run `format.bld` to do it.", names), ["format.bld"]);
+  assert.deepEqual(unknownCommands("`document.setHtm`", names), ["document.setHtm"]);
+});
+
+test("real commands, file names and the page's own members are not reported", () => {
+  const text = `useCommand(editor, "format.bold"); import "@rathkit/rte-ui/base.css"; \`package.json\` \`base.css\` \`document.body\` \`list.bulleted\``;
+  assert.deepEqual(unknownCommands(text, names), []);
 });

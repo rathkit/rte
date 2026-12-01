@@ -60,3 +60,19 @@ export function plainSources(blocks) {
     .filter((code) => imports(code).every((i) => ours(i.from) || i.from.startsWith("node:")))
     .map((code) => code.replace(/^[ \t]*import\s+["'][^"']+\.css["'];?\n?/gm, ""));
 }
+
+const PASSED_AS_COMMAND = /(?:commands\.(?:run|state|subscribe)\(|\b(?:useCommand|command|commandState)\([^,()]*,)\s*(["'`])([^"'`\n]+)\1/g;
+const QUOTED_NAME = /(["'`])(([a-z]+)\.[a-zA-Z]+)\1/g;
+// Written like a command name, in a namespace commands also use, but a member of the page.
+const PAGE_MEMBERS = new Set(["document.body"]);
+
+/**
+ * Command names a README mentions that are not in `names`: what is passed where a command is expected, and any quoted `space.name`
+ * whose space has commands. Names are strings, so the compiler does not catch a wrong one.
+ */
+export function unknownCommands(readme, names) {
+  const spaces = new Set([...names].map((name) => name.split(".")[0]));
+  const passed = [...readme.matchAll(PASSED_AS_COMMAND)].map((m) => m[2]);
+  const quoted = [...readme.matchAll(QUOTED_NAME)].filter((m) => spaces.has(m[3]) && !PAGE_MEMBERS.has(m[2])).map((m) => m[2]);
+  return [...new Set([...passed, ...quoted])].filter((name) => !names.has(name));
+}
