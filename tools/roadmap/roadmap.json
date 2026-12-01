@@ -740,7 +740,7 @@
       "priority": "P1",
       "size": "M",
       "flags": [],
-      "body": "Every README says how to use its package with a coding agent; CI checks its links, versions, imports, plain examples and command names against the packed packages; a hand-run test gives a fresh agent only the installed packages and four tasks (`tools/agent-test`).\n\nDone when: the sections are merged with their checks, and a fresh agent passes all four tasks with the released packages and no help."
+      "body": "Every README says how to use its package with a coding agent; CI checks its links, versions, imports, plain examples and command names against the packed packages; a hand-run test gives a fresh agent only the installed packages and seven tasks (`tools/agent-test`).\n\nDone when: the sections are merged with their checks, and with the released packages and no help a fresh agent passes all seven tasks in two of three runs."
     },
     {
       "id": "1.13",
