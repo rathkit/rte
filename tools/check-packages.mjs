@@ -6,6 +6,7 @@
 //   - the types resolve for someone who installed them.
 //   - the imports in every package README, and its examples that need no framework, compile against the installed packages;
 //   - the command names in the package READMEs exist in an editor with every free plugin;
+//   - what the READMEs say to install names real packages at `next`, with every package they need beside them;
 //   - every package README and the main one has the section "Using with a coding agent";
 //   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
@@ -17,7 +18,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, installProblems, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const packagesDir = join(root, "packages");
@@ -89,6 +90,12 @@ for (const dir of packages) {
 
 if (!SECTION.test(readFileSync(join(root, "README.md"), "utf8"))) fail('README.md: there is no "Using with a coding agent" section');
 for (const problem of rootVersionProblems(readFileSync(join(root, "README.md"), "utf8"), [...meta.values()][0]?.pkg.version)) fail(`README.md: ${problem}`);
+
+// What each README says to install, against every package here and the peers it needs.
+const peers = new Map([...meta].map(([name, { pkg }]) => [name, Object.keys(pkg.peerDependencies ?? {}).filter((peer) => peer.startsWith("@rathkit/"))]));
+for (const [file, own] of [["README.md", undefined], ...[...meta].map(([name, { dir }]) => [`packages/${dir}/README.md`, name])]) {
+  for (const problem of installProblems(readFileSync(join(root, file), "utf8"), own, peers)) fail(`${file}: ${problem}`);
+}
 
 if (problems.length === 0) {
   // An empty project that installs all of them from the tarballs, with no registry and no scripts.

@@ -85,3 +85,33 @@ export function unknownCommands(readme, names) {
   const quoted = [...readme.matchAll(QUOTED_NAME)].map((m) => m[2]).filter((name) => !FILE_NAME.test(name) && !MEMBERS.has(name));
   return [...new Set([...passed, ...quoted])].filter((name) => !names.has(name));
 }
+
+const INSTALL_COMMAND = /\b(?:npm (?:install|i)|pnpm (?:add|install)|yarn add)\b[^`\n]*/g;
+const INSTALL_ITEM = /^- Install `@rathkit\/.*$/gm;
+const NAMED = /(@rathkit\/[a-z0-9-]+)(@next\b|\/[\w./-]+)?/g;
+
+/**
+ * What a README says to install. `peers` maps every package here to the ones it needs beside it, and `own` is the README's package
+ * (none for the main README). Every package named must be one of them. An install command, and a list item starting "Install", must
+ * ask for the `next` tag and name everything the packages in it need, since our peer dependencies are optional and npm adds none.
+ */
+export function installProblems(readme, own, peers) {
+  const problems = [...new Set([...readme.matchAll(NAMED)].map((m) => m[1]))].filter((name) => !peers.has(name)).map((name) => `there is no package ${name}`);
+  const named = (line) => [...line.matchAll(NAMED)];
+  const commands = (readme.match(INSTALL_COMMAND) ?? []).filter((line) => named(line).length > 0);
+  if (own && !commands.some((line) => named(line).some((m) => m[1] === own))) problems.push(`the install line does not name ${own}`);
+  // In a list item a name followed by a path is something to import; in a command it is a mistake.
+  const items = (readme.match(INSTALL_ITEM) ?? []).map((line) => [line, named(line).filter((m) => !m[2]?.startsWith("/"))]);
+  for (const [line, mentions] of [...commands.map((line) => [line, named(line)]), ...items]) {
+    const names = new Set();
+    for (const [, name, suffix] of mentions) {
+      names.add(name);
+      if (suffix !== "@next") problems.push(`"${line}" must install ${name}@next`);
+    }
+    // A set grows while it is walked, so this reaches the peers of the peers.
+    const needed = new Set(names);
+    for (const name of needed) for (const peer of peers.get(name) ?? []) needed.add(peer);
+    for (const name of needed) if (!names.has(name)) problems.push(`"${line}" leaves out ${name}`);
+  }
+  return problems;
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, installProblems, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const at = "https://github.com/rathkit/rte";
 const v = "0.3.0-beta.1";
@@ -90,3 +90,41 @@ test("a fence the reader would skip or misread fails, so nothing goes unchecked"
   ]) assert.throws(() => codeBlocks(readme), /fence/, JSON.stringify(readme));
   assert.throws(() => codeBlocks(block("javascript", "a();")), /javascript/);
 });
+
+const peers = new Map([["@rathkit/rte-core", []], ["@rathkit/rte-headless", ["@rathkit/rte-core"]], ["@rathkit/rte-element", ["@rathkit/rte-headless"]], ["@rathkit/rte-jquery", ["@rathkit/rte-element"]]]);
+const install = (...names) => block("sh", `npm install ${names.map((n) => `@rathkit/${n}@next`).join(" ")}`);
+const jquery = "@rathkit/rte-jquery";
+
+test("an install line names the package and everything its peers need", () => {
+  assert.deepEqual(installProblems(install("rte-jquery", "rte-element", "rte-headless", "rte-core"), jquery, peers), []);
+  const found = installProblems(install("rte-jquery", "rte-element", "rte-core"), jquery, peers);
+  assert.equal(found.length, 1);
+  assert.match(found[0], /rte-headless/);
+});
+
+test("the same holds for the list item that says what to install", () => {
+  const readme = `${install("rte-jquery", "rte-element", "rte-headless", "rte-core")}- Install \`@rathkit/rte-jquery@next\` with \`@rathkit/rte-element@next\`.\n`;
+  assert.deepEqual(installProblems(readme, jquery, peers).map((p) => /rte-(headless|core)/.exec(p)?.[0]).sort(), ["rte-core", "rte-headless"]);
+});
+
+test("an import path in the list item is not something to install", () => {
+  const readme = `${install("rte-core")}- Install \`@rathkit/rte-core@next\` and import \`@rathkit/rte-core/standard\`.\n`;
+  assert.deepEqual(installProblems(readme, "@rathkit/rte-core", peers), []);
+  assert.equal(installProblems("`npm install @rathkit/rte-core/standard`", undefined, peers).length, 1);
+});
+
+test("a package README without an install line for itself fails", () => {
+  assert.equal(installProblems("No install here.", "@rathkit/rte-core", peers).length, 1);
+  assert.match(installProblems(install("rte-core"), "@rathkit/rte-headless", peers).join(), /does not name @rathkit\/rte-headless/);
+});
+
+test("a package that is not here fails wherever it is named, and an install needs the next tag", () => {
+  assert.match(installProblems("Use `@rathkit/rte-cor` or `@rathkit/rte-core/standard`.", undefined, peers).join(), /no package @rathkit\/rte-cor\b/);
+  assert.equal(installProblems("Use `@rathkit/rte-core/standard`.", undefined, peers).length, 0);
+  assert.match(installProblems("To install it: `pnpm add @rathkit/rte-core`.", undefined, peers).join(), /@next/);
+});
+
+test("other install commands are left alone", () => {
+  assert.deepEqual(installProblems(block("sh", "pnpm install --frozen-lockfile\nnpm i react"), undefined, peers), []);
+});
+

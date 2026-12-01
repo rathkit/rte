@@ -1,5 +1,5 @@
 // Turns the example in each package's README into a page that runs it, so that an example in a README is one that works.
-// For every package the first code block under "## Example" is taken as written, bundled against the built packages and the real
+// For every package that runs in a browser the first code block under "## Example" is taken as written, bundled against the built packages and the real
 // frameworks, and put in a page. Only what the example itself says it needs is added: a mount point for the framework ones.
 // Used by build.mjs; run.mjs drives the pages.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -38,6 +38,12 @@ function takeCss(code) {
 
 const page = (title, head, body) => `<!doctype html>\n<meta charset="utf-8">\n<title>${title}</title>\n${head}\n<body>\n${body}\n</body>\n`;
 
+// Examples that are Node programs, so there is no page to run them in. `check:packages` still type-checks them.
+const NODE_PROGRAMS = new Set(["rte-server"]);
+
+/** The packages whose README example gets a page. */
+export const browserExamplePackages = () => readdirSync(readmes).sort().filter((pkg) => !NODE_PROGRAMS.has(pkg));
+
 /** Builds a page for every README example into `dist/`. Returns the names of the pages. */
 export function buildReadmeExamples(pack) {
   const dist = join(here, "dist");
@@ -45,8 +51,7 @@ export function buildReadmeExamples(pack) {
   mkdirSync(work, { recursive: true });
   mkdirSync(dist, { recursive: true });
   const names = [];
-  const packages = readdirSync(readmes).sort();
-  for (const pkg of packages) {
+  for (const pkg of browserExamplePackages()) {
     const { lang, code } = exampleOf(pkg);
     const name = pkg;
     const out = join(dist, `readme-${name}.js`);
