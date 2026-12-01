@@ -45,7 +45,7 @@ The first eleven are on npm at `0.3.0-beta.1` under `next`. `rte-server` is new 
 
 ## Using with a coding agent
 
-Point the agent at the package for your kind of page. Each README has a section with this heading, and it ships inside the installed package.
+Point the agent at the package for your kind of page. Each README has a section with this heading.
 
 | For | Start with |
 | --- | --- |

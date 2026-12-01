@@ -26,7 +26,13 @@ export function rootVersionProblems(readme, version) {
   });
 }
 
-/** The fenced code blocks of a README. A fence left open fails: what follows would otherwise go unchecked. */
+// The languages the checks know what to do with. Another spelling (`javascript`) would be skipped without a word, so it fails.
+const LANGUAGES = new Set(["", "js", "jsx", "ts", "html", "vue", "svelte", "sh", "json", "css"]);
+
+/**
+ * The fenced code blocks of a README. Only a plain fence at the start of a line is read; any other kind (indented, tildes, more
+ * backticks, text after the language) fails, as does a fence left open, because what follows would otherwise go unchecked.
+ */
 export function codeBlocks(readme) {
   const blocks = [];
   let open;
@@ -34,7 +40,10 @@ export function codeBlocks(readme) {
     const fence = /^```(\w*)\s*$/.exec(line);
     if (open && fence && fence[1] === "") { blocks.push({ lang: open.lang, code: open.lines.join("\n") }); open = undefined; }
     else if (open) open.lines.push(line);
-    else if (fence) open = { lang: fence[1], lines: [] };
+    else if (fence) {
+      if (!LANGUAGES.has(fence[1])) throw new Error(`a code block says ${fence[1]}, which the checks do not read`);
+      open = { lang: fence[1], lines: [] };
+    } else if (/^\s*(?:`{3,}|~{3,})/.test(line)) throw new Error(`a code fence the checks do not read: ${line.trim()}`);
   }
   if (open) throw new Error(`a ${open.lang || "plain"} code block is not closed`);
   return blocks;
@@ -62,17 +71,17 @@ export function plainSources(blocks) {
 }
 
 const PASSED_AS_COMMAND = /(?:commands\.(?:run|state|subscribe)\(|\b(?:useCommand|command|commandState)\([^,()]*,)\s*(["'`])([^"'`\n]+)\1/g;
-const QUOTED_NAME = /(["'`])(([a-z]+)\.[a-zA-Z]+)\1/g;
-// Written like a command name, in a namespace commands also use, but a member of the page.
-const PAGE_MEMBERS = new Set(["document.body"]);
+const QUOTED_NAME = /(["'`])([a-z]+\.[a-zA-Z]+)\1/g;
+const FILE_NAME = /\.(css|json|md)$/;
+// Written like a command name but members of an object, as the READMEs use them. A new one is added here on purpose.
+const MEMBERS = new Set(["bold.active", "commands.run", "commands.state", "commands.subscribe", "document.body", "editor.setHtml", "style.theme", "toolbar.items"]);
 
 /**
- * Command names a README mentions that are not in `names`: what is passed where a command is expected, and any quoted `space.name`
- * whose space has commands. Names are strings, so the compiler does not catch a wrong one.
+ * Command names a README mentions that are not in `names`: what is passed where a command is expected, and any other quoted
+ * `space.name` that is not a file or a known member. Names are strings, so the compiler does not catch a wrong one.
  */
 export function unknownCommands(readme, names) {
-  const spaces = new Set([...names].map((name) => name.split(".")[0]));
   const passed = [...readme.matchAll(PASSED_AS_COMMAND)].map((m) => m[2]);
-  const quoted = [...readme.matchAll(QUOTED_NAME)].filter((m) => spaces.has(m[3]) && !PAGE_MEMBERS.has(m[2])).map((m) => m[2]);
+  const quoted = [...readme.matchAll(QUOTED_NAME)].map((m) => m[2]).filter((name) => !FILE_NAME.test(name) && !MEMBERS.has(name));
   return [...new Set([...passed, ...quoted])].filter((name) => !names.has(name));
 }

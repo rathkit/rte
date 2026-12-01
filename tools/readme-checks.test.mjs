@@ -75,3 +75,18 @@ test("real commands, file names and the page's own members are not reported", ()
   const text = `useCommand(editor, "format.bold"); import "@rathkit/rte-ui/base.css"; \`package.json\` \`base.css\` \`document.body\` \`list.bulleted\``;
   assert.deepEqual(unknownCommands(text, names), []);
 });
+
+test("a quoted name with a misspelled space is reported too", () => {
+  assert.deepEqual(unknownCommands("`formt.bold` and `lists.bulleted`", names), ["formt.bold", "lists.bulleted"]);
+  assert.deepEqual(unknownCommands("`commands.run` `toolbar.items` `editor.setHtml` `style.theme` `light.css` `README.md`", names), []);
+});
+
+test("a fence the reader would skip or misread fails, so nothing goes unchecked", () => {
+  for (const readme of [
+    `${fence}js title="page.js"\na();\n${fence}\n`,
+    "~~~js\na();\n~~~\n",
+    `- item\n\n  ${fence}js\n  a();\n  ${fence}\n`,
+    `\`${fence}js\na();\n\`${fence}\n`,
+  ]) assert.throws(() => codeBlocks(readme), /fence/, JSON.stringify(readme));
+  assert.throws(() => codeBlocks(block("javascript", "a();")), /javascript/);
+});

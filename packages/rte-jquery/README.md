@@ -7,7 +7,7 @@ The editor for jQuery: `$(el).rteEditor(options)` over the custom element, with 
 ## Install
 
 ```sh
-npm install @rathkit/rte-jquery@next @rathkit/rte-core@next @rathkit/rte-element@next
+npm install @rathkit/rte-jquery@next @rathkit/rte-core@next @rathkit/rte-element@next @rathkit/rte-headless@next
 ```
 
 This package has no dependencies of its own. It works with `@rathkit/rte-core`, `@rathkit/rte-element` (peer dependencies, all optional so that npm installs nothing you did not ask for), so install the ones you use alongside it.
@@ -30,7 +30,7 @@ $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>
 
 What an agent needs to use this package without reading its compiled code.
 
-- Install the three packages in the line above; `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
+- Install the four packages in the line above (the element needs `@rathkit/rte-headless`); `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
 - `$(element).rteEditor({ label, html })` creates the editor inside the element; `label` is required.
 - `rteEditor("html")` reads the document and `rteEditor("html", value)` replaces it. Changes arrive as `rte:change`, with the HTML as the second argument of the handler.
 - `await $(element).rteEditor("editor")` gives the editor, for `commands.run` and `commands.state`. `rteEditor("destroy")` removes it.
