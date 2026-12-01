@@ -25,3 +25,38 @@ export function rootVersionProblems(readme, version) {
     return [found ? `${what} says ${found}, the packages are ${version}` : `${what} is missing`];
   });
 }
+
+/** The fenced code blocks of a README. A fence left open fails: what follows would otherwise go unchecked. */
+export function codeBlocks(readme) {
+  const blocks = [];
+  let open;
+  for (const line of readme.split("\n")) {
+    const fence = /^```(\w*)\s*$/.exec(line);
+    if (open && fence && fence[1] === "") { blocks.push({ lang: open.lang, code: open.lines.join("\n") }); open = undefined; }
+    else if (open) open.lines.push(line);
+    else if (fence) open = { lang: fence[1], lines: [] };
+  }
+  if (open) throw new Error(`a ${open.lang || "plain"} code block is not closed`);
+  return blocks;
+}
+
+const IMPORT = /^[ \t]*(import\s+(?:[^'";]*?\sfrom\s+)?["']([^"']+)["'];?)/gm;
+const imports = (code) => [...code.matchAll(IMPORT)].map(([, statement, from]) => ({ statement, from }));
+const ours = (from) => from.startsWith("@rathkit/");
+
+/** Each statement in the blocks that imports from our packages, except stylesheets. */
+export function importsOf(blocks) {
+  return blocks.flatMap(({ code }) => imports(code).filter((i) => ours(i.from) && !i.from.endsWith(".css")).map((i) => i.statement));
+}
+
+/** The examples that can be type-checked whole: JavaScript blocks and a page's module scripts, which import only our packages or Node's. */
+export function plainSources(blocks) {
+  return blocks
+    .flatMap(({ lang, code }) => {
+      if (lang === "js") return [code];
+      if (lang === "html") return [...code.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      return [];
+    })
+    .filter((code) => imports(code).every((i) => ours(i.from) || i.from.startsWith("node:")))
+    .map((code) => code.replace(/^[ \t]*import\s+["'][^"']+\.css["'];?\n?/gm, ""));
+}

@@ -4,6 +4,7 @@
 //   - every file `exports` points at is in it, and the license is the repository's;
 //   - the packages install together with nothing from a registry, and the ones that run in Node import;
 //   - the types resolve for someone who installed them.
+//   - the imports in every package README, and its examples that need no framework, compile against the installed packages;
 //   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
@@ -14,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { linkProblems, rootVersionProblems } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const packagesDir = join(root, "packages");
@@ -153,6 +154,29 @@ if (problems.length === 0) {
     run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(project, "tsconfig.json")], { cwd: project });
   } catch (error) {
     fail(`the types do not compile for a consumer: ${String(error.stdout ?? error).split("\n").slice(0, 8).join(" | ")}`);
+  }
+
+  // The README examples. The frameworks are not installed here, so their types are skipped (skipLibCheck) and only what an example
+  // imports from us is checked for them; a name we do not export still fails.
+  const examples = [];
+  const example = (file, source) => { writeFileSync(join(project, file), `${source}\nexport {};\n`); examples.push(file); };
+  for (const [name, { dir }] of meta) {
+    try {
+      const blocks = codeBlocks(readFileSync(join(packagesDir, dir, "README.md"), "utf8"));
+      const statements = importsOf(blocks);
+      if (statements.length === 0) fail(`${name}: the README has no example that imports from our packages`);
+      statements.forEach((statement, i) => example(`readme-${dir}-import-${i}.ts`, statement));
+      plainSources(blocks).forEach((source, i) => example(`readme-${dir}-example-${i}.js`, source));
+    } catch (error) {
+      fail(`${name}: README: ${error.message}`);
+    }
+  }
+  const options = { target: "ES2023", module: "NodeNext", moduleResolution: "NodeNext", noEmit: true, skipLibCheck: true, allowJs: true, checkJs: true, strict: false, lib: ["ES2023", "DOM"], types: ["node"], typeRoots: [join(root, "node_modules/@types")] };
+  writeFileSync(join(project, "tsconfig.readme.json"), JSON.stringify({ compilerOptions: options, files: examples }));
+  try {
+    run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(project, "tsconfig.readme.json")], { cwd: project });
+  } catch (error) {
+    fail(`README examples do not compile: ${String(error.stdout ?? error).split("\n").filter((l) => l.includes("error")).slice(0, 12).join(" | ")}`);
   }
 }
 

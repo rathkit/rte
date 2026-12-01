@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linkProblems, rootVersionProblems } from "./readme-checks.mjs";
+import { codeBlocks, importsOf, linkProblems, plainSources, rootVersionProblems } from "./readme-checks.mjs";
 
 const at = "https://github.com/rathkit/rte";
 const v = "0.3.0-beta.1";
@@ -33,4 +33,30 @@ test("both status lines of the main README must name the packages' version", () 
 
 test("a main README that lost a status line fails", () => {
   assert.equal(rootVersionProblems(status(v), v).length, 1);
+});
+
+const fence = "```";
+const block = (lang, code) => `${fence}${lang}\n${code}\n${fence}\n`;
+
+test("code blocks are read with their language, and an unclosed fence fails", () => {
+  assert.deepEqual(codeBlocks(`# x\n\n${block("js", "a();")}\ntext\n\n${block("", "b")}`), [{ lang: "js", code: "a();" }, { lang: "", code: "b" }]);
+  assert.throws(() => codeBlocks(`${fence}js\na();\n`), /not closed/);
+});
+
+test("every import of ours is found, over several lines and without names; stylesheets and others are left out", () => {
+  const code = `import {\n  a,\n  b,\n} from "@rathkit/rte-core";\nimport "@rathkit/rte-element/define";\nimport "@rathkit/rte-ui/base.css";\nimport $ from "jquery";\n// import { no } from "@rathkit/rte-core";`;
+  assert.deepEqual(importsOf([{ lang: "js", code }]), [`import {\n  a,\n  b,\n} from "@rathkit/rte-core";`, `import "@rathkit/rte-element/define";`]);
+  assert.deepEqual(importsOf([{ lang: "jsx", code: `import { C } from '@rathkit/rte-react';\nconst x = <C />;` }]), [`import { C } from '@rathkit/rte-react';`]);
+});
+
+test("whole examples are the ones that need no framework: js blocks, without their stylesheet imports", () => {
+  const js = `import { a } from "@rathkit/rte-core";\nimport "@rathkit/rte-ui/base.css";\nimport { createServer } from "node:http";\na();`;
+  assert.deepEqual(plainSources([{ lang: "js", code: js }]), [`import { a } from "@rathkit/rte-core";\nimport { createServer } from "node:http";\na();`]);
+  assert.deepEqual(plainSources([{ lang: "jsx", code: `import { C } from "@rathkit/rte-react";` }]), []);
+  assert.deepEqual(plainSources([{ lang: "js", code: `import $ from "jquery";\n$();` }]), []);
+});
+
+test("from a page, the module script is taken and the classic script is not", () => {
+  const html = `<script type="module">\n  import "@rathkit/rte-element/define";\n</script>\n<p></p>\n<script>\n  classic();\n</script>`;
+  assert.deepEqual(plainSources([{ lang: "html", code: html }]), [`\n  import "@rathkit/rte-element/define";\n`]);
 });
