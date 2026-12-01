@@ -166,6 +166,8 @@ async function observe(dir, chromium) {
       return 1;
     });
     await editor.click();
+    // The task asks for no starting content, so the editor may be empty: there has to be text to make bold.
+    await page.keyboard.type(MARK);
     await page.keyboard.press("ControlOrMeta+a");
     await toolbar.getByRole("button", { name: /^Bold\b/ }).first().click();
     seen.toolbarBold = (await editor.locator("strong, b").count()) > 0;
