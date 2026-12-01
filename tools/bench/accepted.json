@@ -1,6 +1,4 @@
 {
   "about": "Approved increases over the base commit, for the comparison in rte-bench. Add  \"p5000.typeMiddle\": { \"ratio\": 2, \"reason\": \"...\", \"issue\": \"#123\" }  in the same commit as the code that makes the figure slower, and remove it when the cost is paid back. Without an entry a figure may not get slower than the base by more than 1.5 times and 2 ms (times) or 1.1 times and 300 KB (bytes).",
-  "accepted": {
-    "mem.document10000Bytes": { "ratio": 1.2, "reason": "The 0.4.0 features: 10.09 to 11.28 MB in CI (1.12x) with every fixed budget met; about 2% in a local container run, cause not established.", "issue": "#87" }
-  }
+  "accepted": {}
 }
