@@ -131,6 +131,7 @@ Interface and modes: toolbar configuration, consistent dialogs, the suggestion p
 - [ ] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1`
 - [ ] [6.7](https://github.com/rathkit/rte/issues/43) Fullscreen, print and export `P2`
 - [ ] [2.13](https://github.com/rathkit/rte/issues/44) Embeds, phase 1 (opt-in plugin) `P1`
+- [ ] [4.16](https://github.com/rathkit/rte/issues/97) Architecture page `P2`
 
 ### 0.6.0-beta.0
 
