@@ -14,7 +14,7 @@
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3663,
     "@rathkit/rte-core footnotes plugin": 3878,
-    "@rathkit/rte-core images plugin": 6550,
+    "@rathkit/rte-core images plugin": 7798,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9580,
     "@rathkit/rte-core markdown plugin": 15282,
@@ -539,6 +539,13 @@
       "from": 6050,
       "to": 6550,
       "reason": "images: decorative alt, requireAlt dialogs and checks, and the image-needs-alt report (+500 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 6550,
+      "to": 7798,
+      "reason": "images: tracked uploads with progress, cancel and retry (image.upload and its list), the control argument of uploadImage (+1,248 B)"
     }
   ]
 }
