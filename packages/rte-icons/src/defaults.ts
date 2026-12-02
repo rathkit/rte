@@ -37,6 +37,7 @@ export const defaultIcons: Readonly<Record<string, string>> = {
   "highlight": icons.highlight,
   "image": icons.image,
   "image-properties": icons.imageProperties,
+  "image-upload": icons.imageUpload,
   "chevron-down": icons.chevronDown,
   "chevron-up": icons.chevronUp,
   "search": icons.search,

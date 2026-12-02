@@ -227,7 +227,7 @@ export function images(options: ImagesOptions = {}): Plugin {
         state: (snap) => ({ value: stateOf(snap) }),
       });
       host.command({
-        name: "image.upload.cancel", label: "Cancel upload", mutates: false,
+        name: "image.upload.cancel", label: "Cancel upload",
         run: (_ctx, arg: { readonly id?: number } | undefined) => {
           const id = arg?.id;
           if (typeof id !== "number" || !stateOf(host.editor.snapshot).uploads.some((u) => u.id === id)) return false;
@@ -239,7 +239,7 @@ export function images(options: ImagesOptions = {}): Plugin {
         },
       });
       host.command({
-        name: "image.upload.retry", label: "Try the upload again", mutates: false,
+        name: "image.upload.retry", label: "Try the upload again",
         run: (_ctx, arg: { readonly id?: number } | undefined) => {
           const id = arg?.id;
           if (typeof id !== "number" || !kept.has(id) || stateOf(host.editor.snapshot).uploads.find((u) => u.id === id)?.status !== "failed") return false;
@@ -250,7 +250,7 @@ export function images(options: ImagesOptions = {}): Plugin {
       });
       // Internal: the list changes (from the upload function's own progress and answers), and an uploaded image is put in.
       host.command({
-        name: "image.upload.update", label: "Update uploads", mutates: false,
+        name: "image.upload.update", label: "Update uploads",
         run: (ctx, change: Change) => {
           const now = stateOf(ctx.snapshot).uploads;
           const next = change.add ? [...now, change.add]
@@ -269,6 +269,24 @@ export function images(options: ImagesOptions = {}): Plugin {
       host.command({
         name: "image.upload.done", label: "Insert uploaded image",
         run: (ctx, image: Inline) => insertImage(ctx, image),
+      });
+      // The toolbar button's command: the browser's file picker, then `image.upload` for each file chosen. Not available without a page.
+      host.command({
+        name: "image.upload.pick", label: "Upload image",
+        run: () => {
+          // Only what is used of the page, so that the engine needs no DOM types and still runs where there is no page.
+          interface Picker { type: string; accept: string; multiple: boolean; readonly files: ArrayLike<FileLike> | null; addEventListener(type: "change", listener: () => void): void; click(): void }
+          const page = (globalThis as { document?: { createElement(tag: "input"): Picker } }).document;
+          if (!page) return false;
+          const input = page.createElement("input");
+          input.type = "file";
+          input.accept = "image/*";
+          input.multiple = true;
+          input.addEventListener("change", () => { for (const file of Array.from(input.files ?? [])) host.editor.commands.run("image.upload", { file }); });
+          input.click();
+          return true;
+        },
+        state: () => ({ enabled: (globalThis as { document?: unknown }).document !== undefined }),
       });
       // Changing the image that is selected: its description, and its size (a drag on its corner runs this with a width).
       type Update = { readonly alt?: string | null; readonly decorative?: boolean; readonly width?: number | string | null; readonly height?: number | string | null; readonly align?: string | null; readonly caption?: string | null; readonly path?: readonly number[]; readonly offset?: number };
@@ -358,6 +376,8 @@ export function images(options: ImagesOptions = {}): Plugin {
         return blocks;
       };
       if (requireAlt) host.pasteTransform((blocks) => flagMissingAlt(blocks));
+      // A button for choosing a file, when the host has somewhere to send it (embedding every picked file would make large documents).
+      if (upload) host.ui("toolbar.main", { kind: "button", id: "image-upload", command: "image.upload.pick", label: "Upload image", icon: "image-upload", group: "insert", order: 3.5 });
       host.fileHandler(async (files) => {
         const blocks = (await Promise.all(files.map(imageFromFile))).filter((b): b is Block => b !== undefined);
         return blocks.length > 0 ? (requireAlt ? flagMissingAlt(blocks) : blocks) : undefined;

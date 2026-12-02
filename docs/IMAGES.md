@@ -101,6 +101,8 @@ images({
 
 Files that are pasted or dropped are in the list while they are sent, so they can be cancelled too; a failure there is reported (`upload-failed`) and removed, since the paste has nothing to retry. A failed `image.upload` stays in the list until it is retried or cancelled (cancelling a failed one dismisses it). Every failure is also reported with `onImageRejected` and the warning `upload-failed`.
 
+With `uploadImage` set, the styled interface adds an Upload image button and a list of what is being sent (`docs/UI.md`). `lazyImages`, `fluidImages` and `requireAlt` can be given to the standard `createEditor` along with `uploadImage`.
+
 The reference server in `@rathkit/rte-server` is tested with exactly this flow over a real loopback connection (`packages/rte-server/src/loopback.test.ts`).
 
 ## Descriptions (alt text)

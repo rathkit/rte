@@ -2924,6 +2924,61 @@ for (const [name, type] of engines) {
   await t.browser.close();
 }
 
+// --- image uploads in the interface: the toolbar button and its file chooser, the list with progress, cancel and retry, and the image options
+// the standard editor passes on.
+for (const [name, type] of engines) {
+  const t = await open(type, {}, "", "ui");
+  const { page } = t;
+  await page.evaluate(async () => {
+    const { createEditor } = await import("@rathkit/rte-core/standard");
+    const { createStandardUi } = await import("/ui/dist/standard.js");
+    window.__ups = [];
+    const root = document.createElement("div");
+    root.id = "uploads-root";
+    document.body.appendChild(root);
+    const surface = document.createElement("div");
+    const editor = createEditor({
+      element: surface, html: "<p>x</p>", lazyImages: true, fluidImages: true, onWarning: () => undefined,
+      uploadImage: (file, info, control) => new Promise((resolve, reject) => { window.__ups.push({ info, control, resolve, reject }); }),
+    });
+    window.__ue = editor;
+    window.__uui = createStandardUi(editor, { root, style: { theme: "light" } });
+  });
+  const png = { name: "cat.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64") };
+  const list = "#uploads-root [data-rte-part=uploads]";
+  const rows = () => page.evaluate((l) => ({ hidden: document.querySelector(l).hidden, rows: [...document.querySelectorAll(l + " [data-rte-part=upload]")].map((r) => ({ name: r.querySelector("[data-rte-part=upload-name]").textContent, note: r.querySelector("[data-rte-part=upload-note]").textContent, value: r.querySelector("progress").value, barHidden: r.querySelector("progress").hidden, retryHidden: [...r.querySelectorAll("button")].find((b) => /again/i.test(b.textContent)).hidden })) }), list);
+  check(`${name} (uploads) the list starts hidden and the toolbar has an Upload image button`, (await rows()).hidden === true && (await page.locator('#uploads-root [data-rte-item="image-upload"]').count()) === 1, await rows());
+  const chooser = page.waitForEvent("filechooser");
+  await page.click('#uploads-root [data-rte-item="image-upload"]');
+  await (await chooser).setFiles(png);
+  await page.waitForTimeout(150);
+  let now = await rows();
+  check(`${name} (uploads) choosing a file starts an upload and shows it with an empty bar`, !now.hidden && now.rows.length === 1 && now.rows[0].name === "cat.png" && now.rows[0].value === 0 && now.rows[0].note === "Sending…", now);
+  await page.evaluate(() => window.__ups[0].control.progress(0.5));
+  await page.waitForTimeout(60);
+  now = await rows();
+  check(`${name} (uploads) progress fills the bar and says the percentage`, now.rows[0]?.value === 0.5 && now.rows[0]?.note === "50%", now);
+  await page.click(list + " [data-rte-part=action]:last-of-type");
+  await page.waitForTimeout(60);
+  check(`${name} (uploads) Cancel removes it, aborts the request and inserts nothing`, (await rows()).hidden === true && (await page.evaluate(() => window.__ups[0].control.signal.aborted && window.__ue.getHtml() === "<p>x</p>")), await page.evaluate(() => window.__ue.getHtml()));
+  await page.evaluate(() => window.__ue.commands.run("image.upload", { file: new File([Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])], "b.png", { type: "image/png" }) }));
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.__ups[1].reject(new Error("503 from the server")));
+  await page.waitForTimeout(80);
+  now = await rows();
+  check(`${name} (uploads) a failure stays, with its reason and a Try again button, and the bar goes`, now.rows.length === 1 && now.rows[0].note === "b.png was not uploaded: 503 from the server" && now.rows[0].barHidden && !now.rows[0].retryHidden, now);
+  check(`${name} (uploads) the failure is announced`, (await page.evaluate(() => document.querySelector("#uploads-root [role=status]")?.textContent ?? "")).includes("was not uploaded"), "announce");
+  await page.click(list + " button:has-text('Try again')");
+  await page.waitForTimeout(100);
+  now = await rows();
+  check(`${name} (uploads) Try again sends the same file again`, (await page.evaluate(() => window.__ups.length)) === 3 && now.rows[0]?.barHidden === false && now.rows[0]?.retryHidden === true, now);
+  await page.evaluate(() => window.__ups[2].resolve("https://example.test/b.png"));
+  await page.waitForTimeout(100);
+  const html = await page.evaluate(() => window.__ue.getHtml());
+  check(`${name} (uploads) when it is stored the list empties and the image goes in, lazy and fluid as asked`, (await rows()).hidden === true && /<img src="https:\/\/example\.test\/b\.png" loading="lazy" decoding="async" style="max-width: 100%; height: auto;">/.test(html), html);
+  await t.browser.close();
+}
+
 console.log(`${passes} passed, ${failures} failed`);
 // With RTE_RESULTS set to a file, what ran and how it went, for the compatibility matrix (tools/compat-matrix.mjs). The checks that are not
 // named for an engine (speed and memory, in Chromium) are counted under "other".

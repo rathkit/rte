@@ -413,6 +413,7 @@ value footnote
 value highlight
 value image
 value imageProperties
+value imageUpload
 value indent
 value italic
 value keyboard

@@ -40,6 +40,17 @@ export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
   "find.inSelection": "In selection",
   "find.needSelection": "Select some text to search in first",
   "find.wrapped": "Wrapped around the document",
+  "uploads.cancel": "Cancel",
+  "uploads.cancelNamed": "Cancel the upload of {name}",
+  "uploads.remove": "Remove",
+  "uploads.removeNamed": "Remove {name} from the list",
+  "uploads.retry": "Try again",
+  "uploads.retryNamed": "Try uploading {name} again",
+  "uploads.progress": "Uploading {name}",
+  "uploads.percent": "{percent}%",
+  "uploads.sending": "Sending…",
+  "uploads.failed": "{name} was not uploaded: {error}",
+  "uploads.done": "{name} was uploaded",
 };
 
 /** The items the styled interface adds to the toolbar itself, with their words. */

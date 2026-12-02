@@ -5,7 +5,7 @@ import type { TokenName } from "@rathkit/rte-themes";
 /** The parts the interface is made of. Selectors and `classes` address them by these names (as `data-rte-part`). */
 export type PartName =
   | "root" | "toolbar" | "button" | "select" | "separator" | "icon" | "label" | "content"
-  | "menu-host" | "menu" | "menu-item" | "menu-separator" | "menu-keys" | "swatch" | "tooltip" | "status" | "source" | "shortcuts" | "floating" | "findbar" | "find-line" | "find-row" | "find-label" | "find-field" | "find-count"
+  | "menu-host" | "menu" | "menu-item" | "menu-separator" | "menu-keys" | "swatch" | "tooltip" | "status" | "source" | "shortcuts" | "floating" | "findbar" | "find-line" | "find-row" | "find-label" | "find-field" | "find-count" | "uploads" | "upload" | "upload-name" | "upload-bar" | "upload-note"
   | "dialog" | "dialog-title" | "field-row" | "field-label" | "field-check" | "field" | "field-error" | "dialog-error" | "actions" | "action";
 
 /** Words the interface says, by stable id. Each has a default in English; this table is also the way to translate it. */
