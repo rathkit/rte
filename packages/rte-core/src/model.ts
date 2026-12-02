@@ -2,7 +2,7 @@
 // Values are treated as immutable: transforms build new values instead of editing old ones.
 
 export type Mark =
-  | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" }
+  | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" | "highlight" }
   | {
     readonly type: "link"; readonly href: string; /** Opens in a new tab (written with `rel="noopener noreferrer"`). */ readonly newTab?: boolean;
     /** Words a browser shows as a tip over the link. */ readonly title?: string;

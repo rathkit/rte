@@ -5,8 +5,8 @@ import { lineCss, SIDES } from "./cellborder.ts";
 import { noteIds } from "./notes.ts";
 import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"] as const;
-const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "class"] as const;
+const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub", highlight: "mark" } as const;
 
 function openClose(mark: Mark): [string, string] {
   switch (mark.type) {

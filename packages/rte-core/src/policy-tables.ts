@@ -11,6 +11,7 @@ export const KEPT_ELEMENTS: Readonly<Record<string, string>> = {
   strong: "bold", b: "bold", em: "italic", i: "italic", cite: "italic", dfn: "italic", var: "italic",
   u: "underline", ins: "underline", s: "strikethrough", strike: "strikethrough", del: "strikethrough",
   code: "code", tt: "code", kbd: "code", samp: "code", sup: "superscript (or a note reference)", sub: "subscript",
+  mark: "highlight", q: "quoted text (typographic quotes are added)",
   font: "text color", span: "style marks only",
 };
 

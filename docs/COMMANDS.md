@@ -10,7 +10,7 @@ changes the document is disabled.
 | Command | Argument | Does |
 | --- | --- | --- |
 | `history.undo`, `history.redo` | | Moves through the history. Typing and deleting in a row are one step |
-| `format.bold`, `format.italic`, `format.underline`, `format.strike`, `format.code`, `format.superscript`, `format.subscript` | | Toggles the mark on the selection. With a caret it is chosen for the text typed next, and the choice is forgotten when the caret moves |
+| `format.bold`, `format.italic`, `format.underline`, `format.strike`, `format.code`, `format.superscript`, `format.subscript`, `format.highlight` | | Toggles the mark on the selection. With a caret it is chosen for the text typed next, and the choice is forgotten when the caret moves |
 | `format.color`, `format.background` | a color, or `""` | Text color and highlight: hex, a plain name, or `rgb()`/`hsl()`; anything else is refused. `value` is the current color |
 | `format.clear` | | Takes off every mark but a link (for a caret: for the text typed next). Key: `Mod-\` |
 | `block.heading` | 0 to 6 | Sets the block to that heading level (0 is a paragraph); the same level again does nothing |

@@ -418,7 +418,7 @@ export class Editor {
   // ---- commands -------------------------------------------------------------------------------------------
 
   toggle(mark: MarkType): void {
-    const names = { bold: "format.bold", italic: "format.italic", underline: "format.underline", strike: "format.strike", code: "format.code", sup: "format.superscript", sub: "format.subscript" } as const;
+    const names = { bold: "format.bold", italic: "format.italic", underline: "format.underline", strike: "format.strike", code: "format.code", sup: "format.superscript", sub: "format.subscript", highlight: "format.highlight" } as const;
     if (mark in names) this.engine.commands.run(names[mark as keyof typeof names]);
   }
 

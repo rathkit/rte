@@ -314,3 +314,11 @@ test("nesting stops where the content profile says, and never goes past 24", () 
   assert.ok(depthOf(parseMarkdown(nested(40), { maxDepth: 500 })) <= 24);
   assert.ok(depthOf(parseMarkdown(nested(40), { maxDepth: 5 })) < depthOf(parseMarkdown(nested(40))));
 });
+
+test("a highlight is written as <mark> only with inlineHtml, and read back (#35)", () => {
+  const doc = importHtml("<p>a <mark>b</mark> c</p>");
+  assert.equal(exportMarkdown(doc), "a b c");
+  const text = exportMarkdown(doc, { inlineHtml: true });
+  assert.equal(text, "a <mark>b</mark> c");
+  assert.equal(exportMarkdown({ blocks: parseMarkdown(text) }, { inlineHtml: true }), text);
+});
