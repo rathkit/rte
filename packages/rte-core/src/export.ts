@@ -41,10 +41,23 @@ const IMAGE_ALIGN_STYLE: Record<string, string> = {
  * go in, because text is beside the picture, is kept in a `data-caption` attribute so that it is not lost and comes back when read.
  */
 function exportImage(node: Extract<Inline, { type: "image" }>, placed: boolean): string {
+  const style = `${placed && node.align ? IMAGE_ALIGN_STYLE[node.align] : ""}${imageOptions.fluidImages ? `${placed && node.align ? " " : ""}max-width: 100%; height: auto;` : ""}`;
   return `<img src="${escapeAttribute(node.src)}"${node.alt !== undefined ? ` alt="${escapeAttribute(node.alt)}"` : ""}`
     + `${node.width !== undefined ? ` width="${node.width}"` : ""}${node.height !== undefined ? ` height="${node.height}"` : ""}`
-    + `${placed && node.align ? ` style="${IMAGE_ALIGN_STYLE[node.align]}"` : ""}${placed && node.caption ? ` data-caption="${escapeAttribute(node.caption)}"` : ""}>`;
+    + `${imageOptions.lazyImages ? ` loading="lazy" decoding="async"` : ""}`
+    + `${style ? ` style="${style}"` : ""}${placed && node.caption ? ` data-caption="${escapeAttribute(node.caption)}"` : ""}>`;
 }
+
+/** How HTML is written, beyond the document itself. What a plugin asks for (the images plugin's `lazyImages` and `fluidImages`) is in the engine's `exportOptions`. */
+export interface ExportOptions {
+  /** Write `loading="lazy" decoding="async"` on images, so a page that shows the HTML loads them as they are scrolled to. */
+  readonly lazyImages?: boolean;
+  /** Write `max-width: 100%; height: auto;` on images, so they shrink to fit a narrow screen; their width and height attributes stay, so no space jumps. */
+  readonly fluidImages?: boolean;
+}
+
+/** The options of the document being written; the functions below read it, as they do the note numbers. */
+let imageOptions: ExportOptions = {};
 
 /** The ids of the references, in order, while a whole document is being written: they give each reference its number. */
 let numbers: readonly string[] = [];
@@ -161,8 +174,10 @@ export function exportBlock(block: Block): string {
   }
 }
 
-export function exportHtml(doc: Doc, separator = ""): string {
+export function exportHtml(doc: Doc, separator = "", options: ExportOptions = {}): string {
   const outer = numbers;
+  const outerOptions = imageOptions;
   numbers = noteIds(doc);
-  try { return doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; }
+  imageOptions = options;
+  try { return doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }
 }

@@ -282,7 +282,7 @@ export class Editor {
   private readonly installed = new Set<() => void>();
 
   /** The document as HTML. `separator` goes between blocks (a newline makes it readable). */
-  getHtml(separator = ""): string { return exportHtml(this.engine.document, separator); }
+  getHtml(separator = ""): string { return exportHtml(this.engine.document, separator, this.engine.exportOptions); }
 
   /** Addresses of remote images in the document, so the host can decide whether to show them. */
   remoteImages(): string[] {
@@ -738,7 +738,7 @@ export class Editor {
   /** What copy, cut and drag write: the model's own HTML and text, then whatever formats plugins add. */
   private copyFormats(): Record<string, string> {
     const blocks = extractSelection(this.engine.document, this.engine.selection);
-    const formats: Record<string, string> = { "text/html": exportHtml({ blocks }), "text/plain": selectedText(this.engine.document, this.engine.selection) };
+    const formats: Record<string, string> = { "text/html": exportHtml({ blocks }, "", this.engine.exportOptions), "text/plain": selectedText(this.engine.document, this.engine.selection) };
     for (const formatter of this.engine.copyFormatters) {
       let added: Readonly<Record<string, string>> | undefined;
       added = formatter(blocks);

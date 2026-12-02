@@ -198,3 +198,19 @@ test("image position and captions: written and read back, and set by image.updat
   const alone = importHtml(`<p><img src="${src}" data-caption="Back"></p>`);
   assert.equal(exportHtml(alone), `<figure><img src="${src}"><figcaption>Back</figcaption></figure>`, "alone in its paragraph, the kept caption is a figure again");
 });
+
+test("lazyImages and fluidImages change how images are exported, and only when asked for", () => {
+  const doc = { blocks: importBlocks('<p><img src="https://example.com/a.png" alt="A" width="300" height="200"></p>') };
+  const plain = setup();
+  assert.equal(exportHtml(doc, "", plain.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200"></p>');
+  const lazy = setup({ lazyImages: true });
+  assert.equal(exportHtml(doc, "", lazy.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200" loading="lazy" decoding="async"></p>');
+  const fluid = setup({ fluidImages: true });
+  assert.equal(exportHtml(doc, "", fluid.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200" style="max-width: 100%; height: auto;"></p>');
+});
+
+test("fluid images keep a position and combine with it", () => {
+  const doc = { blocks: importBlocks('<p>x <img src="https://example.com/a.png" alt="A" style="float: left"></p>') };
+  const html = exportHtml(doc, "", setup({ fluidImages: true }).exportOptions);
+  assert.match(html, /style="float: left; margin: 0 1em 0\.5em 0; max-width: 100%; height: auto;"/);
+});

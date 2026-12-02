@@ -12,6 +12,7 @@ import { contentPolicy, type ContentOptions } from "./policy.ts";
 import { countDocument, countSelection, textLength, type Counts } from "./stats.ts";
 import { UiRegistry } from "./ui.ts";
 import { describeError, type Warning } from "./warning.ts";
+import type { ExportOptions } from "./export.ts";
 import { PLUGIN_API_VERSION, satisfiesApi, type CopyFormatter, type FileHandler, type Normalizer, type PasteTransform, type Plugin, type PluginHost } from "./plugin.ts";
 import { ops } from "./ops.ts";
 
@@ -93,6 +94,9 @@ export class Engine {
   readonly fileHandlers: FileHandler[] = [];
   /** How HTML is imported here: what plugins have added (an SVG cleaner, recognizers). Pass it to the importer. */
   readonly importOptions: { -readonly [K in keyof ImportOptions]: ImportOptions[K] } & { recognizers: NonNullable<ImportOptions["recognizers"]> } = { recognizers: [] };
+
+  /** How HTML is written here: what plugins have asked for (lazy and fluid images). Pass it to the exporter. */
+  readonly exportOptions: { -readonly [K in keyof ExportOptions]: ExportOptions[K] } = {};
 
   private doc: Doc;
   private sel: Selection;
@@ -463,6 +467,12 @@ export class Engine {
           if (options.blockClass) delete this.importOptions.blockClass;
           this.importOptions.recognizers = this.importOptions.recognizers.filter((r) => !added.includes(r));
         });
+      },
+      exportOptions: (options) => {
+        const given = Object.keys(options) as (keyof ExportOptions)[];
+        const before = given.map((key) => [key, this.exportOptions[key]] as const);
+        Object.assign(this.exportOptions, options);
+        undo.push(() => { for (const [key, value] of before) { if (value === undefined) delete this.exportOptions[key]; else (this.exportOptions as Record<string, unknown>)[key] = value; } });
       },
       normalize: (given: Normalizer) => {
         const normalizer = safe("a normalizer", given, (doc, selection) => ({ doc, selection }));

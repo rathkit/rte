@@ -69,6 +69,19 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
   With text beside the picture there is no place for a caption in HTML, so it is kept in a `data-caption` attribute on the `<img>`, read
   back from there, and shows again when the picture is alone in its paragraph.
 
+## Loading and small screens
+
+Two options change how images are written when the document is read out as HTML (`getHtml`, copy). Both are off by default, so the HTML does not change until the host asks:
+
+```ts
+images({ lazyImages: true, fluidImages: true })
+```
+
+- `lazyImages` adds `loading="lazy" decoding="async"` to every `<img>`, so a page showing the HTML fetches images as they are scrolled to.
+- `fluidImages` adds `max-width: 100%; height: auto;` to the image's `style` (after its position, when it has one), so it shrinks to fit a narrow screen. The `width` and `height` attributes stay, so the browser reserves the space before the image loads and the page does not jump. There is no `srcset`: the editor stores one address per image, and choosing sizes belongs to the host's upload service.
+
+Plugins that write HTML themselves can read these from `engine.exportOptions` and pass them to `exportHtml(doc, separator, options)`.
+
 ## Moving and touch
 
 An image can be dragged to another place in the text (all three engines). On a touch screen, tapping an image selects it and its corner

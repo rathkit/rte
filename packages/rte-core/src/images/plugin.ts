@@ -17,6 +17,10 @@ export interface ImagesOptions {
   readonly maxInlineImageBytes?: number;
   /** Largest image file that is read at all, in bytes. Default 20 MB. */
   readonly maxImageFileBytes?: number;
+  /** Writes `loading="lazy" decoding="async"` on exported images, so a page that shows the HTML loads them as they are scrolled to. Off by default. */
+  readonly lazyImages?: boolean;
+  /** Writes `max-width: 100%; height: auto;` on exported images so they shrink to fit a narrow screen. Their width and height attributes stay, so the page does not jump while they load. Off by default. */
+  readonly fluidImages?: boolean;
   /** Called when an image is left out, with the reason, so the host can tell the person. */
   readonly onImageRejected?: (info: { readonly reason: "too-large" | "unsupported" | "upload-failed"; readonly type: string; readonly size: number }) => void;
 }
@@ -31,6 +35,7 @@ export function images(options: ImagesOptions = {}): Plugin {
     id: "rathkit.images",
     api: "1",
     setup(host) {
+      if (options.lazyImages || options.fluidImages) host.exportOptions({ ...(options.lazyImages ? { lazyImages: true } : {}), ...(options.fluidImages ? { fluidImages: true } : {}) });
       const sanitizeSvg = (): ((dataUrl: string) => string | undefined) | undefined => host.editor.importOptions.sanitizeSvg;
       const reject = (reason: "too-large" | "unsupported" | "upload-failed", type: string, size: number): undefined => {
         rejected?.({ reason, type, size });
