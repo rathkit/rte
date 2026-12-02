@@ -9,7 +9,9 @@ export type Mark =
     /** Link types (`rel`), space separated, from `LINK_REL`. `noopener noreferrer` are written for a new tab, and never stored. */ readonly rel?: string;
   }
   /** `class`: a named inline style, one class name from the host's list (the presets plugin), written as `<span class>`. */
-  | { readonly type: "color" | "background" | "class"; readonly value: string };
+  | { readonly type: "color" | "background" | "class"; readonly value: string }
+  /** `fontFamily` and `fontSize`: a value from the host's list (the fonts plugin), written as `<span style="font-family">` and `font-size`. */
+  | { readonly type: "fontFamily" | "fontSize"; readonly value: string };
 
 export type MarkType = Mark["type"];
 

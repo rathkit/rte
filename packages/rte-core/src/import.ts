@@ -56,6 +56,11 @@ export interface ImportOptions {
    */
   readonly blockClass?: ((tag: string, name: string) => boolean) | undefined;
   /**
+   * The font family or size a span keeps (the fonts plugin sets it): asked with `family` or `size` and the value as the markup gave it, it
+   * answers the value from the host's list to keep (for a size, the nearest), or undefined to drop it. Without it no font is kept.
+   */
+  readonly fontValue?: ((property: "family" | "size", raw: string) => string | undefined) | undefined;
+  /**
    * `semantic` keeps only meaning (bold, italic, underline, strike, super/subscript, list markers, spans).
    * `allowlist` also keeps text color, background color and alignment. Paste uses `semantic`.
    */
@@ -98,6 +103,7 @@ interface Settings {
   readonly svg: ((dataUrl: string) => string | undefined) | undefined;
   readonly recognizers: readonly ImportRecognizer[];
   readonly cls: ImportOptions["blockClass"];
+  readonly font: ImportOptions["fontValue"];
 }
 
 const DROP = DROPPED_ELEMENTS;
@@ -371,6 +377,15 @@ function styleMarks(el: HElement, ctx: Ctx, settings: Settings): MarkChange {
   // A named inline style: a class the host's list allows on a span, in every profile.
   const named = tag === "span" && classOf(el, settings).class;
   if (named) add.push({ type: "class", value: named });
+  // A font from the host's list, in every profile and when pasting: the list decides, never the markup.
+  if (settings.font) {
+    const family = style.get("font-family");
+    const size = style.get("font-size");
+    const keptFamily = family ? settings.font("family", family) : undefined;
+    const keptSize = size ? settings.font("size", size) : undefined;
+    if (keptFamily) add.push({ type: "fontFamily", value: keptFamily });
+    if (keptSize) add.push({ type: "fontSize", value: keptSize });
+  }
   if (settings.allowStyles) {
     const color = tag === "font" ? el.attrs.color : style.get("color");
     if (color && COLOR.test(color.trim())) add.push({ type: "color", value: color.trim().toLowerCase() });
@@ -412,7 +427,7 @@ function withMarks(ctx: Ctx, change: MarkChange, extra?: Partial<Ctx>): Ctx {
   for (const mark of change.add) {
     const at = merged.findIndex((m) => m.type === mark.type);
     if (at === -1) merged.push(mark);
-    else if (mark.type === "link" || mark.type === "color" || mark.type === "background") merged[at] = mark;
+    else if (mark.type === "link" || mark.type === "color" || mark.type === "background" || mark.type === "fontFamily" || mark.type === "fontSize") merged[at] = mark;
   }
   return { ...ctx, ...extra, marks: merged };
 }
@@ -1029,6 +1044,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     svg: options.sanitizeSvg,
     recognizers: options.recognizers ?? [],
     cls: options.blockClass,
+    font: options.fontValue,
   };
   const maxInput = options.maxInputLength ?? CONTENT_PROFILES.standard.maxInputLength;
   if (html.length > maxInput) {

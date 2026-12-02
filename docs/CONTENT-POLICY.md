@@ -187,6 +187,8 @@ length is a number with a known unit. Anything else, `url()`, `expression()` and
 | `color` | text color (loading only) |
 | `display` | none drops the element (always); block with auto margins centers an image (loading only) |
 | `float` | image to the left or right (loading only) |
+| `font-family` | a font family from the host's list (the fonts plugin), in every profile and on paste |
+| `font-size` | a font size from the host's list, the nearest one (the fonts plugin), in every profile and on paste |
 | `font-style` | italic |
 | `font-weight` | bold |
 | `height` | row height (loading only) |
@@ -272,7 +274,8 @@ Each rule has a hostile-markup test, `rule N` in `policy.test.ts`.
 10. **An unknown element is unwrapped.** A custom element, `label`, `abbr`, `small` and the like give their text and nothing else. A `caption`
     outside a table is unwrapped the same way (inside one it is the table's caption, as plain text). Comments, doctypes, processing instructions and CDATA are dropped.
 11. **Pasting reads meaning, not looks.** Colors, backgrounds, alignment, indents, image placement, cell lines and row heights are not
-    read when pasting, in any profile.
+    read when pasting, in any profile. The one exception is the host's own list of fonts: with the opt-in fonts plugin, a family or size
+    on pasted text is kept when it is in the list (a size is mapped to the nearest), because the list, not the markup, decides.
 12. **A profile only changes what this page says it changes.** `strict` has no `data:` images and no color or alignment on load;
     a single choice given with the profile wins over the profile.
 

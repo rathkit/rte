@@ -1731,6 +1731,31 @@ for (const [name, type] of engines) {
   await t.browser.close();
 }
 
+// --- fonts (docs/FONTS.md): a listed family and size are kept and drawn; an unlisted family is dropped and a size maps to the nearest
+for (const [name, type] of engines) {
+  const t = await open(type);
+  const result = await t.page.evaluate(async () => {
+    const { Editor } = await import("/dist/dom/index.js");
+    const { fonts } = await import("/dist/fonts/index.js");
+    const element = document.createElement("div");
+    document.body.appendChild(element);
+    const editor = new Editor({ element, html: '<p><span style="font-family: Georgia, serif; font-size: 17px">a</span> <span style="font-family: Papyrus">b</span> c</p>', plugins: [fonts({ families: [{ label: "Serif", value: 'Georgia, "Times New Roman", serif' }], sizes: [{ label: "Small", value: "12px" }, { label: "Large", value: "24px" }] })] });
+    const first = element.querySelector("p span");
+    const out = { html: editor.getHtml(), size: getComputedStyle(element.querySelectorAll("p span")[1]).fontSize, family: first.style.fontFamily, spans: element.querySelectorAll("p span").length };
+    editor.engine.setSelection({ anchor: { path: [0], offset: 2 }, focus: { path: [0], offset: 3 } });
+    editor.commands.run("font.size", "12px");
+    out.after = editor.getHtml();
+    out.drawnAfter = element.querySelectorAll("p span")[2]?.style.fontSize;
+    editor.destroy();
+    element.remove();
+    return out;
+  });
+  check(`${name} fonts: a listed family and size are kept and drawn, an unlisted family is dropped and a size maps to the nearest`, result.html === '<p><span style="font-family: Georgia, &quot;Times New Roman&quot;, serif;"><span style="font-size: 12px;">a</span></span> b c</p>' && result.size === "12px" && /Georgia/.test(result.family) && result.spans === 2, result);
+  check(`${name} fonts: the command sets a size on the selection and the editor draws it`, result.after?.includes('<span style="font-size: 12px;">b</span>') && result.drawnAfter === "12px", result);
+  check(`${name} fonts: no page errors`, t.errors.length === 0, t.errors);
+  await t.browser.close();
+}
+
 // --- the support window (docs/SUPPORT.md): every engine here has what the editor needs, and a browser without it is told so
 for (const [name, type] of engines) {
   const t = await open(type);

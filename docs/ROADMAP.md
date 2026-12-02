@@ -105,13 +105,13 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 - [ ] [5.3](https://github.com/rathkit/rte/issues/17) Input method (IME) pass `P0` *(needs a real input method; moved from 0.3.0-beta.0)*
 - [ ] [5.4](https://github.com/rathkit/rte/issues/18) Screen reader pass `P0` *(needs a real screen reader; moved from 0.3.0-beta.0)*
 - [ ] [1.10](https://github.com/rathkit/rte/issues/24) Grow the scrubbed paste captures `P1` *(84 reconstructed fixtures added; real captures are still 80; moved from 0.3.0-beta.0)*
-- [ ] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0`
+- [x] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0` ([FONTS.md](FONTS.md))
 - [x] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0` ([LINKS.md](LINKS.md))
 - [ ] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0`
 - [x] [2.4](https://github.com/rathkit/rte/issues/28) Code blocks: language and highlighting `P0` ([CODE-BLOCKS.md](CODE-BLOCKS.md))
 - [x] [2.5](https://github.com/rathkit/rte/issues/29) Tables: properties and accessibility `P0` ([TABLES.md](TABLES.md); no screen reader run)
 - [x] [2.6](https://github.com/rathkit/rte/issues/30) Block style presets `P0` ([PRESETS.md](PRESETS.md))
-- [ ] [2.7](https://github.com/rathkit/rte/issues/31) Font family and font size marks `P1`
+- [x] [2.7](https://github.com/rathkit/rte/issues/31) Font family and font size marks `P1` ([FONTS.md](FONTS.md))
 - [x] [2.8](https://github.com/rathkit/rte/issues/32) Named anchors and heading ids `P1` ([LINKS.md](LINKS.md))
 - [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([DETAILS.md](DETAILS.md))
 - [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))

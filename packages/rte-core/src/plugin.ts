@@ -105,9 +105,9 @@ export interface PluginHost {
   textTrigger(trigger: TextTrigger): void;
   /**
    * Adds to how HTML is imported everywhere (loading, paste, drop): an SVG cleaner, recognizers for a source's markup, the class names
-   * blocks may keep. The last plugin to give `blockClass` sets it.
+   * blocks may keep, the font values a span may keep. The last plugin to give `blockClass` or `fontValue` sets it.
    */
-  importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers" | "blockClass">): void;
+  importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers" | "blockClass" | "fontValue">): void;
   /** Asks for how HTML is written everywhere (getHtml, copy): the images plugin uses it for `lazyImages` and `fluidImages`. */
   exportOptions(options: ExportOptions): void;
   /** Changes pasted blocks before they are inserted. */

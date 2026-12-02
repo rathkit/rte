@@ -9,10 +9,11 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 51719,
-    "@rathkit/rte-core core + browser view": 65360,
+    "@rathkit/rte-core core": 51941,
+    "@rathkit/rte-core core + browser view": 65615,
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3663,
+    "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3878,
     "@rathkit/rte-core images plugin": 7991,
     "@rathkit/rte-core linking plugin": 4399,
@@ -581,6 +582,27 @@
       "from": 16361,
       "to": 17602,
       "reason": "ui: the list of uploads (progress, cancel, retry) and its words (+1,241 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core",
+      "from": 51719,
+      "to": 51941,
+      "reason": "core: the font marks and the importer's font hook, used by the fonts plugin (+222 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65360,
+      "to": 65615,
+      "reason": "core and view: the font marks written, drawn and read (+255 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core fonts plugin",
+      "from": null,
+      "to": 1966,
+      "reason": "fonts plugin: new opt-in subpath, family and size from the host's lists (2.1, 2.7)"
     }
   ]
 }

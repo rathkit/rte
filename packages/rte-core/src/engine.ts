@@ -461,10 +461,12 @@ export class Engine {
         }));
         this.importOptions.recognizers = [...this.importOptions.recognizers, ...added];
         if (options.blockClass) this.importOptions.blockClass = safe("the block class list", options.blockClass, () => false);
+        if (options.fontValue) this.importOptions.fontValue = safe("the font list", options.fontValue, () => undefined);
         // Taking the plugin away takes away what it added and nothing else.
         undo.push(() => {
           if (options.sanitizeSvg) delete this.importOptions.sanitizeSvg;
           if (options.blockClass) delete this.importOptions.blockClass;
+          if (options.fontValue) delete this.importOptions.fontValue;
           this.importOptions.recognizers = this.importOptions.recognizers.filter((r) => !added.includes(r));
         });
       },
