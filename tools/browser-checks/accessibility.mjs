@@ -295,7 +295,7 @@ export async function accessibilityAudit({ engines, open, check, onePixelPng }) 
     await page.keyboard.type("alpha");
     await page.waitForTimeout(100);
     const findOrder = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       const a = await page.evaluate(() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return a.closest("[data-rte-part=findbar]") ? { name: a.getAttribute("aria-label") || a.name || a.textContent, x: Math.round(r.left), y: Math.round(r.top) } : null; });
       if (!a) break;
       findOrder.push(a);

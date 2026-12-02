@@ -109,3 +109,100 @@ test("the search follows the document: edits move and remove matches", () => {
   e.apply("type", (doc, sel) => ({ doc: importHtml("<p>cat cat</p>"), selection: sel }));
   assert.equal(info(e).matches.length, 2);
 });
+
+const range = (e: ReturnType<typeof make>, path: Path, from: number, to: number) => e.setSelection({ anchor: { path, offset: from }, focus: { path, offset: to } });
+const found = (e: ReturnType<typeof make>) => info(e).matches.map((m) => `${m.path.join(".")}:${m.from}-${m.to}`);
+
+test("accent folding finds a letter with or without its accent, in either form of the accent, and is off unless asked", () => {
+  const e = make("<p>Café cafe CAFÉ</p>");
+  e.commands.run("find.set", { query: "cafe" });
+  assert.deepEqual(found(e), ["0:5-9"], "off: only the plain word");
+  e.commands.run("find.set", { foldAccents: true });
+  assert.deepEqual(found(e), ["0:0-4", "0:5-9", "0:10-14"], "on: the accented words too, in either case");
+  assert.equal(info(e).foldAccents, true);
+  e.commands.run("find.set", { query: "café" });
+  assert.equal(info(e).matches.length, 3, "the query's own accent does not matter either");
+  e.commands.run("find.set", { matchCase: true, query: "Cafe" });
+  assert.deepEqual(found(e), ["0:0-4"], "match case still tells Caf\u00e9 from cafe and CAF\u00c9");
+  e.commands.run("find.set", { matchCase: false, query: "cafe" });
+  e.commands.run("find.replaceAll", { with: "tea" });
+  assert.equal(html(e), "<p>tea tea tea</p>");
+});
+
+test("accent folding takes a decomposed accent with its letter, and leaves letters that are not accented forms alone", () => {
+  const e = make("<p>Café straße øre</p>");
+  e.commands.run("find.set", { query: "café" });
+  assert.equal(info(e).matches.length, 0, "off: a composed é is not a decomposed one");
+  e.commands.run("find.set", { foldAccents: true });
+  assert.deepEqual(found(e), ["0:0-5"], "on: the match takes the accent mark with its letter");
+  e.commands.run("find.set", { query: "strasse" });
+  assert.equal(info(e).matches.length, 0, "ß is not an accented s");
+  e.commands.run("find.set", { query: "ore" });
+  assert.equal(info(e).matches.length, 0, "ø is not an accented o");
+  e.commands.run("find.set", { query: "e", wholeWord: true });
+  assert.equal(info(e).matches.length, 0, "a whole-word search sees the accented letter as part of its word");
+});
+
+test("going past the last match wraps to the first, and past the first to the last, and `wraps` counts each time", () => {
+  const e = make("<p>x one x two x</p>");
+  e.commands.run("find.set", { query: "x" });
+  assert.equal(info(e).wraps, 0);
+  at(e, [0], 0);
+  for (let i = 0; i < 3; i++) e.commands.run("find.next");
+  assert.equal(info(e).index, 2);
+  assert.equal(info(e).wraps, 0, "reaching the last match is not a wrap");
+  e.commands.run("find.next");
+  assert.equal(info(e).index, 0);
+  assert.equal(info(e).wraps, 1, "next from the last wraps");
+  e.commands.run("find.previous");
+  assert.equal(info(e).index, 2);
+  assert.equal(info(e).wraps, 2, "previous from the first wraps");
+  e.commands.run("find.previous");
+  assert.equal(info(e).wraps, 2, "an ordinary step does not");
+});
+
+test("a search can be limited to the selection: only what lies inside it is found and replaced, and the range follows the replaces", () => {
+  const e = make("<p>cat cat cat cat</p><p>cat</p>");
+  range(e, [0], 4, 11);
+  e.commands.run("find.set", { query: "cat", inSelection: true });
+  assert.equal(info(e).inSelection, true);
+  assert.deepEqual(found(e), ["0:4-7", "0:8-11"]);
+  e.commands.run("find.replaceAll", { with: "mouse" });
+  assert.equal(html(e), "<p>cat mouse mouse cat</p><p>cat</p>");
+  e.commands.run("find.set", { query: "mouse" });
+  assert.deepEqual(found(e), ["0:4-9", "0:10-15"], "the range grew with the text, so both are still inside it");
+  e.commands.run("find.set", { inSelection: false, query: "cat" });
+  assert.equal(info(e).matches.length, 3, "off: the whole document again");
+});
+
+test("replacing one at a time inside the selection keeps the range, and a match across its edge is not inside", () => {
+  const e = make("<p>cat cat cat</p>");
+  range(e, [0], 0, 7);
+  e.commands.run("find.set", { query: "cat", inSelection: true });
+  at(e, [0], 0);
+  e.commands.run("find.replace", { with: "a" });
+  e.commands.run("find.replace", { with: "a" });
+  assert.equal(html(e), "<p>a cat cat</p>");
+  assert.deepEqual(found(e), ["0:2-5"], "the range ends where it did, shifted by the shorter text");
+  range(e, [0], 0, 4);
+  e.commands.run("find.set", { inSelection: true });
+  assert.deepEqual(found(e), ["0:2-5"], "switching it on while it holds keeps the range it has");
+  e.commands.run("find.set", { inSelection: false });
+  e.commands.run("find.set", { inSelection: true });
+  assert.equal(info(e).matches.length, 0, "taken again from the new selection: cat at 2-5 reaches past a range that ends at 4");
+});
+
+test("a search limited to the selection ends when the document is edited, and cannot start without a selected range", () => {
+  const e = make("<p>cat cat cat</p>");
+  at(e, [0], 3);
+  e.commands.run("find.set", { query: "cat", inSelection: true });
+  assert.equal(info(e).inSelection, false, "a caret is no range");
+  assert.equal(info(e).matches.length, 3);
+  range(e, [0], 4, 7);
+  e.commands.run("find.set", { inSelection: true });
+  assert.equal(info(e).matches.length, 1);
+  at(e, [0], 0);
+  e.commands.run("text.insert", { text: "!" });
+  assert.equal(info(e).inSelection, false, "typing moved the text under the range, so the range is dropped");
+  assert.equal(info(e).matches.length, 3);
+});

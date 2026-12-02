@@ -4,7 +4,7 @@ import type { CommandDef } from "../commands.ts";
 import type { EditorSnapshot } from "../engine.ts";
 import type { Plugin } from "../plugin.ts";
 import { clampPos } from "../path.ts";
-import { currentMatch, findMatches, replaceMatches, replaceOne, selectMatch, stepMatch, type Match } from "./find.ts";
+import { currentMatch, findMatches, moveScope, replaceMatches, replaceOne, scopeOf, selectMatch, stepFrom, type Match, type Scope } from "./find.ts";
 
 export const FIND_ID = "rathkit.find";
 
@@ -12,19 +12,32 @@ interface FindState {
   readonly query: string;
   readonly matchCase: boolean;
   readonly wholeWord: boolean;
+  /** Letters match with or without their accents. */
+  readonly foldAccents: boolean;
+  /** The stretch a search limited to the selection looks inside, and the document it was taken in: any other document and it no longer holds. */
+  readonly scope?: { readonly doc: unknown; readonly from: Scope["from"]; readonly to: Scope["to"] } | undefined;
   readonly open: boolean;
   /** How many times it has been asked to open, so an interface can move the focus into it again when it is asked while already open. */
   readonly opens: number;
+  /** How many times stepping to the next or previous match had to wrap round the end of the document, so an interface can say so. */
+  readonly wraps: number;
 }
-const initial: FindState = { query: "", matchCase: false, wholeWord: false, open: false, opens: 0 };
+const initial: FindState = { query: "", matchCase: false, wholeWord: false, foldAccents: false, open: false, opens: 0, wraps: 0 };
 
 /** What `find.set` reports: the search, every match in order, and the index of the match that is selected (-1 for none). */
-export interface FindInfo extends FindState {
+export interface FindInfo extends Omit<FindState, "scope"> {
+  /** The search is limited to the stretch that was selected when this was switched on. It ends when the document is edited by anything but replacing here. */
+  readonly inSelection: boolean;
   readonly matches: readonly Match[];
   readonly index: number;
 }
 
 const stateOf = (snap: EditorSnapshot): FindState => (snap.plugins[FIND_ID] as FindState | undefined) ?? initial;
+/** The stretch the search is limited to, while it still holds (the document is the one it was taken in). */
+const scopeIn = (snap: EditorSnapshot): Scope | undefined => {
+  const { scope } = stateOf(snap);
+  return scope && scope.doc === snap.doc ? { from: scope.from, to: scope.to } : undefined;
+};
 
 export function find(): Plugin {
   return {
@@ -32,20 +45,21 @@ export function find(): Plugin {
     api: "1",
     setup(host) {
       // Matches are worked out once for a document and a search, however many times the state is read.
-      let memo: { doc: unknown; query: string; matchCase: boolean; wholeWord: boolean; matches: readonly Match[] } | undefined;
+      let memo: { doc: unknown; query: string; matchCase: boolean; wholeWord: boolean; foldAccents: boolean; scope: unknown; matches: readonly Match[] } | undefined;
       const matchesOf = (snap: EditorSnapshot): readonly Match[] => {
         const s = stateOf(snap);
-        if (memo && memo.doc === snap.doc && memo.query === s.query && memo.matchCase === s.matchCase && memo.wholeWord === s.wholeWord) return memo.matches;
-        memo = { doc: snap.doc, query: s.query, matchCase: s.matchCase, wholeWord: s.wholeWord, matches: findMatches(snap.doc, s) };
+        const scope = s.scope && s.scope.doc === snap.doc ? s.scope : undefined;
+        if (memo && memo.doc === snap.doc && memo.query === s.query && memo.matchCase === s.matchCase && memo.wholeWord === s.wholeWord && memo.foldAccents === s.foldAccents && memo.scope === scope) return memo.matches;
+        memo = { doc: snap.doc, query: s.query, matchCase: s.matchCase, wholeWord: s.wholeWord, foldAccents: s.foldAccents, scope, matches: findMatches(snap.doc, { ...s, scope: scopeIn(snap) }) };
         return memo.matches;
       };
       let info: { snap: { doc: unknown; plugin: unknown; sel: unknown }; value: FindInfo } | undefined;
       const infoOf = (snap: EditorSnapshot): FindInfo => {
         const key = { doc: snap.doc, plugin: snap.plugins[FIND_ID], sel: snap.selection };
         if (info && info.snap.doc === key.doc && info.snap.plugin === key.plugin && info.snap.sel === key.sel) return info.value;
-        const s = stateOf(snap);
+        const { scope: _scope, ...s } = stateOf(snap);
         const matches = matchesOf(snap);
-        info = { snap: key, value: { ...s, matches, index: currentMatch(matches, snap.selection) } };
+        info = { snap: key, value: { ...s, inSelection: scopeIn(snap) !== undefined, matches, index: currentMatch(matches, snap.selection) } };
         return info.value;
       };
 
@@ -74,15 +88,24 @@ export function find(): Plugin {
           return true;
         },
       });
-      def<Partial<Pick<FindState, "query" | "matchCase" | "wholeWord">> | undefined, FindInfo>({
+      def<Partial<Pick<FindState, "query" | "matchCase" | "wholeWord" | "foldAccents">> & { readonly inSelection?: boolean } | undefined, FindInfo>({
         name: "find.set", label: "Search", mutates: false,
         run: (ctx, arg) => {
           const now = stateOf(ctx.snapshot);
+          // Switching "in selection" on takes the range selected now (a caret is no range, so it stays off); switching it off, or on again while it holds, changes nothing else.
+          let scope = now.scope;
+          if (arg?.inSelection === false) scope = undefined;
+          else if (arg?.inSelection === true && !scopeIn(ctx.snapshot)) {
+            const taken = scopeOf(ctx.snapshot.doc, ctx.snapshot.selection);
+            scope = taken ? { doc: ctx.snapshot.doc, from: taken.from, to: taken.to } : undefined;
+          }
           const next: FindState = {
             ...now,
             ...(typeof arg?.query === "string" ? { query: arg.query } : {}),
             ...(typeof arg?.matchCase === "boolean" ? { matchCase: arg.matchCase } : {}),
             ...(typeof arg?.wholeWord === "boolean" ? { wholeWord: arg.wholeWord } : {}),
+            ...(typeof arg?.foldAccents === "boolean" ? { foldAccents: arg.foldAccents } : {}),
+            scope,
           };
           ctx.setPluginState(FIND_ID, next);
           return true;
@@ -94,7 +117,8 @@ export function find(): Plugin {
         run: (ctx) => {
           const matches = matchesOf(ctx.snapshot);
           if (matches.length === 0) return false;
-          const index = stepMatch(ctx.snapshot.doc, matches, ctx.snapshot.selection, direction);
+          const { index, wrapped } = stepFrom(ctx.snapshot.doc, matches, ctx.snapshot.selection, direction);
+          if (wrapped) ctx.setPluginState(FIND_ID, { ...stateOf(ctx.snapshot), wraps: stateOf(ctx.snapshot).wraps + 1 });
           return ctx.apply("find", (doc, sel) => selectMatch(doc, matches, index, sel)) || true;
         },
         state: (snap) => ({ enabled: matchesOf(snap).length > 0 }),
@@ -110,10 +134,17 @@ export function find(): Plugin {
           if (at === -1) {
             // Nothing selected yet: the first press finds the next one, the second replaces it.
             if (matches.length === 0) return false;
-            const index = stepMatch(ctx.snapshot.doc, matches, ctx.snapshot.selection, "next");
+            const { index, wrapped } = stepFrom(ctx.snapshot.doc, matches, ctx.snapshot.selection, "next");
+            if (wrapped) ctx.setPluginState(FIND_ID, { ...stateOf(ctx.snapshot), wraps: stateOf(ctx.snapshot).wraps + 1 });
             return ctx.apply("find", (doc, sel) => selectMatch(doc, matches, index, sel)) || true;
           }
-          return ctx.apply("replace", (doc) => replaceOne(doc, matches[at] as Match, text));
+          const match = matches[at] as Match;
+          const scope = scopeIn(ctx.snapshot);
+          let replaced: unknown;
+          const changed = ctx.apply("replace", (doc) => { const result = replaceOne(doc, match, text); replaced = result.doc; return result; });
+          // The range stays with the text: its end moves with what was replaced before it, and it now holds in the new document.
+          if (changed && scope) ctx.setPluginState(FIND_ID, { ...stateOf(ctx.snapshot), scope: { doc: replaced, ...moveScope(scope, [match], text) } });
+          return changed;
         },
         state: (snap) => ({ enabled: matchesOf(snap).length > 0 }),
       });
@@ -123,8 +154,12 @@ export function find(): Plugin {
           const matches = matchesOf(ctx.snapshot);
           if (matches.length === 0) return false;
           const text = typeof arg?.with === "string" ? arg.with : "";
+          const scope = scopeIn(ctx.snapshot);
+          let replaced: unknown;
           // The text may be shorter now: keep both ends of the selection inside it.
-          return ctx.apply("replace", (doc, sel) => { const next = replaceMatches(doc, matches, text); return { doc: next, selection: { anchor: clampPos(next, sel.anchor), focus: clampPos(next, sel.focus) } }; });
+          const changed = ctx.apply("replace", (doc, sel) => { const next = replaceMatches(doc, matches, text); replaced = next; return { doc: next, selection: { anchor: clampPos(next, sel.anchor), focus: clampPos(next, sel.focus) } }; });
+          if (changed && scope) ctx.setPluginState(FIND_ID, { ...stateOf(ctx.snapshot), scope: { doc: replaced, ...moveScope(scope, matches, text) } });
+          return changed;
         },
         state: (snap) => ({ enabled: matchesOf(snap).length > 0 }),
       });
