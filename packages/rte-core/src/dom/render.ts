@@ -6,8 +6,8 @@ import { headerScope, type Block, type CellBorder, type Doc, type Inline, type L
 import { pathKey, type Path, type Pos } from "../path.ts";
 
 const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "DETAILS", "PRE", "HR", "LI"]);
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "color", "background", "class"] as const;
-const MARK_TAG = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub" } as const;
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "class"] as const;
+const MARK_TAG = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", sup: "sup", sub: "sub", highlight: "mark" } as const;
 
 function wrap(inner: Node, mark: Mark): Node {
   let el: HTMLElement;

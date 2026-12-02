@@ -229,7 +229,7 @@ test("rule 9: input over the limit is refused whole, and the host is told", () =
 });
 
 test("rule 10: an unknown element is unwrapped; comments and the like are dropped", () => {
-  assert.equal(load("<p>a <x-widget data-x='1'>b</x-widget> <label>c</label> <mark>d</mark></p>"), "<p>a b c d</p>");
+  assert.equal(load("<p>a <x-widget data-x='1'>b</x-widget> <label>c</label> <abbr>d</abbr> <small>e</small></p>"), "<p>a b c d e</p>");
   // A table's caption is kept as its caption, as text only.
   assert.equal(load("<table><caption>CAP <b>x</b></caption><tr><td>x</td></tr></table>"), "<table><caption>CAP x</caption><tbody><tr><td>x</td></tr></tbody></table>");
   assert.equal(load("<!DOCTYPE html><!-- SECRET --><?php SECRET ?><![CDATA[SECRET]]><p>a</p><![if !x]>"), "<p>a</p>");

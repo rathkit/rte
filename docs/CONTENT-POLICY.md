@@ -70,6 +70,8 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `samp` | kept: code |
 | `sup` | kept: superscript (or a note reference) |
 | `sub` | kept: subscript |
+| `mark` | kept: highlight |
+| `q` | kept: quoted text (typographic quotes are added) |
 | `font` | kept: text color |
 | `span` | kept: style marks only |
 | `address` | grouping: ends the paragraph around it, its content is kept |
@@ -115,6 +117,15 @@ Anything not listed is an unknown element (rule 10): its tags go and its text st
 | `textarea` | dropped with everything inside it |
 | `video` | dropped with everything inside it |
 | `xml` | dropped with everything inside it |
+
+### The extra inline elements
+
+Decided for roadmap item 2.11 (issue #35). Of `kbd`, `abbr`, `q`, `cite`, `small`, `mark` and `del`/`ins`:
+
+- `mark` is a mark of its own, **highlight**, written back as `<mark>`. The command is `format.highlight`. Markdown has no form for it, so it is written as `<mark>` only with `inlineHtml` (see `docs/MARKDOWN.md`).
+- `q` is quoted text: the words in typographic quotes (“ and ”), which are text from then on, so they survive Markdown, plain text and a round trip. The quotes do not follow the language of the page.
+- `kbd` (code), `cite` (italic), `del` (strikethrough) and `ins` (underline) were already marks, and stay as they are.
+- `abbr` and `small` stay text: the expansion in `abbr`'s `title` and the smaller size of `small` are not kept.
 
 ## Attributes
 
@@ -258,7 +269,7 @@ Each rule has a hostile-markup test, `rule N` in `policy.test.ts`.
 9. **Input is bounded.** Markup (or pasted text) longer than `maxInputLength` is refused whole: nothing is read, `onLimit` is told
    and the editor's warning handler is called. The document is not changed by a refused paste; a refused load gives an empty
    document.
-10. **An unknown element is unwrapped.** A custom element, `label`, `mark` and the like give their text and nothing else. A `caption`
+10. **An unknown element is unwrapped.** A custom element, `label`, `abbr`, `small` and the like give their text and nothing else. A `caption`
     outside a table is unwrapped the same way (inside one it is the table's caption, as plain text). Comments, doctypes, processing instructions and CDATA are dropped.
 11. **Pasting reads meaning, not looks.** Colors, backgrounds, alignment, indents, image placement, cell lines and row heights are not
     read when pasting, in any profile.

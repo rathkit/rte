@@ -243,3 +243,16 @@ test("the empty zero-height row a word processor adds to size misaligned columns
   assert.ok(paste("<table><tr><td>a</td></tr><tr height=0><td>b</td></tr></table>").includes("<td>b</td>"));
   assert.equal(load("<table><tr><td>a</td></tr><tr><td></td></tr></table>"), "<table><tbody><tr><td>a</td></tr><tr><td></td></tr></tbody></table>");
 });
+
+test("mark is a highlight, in every profile, and survives a round trip (#35)", () => {
+  assert.equal(load("<p>a <mark>b</mark> c</p>"), "<p>a <mark>b</mark> c</p>");
+  assert.equal(paste("<p>a <mark>b</mark> c</p>"), "<p>a <mark>b</mark> c</p>");
+  assert.equal(load("<p><strong><mark>b</mark></strong></p>"), "<p><strong><mark>b</mark></strong></p>");
+  assert.equal(load('<p><mark style="background: red" class="x" onclick="y()">b</mark></p>'), "<p><mark>b</mark></p>", "no attribute is kept");
+});
+
+test("q is written as quoted text, and the other extra inline elements stay as they were (#35)", () => {
+  assert.equal(load("<p>He said <q>hello</q>.</p>"), "<p>He said “hello”.</p>");
+  assert.equal(load("<p><q><em>hi</em></q></p>"), "<p>“<em>hi</em>”</p>");
+  assert.equal(load("<p><abbr title=\"x\">HTML</abbr> <small>s</small> <kbd>k</kbd> <cite>c</cite> <del>d</del> <ins>i</ins></p>"), "<p>HTML s <code>k</code> <em>c</em> <s>d</s> <u>i</u></p>");
+});

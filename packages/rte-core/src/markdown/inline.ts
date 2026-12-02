@@ -49,9 +49,9 @@ const MAX_BRACKETS = 64;
 
 type Emphasis = "bold" | "italic" | "strike";
 /** Marks an inline HTML tag can switch on. Only these tags are read, and only without attributes. */
-type SpanMark = Emphasis | "underline" | "sup" | "sub" | "code";
+type SpanMark = Emphasis | "underline" | "sup" | "sub" | "highlight" | "code";
 const HTML_TAGS: Readonly<Record<string, SpanMark>> = {
-  u: "underline", ins: "underline", sup: "sup", sub: "sub", b: "bold", strong: "bold", i: "italic", em: "italic",
+  u: "underline", ins: "underline", sup: "sup", sub: "sub", mark: "highlight", b: "bold", strong: "bold", i: "italic", em: "italic",
   s: "strike", del: "strike", strike: "strike", kbd: "code", code: "code",
 };
 
@@ -105,7 +105,7 @@ const after = (s: string, i: number): string => {
   return s.charAt(i);
 };
 
-const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub"] as const;
+const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight"] as const;
 
 export function parseInline(src: string, options: InlineContext = {}): Inline[] {
   const schemes = new Set(options.linkSchemes ?? DEFAULT_SCHEMES);
@@ -470,7 +470,7 @@ function bareUrl(src: string, at: number, schemes: ReadonlySet<string>): { href:
 
 function render(pieces: readonly Piece[]): Inline[] {
   const out: Inline[] = [];
-  const counts: Record<SpanMark, number> = { bold: 0, italic: 0, strike: 0, underline: 0, sup: 0, sub: 0, code: 0 };
+  const counts: Record<SpanMark, number> = { bold: 0, italic: 0, strike: 0, underline: 0, sup: 0, sub: 0, highlight: 0, code: 0 };
   let link: string | undefined;
   const marks = (code: boolean): Mark[] => {
     const list: Mark[] = [];

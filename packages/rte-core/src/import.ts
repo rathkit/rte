@@ -102,9 +102,9 @@ interface Settings {
 
 const DROP = DROPPED_ELEMENTS;
 const CONTAINERS = GROUPING_ELEMENTS;
-const MARK_TAGS: Record<string, "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub"> = {
+const MARK_TAGS: Record<string, "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" | "highlight"> = {
   strong: "bold", b: "bold", em: "italic", i: "italic", cite: "italic", dfn: "italic", var: "italic", u: "underline", ins: "underline",
-  s: "strike", strike: "strike", del: "strike", code: "code", tt: "code", kbd: "code", samp: "code", sup: "sup", sub: "sub",
+  s: "strike", strike: "strike", del: "strike", code: "code", tt: "code", kbd: "code", samp: "code", sup: "sup", sub: "sub", mark: "highlight",
 };
 const COLOR = COLOR_VALUE;
 
@@ -364,7 +364,7 @@ function styleMarks(el: HElement, ctx: Ctx, settings: Settings): MarkChange {
   if (strike === true || (strike === undefined && mark === "strike")) add.push({ type: "strike" });
   else if (strike === false) remove.push("strike");
 
-  if (mark === "code" || mark === "sup" || mark === "sub") add.push({ type: mark });
+  if (mark === "code" || mark === "sup" || mark === "sub" || mark === "highlight") add.push({ type: mark });
   const align = style.get("vertical-align");
   if (align === "super") add.push({ type: "sup" });
   else if (align === "sub") add.push({ type: "sub" });
@@ -626,6 +626,14 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
     }
   }
 
+  if (tag === "q") {
+    // A short quotation is the words in typographic quotes: the quote marks are text, so they survive where the element would not.
+    const inner = withMarks(ctx, styleMarks(el, ctx, settings));
+    sink.text("\u201c", inner.marks, ctx.pre);
+    convertNodes(el.children, sink, inner, settings);
+    sink.text("\u201d", inner.marks, ctx.pre);
+    return;
+  }
   if (CONTAINERS.has(tag)) {
     sink.flush();
     convertNodes(el.children, sink, withMarks(ctx, styleMarks(el, ctx, settings)), settings);

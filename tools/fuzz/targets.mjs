@@ -32,7 +32,7 @@ const pick = (r, list) => list[int(r, list.length)];
 // ---- the oracles ----------------------------------------------------------------------------------------------
 
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "blockquote", "pre", "hr", "br", "table", "tbody",
-  "tr", "td", "th", "colgroup", "col", "caption", "details", "summary", "strong", "em", "u", "s", "code", "sup", "sub", "a", "span", "img", "figure", "figcaption", "section", "input"]);
+  "tr", "td", "th", "colgroup", "col", "caption", "details", "summary", "strong", "em", "u", "s", "code", "sup", "sub", "mark", "a", "span", "img", "figure", "figcaption", "section", "input"]);
 const LINK_SCHEMES = new Set(["http", "https", "mailto", "tel"]);
 const INVISIBLE = /[\u0000- \u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g;
 const decode = (value) => value.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" })[e]);

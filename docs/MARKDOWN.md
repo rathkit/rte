@@ -63,7 +63,7 @@ continuation) is followed as the spec says: only when the container ends in para
 `exportMarkdown(doc)` is deterministic: the same document always gives the same text, and reading that text gives back
 the same document apart from the details below. Markdown has no way to say these, so they are **dropped** (never written as inline HTML, which would not come back):
 
-- text color and background marks, and (unless `inlineHtml` is on, below) underline, superscript and subscript;
+- text color and background marks, and (unless `inlineHtml` is on, below) underline, superscript, subscript and highlight;
 - alignment, indent and direction of a block (a table column's alignment is kept);
 - cell spans (`colspan`, `rowspan`: a spanning cell leaves empty cells), cell colors and borders, column widths, row heights, cells with more than one block, a table without a header row (the first row becomes the header);
 - image size, alignment and caption; the new-tab setting of a link;
@@ -71,7 +71,7 @@ the same document apart from the details below. Markdown has no way to say these
 - footnotes are written: `[^1]` for each reference (numbered in reading order) and `[^1]: text` for each note after the other blocks;
 - a line break inside a table cell or a heading becomes a space (a `<br>` with `inlineHtml`).
 
-`exportMarkdown(doc, { inlineHtml: true })` (and `markdown({ inlineHtml: true })` for copy) writes underline, superscript, subscript and those line breaks as `<u>`, `<sup>`, `<sub>` and `<br>`. The reader here understands them, so they come back; other Markdown readers show the tags as HTML. Off by default, so the text stays plain Markdown.
+`exportMarkdown(doc, { inlineHtml: true })` (and `markdown({ inlineHtml: true })` for copy) writes underline, superscript, subscript, highlight and those line breaks as `<u>`, `<sup>`, `<sub>`, `<mark>` and `<br>`. The reader here understands them, so they come back; other Markdown readers show the tags as HTML. Off by default, so the text stays plain Markdown.
 
 Characters that would otherwise be read as formatting are escaped (`\*`, `\_` between non-letters, `\[`, and a leading `#`, `>`, `-`, `1.`),
 code fences and spans are made longer than any backtick run inside, and two lists side by side alternate their marker (`-` and `*`) so they stay two lists.

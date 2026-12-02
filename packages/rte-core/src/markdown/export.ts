@@ -3,13 +3,13 @@
 import type { Align, Block, Doc, Inline, ItemChild, List, Mark, Table, TableCell } from "../model.ts";
 import { noteIds } from "../notes.ts";
 
-type Span = "bold" | "italic" | "strike" | "link" | "underline" | "sup" | "sub";
+type Span = "bold" | "italic" | "strike" | "link" | "underline" | "sup" | "sub" | "highlight";
 interface Segment { readonly text: string; readonly spans: readonly Mark[]; readonly code: boolean; readonly image?: Extract<Inline, { type: "image" }>; readonly br?: boolean; readonly raw?: string }
 
 const SPAN_ORDER: readonly Span[] = ["link", "bold", "italic", "strike"];
-const HTML_SPAN_ORDER: readonly Span[] = ["link", "bold", "italic", "underline", "strike", "sup", "sub"];
+const HTML_SPAN_ORDER: readonly Span[] = ["link", "bold", "italic", "underline", "strike", "sup", "sub", "highlight"];
 const SPAN_MARK: Record<Exclude<Span, "link">, [string, string]> = {
-  bold: ["**", "**"], italic: ["*", "*"], strike: ["~~", "~~"], underline: ["<u>", "</u>"], sup: ["<sup>", "</sup>"], sub: ["<sub>", "</sub>"],
+  bold: ["**", "**"], italic: ["*", "*"], strike: ["~~", "~~"], underline: ["<u>", "</u>"], sup: ["<sup>", "</sup>"], sub: ["<sub>", "</sub>"], highlight: ["<mark>", "</mark>"],
 };
 
 /** Whether the document being written may use the few inline tags the reader understands (set by `exportMarkdown`, which is synchronous). */
