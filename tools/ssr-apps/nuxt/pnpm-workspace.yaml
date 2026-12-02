@@ -3,7 +3,9 @@ packages: []
 minimumReleaseAge: 4320
 strictDepBuilds: true
 autoInstallPeers: false
-# Newer than what the dependencies ask for, to take the fixes for published advisories (vite 8.3.3, glob 14.0.2, minimatch 11.0.1).
+# Newer than what the dependencies ask for, to take the fixes for published advisories (vite 8.3.3, glob 14.0.6, minimatch 11.0.8, tar 8.0.0).
+# Each is the newest version that is at least minimumReleaseAge old on 2026-12-02.
 overrides:
-  glob: 14.0.4
-  minimatch: 11.0.4
+  glob: 14.0.6
+  minimatch: 11.0.9
+  tar: 8.0.2
