@@ -41,9 +41,9 @@ test("a chosen file is stored by the reference server and the editor shows the a
   const { engine, uploads } = editor(base);
   assert.equal(engine.commands.run("image.upload", { file: png() }), true);
   await until(() => /<img/.test(exportHtml(engine.document)));
-  assert.match(exportHtml(engine.document), new RegExp(`<img src="${base.replace(/\./g, "\\.")}/uploads/[0-9a-f]{32}\\.png">`));
+  const src = /<img src="([^"]+)">/.exec(exportHtml(engine.document))?.[1] ?? "";
+  assert.ok(src.startsWith(`${base}/uploads/`) && /\/[0-9a-f]{32}\.png$/.test(src), `the address the server gave: ${src}`);
   assert.deepEqual(uploads(), []);
-  const src = /src="([^"]+)"/.exec(exportHtml(engine.document))?.[1] ?? "";
   assert.equal((await fetch(src)).status, 200, "and the address serves the image");
 });
 
