@@ -336,6 +336,13 @@ type PresetsOptions
 value STYLE_NAME
 value blockTag
 value presets
+# @rathkit/rte-core/fonts
+value FAMILY_VALUE
+type FontFamily
+type FontSize
+type FontsOptions
+value SIZE_VALUE
+value fonts
 # @rathkit/rte-core/linking
 type AnchorTarget
 type LinkingOptions

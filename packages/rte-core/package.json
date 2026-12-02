@@ -96,6 +96,10 @@
       "types": "./dist/presets/index.d.ts",
       "default": "./dist/presets/index.js"
     },
+    "./fonts": {
+      "types": "./dist/fonts/index.d.ts",
+      "default": "./dist/fonts/index.js"
+    },
     "./linking": {
       "types": "./dist/linking/index.d.ts",
       "default": "./dist/linking/index.js"
@@ -124,6 +128,7 @@
       "code",
       "details",
       "presets",
+      "fonts",
       "linking"
     ],
     "standard": [
@@ -209,6 +214,12 @@
       {
         "name": "presets plugin",
         "entry": "dist/presets/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "fonts plugin",
+        "entry": "dist/fonts/index.js",
         "gzipKB": 15,
         "plugin": true
       },

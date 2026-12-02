@@ -37,7 +37,7 @@ function mark(name: string, label: string, type: MarkType): Def {
 }
 
 /** The marks that formatting, as people mean it, covers: everything but a link, which has its own command. */
-const FORMATTING: readonly MarkType[] = ["bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "class"];
+const FORMATTING: readonly MarkType[] = ["bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "fontFamily", "fontSize", "class"];
 
 /** The color of the text where the caret is (or the selection starts): "" when there is none. */
 function colorAt(snap: EditorSnapshot, type: "color" | "background"): string {

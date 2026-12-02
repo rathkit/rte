@@ -22,6 +22,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/code` | Code blocks: a language picker, Tab to indent, a copy command, and highlighting on the page only (a small built-in tokenizer or the host's own). Off by default; see [CODE-BLOCKS.md](CODE-BLOCKS.md) | 4.8 KB (unminified) |
 | `@rathkit/rte-core/details` | Collapsible sections (`details` and `summary`): make and remove them, open and close them, Enter, Backspace and Alt+Enter. Off by default; see [DETAILS.md](DETAILS.md) | 3.5 KB (unminified) |
 | `@rathkit/rte-core/presets` | Named block styles from a list the host gives: a class on paragraphs, headings, lists and tables, kept on load and paste only when listed, and a Styles menu. Opt-in, not in the standard editor; see [PRESETS.md](PRESETS.md) | |
+| `@rathkit/rte-core/fonts` | Font family and size from lists the host gives, kept on load and paste only when listed (a size maps to the nearest), with Font and Size menus. Opt-in, not in the standard editor; see [FONTS.md](FONTS.md) | |
 | `@rathkit/rte-core/linking` | Anchors on paragraphs and headings, heading ids that stay put, the places a link can lead to, a table of contents, opening links, and an address pasted over text. See [LINKS.md](LINKS.md) | 4.0 KB, unminified upper bound (not yet measured minified) |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 

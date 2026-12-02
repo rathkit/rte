@@ -66,6 +66,8 @@ export const READ_STYLES: Readonly<Record<string, string>> = {
   "color": "text color (loading only)",
   "display": "none drops the element (always); block with auto margins centers an image (loading only)",
   "float": "image to the left or right (loading only)",
+  "font-family": "a font family from the host's list (the fonts plugin), in every profile and on paste",
+  "font-size": "a font size from the host's list, the nearest one (the fonts plugin), in every profile and on paste",
   "font-style": "italic",
   "font-weight": "bold",
   "height": "row height (loading only)",
