@@ -9,13 +9,13 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 51523,
-    "@rathkit/rte-core core + browser view": 65148,
+    "@rathkit/rte-core core": 51508,
+    "@rathkit/rte-core core + browser view": 65133,
     "@rathkit/rte-core details plugin": 3537,
-    "@rathkit/rte-core find plugin": 2543,
+    "@rathkit/rte-core find plugin": 3663,
     "@rathkit/rte-core footnotes plugin": 3878,
     "@rathkit/rte-core images plugin": 6050,
-    "@rathkit/rte-core linking plugin": 4357,
+    "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9580,
     "@rathkit/rte-core markdown plugin": 15282,
     "@rathkit/rte-core presets plugin": 2558,
@@ -30,9 +30,9 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 15250,
-    "@rathkit/rte-ui ui element": 16088,
-    "@rathkit/rte-ui ui with default icons": 15325,
+    "@rathkit/rte-ui ui": 15523,
+    "@rathkit/rte-ui ui element": 16361,
+    "@rathkit/rte-ui ui with default icons": 15598,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [
@@ -469,6 +469,55 @@
       "from": 7337,
       "to": 7415,
       "reason": "linking: a fast path so typing does not walk the whole document"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core",
+      "from": 51523,
+      "to": 51508,
+      "reason": "not from the find extras: a small drift inside the margin on main (the table row height fix), recorded together with them"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65148,
+      "to": 65133,
+      "reason": "not from the find extras: a small drift inside the margin on main (the table row height fix), recorded together with them"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core find plugin",
+      "from": 2543,
+      "to": 3663,
+      "reason": "find and replace extras (roadmap 2.12): accent folding, search inside the selection and wrap-around, with two toggles and two messages in the find bar"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core linking plugin",
+      "from": 4357,
+      "to": 4399,
+      "reason": "not from the find extras: a small drift inside the margin on main, recorded together with them"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 15250,
+      "to": 15523,
+      "reason": "find and replace extras (roadmap 2.12): accent folding, search inside the selection and wrap-around, with two toggles and two messages in the find bar"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 15325,
+      "to": 15598,
+      "reason": "find and replace extras (roadmap 2.12): accent folding, search inside the selection and wrap-around, with two toggles and two messages in the find bar"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 16088,
+      "to": 16361,
+      "reason": "find and replace extras (roadmap 2.12): accent folding, search inside the selection and wrap-around, with two toggles and two messages in the find bar"
     }
   ]
 }

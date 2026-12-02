@@ -36,6 +36,10 @@ export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
   "find.none": "No matches",
   "find.count": "{current} of {total}",
   "find.total": { one: "{total} match", other: "{total} matches" },
+  "find.foldAccents": "Ignore accents",
+  "find.inSelection": "In selection",
+  "find.needSelection": "Select some text to search in first",
+  "find.wrapped": "Wrapped around the document",
 };
 
 /** The items the styled interface adds to the toolbar itself, with their words. */

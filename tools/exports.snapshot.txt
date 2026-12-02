@@ -265,13 +265,17 @@ value spanShortcut
 value FIND_ID
 type FindInfo
 type Match
+type Scope
 type Search
 value currentMatch
 value find
 value findMatches
+value moveScope
 value replaceMatches
 value replaceOne
+value scopeOf
 value selectMatch
+value stepFrom
 value stepMatch
 # @rathkit/rte-core/footnotes
 type FootnotesOptions

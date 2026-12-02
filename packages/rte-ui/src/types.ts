@@ -15,6 +15,7 @@ export type MessageKey =
   | "status.words" | "status.characters" | "status.selection"
   | "source.label" | "shortcuts.title" | "shortcuts.action" | "shortcuts.keys" | "shortcuts.close" | "shortcuts.leave" | "shortcuts.leaveKeys"
   | "find.find" | "find.replaceWith" | "find.previous" | "find.next" | "find.close" | "find.matchCase" | "find.wholeWord" | "find.replace" | "find.replaceAll" | "find.none" | "find.count" | "find.total"
+  | "find.foldAccents" | "find.inSelection" | "find.needSelection" | "find.wrapped"
   /**
    * Rename any item: `item.bold`, `item.link`; a select's choice: `item.block=1`; a dialog's field: `item.link.href`; a field's choice:
    * `item.image-properties.align=left`.

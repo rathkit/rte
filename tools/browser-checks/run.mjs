@@ -1929,6 +1929,11 @@ for (const [name, type] of engines) {
   await page.keyboard.press("Shift+Enter");
   await page.waitForTimeout(60);
   check(`${name} (ui) Shift+Enter goes back`, (await barText()).count === "1 of 2", await barText());
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(80);
+  check(`${name} (ui) going back past the first match wraps to the last and says so`, (await barText()).count === "2 of 2" && (await page.evaluate(() => document.querySelector("#root [role=status]")?.textContent ?? "")) === "Wrapped around the document", [await barText(), await page.evaluate(() => document.querySelector("#root [role=status]")?.textContent)]);
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(60);
   await page.click('#root [data-rte-part=findbar] button[aria-label="Match case"]');
   await page.waitForTimeout(80);
   check(`${name} (ui) match case narrows it to one`, (await barText()).count === "1 matches" || (await barText()).count.startsWith("1 "), await barText());
@@ -1947,6 +1952,30 @@ for (const [name, type] of engines) {
   await page.click('#root [data-rte-item="find"]');
   await page.waitForTimeout(60);
   check(`${name} (ui) and closes it again`, (await barText()).hidden === true, await barText());
+  // Ignoring accents, and searching only inside the selection.
+  const barButton = (label) => `#root [data-rte-part=findbar] button[aria-label="${label}"]`;
+  await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<p>Caf\u00e9 cafe cafe cafe</p>"); e.focus(); });
+  await page.keyboard.press("ControlOrMeta+f");
+  await page.waitForTimeout(100);
+  await page.keyboard.type("cafe");
+  await page.waitForTimeout(80);
+  check(`${name} (ui) a search for cafe does not find Caf\u00e9 until accents are ignored`, (await barText()).count === "3 matches", await barText());
+  await page.click(barButton("Ignore accents"));
+  await page.waitForTimeout(80);
+  check(`${name} (ui) Ignore accents finds it, and the button shows as on`, (await barText()).count === "4 matches" && (await page.getAttribute(barButton("Ignore accents"), "aria-pressed")) === "true", await barText());
+  await page.evaluate(() => window.__one.editor.engine.setSelection({ anchor: { path: [0], offset: 5 }, focus: { path: [0], offset: 14 } }));
+  await page.click(barButton("In selection"));
+  await page.waitForTimeout(80);
+  check(`${name} (ui) In selection counts only what lies inside the selected text`, (await barText()).count === "2 matches" && (await page.getAttribute(barButton("In selection"), "aria-pressed")) === "true", await barText());
+  await page.click(barButton("In selection"));
+  await page.waitForTimeout(80);
+  check(`${name} (ui) and switched off it counts the whole document again`, (await barText()).count === "4 matches" && (await page.getAttribute(barButton("In selection"), "aria-pressed")) === "false", await barText());
+  await page.evaluate(() => window.__one.editor.engine.setSelection({ anchor: { path: [0], offset: 3 }, focus: { path: [0], offset: 3 } }));
+  await page.click(barButton("In selection"));
+  await page.waitForTimeout(80);
+  check(`${name} (ui) with only a caret it stays off and says what to do`, (await page.getAttribute(barButton("In selection"), "aria-pressed")) === "false" && (await page.evaluate(() => document.querySelector("#root [role=status]")?.textContent ?? "")) === "Select some text to search in first", await page.evaluate(() => document.querySelector("#root [role=status]")?.textContent));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(60);
   // The status line.
   await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<p>one two three</p><p>four</p>"); e.focus(); });
   await page.waitForTimeout(300);

@@ -80,11 +80,17 @@ export function createFindBar(options: FindBarOptions): FindBar {
   const wholeWord = part(document.createElement("button"), "button");
   wholeWord.type = "button";
   wholeWord.textContent = "ab";
+  const foldAccents = part(document.createElement("button"), "button");
+  foldAccents.type = "button";
+  foldAccents.textContent = "\u00e1a";
+  const inSelection = part(document.createElement("button"), "button");
+  inSelection.type = "button";
+  inSelection.textContent = "[ab]";
   const replaceOne = textButton("");
   const replaceAll = textButton("");
   const close = iconButton("close", "");
   const first = part(document.createElement("div"), "find-line");
-  first.append(find.wrap, previous, next, matchCase, wholeWord, count, close);
+  first.append(find.wrap, previous, next, matchCase, wholeWord, foldAccents, inSelection, count, close);
   const second = part(document.createElement("div"), "find-line");
   second.append(replace.wrap, replaceOne, replaceAll);
   bar.append(first, second);
@@ -92,7 +98,7 @@ export function createFindBar(options: FindBarOptions): FindBar {
   const words = (): void => {
     find.text.textContent = message("find.find");
     replace.text.textContent = message("find.replaceWith");
-    for (const [el, key] of [[previous, "find.previous"], [next, "find.next"], [close, "find.close"], [matchCase, "find.matchCase"], [wholeWord, "find.wholeWord"]] as const) {
+    for (const [el, key] of [[previous, "find.previous"], [next, "find.next"], [close, "find.close"], [matchCase, "find.matchCase"], [wholeWord, "find.wholeWord"], [foldAccents, "find.foldAccents"], [inSelection, "find.inSelection"]] as const) {
       el.setAttribute("aria-label", message(key));
       el.setAttribute("data-rte-tip", message(key));
     }
@@ -103,6 +109,7 @@ export function createFindBar(options: FindBarOptions): FindBar {
 
   const info = (): FindInfo => editor.commands.state("find.set").value as FindInfo;
   let lastOpens = -1;
+  let lastWraps = 0;
   let lastCount = "";
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -139,6 +146,13 @@ export function createFindBar(options: FindBarOptions): FindBar {
     if (state.query !== find.input.value) find.input.value = state.query;
     matchCase.setAttribute("aria-pressed", String(state.matchCase));
     wholeWord.setAttribute("aria-pressed", String(state.wholeWord));
+    foldAccents.setAttribute("aria-pressed", String(state.foldAccents));
+    inSelection.setAttribute("aria-pressed", String(state.inSelection));
+    // Stepping past the last (or first) match wraps round: said at once, so it is not mistaken for the first match.
+    if (state.wraps !== lastWraps) {
+      lastWraps = state.wraps;
+      options.announce(message("find.wrapped"));
+    }
     const text = state.query === "" ? "" : state.matches.length === 0 ? message("find.none")
       : state.index >= 0 ? message("find.count", "", { current: state.index + 1, total: state.matches.length, count: state.matches.length })
         : message("find.total", "", { total: state.matches.length, count: state.matches.length });
@@ -181,6 +195,13 @@ export function createFindBar(options: FindBarOptions): FindBar {
   next.addEventListener("click", () => run("find.next"));
   matchCase.addEventListener("click", () => run("find.set", { matchCase: matchCase.getAttribute("aria-pressed") !== "true" }));
   wholeWord.addEventListener("click", () => run("find.set", { wholeWord: wholeWord.getAttribute("aria-pressed") !== "true" }));
+  foldAccents.addEventListener("click", () => run("find.set", { foldAccents: foldAccents.getAttribute("aria-pressed") !== "true" }));
+  inSelection.addEventListener("click", () => {
+    const on = inSelection.getAttribute("aria-pressed") !== "true";
+    run("find.set", { inSelection: on });
+    // A caret is no range: it stays off, and the person is told why rather than left with a button that did nothing.
+    if (on && !info().inSelection) options.announce(message("find.needSelection"));
+  });
   replaceOne.addEventListener("click", () => run("find.replace", { with: replace.input.value }));
   replaceAll.addEventListener("click", () => run("find.replaceAll", { with: replace.input.value }));
   close.addEventListener("click", () => run("find.close"));
