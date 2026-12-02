@@ -69,6 +69,20 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
   With text beside the picture there is no place for a caption in HTML, so it is kept in a `data-caption` attribute on the `<img>`, read
   back from there, and shows again when the picture is alone in its paragraph.
 
+## Descriptions (alt text)
+
+An image's description is its `alt`. An **empty** `alt` is meaningful: the image is decorative and a screen reader skips it. The editor keeps it (`alt=""` is read and written back), and tells it apart from an image that has no `alt` at all. `image.insert` and `image.update` take `decorative: true` to set it.
+
+```ts
+images({ requireAlt: true })
+```
+
+With `requireAlt`:
+
+- Both image dialogs get a "Decorative image" box and will not close until there is a description or the box is ticked. The properties dialog's value also has `decorative`.
+- `image.insert` returns `false` with neither a description nor `decorative: true`, and `image.update` returns `false` when it would clear the description without the mark.
+- Pasted and dropped images still go in, since nothing can ask for a description at that moment. Each one without a description is reported with the warning `image-needs-alt`, so the host can ask. The words the dialogs say are `item.image.alt-needed` and `item.image-properties.alt-needed` (see `docs/LOCALIZATION.md`).
+
 ## Loading and small screens
 
 Two options change how images are written when the document is read out as HTML (`getHtml`, copy). Both are off by default, so the HTML does not change until the host asks:

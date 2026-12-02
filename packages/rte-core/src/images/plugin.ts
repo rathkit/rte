@@ -21,6 +21,12 @@ export interface ImagesOptions {
   readonly lazyImages?: boolean;
   /** Writes `max-width: 100%; height: auto;` on exported images so they shrink to fit a narrow screen. Their width and height attributes stay, so the page does not jump while they load. Off by default. */
   readonly fluidImages?: boolean;
+  /**
+   * Makes the image dialogs, and the `image.insert` command, need a description, or the "Decorative image" box (an empty `alt`, which tells a
+   * screen reader to skip it). Pasted and dropped images still go in, but each one without a description is reported (code `image-needs-alt`),
+   * so the host can ask for it. The properties dialog's value then also has `decorative`. Off by default.
+   */
+  readonly requireAlt?: boolean;
   /** Called when an image is left out, with the reason, so the host can tell the person. */
   readonly onImageRejected?: (info: { readonly reason: "too-large" | "unsupported" | "upload-failed"; readonly type: string; readonly size: number }) => void;
 }
@@ -30,6 +36,8 @@ export function images(options: ImagesOptions = {}): Plugin {
   const maxFile = options.maxImageFileBytes ?? 20_000_000;
   const upload = options.uploadImage;
   const rejected = options.onImageRejected;
+  const requireAlt = options.requireAlt === true;
+  const PROBLEMS = { "item.image.alt-needed": "Describe the image, or tick Decorative image.", "item.image-properties.alt-needed": "Describe the image, or tick Decorative image." } as const;
 
   return {
     id: "rathkit.images",
@@ -97,10 +105,12 @@ export function images(options: ImagesOptions = {}): Plugin {
       // Inserting an image by address: the same check as anything that arrives by paste, so a script address or a bad data address is refused.
       host.command({
         name: "image.insert", label: "Image",
-        run: (ctx, arg: { readonly src?: string; readonly alt?: string } | undefined) => {
+        run: (ctx, arg: { readonly src?: string; readonly alt?: string; readonly decorative?: boolean } | undefined) => {
           const src = typeof arg?.src === "string" ? host.ops.checkImageSrc(arg.src.trim(), undefined, sanitizeSvg()) : undefined;
           if (!src) return false;
-          const alt = typeof arg?.alt === "string" && arg.alt.trim() !== "" ? arg.alt.trim() : undefined;
+          const described = typeof arg?.alt === "string" && arg.alt.trim() !== "" ? arg.alt.trim() : undefined;
+          if (requireAlt && described === undefined && arg?.decorative !== true) return false;
+          const alt = described ?? (arg?.decorative === true ? "" : undefined);
           const image: Inline = { type: "image", src, ...(alt !== undefined ? { alt } : {}) };
           const { ops } = host;
           return ctx.apply("image", (doc, sel) => {
@@ -116,7 +126,7 @@ export function images(options: ImagesOptions = {}): Plugin {
         state: (snap) => ({ enabled: host.ops.kindAt(snap.doc, snap.selection.focus.path) !== "pre" }),
       });
       // Changing the image that is selected: its description, and its size (a drag on its corner runs this with a width).
-      type Update = { readonly alt?: string | null; readonly width?: number | string | null; readonly height?: number | string | null; readonly align?: string | null; readonly caption?: string | null; readonly path?: readonly number[]; readonly offset?: number };
+      type Update = { readonly alt?: string | null; readonly decorative?: boolean; readonly width?: number | string | null; readonly height?: number | string | null; readonly align?: string | null; readonly caption?: string | null; readonly path?: readonly number[]; readonly offset?: number };
       /** A size in pixels from a number or text like "300" or "300px": a whole number from 1 to 10000, else undefined; null and "" clear it. */
       const sizeOf = (value: number | string | null | undefined): number | null | undefined => {
         if (value === null || value === "") return null;
@@ -134,6 +144,9 @@ export function images(options: ImagesOptions = {}): Plugin {
           const aligns = ["left", "right", "center"] as const;
           const align = arg?.align === undefined ? undefined : arg.align === null || arg.align === "" || arg.align === "none" ? null : aligns.find((a) => a === arg.align);
           if (align === undefined && arg?.align !== undefined) return false;
+          // A description in the text, or the decorative mark (an empty alt, which replaces a description and is replaced by one).
+          const described = typeof arg?.alt === "string" && arg.alt.trim() !== "" ? arg.alt.trim() : undefined;
+          if (requireAlt && described === undefined && arg?.decorative !== true && arg?.alt !== undefined) return false;
           return ctx.apply("image", (doc, sel) => {
             const target = arg?.path ? { path: [...arg.path], offset: arg.offset ?? 0 } : ops.selectedImage(doc, sel);
             if (!target) return { doc, selection: sel };
@@ -142,7 +155,7 @@ export function images(options: ImagesOptions = {}): Plugin {
             if (node?.type !== "image") return { doc, selection: sel };
             const { alt: _a, width: _w, height: _h, align: _l, caption: _c, ...rest } = node;
             void [_a, _w, _h, _l, _c];
-            const alt = arg?.alt === undefined ? node.alt : arg.alt === null || arg.alt.trim() === "" ? undefined : arg.alt.trim();
+            const alt = described !== undefined ? described : arg?.decorative === true ? "" : arg?.alt !== undefined ? undefined : node.alt;
             // A width alone keeps the picture's proportions: the old height would not.
             const newWidth = width === undefined ? node.width : width ?? undefined;
             const newHeight = height === undefined ? (width === undefined ? node.height : undefined) : height ?? undefined;
@@ -160,16 +173,24 @@ export function images(options: ImagesOptions = {}): Plugin {
         },
       });
       // What the properties dialog starts with: text, since that is what its fields hold. The same object while nothing about the image changed.
-      let lastImage: { image: Inline; value: Record<string, string> } | undefined;
-      const valueOf = (image: Extract<Inline, { type: "image" }>): Record<string, string> => {
+      let lastImage: { image: Inline; value: Record<string, string | boolean> } | undefined;
+      const valueOf = (image: Extract<Inline, { type: "image" }>): Record<string, string | boolean> => {
         if (lastImage?.image === image) return lastImage.value;
-        lastImage = { image, value: { alt: image.alt ?? "", width: image.width === undefined ? "" : String(image.width), height: image.height === undefined ? "" : String(image.height), align: image.align ?? "", caption: image.caption ?? "" } };
+        lastImage = { image, value: { alt: image.alt ?? "", width: image.width === undefined ? "" : String(image.width), height: image.height === undefined ? "" : String(image.height), align: image.align ?? "", caption: image.caption ?? "", ...(requireAlt ? { decorative: image.alt === "" } : {}) } };
         return lastImage.value;
       };
+      const decorativeBox = requireAlt ? [{ name: "decorative", type: "checkbox" as const, label: "Decorative image (nothing to describe)" }] : [];
+      /** With `requireAlt`, a dialog needs a description or the decorative box. */
+      const altCheck = (id: "image" | "image-properties") => requireAlt ? {
+        messages: PROBLEMS,
+        validate: (values: Readonly<Record<string, string | boolean>>) => String(values.alt ?? "").trim() === "" && values.decorative !== true
+          ? { field: "alt", key: `item.${id}.alt-needed`, message: PROBLEMS[`item.${id}.alt-needed`] } : undefined,
+      } : {};
       host.ui("toolbar.main", {
-        kind: "dialog", id: "image-properties", command: "image.update", label: "Image properties", icon: "image-properties", group: "insert", order: 4,
+        kind: "dialog", id: "image-properties", command: "image.update", label: "Image properties", icon: "image-properties", group: "insert", order: 4, ...altCheck("image-properties"),
         fields: [
           { name: "alt", type: "text", label: "Description for people who cannot see the image" },
+          ...decorativeBox,
           { name: "width", type: "text", label: "Width in px (empty for the image's own)" },
           { name: "height", type: "text", label: "Height in px (empty to keep the proportions)" },
           { name: "align", type: "choice", label: "Position", choices: [{ value: "", label: "In the line" }, { value: "left", label: "Left, text wraps round it" }, { value: "right", label: "Right, text wraps round it" }, { value: "center", label: "Centered on its own line" }] },
@@ -181,11 +202,20 @@ export function images(options: ImagesOptions = {}): Plugin {
         fields: [
           { name: "src", type: "url", label: "Address", required: true },
           { name: "alt", type: "text", label: "Description for people who cannot see the image" },
+          ...decorativeBox,
         ],
+        ...altCheck("image"),
       });
+      // Pasted and dropped images go in without a description; with requireAlt, each is reported so the host can ask for one.
+      const flagMissingAlt = <T extends readonly Block[]>(blocks: T): T => {
+        const missing = collectImages(blocks).filter((image) => image.alt === undefined).length;
+        if (missing > 0) host.editor.report({ code: "image-needs-alt", message: `${missing === 1 ? "An image was" : `${missing} images were`} added without a description (alt text).` });
+        return blocks;
+      };
+      if (requireAlt) host.pasteTransform((blocks) => flagMissingAlt(blocks));
       host.fileHandler(async (files) => {
         const blocks = (await Promise.all(files.map(imageFromFile))).filter((b): b is Block => b !== undefined);
-        return blocks.length > 0 ? blocks : undefined;
+        return blocks.length > 0 ? (requireAlt ? flagMissingAlt(blocks) : blocks) : undefined;
       });
     },
   };
