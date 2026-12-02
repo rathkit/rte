@@ -198,3 +198,59 @@ test("image position and captions: written and read back, and set by image.updat
   const alone = importHtml(`<p><img src="${src}" data-caption="Back"></p>`);
   assert.equal(exportHtml(alone), `<figure><img src="${src}"><figcaption>Back</figcaption></figure>`, "alone in its paragraph, the kept caption is a figure again");
 });
+
+test("lazyImages and fluidImages change how images are exported, and only when asked for", () => {
+  const doc = { blocks: importBlocks('<p><img src="https://example.com/a.png" alt="A" width="300" height="200"></p>') };
+  const plain = setup();
+  assert.equal(exportHtml(doc, "", plain.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200"></p>');
+  const lazy = setup({ lazyImages: true });
+  assert.equal(exportHtml(doc, "", lazy.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200" loading="lazy" decoding="async"></p>');
+  const fluid = setup({ fluidImages: true });
+  assert.equal(exportHtml(doc, "", fluid.exportOptions), '<p><img src="https://example.com/a.png" alt="A" width="300" height="200" style="max-width: 100%; height: auto;"></p>');
+});
+
+test("fluid images keep a position and combine with it", () => {
+  const doc = { blocks: importBlocks('<p>x <img src="https://example.com/a.png" alt="A" style="float: left"></p>') };
+  const html = exportHtml(doc, "", setup({ fluidImages: true }).exportOptions);
+  assert.match(html, /style="float: left; margin: 0 1em 0\.5em 0; max-width: 100%; height: auto;"/);
+});
+
+test("an empty alt marks a decorative image, and it survives a round trip", () => {
+  const html = '<p><img src="https://example.com/a.png" alt=""></p>';
+  assert.equal(exportHtml({ blocks: importBlocks(html) }), html);
+  assert.equal(exportHtml({ blocks: importBlocks('<p><img src="https://example.com/a.png"></p>') }), '<p><img src="https://example.com/a.png"></p>', "no alt stays no alt");
+  const engine = setup();
+  assert.equal(engine.commands.run("image.insert", { src: "https://example.com/a.png", decorative: true }), true);
+  assert.equal(exportHtml(engine.document), html);
+});
+
+test("requireAlt: the commands and dialogs need a description or the decorative mark", () => {
+  const engine = setup({ requireAlt: true });
+  const src = "https://example.com/a.png";
+  assert.equal(engine.commands.run("image.insert", { src }), false, "neither");
+  assert.equal(engine.commands.run("image.insert", { src, alt: "  " }), false, "blank");
+  assert.equal(engine.commands.run("image.insert", { src, alt: "A cat" }), true);
+  assert.equal(engine.commands.run("image.insert", { src, decorative: true }), true);
+  assert.equal(exportHtml(engine.document), `<p><img src="${src}" alt="A cat"><img src="${src}" alt=""></p>`);
+  for (const id of ["image", "image-properties"]) {
+    const item = engine.ui.items("toolbar.main").find((i) => i.id === id);
+    assert.ok(item?.kind === "dialog" && item.validate, id);
+    if (item?.kind !== "dialog" || !item.validate) continue;
+    assert.ok(item.fields.some((f) => f.name === "decorative" && f.type === "checkbox"), `${id} has the box`);
+    assert.equal(item.validate({ alt: "", decorative: false }, engine.snapshot)?.field, "alt");
+    assert.equal(item.validate({ alt: "A cat", decorative: false }, engine.snapshot), undefined);
+    assert.equal(item.validate({ alt: "", decorative: true }, engine.snapshot), undefined);
+  }
+  const plain = setup().ui.items("toolbar.main").find((i) => i.id === "image");
+  assert.ok(plain?.kind === "dialog" && !plain.validate && !plain.fields.some((f) => f.name === "decorative"), "without the option nothing changes");
+});
+
+test("requireAlt: a pasted image without a description goes in and is reported", async () => {
+  const warnings: string[] = [];
+  const engine = createEngine({ onWarning: (w) => warnings.push(w.code) });
+  engine.use(images({ requireAlt: true }));
+  let blocks: readonly import("../model.ts").Block[] = importBlocks('<p><img src="https://example.com/a.png"><img src="https://example.com/b.png" alt="B"></p>');
+  for (const transform of engine.pasteTransforms) blocks = await transform(blocks);
+  assert.match(exportHtml({ blocks }), /a\.png"><img/);
+  assert.deepEqual(warnings, ["image-needs-alt"]);
+});

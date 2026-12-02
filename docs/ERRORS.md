@@ -35,6 +35,7 @@ editor down. Warnings are for developers; show a user-facing message with your o
 | `content-unreadable` | The reader failed on markup for a reason inside it | The content was left out |
 | `copy-failed` | Copying to the clipboard failed (Copy as Markdown) | Nothing was copied |
 | `upload-failed` | The `uploadImage` function threw or rejected | The image was left out (and `onImageRejected` was told) |
+| `image-needs-alt` | An image was pasted or dropped without a description while `requireAlt` is on | The image was added; ask the person for its description (or to mark it decorative) |
 | `bad-option` | An option cannot be used (an unknown content profile, a depth that is not a whole number of at least 1) | The profile's value was used |
 | `missing-label` | `<rte-editor>` has no `label`, `aria-label` or `aria-labelledby`; or a dialog given to `createDialog` in `@rathkit/rte-headless` has no `aria-label` or `aria-labelledby` | Nothing; it has no accessible name until one is given |
 | `late-options` | `options` was set on `<rte-editor>` after it was connected | Nothing; they have no effect |

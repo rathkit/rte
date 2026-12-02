@@ -45,6 +45,7 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 | `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
 | `textTrigger(fn)` | See typed text before it is inserted and take it over (a list shortcut). |
 | `importOptions({ sanitizeSvg, recognizers, blockClass })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin). Recognizers return data, not importer internals. |
+| `exportOptions({ lazyImages, fluidImages })` | Ask for how HTML is written everywhere (`getHtml`, copy). The images plugin uses it; the answer is in `engine.exportOptions`. |
 | `pasteTransform(fn)` | Change pasted blocks before they go in; may take time (an upload). |
 | `fileHandler(fn)` | Turn pasted and dropped files into blocks. |
 | `pasteHandler(fn)` | See the raw clipboard before anything is sanitized. |

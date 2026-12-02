@@ -9,12 +9,12 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 51508,
-    "@rathkit/rte-core core + browser view": 65133,
+    "@rathkit/rte-core core": 51719,
+    "@rathkit/rte-core core + browser view": 65360,
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3663,
     "@rathkit/rte-core footnotes plugin": 3878,
-    "@rathkit/rte-core images plugin": 6050,
+    "@rathkit/rte-core images plugin": 6550,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9580,
     "@rathkit/rte-core markdown plugin": 15282,
@@ -475,14 +475,14 @@
       "entry": "@rathkit/rte-core core",
       "from": 51523,
       "to": 51508,
-      "reason": "not from the find extras: a small drift inside the margin on main (the table row height fix), recorded together with them"
+      "reason": "core: export options for lazy and fluid images (slice 1) and the image-needs-alt warning code (+-15 B)"
     },
     {
       "date": "2026-12-02",
       "entry": "@rathkit/rte-core core + browser view",
       "from": 65148,
       "to": 65133,
-      "reason": "not from the find extras: a small drift inside the margin on main (the table row height fix), recorded together with them"
+      "reason": "core: export options for lazy and fluid images (slice 1) and the image-needs-alt warning code (+-15 B)"
     },
     {
       "date": "2026-12-02",
@@ -518,6 +518,27 @@
       "from": 16088,
       "to": 16361,
       "reason": "find and replace extras (roadmap 2.12): accent folding, search inside the selection and wrap-around, with two toggles and two messages in the find bar"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core",
+      "from": 51508,
+      "to": 51719,
+      "reason": "core: export options for lazy and fluid images (slice 1) and the image-needs-alt warning code (+211 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65133,
+      "to": 65360,
+      "reason": "core: export options for lazy and fluid images (slice 1) and the image-needs-alt warning code (+227 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 6050,
+      "to": 6550,
+      "reason": "images: decorative alt, requireAlt dialogs and checks, and the image-needs-alt report (+500 B)"
     }
   ]
 }

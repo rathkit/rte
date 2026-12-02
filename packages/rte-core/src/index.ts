@@ -3,6 +3,7 @@ export { checkImageSrc, importBlocks, importHtml, importText, safeUrl, parseStyl
 export { WARNING_CODES, type Warning, type WarningCode } from "./warning.ts";
 export { CONTENT_PROFILES, contentPolicy, type ContentLimits, type ContentOptions, type ContentPolicy, type ContentProfile } from "./policy.ts";
 export { exportBlock, exportHtml, exportInline } from "./export.ts";
+export type { ExportOptions } from "./export.ts";
 export * from "./path.ts";
 export * from "./edit.ts";
 export type { CopyFormatter, Normalizer } from "./plugin.ts";

@@ -4,6 +4,7 @@
 import type { ContainerBehavior, ContainerKind, TextTrigger } from "./behaviors.ts";
 import type { CommandDef, Unsubscribe } from "./commands.ts";
 import type { Engine } from "./engine.ts";
+import type { ExportOptions } from "./export.ts";
 import type { ImportOptions } from "./import.ts";
 import type { KeyBinding } from "./keymap.ts";
 import type { Block, Doc } from "./model.ts";
@@ -107,6 +108,8 @@ export interface PluginHost {
    * blocks may keep. The last plugin to give `blockClass` sets it.
    */
   importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers" | "blockClass">): void;
+  /** Asks for how HTML is written everywhere (getHtml, copy): the images plugin uses it for `lazyImages` and `fluidImages`. */
+  exportOptions(options: ExportOptions): void;
   /** Changes pasted blocks before they are inserted. */
   pasteTransform(transform: PasteTransform): void;
   /** Handles pasted and dropped files. */

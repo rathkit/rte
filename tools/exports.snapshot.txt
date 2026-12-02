@@ -41,6 +41,7 @@ type EditorHandle
 type EditorSnapshot
 value Engine
 type EngineOptions
+type ExportOptions
 type Field
 type FieldChoice
 type Heading
