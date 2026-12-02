@@ -69,6 +69,42 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
   With text beside the picture there is no place for a caption in HTML, so it is kept in a `data-caption` attribute on the `<img>`, read
   back from there, and shows again when the picture is alone in its paragraph.
 
+## Uploading: progress, cancel and retry
+
+`uploadImage(file, info, control)` is called with a third argument, `control`, which a function may use or ignore:
+
+```ts
+images({
+  uploadImage: async (file, info, { signal, progress }) => {
+    const res = await fetch("/rte/uploads", { method: "POST", body: file, headers: { "content-type": file.type }, signal });
+    if (!res.ok) throw new Error((await res.json()).error.code);   // shown as the reason, and the upload can be retried
+    progress(1);                                                    // 0 to 1; `fetch` cannot report how far it got, `XMLHttpRequest` can
+    return (await res.json()).url;
+  },
+});
+```
+
+- `control.signal` is aborted when the person cancels. Passing it to `fetch` stops the request. A function that ignores it still works: the editor stops waiting at once and puts nothing in if the answer comes later.
+- `control.progress(fraction)` drives the progress bar. Values are clamped to 0 to 1 and anything that is not a number is ignored. An upload that never calls it stays at 0.
+
+**The commands.** `image.upload` takes `{ file }` (a `File` from a file input) and starts an upload; it returns `false` for a file that is not an image or is over `maxImageFileBytes` (and calls `onImageRejected`), and the bytes of the file must match its type, as for paste. A raster image is sent with `uploadImage`; an SVG, or any image when there is no `uploadImage`, is embedded as paste does. When it is stored the image is inserted at the caret, as one history step. `image.upload.cancel` and `image.upload.retry` take `{ id }`.
+
+**The list.** `commands.state("image.upload").value` is `{ uploads: ImageUpload[] }`, the same object until something changes, so a user interface can subscribe to it:
+
+| Field | |
+| --- | --- |
+| `id` | Pass it to `image.upload.cancel` and `image.upload.retry` |
+| `name`, `type`, `size` | The file |
+| `progress` | 0 to 1 |
+| `status` | `"uploading"`, or `"failed"` |
+| `error` | Why it failed, in the words of the `Error` the function threw |
+
+Files that are pasted or dropped are in the list while they are sent, so they can be cancelled too; a failure there is reported (`upload-failed`) and removed, since the paste has nothing to retry. A failed `image.upload` stays in the list until it is retried or cancelled (cancelling a failed one dismisses it). Every failure is also reported with `onImageRejected` and the warning `upload-failed`.
+
+With `uploadImage` set, the styled interface adds an Upload image button and a list of what is being sent (`docs/UI.md`). `lazyImages`, `fluidImages` and `requireAlt` can be given to the standard `createEditor` along with `uploadImage`.
+
+The reference server in `@rathkit/rte-server` is tested with exactly this flow over a real loopback connection (`packages/rte-server/src/loopback.test.ts`).
+
 ## Descriptions (alt text)
 
 An image's description is its `alt`. An **empty** `alt` is meaningful: the image is decorative and a screen reader skips it. The editor keeps it (`alt=""` is read and written back), and tells it apart from an image that has no `alt` at all. `image.insert` and `image.update` take `decorative: true` to set it.

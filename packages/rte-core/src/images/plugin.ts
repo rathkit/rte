@@ -4,15 +4,37 @@
 import { encodeBase64 } from "../base64.ts";
 import { checkImageSrc } from "../import.ts";
 import type { Block, Inline } from "../model.ts";
+import type { CommandContext } from "../commands.ts";
 import type { FileLike, Plugin } from "../plugin.ts";
 import { collectImages, isDataImage, mapImages, readDataImage, rewriteImages } from "./images.ts";
+
+/** What an upload is given besides the file: a signal that aborts when the person cancels, and a way to report how far it has got. A function that ignores both still works. */
+export interface UploadControl {
+  /** Aborted when the person cancels the upload (or removes it from the list). Pass it to `fetch`, or stop sending. */
+  readonly signal: AbortSignal;
+  /** Tells how much has been sent, from 0 to 1 (values outside that are clamped; anything else is ignored). Drives the progress bar. */
+  readonly progress: (fraction: number) => void;
+}
+
+/** An upload in progress, or one that failed and can be retried, as `image.upload`'s state lists it. */
+export interface ImageUpload {
+  readonly id: number;
+  readonly name: string;
+  readonly type: string;
+  readonly size: number;
+  /** From 0 to 1; stays 0 when the upload function does not report it. */
+  readonly progress: number;
+  readonly status: "uploading" | "failed";
+  /** Why it failed, for a person to read. */
+  readonly error?: string;
+}
 
 export interface ImagesOptions {
   /**
    * Stores an image on the host's own server and returns its address. When set, pasted and dropped raster images are uploaded
    * instead of being embedded in the document, so documents stay small. Nothing is sent anywhere without it.
    */
-  readonly uploadImage?: (file: Blob, info: { readonly name: string; readonly type: string; readonly size: number }) => Promise<string>;
+  readonly uploadImage?: (file: Blob, info: { readonly name: string; readonly type: string; readonly size: number }, control: UploadControl) => Promise<string>;
   /** Largest raster image, in bytes, that is embedded when there is no `uploadImage`. Default 512 KB. */
   readonly maxInlineImageBytes?: number;
   /** Largest image file that is read at all, in bytes. Default 20 MB. */
@@ -50,16 +72,53 @@ export function images(options: ImagesOptions = {}): Plugin {
         return undefined;
       };
 
-      /** Uploads a file or embedded image and returns its address, checked, or undefined (and reports why). */
-      const uploadAddress = async (file: Blob): Promise<string | undefined> => {
+      // ---- tracked uploads: what is being sent, how far it is, and what failed ------------------------------------
+      const STATE_ID = "rathkit.images";
+      const NONE: { readonly uploads: readonly ImageUpload[] } = { uploads: [] };
+      const stateOf = (snap: { readonly plugins: Readonly<Record<string, unknown>> }): { readonly uploads: readonly ImageUpload[] } => (snap.plugins[STATE_ID] as typeof NONE | undefined) ?? NONE;
+      let nextId = 1;
+      const live = new Map<number, AbortController>();
+      const kept = new Map<number, FileLike>();
+      type Change = { readonly add?: ImageUpload; readonly id?: number; readonly set?: Partial<ImageUpload>; readonly remove?: boolean };
+      const track = (change: Change): void => { host.editor.commands.run("image.upload.update", change); };
+
+      /** Sends a file or embedded image and returns its address, checked, or undefined (and reports why). `keepFailed` leaves a failure in the list to retry. */
+      const send = async (file: Blob, id: number, keepFailed: boolean): Promise<string | undefined> => {
+        const controller = new AbortController();
+        live.set(id, controller);
+        let last = 0;
+        const control: UploadControl = {
+          signal: controller.signal,
+          progress: (fraction) => {
+            if (typeof fraction !== "number" || !Number.isFinite(fraction) || controller.signal.aborted) return;
+            const progress = Math.min(1, Math.max(0, fraction));
+            if (progress !== last) { last = progress; track({ id, set: { progress } }); }
+          },
+        };
         try {
-          const url = await upload?.(file, { name: (file as { name?: string }).name ?? "image", type: file.type, size: file.size });
+          // Cancelling ends the wait at once, even when the host's function ignores the signal and keeps going.
+          const cancelled = new Promise<undefined>((resolve) => controller.signal.addEventListener("abort", () => resolve(undefined), { once: true }));
+          const url = await Promise.race([upload?.(file, { name: (file as { name?: string }).name ?? "image", type: file.type, size: file.size }, control), cancelled]);
+          if (controller.signal.aborted) return undefined;
+          track({ id, remove: true });
           const checked = url ? checkImageSrc(url) : undefined;
           return checked ?? reject("unsupported", file.type, file.size);
         } catch (error) {
-          host.editor.report({ code: "upload-failed", message: `Uploading an image failed: ${error instanceof Error ? error.message : String(error)}`, error });
-          return reject("upload-failed", file.type, file.size);
+          if (controller.signal.aborted) return undefined;
+          const why = error instanceof Error ? error.message : String(error);
+          host.editor.report({ code: "upload-failed", message: `Uploading an image failed: ${why}`, error });
+          reject("upload-failed", file.type, file.size);
+          track(keepFailed ? { id, set: { status: "failed", error: why } } : { id, remove: true });
+          return undefined;
+        } finally {
+          live.delete(id);
         }
+      };
+      /** Uploads a file or embedded image that nothing keeps for a retry (paste and drop): it shows in the list while it is sent. */
+      const uploadAddress = (file: Blob): Promise<string | undefined> => {
+        const id = nextId++;
+        track({ add: { id, name: (file as { name?: string }).name ?? "image", type: file.type, size: file.size, progress: 0, status: "uploading" } });
+        return send(file, id, false);
       };
 
       // Pasted content: images that arrive inside it as data addresses are uploaded, or left out when too big to embed.
@@ -102,6 +161,18 @@ export function images(options: ImagesOptions = {}): Plugin {
         const src = checkImageSrc(`data:${file.type};base64,${encodeBase64(new Uint8Array(await file.arrayBuffer()))}`);
         return src ? { type: "p", content: [{ type: "image", src }] } : reject("unsupported", file.type, file.size);
       };
+      /** Puts an image at the caret (in place of a selection), as one history step. Not in a code block. */
+      const insertImage = (ctx: CommandContext, image: Inline): boolean => {
+        const { ops } = host;
+        return ctx.apply("image", (doc, sel) => {
+              const cleared = ops.deleteSelection(doc, sel);
+              const pos = cleared.selection.anchor;
+              if (ops.kindAt(cleared.doc, pos.path) === "pre") return { doc, selection: sel };
+              const content = ops.getContent(cleared.doc, pos.path);
+              const next = ops.normalizeInline([...ops.sliceInline(content, 0, pos.offset), image, ...ops.sliceInline(content, pos.offset)]);
+              return { doc: ops.setContent(cleared.doc, pos.path, next), selection: ops.caret({ path: pos.path, offset: pos.offset + 1 }) };
+            });
+      };
       // Inserting an image by address: the same check as anything that arrives by paste, so a script address or a bad data address is refused.
       host.command({
         name: "image.insert", label: "Image",
@@ -112,18 +183,110 @@ export function images(options: ImagesOptions = {}): Plugin {
           if (requireAlt && described === undefined && arg?.decorative !== true) return false;
           const alt = described ?? (arg?.decorative === true ? "" : undefined);
           const image: Inline = { type: "image", src, ...(alt !== undefined ? { alt } : {}) };
-          const { ops } = host;
-          return ctx.apply("image", (doc, sel) => {
-            if (ops.kindAt(doc, ops.isCollapsed(sel) ? sel.focus.path : sel.anchor.path) === "pre") return { doc, selection: sel };
-            const cleared = ops.deleteSelection(doc, sel);
-            const pos = cleared.selection.anchor;
-            if (ops.kindAt(cleared.doc, pos.path) === "pre") return { doc, selection: sel };
-            const content = ops.getContent(cleared.doc, pos.path);
-            const next = ops.normalizeInline([...ops.sliceInline(content, 0, pos.offset), image, ...ops.sliceInline(content, pos.offset)]);
-            return { doc: ops.setContent(cleared.doc, pos.path, next), selection: ops.caret({ path: pos.path, offset: pos.offset + 1 }) };
-          });
+          return insertImage(ctx, image);
         },
         state: (snap) => ({ enabled: host.ops.kindAt(snap.doc, snap.selection.focus.path) !== "pre" }),
+      });
+      // ---- image.upload: choose a file, watch it go, cancel or retry it ---------------------------------------------
+      const insertUploaded = (image: Inline): void => {
+        host.editor.commands.run("image.upload.done", image);
+        if (requireAlt && image.type === "image" && image.alt === undefined) host.editor.report({ code: "image-needs-alt", message: "An image was added without a description (alt text)." });
+      };
+      /** Starts one chosen file: a raster image is sent (and can be cancelled or retried), anything else the editor embeds is embedded now. */
+      const begin = async (file: FileLike): Promise<void> => {
+        if (file.type === "image/svg+xml" || !upload) {
+          const block = await imageFromFile(file);
+          const image = block?.type === "p" ? block.content.find((n): n is Extract<Inline, { type: "image" }> => n.type === "image") : undefined;
+          if (image) insertUploaded(image);
+          return;
+        }
+        const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+        if (!checkImageSrc(`data:${file.type};base64,${encodeBase64(head)}`)) { reject("unsupported", file.type, file.size); return; }
+        const id = nextId++;
+        kept.set(id, file);
+        track({ add: { id, name: file.name || "image", type: file.type, size: file.size, progress: 0, status: "uploading" } });
+        await finishUpload(id);
+      };
+      const finishUpload = async (id: number): Promise<void> => {
+        const file = kept.get(id);
+        if (!file) return;
+        const src = await send(file as unknown as Blob, id, true);
+        if (src && kept.delete(id)) insertUploaded({ type: "image", src });
+        else if (!stateOf(host.editor.snapshot).uploads.some((u) => u.id === id)) kept.delete(id);
+      };
+      host.command({
+        name: "image.upload", label: "Upload image",
+        run: (_ctx, arg: { readonly file?: FileLike } | undefined) => {
+          const file = arg?.file;
+          if (!file || typeof file.type !== "string" || !file.type.startsWith("image/")) return false;
+          if (file.size > maxFile) { reject("too-large", file.type, file.size); return false; }
+          void begin(file);
+          return true;
+        },
+        // The list of uploads: the same object until something about them changes.
+        state: (snap) => ({ value: stateOf(snap) }),
+      });
+      host.command({
+        name: "image.upload.cancel", label: "Cancel upload",
+        run: (_ctx, arg: { readonly id?: number } | undefined) => {
+          const id = arg?.id;
+          if (typeof id !== "number" || !stateOf(host.editor.snapshot).uploads.some((u) => u.id === id)) return false;
+          live.get(id)?.abort();
+          live.delete(id);
+          kept.delete(id);
+          track({ id, remove: true });
+          return true;
+        },
+      });
+      host.command({
+        name: "image.upload.retry", label: "Try the upload again",
+        run: (_ctx, arg: { readonly id?: number } | undefined) => {
+          const id = arg?.id;
+          if (typeof id !== "number" || !kept.has(id) || stateOf(host.editor.snapshot).uploads.find((u) => u.id === id)?.status !== "failed") return false;
+          track({ id, set: { status: "uploading", progress: 0 } });
+          void finishUpload(id);
+          return true;
+        },
+      });
+      // Internal: the list changes (from the upload function's own progress and answers), and an uploaded image is put in.
+      host.command({
+        name: "image.upload.update", label: "Update uploads",
+        run: (ctx, change: Change) => {
+          const now = stateOf(ctx.snapshot).uploads;
+          const next = change.add ? [...now, change.add]
+            : change.remove ? now.filter((u) => u.id !== change.id)
+              : now.map((u) => {
+                if (u.id !== change.id) return u;
+                const { error: _e, ...rest } = u;
+                void _e;
+                return { ...rest, ...(change.set?.status === "uploading" ? {} : u.error !== undefined ? { error: u.error } : {}), ...change.set } as ImageUpload;
+              });
+          if (next.length === now.length && !change.add && !change.remove && next.every((u, i) => u === now[i])) return false;
+          ctx.setPluginState(STATE_ID, { uploads: next });
+          return true;
+        },
+      });
+      host.command({
+        name: "image.upload.done", label: "Insert uploaded image",
+        run: (ctx, image: Inline) => insertImage(ctx, image),
+      });
+      // The toolbar button's command: the browser's file picker, then `image.upload` for each file chosen. Not available without a page.
+      host.command({
+        name: "image.upload.pick", label: "Upload image",
+        run: () => {
+          // Only what is used of the page, so that the engine needs no DOM types and still runs where there is no page.
+          interface Picker { type: string; accept: string; multiple: boolean; readonly files: ArrayLike<FileLike> | null; addEventListener(type: "change", listener: () => void): void; click(): void }
+          const page = (globalThis as { document?: { createElement(tag: "input"): Picker } }).document;
+          if (!page) return false;
+          const input = page.createElement("input");
+          input.type = "file";
+          input.accept = "image/*";
+          input.multiple = true;
+          input.addEventListener("change", () => { for (const file of Array.from(input.files ?? [])) host.editor.commands.run("image.upload", { file }); });
+          input.click();
+          return true;
+        },
+        state: () => ({ enabled: (globalThis as { document?: unknown }).document !== undefined }),
       });
       // Changing the image that is selected: its description, and its size (a drag on its corner runs this with a width).
       type Update = { readonly alt?: string | null; readonly decorative?: boolean; readonly width?: number | string | null; readonly height?: number | string | null; readonly align?: string | null; readonly caption?: string | null; readonly path?: readonly number[]; readonly offset?: number };
@@ -213,6 +376,8 @@ export function images(options: ImagesOptions = {}): Plugin {
         return blocks;
       };
       if (requireAlt) host.pasteTransform((blocks) => flagMissingAlt(blocks));
+      // A button for choosing a file, when the host has somewhere to send it (embedding every picked file would make large documents).
+      if (upload) host.ui("toolbar.main", { kind: "button", id: "image-upload", command: "image.upload.pick", label: "Upload image", icon: "image-upload", group: "insert", order: 3.5 });
       host.fileHandler(async (files) => {
         const blocks = (await Promise.all(files.map(imageFromFile))).filter((b): b is Block => b !== undefined);
         return blocks.length > 0 ? (requireAlt ? flagMissingAlt(blocks) : blocks) : undefined;

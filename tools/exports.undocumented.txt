@@ -160,6 +160,7 @@
 @rathkit/rte-icons highlight
 @rathkit/rte-icons image
 @rathkit/rte-icons imageProperties
+@rathkit/rte-icons imageUpload
 @rathkit/rte-icons indent
 @rathkit/rte-icons italic
 @rathkit/rte-icons keyboard

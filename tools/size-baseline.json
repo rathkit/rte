@@ -14,7 +14,7 @@
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3663,
     "@rathkit/rte-core footnotes plugin": 3878,
-    "@rathkit/rte-core images plugin": 6550,
+    "@rathkit/rte-core images plugin": 7991,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9580,
     "@rathkit/rte-core markdown plugin": 15282,
@@ -24,15 +24,15 @@
     "@rathkit/rte-core word plugin": 1918,
     "@rathkit/rte-element element": 3476,
     "@rathkit/rte-headless headless": 9098,
-    "@rathkit/rte-icons all icons": 2278,
+    "@rathkit/rte-icons all icons": 2326,
     "@rathkit/rte-jquery jquery": 777,
     "@rathkit/rte-react react": 1088,
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 15523,
-    "@rathkit/rte-ui ui element": 16361,
-    "@rathkit/rte-ui ui with default icons": 15598,
+    "@rathkit/rte-ui ui": 16764,
+    "@rathkit/rte-ui ui element": 17602,
+    "@rathkit/rte-ui ui with default icons": 16839,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [
@@ -539,6 +539,48 @@
       "from": 6050,
       "to": 6550,
       "reason": "images: decorative alt, requireAlt dialogs and checks, and the image-needs-alt report (+500 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 6550,
+      "to": 7798,
+      "reason": "images: tracked uploads with progress, cancel and retry (image.upload and its list), the control argument of uploadImage (+1,248 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 7798,
+      "to": 7991,
+      "reason": "images: the file picker command and its toolbar button (+193 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-icons all icons",
+      "from": 2278,
+      "to": 2326,
+      "reason": "icons: the Upload image icon (+48 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 15523,
+      "to": 16764,
+      "reason": "ui: the list of uploads (progress, cancel, retry) and its words (+1,241 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 15598,
+      "to": 16839,
+      "reason": "icons: the Upload image icon (+1241 B)"
+    },
+    {
+      "date": "2026-12-02",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 16361,
+      "to": 17602,
+      "reason": "ui: the list of uploads (progress, cancel, retry) and its words (+1,241 B)"
     }
   ]
 }

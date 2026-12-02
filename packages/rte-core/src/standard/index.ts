@@ -34,7 +34,7 @@ export interface StandardOptions extends Omit<EditorOptions, "plugins">, Standar
 
 /** The standard plugins, for hosts that build their own editor but want the usual parts. */
 export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
-  const { uploadImage, maxInlineImageBytes, maxImageFileBytes, onImageRejected } = options;
+  const { uploadImage, maxInlineImageBytes, maxImageFileBytes, onImageRejected, lazyImages, fluidImages, requireAlt } = options;
   return [
     ...(options.lists === false ? [] : [lists(options.lists)]),
     ...(options.tables === false ? [] : [tables(options.tables)]),
@@ -49,13 +49,16 @@ export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
       ...(maxInlineImageBytes !== undefined ? { maxInlineImageBytes } : {}),
       ...(maxImageFileBytes !== undefined ? { maxImageFileBytes } : {}),
       ...(onImageRejected ? { onImageRejected } : {}),
+      ...(lazyImages ? { lazyImages } : {}),
+      ...(fluidImages ? { fluidImages } : {}),
+      ...(requireAlt ? { requireAlt } : {}),
     }),
     ...(options.plugins ?? []),
   ];
 }
 
 export function createEditor(options: StandardOptions): Editor {
-  const { lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, linking: _linking, plugins: _plugins, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, ...editorOptions } = options;
-  void [_lists, _tables, _find, _autoformat, _footnotes, _linking, _plugins, _u, _m, _f, _r];
+  const { lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, linking: _linking, plugins: _plugins, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, lazyImages: _l, fluidImages: _fl, requireAlt: _ra, ...editorOptions } = options;
+  void [_lists, _tables, _find, _autoformat, _footnotes, _linking, _plugins, _u, _m, _f, _r, _l, _fl, _ra];
   return new Editor({ ...editorOptions, plugins: standardPlugins(options) });
 }

@@ -7,6 +7,7 @@ import { createFloating, type Floating } from "./floating.ts";
 import { setIcon } from "./icon.ts";
 import { createShortcuts } from "./shortcuts.ts";
 import { createSourceView } from "./source.ts";
+import { createUploadList, type UploadList } from "./uploads.ts";
 import { keyOf, text, UI_ITEMS } from "./messages.ts";
 import type { MessageKey, PartName, StyleProvider, Ui, UiEditor, UiOptions } from "./types.ts";
 
@@ -70,6 +71,11 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     ? createFindBar({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), icon: (name) => iconFor(name), announce: (m) => announcer.announce(m) })
     : undefined;
   if (findBar) root.insertBefore(findBar.element, contentEl);
+  // Image uploads in progress, when the editor can upload: a list between the toolbar and the writing area, empty until a file is sent.
+  const uploadList: UploadList | undefined = editor.commands.list().some((c) => c.name === "image.upload")
+    ? createUploadList({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), announce: (m) => announcer.announce(m) })
+    : undefined;
+  if (uploadList) root.insertBefore(uploadList.element, contentEl);
   const stopStatus = editor.counts && options.status !== false ? editor.subscribe(() => { statusTimer ??= setTimeout(showStatus, 150); }) : undefined;
   if (stopStatus) root.appendChild(statusEl);
   const announcer = createAnnouncer(root);
@@ -130,7 +136,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     // A different language changes words, plural forms and the way numbers are written, so everything with words is written again.
     const language = previous.locale !== next.locale || previous.dir !== next.dir;
     if (language || !sameEntries(previous.icons, next.icons) || !sameEntries(previous.messages, next.messages) || previous.parts !== next.parts) {
-      draw(); findBar?.refresh(); shortcuts.refresh(); sourceView?.refresh(); floating?.refresh();
+      draw(); findBar?.refresh(); uploadList?.refresh(); shortcuts.refresh(); sourceView?.refresh(); floating?.refresh();
       if (statusEl.isConnected) showStatus();
     }
     syncDialogs();
@@ -496,6 +502,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       tipEl.remove();
       stopStatus?.();
       findBar?.destroy();
+      uploadList?.destroy();
       floating?.destroy();
       sourceView?.destroy();
       removeSourceItem?.();

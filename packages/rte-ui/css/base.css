@@ -218,6 +218,13 @@
     background: var(--rte-bg); border: var(--rte-border-width) solid var(--rte-border); border-radius: var(--rte-radius-s);
   }
   [data-rte-part="find-count"] { min-width: 5.5em; color: var(--rte-fg-muted); font-size: 0.9em; }
+  [data-rte-part="uploads"] { list-style: none; margin: 0; padding: var(--rte-space-2); background: var(--rte-surface); border-bottom: var(--rte-border-width) solid var(--rte-border); }
+  [data-rte-part="uploads"][hidden] { display: none; }
+  [data-rte-part="upload"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rte-space-2); }
+  [data-rte-part="upload"] + [data-rte-part="upload"] { margin-top: var(--rte-space-1); }
+  [data-rte-part="upload-name"] { flex: 0 1 12rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  [data-rte-part="upload-bar"] { flex: 1 1 8rem; min-width: 6rem; height: 0.6rem; }
+  [data-rte-part="upload-note"] { flex: 0 1 auto; color: var(--rte-fg-muted); font-size: 0.9em; }
   [data-rte-part="findbar"] [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 
   /* ---- status line ---- */

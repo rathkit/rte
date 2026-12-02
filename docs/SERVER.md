@@ -247,8 +247,8 @@ On the page, the editor's `uploadImage` sends the file to it:
 
 ```js
 const editor = createEditor({
-  uploadImage: async (file) => {
-    const res = await fetch("/rte/uploads", { method: "POST", body: file, headers: { "content-type": file.type, authorization: `Bearer ${token}` } });
+  uploadImage: async (file, info, { signal }) => {
+    const res = await fetch("/rte/uploads", { method: "POST", body: file, signal, headers: { "content-type": file.type, authorization: `Bearer ${token}` } });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error.code);
     return body.url;
