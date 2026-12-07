@@ -1,6 +1,16 @@
+## 0.4.0-beta.1 (2026-12-07)
+
+Published to the `next` dist-tag only. This is `0.4.0-beta.0` made again: that version never reached npm (see its entry for what is new in 0.4.0, written below), and the only change since is the release workflow. `@rathkit/rte-server` is not on npm yet: its first version has to be published by hand, so this release has the first eleven packages. The input method pass, the screen reader pass and more real paste captures have not been done and moved to the 0.9.0-beta.0 milestone.
+
+**What could break an upgrade from 0.3.0-beta.1** is listed under `0.4.0-beta.0` below.
+
+### Fixes
+
+- **release:** skip a package that is not on npm yet and stage the rest ([#108](https://github.com/rathkit/rte/pull/108))
+
 ## 0.4.0-beta.0 (2026-12-07)
 
-Published to the `next` dist-tag only. This beta is about content features: image upload with progress, cancel and retry, lazy and fluid images, decorative images and a way to require a description, a highlight mark, optional font family and size marks taken from a list the host gives, and find with wrap-around, search in the selection and accent folding. `@rathkit/rte-server` is new in this release, and `docs/FONTS.md` records how fonts are decided. The input method pass, the screen reader pass and more real paste captures need a device, a screen reader or the owner's applications and did not happen: they moved to the 0.9.0-beta.0 milestone, so the find announcements, the table accessibility and the upload list have not been run with a screen reader. A beta can still change options, output and plugin support.
+Never published to npm: its publish step staged seven packages and stopped at `@rathkit/rte-server`, which is not on npm yet, so the rest were never staged (a GitHub pre-release only; `0.4.0-beta.1` is the same code with the publish fix). This beta is about content features: image upload with progress, cancel and retry, lazy and fluid images, decorative images and a way to require a description, a highlight mark, optional font family and size marks taken from a list the host gives, and find with wrap-around, search in the selection and accent folding. `@rathkit/rte-server` is new in this release, and `docs/FONTS.md` records how fonts are decided. The input method pass, the screen reader pass and more real paste captures need a device, a screen reader or the owner's applications and did not happen: they moved to the 0.9.0-beta.0 milestone, so the find announcements, the table accessibility and the upload list have not been run with a screen reader. A beta can still change options, output and plugin support.
 
 **What could break an upgrade from 0.3.0-beta.1**
 
