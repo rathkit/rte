@@ -99,7 +99,7 @@ A trusted publisher is configured on a package that already exists on npm, and n
 
 From then on the workflow stages the packages with provenance and the owner approves them (above). `0.1.0-alpha.3` was the first version published that way. The requirements of trusted publishing, from npm's documentation: npm CLI 11.5.1 or later and Node 22.14.0 or later in the publish job (the workflow uses Node 26, which brings npm 12), `id-token: write`, and a publisher entry per package. npm assigns `latest` to a package's first published version whatever tag is given, and `latest` cannot be removed, only moved: the packages therefore have `latest` on npm's `0.0.0-stage` placeholder, and an alpha is installed with `@next`.
 
-A package added later has the same one-time steps: its first version is published by hand, then its trusted publisher is set. `@rathkit/rte-server` is the first such package: until its trusted publisher is set, the staging step in the workflow cannot publish it.
+A package added later has the same one-time steps: its first version is published by hand, then its trusted publisher is set. `@rathkit/rte-server` is the first such package: until its trusted publisher is set, the staging step in the workflow cannot publish it. Until then the `publish` job skips a package that is not on npm at all (a warning, not a failure) and stages the rest, and `pnpm release:approve` reports it as skipped. `@rathkit/rte-server` was skipped this way in `0.4.0-beta.1`.
 
 ## When a release goes wrong
 
@@ -107,6 +107,7 @@ A released tag is immutable: a tag, and the version it names, can never be reuse
 
 - **`0.1.0-alpha.1`**: its tag was created without a signature, so the publish job was cancelled before anything was staged. A GitHub pre-release only.
 - **`0.1.0-alpha.2`**: the publish step failed on a file path before anything was staged. A GitHub pre-release only.
+- **`0.4.0-beta.0`**: the publish step staged seven packages and then stopped at `@rathkit/rte-server`, which was not on npm yet (npm cannot stage the first version of a package), so the last four were never staged. A GitHub pre-release only; its seven staged versions were never approved. The workflow was changed to skip a package that is not on npm and to stage the rest, and the release was made again as `0.4.0-beta.1`.
 
 `npm view @rathkit/rte-core versions` therefore lists only `0.0.0-stage` (npm's placeholder), `0.1.0-alpha.0` (by hand, no provenance) and `0.1.0-alpha.3` (the first the workflow published). Use `0.1.0-alpha.3` or later.
 
