@@ -1,3 +1,51 @@
+## 0.4.0-beta.0 (2026-12-07)
+
+Published to the `next` dist-tag only. This beta is about content features: image upload with progress, cancel and retry, lazy and fluid images, decorative images and a way to require a description, a highlight mark, optional font family and size marks taken from a list the host gives, and find with wrap-around, search in the selection and accent folding. `@rathkit/rte-server` is new in this release, and `docs/FONTS.md` records how fonts are decided. The input method pass, the screen reader pass and more real paste captures need a device, a screen reader or the owner's applications and did not happen: they moved to the 0.9.0-beta.0 milestone, so the find announcements, the table accessibility and the upload list have not been run with a screen reader. A beta can still change options, output and plugin support.
+
+**What could break an upgrade from 0.3.0-beta.1**
+
+- `<mark>` was read as plain text and is now the `highlight` mark, written back as `<mark>`. `<q>` is now read as its words in typographic quotes.
+- An empty `alt` on an image now survives loading and writing as the decorative mark.
+- The standard `createEditor` now passes `lazyImages`, `fluidImages` and `requireAlt`, so the HTML it writes for images carries `loading="lazy"`, `decoding="async"` and a fluid style.
+- The `Mark` type has three new members (`highlight`, `fontFamily`, `fontSize`): code that checks every case of it needs the new ones.
+
+### Features
+
+- content features for 0.4.0, one dialog behavior, fuzzing and the reference server ([#86](https://github.com/rathkit/rte/pull/86), [#26](https://github.com/rathkit/rte/issues/26), [#28](https://github.com/rathkit/rte/issues/28), [#29](https://github.com/rathkit/rte/issues/29), [#30](https://github.com/rathkit/rte/issues/30), [#32](https://github.com/rathkit/rte/issues/32), [#33](https://github.com/rathkit/rte/issues/33), [#34](https://github.com/rathkit/rte/issues/34), [#38](https://github.com/rathkit/rte/issues/38), [#63](https://github.com/rathkit/rte/issues/63), [#70](https://github.com/rathkit/rte/issues/70))
+- **core:** highlight mark from <mark>, and <q> as quoted text ([#35](https://github.com/rathkit/rte/pull/35), [#104](https://github.com/rathkit/rte/pull/104))
+- **core:** font family and size from the host's lists, as an opt-in plugin (#25, #31) ([#105](https://github.com/rathkit/rte/pull/105), [#25](https://github.com/rathkit/rte/issues/25), [#31](https://github.com/rathkit/rte/issues/31))
+- **find:** wrap-around notice, search in the selection and accent folding ([#101](https://github.com/rathkit/rte/pull/101))
+- **images:** lazy and fluid images, decorative images and requireAlt ([#27](https://github.com/rathkit/rte/pull/27), [#102](https://github.com/rathkit/rte/pull/102))
+- **images:** upload flow: progress, cancel, retry, and the button and list ([#27](https://github.com/rathkit/rte/pull/27), [#103](https://github.com/rathkit/rte/pull/103))
+
+### Fixes
+
+- **core:** keep table row heights with their rows when a cell above covers an empty row ([#99](https://github.com/rathkit/rte/pull/99))
+
+### Documentation
+
+- make the packages easier to use with a coding agent ([#92](https://github.com/rathkit/rte/pull/92))
+- drop the claim that the agent sections replace reading compiled code ([#96](https://github.com/rathkit/rte/pull/96))
+- **roadmap:** add 4.16, an architecture page ([#98](https://github.com/rathkit/rte/pull/98))
+- **roadmap:** move the device and screen reader passes to a new 0.9.0-beta.0 milestone ([#106](https://github.com/rathkit/rte/pull/106))
+
+### Build
+
+- **deps:** take the fixed glob, minimatch and tar in the Nuxt test app ([#100](https://github.com/rathkit/rte/pull/100))
+- **deps:** take the fixed cross-spawn, ws, terser, node-forge and minimatch in the Nuxt test app ([#107](https://github.com/rathkit/rte/pull/107))
+- **tools:** let compatibility packages be named under the word check ([#88](https://github.com/rathkit/rte/pull/88), [#61](https://github.com/rathkit/rte/issues/61))
+- **tools:** let the history word check skip a known false positive ([#89](https://github.com/rathkit/rte/pull/89))
+- **tools:** check README install lines and fix the framework check ([#93](https://github.com/rathkit/rte/pull/93))
+
+### Tests
+
+- add three harder tasks to the fresh-agent test ([#94](https://github.com/rathkit/rte/pull/94))
+- type text before the agent test presses the toolbar's Bold button ([#95](https://github.com/rathkit/rte/pull/95))
+
+### Continuous integration
+
+- **bench:** measure document memory over later loads and drop the accepted increase ([#90](https://github.com/rathkit/rte/pull/90), [#87](https://github.com/rathkit/rte/issues/87))
+
 ## 0.3.0-beta.1 (2026-11-29)
 
 Published to the `next` dist-tag only. A security release: nothing else changed since 0.3.0-beta.0.
