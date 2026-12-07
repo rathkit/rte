@@ -35,6 +35,10 @@
       "description": "Frozen surface: the plugin API frozen, the API reference, guides, the support and deprecation policy, and the compatibility check between releases."
     },
     {
+      "title": "0.9.0-beta.0",
+      "description": "Device and assistive-technology passes: the input method pass, the screen reader pass (with the find and replace announcements) and more real paste captures. Each needs a real device, a real screen reader or the owner's applications, so they moved here from 0.4.0-beta.0 and no release waits for them."
+    },
+    {
       "title": "1.0.0-rc.1",
       "description": "Release candidate: security review, fuzzing, property tests, the accessibility conformance report, a soak test, reproducible builds, the alpha-only release rules lifted, two weeks with no new P0."
     },
@@ -228,7 +232,7 @@
     {
       "id": "5.3",
       "title": "Input method (IME) pass",
-      "milestone": "0.4.0-beta.0",
+      "milestone": "0.9.0-beta.0",
       "track": "platform",
       "priority": "P0",
       "size": "L",
@@ -238,7 +242,7 @@
     {
       "id": "5.4",
       "title": "Screen reader pass",
-      "milestone": "0.4.0-beta.0",
+      "milestone": "0.9.0-beta.0",
       "track": "platform",
       "priority": "P0",
       "size": "L",
@@ -298,7 +302,7 @@
     {
       "id": "1.10",
       "title": "Grow the scrubbed paste captures",
-      "milestone": "0.4.0-beta.0",
+      "milestone": "0.9.0-beta.0",
       "track": "behavior",
       "priority": "P1",
       "size": "M",
@@ -423,7 +427,7 @@
     {
       "id": "2.12",
       "title": "Find and replace extras",
-      "milestone": "0.4.0-beta.0",
+      "milestone": "0.9.0-beta.0",
       "track": "features",
       "priority": "P2",
       "size": "S",

@@ -88,7 +88,7 @@ Measure and gate: a benchmark suite with a stated method, numeric budgets, memor
 
 ### 0.3.0-beta.0
 
-Platforms and accessibility: server rendering, touch, the keyboard and contrast audit, language packs, the compatibility matrix, the browser support window and clipboard completeness. The input method pass, the screen reader pass and more real paste captures need a device, a screen reader or the owner's applications, and moved to 0.4.0-beta.0.
+Platforms and accessibility: server rendering, touch, the keyboard and contrast audit, language packs, the compatibility matrix, the browser support window and clipboard completeness. The input method pass, the screen reader pass and more real paste captures need a device, a screen reader or the owner's applications, and moved to 0.4.0-beta.0 and then to 0.9.0-beta.0.
 
 - [x] [5.1](https://github.com/rathkit/rte/issues/15) Server-side use and server rendering `P0`
 - [x] [5.2](https://github.com/rathkit/rte/issues/16) Touch and mobile pass `P0` (iOS Safari and a tablet with a keyboard are not run: [#83](https://github.com/rathkit/rte/issues/83))
@@ -102,9 +102,6 @@ Platforms and accessibility: server rendering, touch, the keyboard and contrast 
 
 Content features: formatting decisions, links and anchors, image upload, code blocks, table properties, lists and collapsible sections.
 
-- [ ] [5.3](https://github.com/rathkit/rte/issues/17) Input method (IME) pass `P0` *(needs a real input method; moved from 0.3.0-beta.0)*
-- [ ] [5.4](https://github.com/rathkit/rte/issues/18) Screen reader pass `P0` *(needs a real screen reader; moved from 0.3.0-beta.0)*
-- [ ] [1.10](https://github.com/rathkit/rte/issues/24) Grow the scrubbed paste captures `P1` *(84 reconstructed fixtures added; real captures are still 80; moved from 0.3.0-beta.0)*
 - [x] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0` ([FONTS.md](FONTS.md))
 - [x] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0` ([LINKS.md](LINKS.md))
 - [ ] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0`
@@ -116,7 +113,6 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 - [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([DETAILS.md](DETAILS.md))
 - [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))
 - [x] [2.11](https://github.com/rathkit/rte/issues/35) Decide the extra inline elements *(spike)* `P2` ([CONTENT-POLICY.md](CONTENT-POLICY.md))
-- [ ] [2.12](https://github.com/rathkit/rte/issues/36) Find and replace extras `P2` *(wrap-around, search in the selection and accent folding are built; the announcements still need a screen reader run, with [5.4](https://github.com/rathkit/rte/issues/18))*
 - [ ] [4.15](https://github.com/rathkit/rte/issues/91) Usable with a coding agent: README sections and a test `P1`
 
 ### 0.5.0-beta.0
@@ -170,6 +166,15 @@ Frozen surface: the plugin API frozen, the API reference, guides, the support an
 - [ ] [4.13](https://github.com/rathkit/rte/issues/65) Guides and recipes `P0`
 - [ ] [4.14](https://github.com/rathkit/rte/issues/66) Support, deprecation and version policy `P0`
 - [ ] [1.13](https://github.com/rathkit/rte/issues/67) Stability policy for the options, events and plugin API `P0`
+
+### 0.9.0-beta.0
+
+Device and assistive-technology passes: the input method pass, the screen reader pass (with the find and replace announcements) and more real paste captures. Each needs a real device, a real screen reader or the owner's applications, so they moved here from 0.4.0-beta.0 and no release waits for them.
+
+- [ ] [5.3](https://github.com/rathkit/rte/issues/17) Input method (IME) pass `P0` *(needs a real input method; moved from 0.3.0-beta.0, then from 0.4.0-beta.0)*
+- [ ] [5.4](https://github.com/rathkit/rte/issues/18) Screen reader pass `P0` *(needs a real screen reader; moved from 0.3.0-beta.0, then from 0.4.0-beta.0)*
+- [ ] [1.10](https://github.com/rathkit/rte/issues/24) Grow the scrubbed paste captures `P1` *(84 reconstructed fixtures added; real captures are still 80; moved from 0.3.0-beta.0, then from 0.4.0-beta.0)*
+- [ ] [2.12](https://github.com/rathkit/rte/issues/36) Find and replace extras `P2` *(wrap-around, search in the selection and accent folding are built; the announcements still need a screen reader run, with [5.4](https://github.com/rathkit/rte/issues/18))* *(moved from 0.4.0-beta.0)*
 
 ### 1.0.0-rc.1
 
