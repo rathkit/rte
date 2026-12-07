@@ -3,9 +3,13 @@ packages: []
 minimumReleaseAge: 4320
 strictDepBuilds: true
 autoInstallPeers: false
-# Newer than what the dependencies ask for, to take the fixes for published advisories (vite 8.3.3, glob 14.0.6, minimatch 11.0.8, tar 8.0.0).
-# Each is the newest version that is at least minimumReleaseAge old on 2026-12-02.
+# Newer than what the dependencies ask for, to take the fixes for published advisories (vite 8.3.3, glob 14.0.6, minimatch 11.0.10, tar 8.0.0, cross-spawn 7.1.0, ws 8.23.0, terser 5.51.3, node-forge 1.4.4).
+# Each is the newest version that is at least minimumReleaseAge old on 2026-12-07.
 overrides:
   glob: 14.0.6
-  minimatch: 11.0.9
+  minimatch: 11.0.10
   tar: 8.0.2
+  cross-spawn: 7.1.0
+  ws: 8.23.0
+  terser: 5.51.3
+  node-forge: 1.4.4
