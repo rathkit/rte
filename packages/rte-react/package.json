@@ -1,6 +1,6 @@
 {
   "name": "@rathkit/rte-react",
-  "version": "0.3.0-beta.1",
+  "version": "0.4.0-beta.0",
   "description": "The editor for React: a component and hooks over the headless layer, with no editor or accessibility logic of its own.",
   "keywords": [
     "rich-text",
@@ -44,8 +44,8 @@
     }
   },
   "peerDependencies": {
-    "@rathkit/rte-core": ">=0.3.0-beta.1 <0.4.0",
-    "@rathkit/rte-headless": ">=0.3.0-beta.1 <0.4.0",
+    "@rathkit/rte-core": ">=0.4.0-beta.0 <0.5.0",
+    "@rathkit/rte-headless": ">=0.4.0-beta.0 <0.5.0",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
