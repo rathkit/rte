@@ -137,6 +137,16 @@ jobs:
         run: |
           npm --version
           # The ./ matters: npm reads a bare release/name.tgz as a GitHub repository.
+          # A package that is not on npm at all yet cannot be staged: npm only allows a trusted publisher on a package that exists, so its
+          # first version is published by hand (docs/RELEASING.md). It is skipped with a warning. Every other package is staged even when
+          # one fails, so a failure leaves the fewest packages unstaged; the job fails at the end if any did.
+          failed=0
           for file in ./release/*.tgz; do
-            npm stage publish "$file" --access public --tag next --provenance
+            name=$(tar -xzOf "$file" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).name')
+            if exists=$(npm view "$name" name 2>&1); then :; elif printf '%s' "$exists" | grep -q 'E404'; then
+              echo "::warning::$name is not on npm yet, so it was not staged: publish its first version by hand"
+              continue
+            fi
+            npm stage publish "$file" --access public --tag next --provenance || { echo "::error::staging $name failed"; failed=1; }
           done
+          exit "$failed"
