@@ -73,7 +73,12 @@ async function main() {
   for (const name of missing) {
     const live = spawnSync("npm", ["view", `${name}@${version}`, "version"], { encoding: "utf8" });
     if (live.status === 0 && live.stdout.trim() === version) published.push(name);
-    else problems.push(`${name}@${version} is neither staged nor published`);
+    else {
+      // A package that is not on npm at all has no trusted publisher yet, so the workflow skipped it: its first version is published by hand.
+      const exists = spawnSync("npm", ["view", name, "name"], { encoding: "utf8" });
+      if (exists.status !== 0 && /E404/.test(exists.stderr)) console.log(`skipped ${name}: not on npm yet (publish its first version by hand)`);
+      else problems.push(`${name}@${version} is neither staged nor published`);
+    }
   }
   if (problems.length) { for (const p of problems) console.error(`  ${p}`); process.exit(1); }
   for (const name of published) console.log(`already published ${name}@${version}`);
