@@ -108,6 +108,10 @@
       "types": "./dist/decorations/index.d.ts",
       "default": "./dist/decorations/index.js"
     },
+    "./upgrade": {
+      "types": "./dist/upgrade/index.d.ts",
+      "default": "./dist/upgrade/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -137,7 +141,8 @@
       "decorations"
     ],
     "standard": [
-      "standard"
+      "standard",
+      "upgrade"
     ],
     "budgets": [
       {

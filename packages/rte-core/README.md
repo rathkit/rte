@@ -17,6 +17,7 @@ No dependencies, and nothing runs when it is installed.
 - `@rathkit/rte-core`: model, import and export, engine (no DOM)
 - `@rathkit/rte-core/dom`: the browser view (`Editor`)
 - `@rathkit/rte-core/standard`: the editor with the free plugins already added (`createEditor`)
+- `@rathkit/rte-core/upgrade`: turns a `textarea` already in a form, or an element holding HTML, into that editor
 - `@rathkit/rte-core/lists`, `/tables`, `/find`, `/word`, `/svg`, `/images`: the plugins, one entry point each
 
 ## Example
