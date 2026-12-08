@@ -160,3 +160,17 @@ test("in the page, what was selected and where the caret went decide which of tw
   assert.deepEqual(layer.get("c1"), span(4, 7));
   stop?.();
 });
+
+test("an app reading highlights as the editor changes does not change where they land", () => {
+  const marks = decorations();
+  const engine = createEngine({ doc: importHtml("<p>a cat sat</p>"), platform: "other" });
+  engine.use(marks);
+  const layer = marks.layer("comments");
+  // As `editor.on("selection")` does: told inside the change, before the plugin's own page part.
+  engine.onTransaction(() => { layer.at(engine.selection.focus); });
+  marks.view?.({ engine, highlight: () => undefined } as unknown as ViewHost);
+  layer.set("c1", at(2), at(5));
+  engine.setSelection(range(2, 5));
+  engine.apply("type", (doc, sel) => insertText(doc, sel, "that"));
+  assert.equal(layer.get("c1"), null);
+});

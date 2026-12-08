@@ -67,8 +67,8 @@ comments.subscribe((changed) => {
 for (const [id, saved] of stored) if (!comments.restore(id, saved)) showAsDetached(id);
 ```
 
-`restore` looks for the words together with some of the text around them, and takes the match nearest the saved place. It does not
-settle on other words.
+`restore` looks for the words together with some of the text around them, and takes the best match nearest the saved place. When
+the text around them has changed, it takes them only if they are still exactly at the saved place. It does not settle on other words.
 
 ## In a plugin of your own
 
@@ -82,6 +82,7 @@ example. A plugin that works out its own ranges, as find does, does not need the
 - Without a page (the engine on its own), highlights follow edits when you read them and once per turn, so several changes made
   together are compared as one, and undo is only exact for versions that were read. In a page every change is followed.
 - A restored highlight can pick the wrong one of two identical passages with identical surroundings.
-- Changes are found by comparing the document before and after. Among repeated characters an edge can be one repetition off, and a
-  very large change at once (more than a thousand characters different) loses the highlights inside it.
+- Changes are found by comparing the document before and after. Among repeated characters an edge can be one repetition off. When a
+  word is replaced by a similar one by something other than a person at the keyboard, the highlight on it is lost, not moved to the
+  letters they share. A very large rewrite at once (more than a thousand characters different) can lose highlights in the rewritten part.
 - A layer draws at most 2000 highlights.

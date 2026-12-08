@@ -21,23 +21,50 @@ const AROUND = 32;
 /** This many matching characters on one side are enough to say an occurrence is in the same surroundings. */
 const FITS = 8;
 
+interface Flat {
+  readonly text: string;
+  readonly paths: readonly Path[];
+  readonly starts: readonly number[];
+  squeezed?: { text: string; at: number[] };
+}
+// Documents are never changed once made, so each is read once, however many highlights are saved or found in it.
+const flats = new WeakMap<Doc, Flat>();
+
 /** The document's text with a line break between containers, and where each container starts in it. */
-function flat(doc: Doc): { text: string; paths: Path[]; starts: number[] } {
+function flat(doc: Doc): Flat {
+  const hit = flats.get(doc);
+  if (hit) return hit;
   const paths = containerPaths(doc);
   const starts: number[] = [];
-  let text = "";
-  paths.forEach((path, i) => {
-    if (i > 0) text += "\n";
-    starts.push(text.length);
-    text += inlineText(getContent(doc, path));
-  });
-  return { text, paths, starts };
+  const parts: string[] = [];
+  let length = 0;
+  for (const path of paths) {
+    const text = inlineText(getContent(doc, path));
+    if (parts.length > 0) length += 1;
+    starts.push(length);
+    parts.push(text);
+    length += text.length;
+  }
+  const made = { text: parts.join("\n"), paths, starts };
+  flats.set(doc, made);
+  return made;
+}
+
+/** The first index for which `past` holds, in a list where it holds from some point on. */
+function first(length: number, past: (i: number) => boolean): number {
+  let low = 0;
+  let high = length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (past(mid)) high = mid; else low = mid + 1;
+  }
+  return low;
 }
 
 /** Where a position is in the flat text; a position whose container is gone counts as the start of the next one. */
-function indexAt(whole: ReturnType<typeof flat>, pos: Pos): number {
-  const i = whole.paths.findIndex((path) => comparePath(path, pos.path) >= 0);
-  if (i < 0) return whole.text.length;
+function indexAt(whole: Flat, pos: Pos): number {
+  const i = first(whole.paths.length, (k) => comparePath(whole.paths[k] as Path, pos.path) >= 0);
+  if (i === whole.paths.length) return whole.text.length;
   const start = whole.starts[i] as number;
   return comparePath(whole.paths[i] as Path, pos.path) === 0 ? start + pos.offset : start;
 }
@@ -61,27 +88,30 @@ const isSaved = (value: unknown): value is SavedHighlight => {
 
 /** Every run of whitespace as one space, and for each character left, where it was. */
 function squeeze(text: string): { text: string; at: number[] } {
-  let out = "";
+  const out: string[] = [];
   const at: number[] = [];
+  let spaced = false;
   for (let i = 0; i < text.length; i++) {
-    const space = /\s/.test(text[i] as string);
-    if (space && out.endsWith(" ")) continue;
-    out += space ? " " : (text[i] as string);
+    const char = text[i] as string;
+    const space = /\s/.test(char);
+    if (space && spaced) continue;
+    spaced = space;
+    out.push(space ? " " : char);
     at.push(i);
   }
-  return { text: out, at };
+  return { text: out.join(""), at };
 }
 
 /** The place of a flat index, as a position. */
-function posAt(whole: ReturnType<typeof flat>, index: number): Pos {
-  let i = whole.starts.length - 1;
-  while (i > 0 && (whole.starts[i] as number) > index) i--;
+function posAt(whole: Flat, index: number): Pos {
+  const i = Math.max(0, first(whole.starts.length, (k) => (whole.starts[k] as number) > index) - 1);
   return { path: whole.paths[i] as Path, offset: index - (whole.starts[i] as number) };
 }
 
 /**
  * Where saved words are in a document: the occurrence whose surroundings match best, the nearest to the saved place among
- * equals. Null when the words are not there in their surroundings, or `saved` is not saved data.
+ * equals; or, when no surroundings match, the one still exactly at the saved place. Null otherwise, or when `saved` is not
+ * saved data.
  */
 export function findSpan(doc: Doc, saved: unknown): Span | null {
   if (!isSaved(saved)) return null;
@@ -91,22 +121,23 @@ export function findSpan(doc: Doc, saved: unknown): Span | null {
   const before = squeeze(saved.before).text.trim();
   const after = squeeze(saved.after).text.trim();
   const whole = flat(doc);
-  const hay = squeeze(whole.text);
+  const hay = (whole.squeezed ??= squeeze(whole.text));
   const wanted = indexAt(whole, saved.from);
+  const placed = whole.paths.some((path) => comparePath(path, saved.from.path) === 0);
   let best: { from: number; to: number; score: number; distance: number } | undefined;
   for (let i = hay.text.indexOf(needle); i >= 0; i = hay.text.indexOf(needle, i + 1)) {
-    const left = hay.text.slice(0, i).trimEnd();
-    const right = hay.text.slice(i + needle.length).trimStart();
+    const left = hay.text[i - 1] === " " ? i - 1 : i;
+    const right = hay.text[i + needle.length] === " " ? i + needle.length + 1 : i + needle.length;
     let l = 0;
-    while (l < before.length && l < left.length && before[before.length - 1 - l] === left[left.length - 1 - l]) l++;
+    while (l < before.length && l < left && before[before.length - 1 - l] === hay.text[left - 1 - l]) l++;
     let r = 0;
-    while (r < after.length && r < right.length && after[r] === right[r]) r++;
+    while (r < after.length && right + r < hay.text.length && after[r] === hay.text[right + r]) r++;
     const fits = (before !== "" && l >= Math.min(FITS, before.length)) || (after !== "" && r >= Math.min(FITS, after.length)) || (before === "" && after === "");
-    if (!fits) continue;
     const from = hay.at[i] as number;
-    const to = (hay.at[i + needle.length - 1] as number) + 1;
-    const score = l + r;
     const distance = Math.abs(from - wanted);
+    if (!fits && !(placed && distance === 0)) continue;
+    const to = (hay.at[i + needle.length - 1] as number) + 1;
+    const score = fits ? l + r : -1;
     if (!best || score > best.score || (score === best.score && distance < best.distance)) best = { from, to, score, distance };
   }
   return best ? { from: posAt(whole, best.from), to: posAt(whole, best.to) } : null;

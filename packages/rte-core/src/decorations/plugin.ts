@@ -4,9 +4,9 @@
 import type { Unsubscribe } from "../commands.ts";
 import type { Doc } from "../model.ts";
 import { inlineLength } from "../model.ts";
-import { comparePath, containerPaths, getContent, isCollapsed, pathKey, type Pos } from "../path.ts";
+import { comparePath, containerPaths, getContent, isCollapsed, pathKey, type Pos, type Selection } from "../path.ts";
 import type { EditorHandle, Plugin, ViewHost } from "../plugin.ts";
-import { mapSpans, type EditHint, type Span } from "./map.ts";
+import { mapSpans, type Span } from "./map.ts";
 import { findSpan, saveSpan, type SavedHighlight } from "./saved.ts";
 
 /** The plugin id of `decorations()`. */
@@ -60,6 +60,8 @@ export function decorations(): Decorations {
   let editor: EditorHandle | undefined;
   /** The document the positions belong to. */
   let mapped: Doc | undefined;
+  /** In a page, the selection as of the last change seen: what an edit replaced. */
+  let selected: Selection | undefined;
   let telling = false;
   /** The page the highlights are drawn in, when there is one. */
   let page: ViewHost | undefined;
@@ -88,12 +90,15 @@ export function decorations(): Decorations {
     }
   };
 
-  /** Brings every highlight to the current document. */
-  const sync = (hint?: EditHint): void => {
-    const doc = editor?.snapshot.doc;
+  /** Brings every highlight to the current document. Whoever asks first, the answer is the same. */
+  const sync = (): void => {
+    const snapshot = editor?.snapshot;
+    const doc = snapshot?.doc;
     const from = mapped;
-    if (!doc || !from || doc === from) return;
+    if (!snapshot || !doc || !from || doc === from) return;
     mapped = doc;
+    // An edit that left a caret and can be undone is a person's: it replaced what was selected.
+    const hint = selected && snapshot.canUndo && isCollapsed(snapshot.selection) ? { selection: selected, caret: snapshot.selection.focus } : undefined;
     const pending: { layer: Layer; id: string; mark: Mark; at: Span }[] = [];
     const move = (layer: Layer, id: string, mark: Mark, next: Span | null): void => {
       if (same(mark.at, next)) return;
@@ -194,11 +199,12 @@ export function decorations(): Decorations {
     view(host) {
       if ((host.engine as EditorHandle) !== editor) return undefined;
       page = host;
+      selected = host.engine.selection;
       let redrawn = false;
-      const stopMapping = host.engine.onTransaction((snapshot, previous, change) => {
-        if (!change.docChanged) return;
-        redrawn = true;
-        sync(isCollapsed(snapshot.selection) && snapshot.canUndo ? { selection: previous.selection, caret: snapshot.selection.focus } : undefined);
+      const stopMapping = host.engine.onTransaction((_snapshot, _previous, change) => {
+        if (change.docChanged) redrawn = true;
+        sync();
+        selected = host.engine.selection;
       });
       // Drawing waits until the editor has drawn the change, which the transaction hook may run before.
       const stopDrawing = host.engine.subscribe(() => {
@@ -211,6 +217,7 @@ export function decorations(): Decorations {
         stopDrawing();
         for (const name of layers.keys()) host.highlight(name, []);
         page = undefined;
+        selected = undefined;
       };
     },
   };

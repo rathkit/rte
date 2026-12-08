@@ -150,3 +150,34 @@ test("after random edits a highlight never begins or ends on a character it was 
     assert.deepEqual([...got].filter((c) => original.has(c) && !inside.has(c)), [], `seed ${seed}: took in old text from outside`);
   }
 });
+
+test("a word replaced by one that shares letters loses it, with nothing to say what was selected", () => {
+  assert.equal(changed("<p>a [cat] sat</p>", () => importHtml("<p>a that sat</p>")).words, null);
+  assert.equal(changed("<p>dear [Smith] hello</p>", () => importHtml("<p>dear Ksmith hello</p>")).words, null);
+  assert.equal(changed("<p>x one a [cat] sat two x</p>", () => importHtml("<p>x uno a that sat dos x</p>")).words, null);
+  assert.equal(changed("<p>the [colour] red</p>", () => importHtml("<p>the color red</p>")).words, "color");
+});
+
+test("text without spaces between words keeps what a replacement beside it did not touch", () => {
+  assert.equal(changed("<p>他们[昨天晚上]回家了</p>", () => importHtml("<p>我们昨天晚上回家了</p>")).words, "昨天晚上");
+});
+
+test("a change in every one of many paragraphs keeps highlights on the words it did not touch", () => {
+  const page = (word: string, extra = "") => importHtml(`${extra}${Array.from({ length: 300 }, (_, i) => `<p>row ${i}: the ${word} of the sky</p>`).join("")}`);
+  const before = page("colour");
+  const sky = (doc: Doc, block: number): Span => {
+    const offset = inlineText(getContent(doc, [block])).indexOf("the sky");
+    return { from: at(block, offset), to: at(block, offset + 7) };
+  };
+  const after = page("hue");
+  const mapped = mapSpans(before, after, [sky(before, 0), sky(before, 150), sky(before, 299)]);
+  assert.deepEqual(mapped.map((span) => words(after, span)), ["the sky", "the sky", "the sky"]);
+});
+
+test("paragraphs left as they were keep their highlights however much else is new", () => {
+  const rows = Array.from({ length: 300 }, (_, i) => `<p>entry number ${i}</p>`);
+  const before = importHtml(`<p>old ${"a".repeat(900)}</p>${rows.join("")}<p>old ${"b".repeat(900)}</p>`);
+  const after = importHtml(`<p>added</p><p>new ${"c".repeat(900)}</p>${rows.join("")}<p>new ${"d".repeat(900)}</p>`);
+  const [mapped] = mapSpans(before, after, [{ from: at(151, 0), to: at(151, 5) }]);
+  assert.deepEqual(mapped, { from: at(152, 0), to: at(152, 5) });
+});

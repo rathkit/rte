@@ -11,7 +11,7 @@
     "@rathkit/rte-core code plugin": 4827,
     "@rathkit/rte-core core": 52041,
     "@rathkit/rte-core core + browser view": 66228,
-    "@rathkit/rte-core decorations plugin": 5607,
+    "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
@@ -674,6 +674,13 @@
       "from": 17602,
       "to": 17294,
       "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core decorations plugin",
+      "from": 5607,
+      "to": 6404,
+      "reason": "review fixes: whole-word replacements, per-document caching"
     }
   ]
 }

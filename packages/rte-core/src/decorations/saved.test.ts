@@ -83,3 +83,18 @@ test("anything that is not saved data is not found", () => {
     assert.equal(findSpan(doc, bad), null, JSON.stringify(bad));
   }
 });
+
+test("words still at the saved place are found even when the text on both sides was rewritten", () => {
+  const doc = importHtml("<p>Intro line here</p><p>two three four</p>");
+  const to = importHtml("<p>Something else entirely</p><p>two apples and pears</p>");
+  assert.deepEqual(carry(doc, span([1], 0, 3), to).found, span([1], 0, 3));
+});
+
+test("saving and finding many highlights in a long document is quick", () => {
+  const doc = importHtml(Array.from({ length: 5000 }, (_, i) => `<p>Paragraph ${i} has some words in it, about ninety characters in all, to be long.</p>`).join(""));
+  const start = performance.now();
+  const saved = Array.from({ length: 200 }, (_, i) => saveSpan(doc, span([i * 25], 0, 12)));
+  for (const one of saved) assert.ok(findSpan(doc, one));
+  // Generous for a slow shared machine; reading the whole document for each call took minutes.
+  assert.ok(performance.now() - start < 5000, `${Math.round(performance.now() - start)} ms`);
+});

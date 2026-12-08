@@ -21,6 +21,9 @@ const SEP = " ";
 const MOST_CHANGES = 1000;
 /** Matching stretches shorter than this inside a changed part are chance, not the same text. */
 const SHORTEST_RUN = 3;
+/** A character of a word, in the scripts that put spaces between words (elsewhere a "word" would be a whole sentence). */
+const WORD = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Armenian}\p{Script=Georgian}\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}\p{N}\p{M}_]/u;
+const inWord = (char: string | undefined): boolean => char !== undefined && WORD.test(char);
 
 interface Box {
   readonly path: Path;
@@ -99,15 +102,42 @@ function matches(a: string, b: string): [number, number, number][] | null {
   return null;
 }
 
-/** For every character of `s`, where it is in `t`, or -1 when it is gone. */
-function align(s: string, t: string, hint: { a: number; b: number; c: number } | undefined): Int32Array {
+/**
+ * Where something was put in place of something else, the letters the two happen to share at its edges are not the old word:
+ * what is left of a word the replacement cuts into goes with it. Plain insertions and deletions are left alone.
+ */
+function wholeWords(map: Int32Array, s: string, t: string): void {
+  const gaps: [number, number, number, number][] = [];
+  let lastS = -1;
+  let lastT = -1;
+  for (let i = 0; i <= s.length; i++) {
+    const j = i < s.length ? (map[i] as number) : t.length;
+    if (j < 0) continue;
+    if (i - lastS > 1 && j - lastT > 1) gaps.push([lastS + 1, i, lastT + 1, j]);
+    lastS = i;
+    lastT = j;
+  }
+  for (let [from, to, inFrom, inTo] of gaps) {
+    while (from > 0 && map[from - 1] === inFrom - 1 && inWord(s[from - 1]) && (inWord(s[from]) || inWord(t[inFrom]))) {
+      map[--from] = -1;
+      inFrom--;
+    }
+    while (to < s.length && map[to] === inTo && inWord(s[to]) && (inWord(s[to - 1]) || inWord(t[inTo - 1]))) {
+      map[to++] = -1;
+      inTo++;
+    }
+  }
+}
+
+/** For every character of `s`, where it is in `t`, or -1 when it is gone. `gaveUp` when the two differ too much to compare. */
+function align(s: string, t: string, hint?: { a: number; b: number; c: number }): { map: Int32Array; gaveUp: boolean } {
   const map = new Int32Array(s.length).fill(-1);
   const keep = (from: number, to: number, length: number): void => { for (let i = 0; i < length; i++) map[from + i] = to + i; };
   // A person's edit replaces what was selected (or the character beside the caret) and leaves the caret after what it put there.
   if (hint && hint.c >= hint.a && s.slice(0, hint.a) === t.slice(0, hint.a) && s.slice(hint.b) === t.slice(hint.c)) {
     keep(0, 0, hint.a);
     keep(hint.b, hint.c, s.length - hint.b);
-    return map;
+    return { map, gaveUp: false };
   }
   let head = 0;
   while (head < s.length && head < t.length && s[head] === t[head]) head++;
@@ -115,10 +145,12 @@ function align(s: string, t: string, hint: { a: number; b: number; c: number } |
   while (tail < s.length - head && tail < t.length - head && s[s.length - 1 - tail] === t[t.length - 1 - tail]) tail++;
   keep(0, 0, head);
   keep(s.length - tail, t.length - tail, tail);
-  for (const [x, y, length] of matches(s.slice(head, s.length - tail), t.slice(head, t.length - tail)) ?? []) {
+  const runs = matches(s.slice(head, s.length - tail), t.slice(head, t.length - tail));
+  for (const [x, y, length] of runs ?? []) {
     if (length >= SHORTEST_RUN) keep(head + x, head + y, length);
   }
-  return map;
+  wholeWords(map, s, t);
+  return { map, gaveUp: runs === null };
 }
 
 /** Where `path` is among the containers, which are in reading order. */
@@ -154,6 +186,17 @@ export function mapSpans(before: Doc, after: Doc, spans: readonly Span[], hint?:
     const j = nowOnce.get(key);
     if (i >= 0 && j !== undefined && j >= 0) kept.set(i, j);
   }
+  // A document that was read again has all new objects: a text that is there once before and once after is the same container.
+  const texts = (list: readonly Box[], skip: ReadonlySet<number>): Map<string, number> => {
+    const seen = new Map<string, number>();
+    list.forEach((box, i) => { if (!skip.has(i) && box.text !== "") seen.set(box.text, seen.has(box.text) ? -1 : i); });
+    return seen;
+  };
+  const nowTexts = texts(now, new Set(kept.values()));
+  for (const [text, i] of texts(old, new Set(kept.keys()))) {
+    const j = nowTexts.get(text);
+    if (i >= 0 && j !== undefined && j >= 0) kept.set(i, j);
+  }
   const s = flat(old, new Set(kept.keys()));
   const t = flat(now, new Set(kept.values()));
 
@@ -169,7 +212,16 @@ export function mapSpans(before: Doc, after: Doc, spans: readonly Span[], hint?:
     const c = index(now, t, hint.caret);
     if (anchor !== undefined && focus !== undefined && c !== undefined) edit = { a: Math.min(anchor, focus, c), b: Math.max(anchor, focus), c };
   }
-  const map = align(s.text, t.text, edit);
+  let { map, gaveUp } = align(s.text, t.text, edit);
+  // Many small changes spread over many containers (every row of a long page): compare them one by one.
+  if (gaveUp && s.order.length === t.order.length) {
+    map = new Int32Array(s.text.length).fill(-1);
+    s.order.forEach((i, k) => {
+      const from = s.starts.get(i) as number;
+      const to = t.starts.get(t.order[k] as number) as number;
+      align((old[i] as Box).text, (now[t.order[k] as number] as Box).text).map.forEach((at, o) => { if (at >= 0) map[from + o] = to + at; });
+    });
+  }
 
   /** Where the character at `offset` of an old container is now, or null when it is gone. */
   const moved = (path: Path, offset: number): Pos | null => {
