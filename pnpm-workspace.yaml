@@ -12,7 +12,5 @@ strictDepBuilds: true
 autoInstallPeers: false
 
 # A patched version of a package that nx (a development tool, never shipped) pulls in, until nx itself moves to it.
-# minimatch is not moved: nx calls minimatch.makeRe, which minimatch 11 no longer has, so 'pnpm release' stops working
-# with it. There is no patched 10.x, and nx matches only fixed patterns with it.
 overrides:
   undici: ">=7.30.1 <8"
