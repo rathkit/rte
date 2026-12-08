@@ -26,8 +26,8 @@ test("pnpm and Node are set up by pnpm/setup at the commit the repository allows
   assert.doesNotMatch(text("ci.yml") + text("release.yml"), /pnpm\/action-setup/);
 });
 
-test("workflows use only actions the repository allows: GitHub's own, or the one pnpm action the repository allows", () => {
-  const allowed = /^(actions|github)\/|^pnpm\/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4$/;
+test("workflows use only actions the repository allows: GitHub's own, the one pnpm action, or the organization's shared attribution check", () => {
+  const allowed = /^(actions|github)\/|^pnpm\/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4$|^rathkit\/\.github\/\.github\/workflows\/no-ai-attribution\.yml@[0-9a-f]{40}$/;
   for (const f of files) {
     for (const line of text(f).split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
       const action = line.replace(/^\s*-?\s*uses:\s*/, "").trim();
@@ -85,6 +85,11 @@ test("the pull request checks a branch ruleset can require are named for what th
 
 test("every job runs on a runner image pinned to a version, never a -latest label", () => {
   for (const f of files) {
+    // attribution.yml only calls the shared workflow, which names its own runner.
+    if (f === "attribution.yml") {
+      assert.doesNotMatch(text(f), /steps:|runs-on:/, `${f} must only call the shared workflow`);
+      continue;
+    }
     const labels = text(f).split("\n").filter((l) => /^\s*runs-on:/.test(l));
     assert.ok(labels.length > 0, `${f} has no runs-on`);
     for (const line of labels) assert.match(line, /runs-on:\s*[a-z]+-\d+\.\d+\s*$/, `${f}: ${line.trim()}`);
