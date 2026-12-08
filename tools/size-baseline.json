@@ -22,6 +22,7 @@
     "@rathkit/rte-core markdown plugin": 15321,
     "@rathkit/rte-core modes plugin": 1791,
     "@rathkit/rte-core presets plugin": 2558,
+    "@rathkit/rte-core suggest plugin": 3539,
     "@rathkit/rte-core svg plugin": 3811,
     "@rathkit/rte-core tables plugin": 14694,
     "@rathkit/rte-core word plugin": 1918,

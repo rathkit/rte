@@ -368,6 +368,10 @@ value MODE_ID
 type Mode
 value mode
 value plainText
+# @rathkit/rte-core/suggest
+type SuggestOptions
+type Suggestion
+value suggest
 # @rathkit/rte-core/standard
 type StandardOptions
 type StandardPluginOptions
