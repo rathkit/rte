@@ -56,6 +56,8 @@ export interface ExportOptions {
   readonly lazyImages?: boolean;
   /** Write `max-width: 100%; height: auto;` on images, so they shrink to fit a narrow screen; their width and height attributes stay, so no space jumps. */
   readonly fluidImages?: boolean;
+  /** A document that is one plain paragraph is written without its `<p>` (the modes plugin sets it). */
+  readonly inline?: boolean;
 }
 
 /** The options of the document being written; the functions below read it, as they do the note numbers. */
@@ -181,5 +183,6 @@ export function exportHtml(doc: Doc, separator = "", options: ExportOptions = {}
   const outerOptions = imageOptions;
   numbers = noteIds(doc);
   imageOptions = options;
-  try { return doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }
+  const [first] = doc.blocks;
+  try { return options.inline && doc.blocks.length === 1 && first?.type === "p" ? exportInline(first.content) : doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }
 }

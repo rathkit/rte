@@ -359,6 +359,11 @@ type Decorations
 type SavedHighlight
 type Span
 value decorations
+# @rathkit/rte-core/modes
+value MODE_ID
+type Mode
+value mode
+value plainText
 # @rathkit/rte-core/upgrade
 type UpgradeOptions
 type Upgraded

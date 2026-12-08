@@ -112,6 +112,10 @@
       "types": "./dist/upgrade/index.d.ts",
       "default": "./dist/upgrade/index.js"
     },
+    "./modes": {
+      "types": "./dist/modes/index.d.ts",
+      "default": "./dist/modes/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -138,7 +142,8 @@
       "presets",
       "fonts",
       "linking",
-      "decorations"
+      "decorations",
+      "modes"
     ],
     "standard": [
       "standard",
@@ -188,6 +193,12 @@
       {
         "name": "decorations plugin",
         "entry": "dist/decorations/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "modes plugin",
+        "entry": "dist/modes/index.js",
         "gzipKB": 15,
         "plugin": true
       },
