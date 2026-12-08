@@ -1,6 +1,6 @@
 // The find and replace bar: an input for what to find, one for what to put instead, and buttons. It reads the search from the editor's
-// `find.set` command and drives the `find.*` commands, so it holds no search logic of its own. Matches are painted with the page's
-// highlight registry where the browser has one (nothing in the document changes), and the match being looked at is the selection.
+// `find.set` command and drives the `find.*` commands, so it holds no search logic of its own. The find plugin paints the matches,
+// and the match being looked at is the selection.
 import type { FindInfo } from "@rathkit/rte-core/find";
 import type { UiEditor } from "./types.ts";
 import { setIcon } from "./icon.ts";
@@ -20,14 +20,6 @@ export interface FindBar {
   refresh(): void;
   destroy(): void;
 }
-
-/** A page-wide highlight registry, where the browser has one. */
-interface Highlights { set(name: string, highlight: unknown): void; delete(name: string): void }
-const registry = (): Highlights | undefined => (globalThis as { CSS?: { highlights?: Highlights } }).CSS?.highlights;
-const HighlightCtor = (): (new (...ranges: Range[]) => unknown) | undefined => (globalThis as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight;
-
-/** Matches painted at most this many at a time: a search for "e" in a long document should not make a million ranges. */
-const MOST_PAINTED = 2000;
 
 export function createFindBar(options: FindBarOptions): FindBar {
   const { editor, part, message } = options;
@@ -113,33 +105,10 @@ export function createFindBar(options: FindBarOptions): FindBar {
   let lastCount = "";
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const paint = (state: FindInfo): void => {
-    const highlights = registry();
-    const Highlight = HighlightCtor();
-    if (!highlights || !Highlight || !editor.rangeFor) return;
-    if (!state.open || state.matches.length === 0) {
-      highlights.delete("rte-find");
-      highlights.delete("rte-find-current");
-      return;
-    }
-    const ranges: Range[] = [];
-    let current: Range | undefined;
-    state.matches.slice(0, MOST_PAINTED).forEach((m, i) => {
-      const range = editor.rangeFor?.({ path: [...m.path], offset: m.from }, { path: [...m.path], offset: m.to });
-      if (!range) return;
-      if (i === state.index) current = range;
-      else ranges.push(range);
-    });
-    highlights.set("rte-find", new Highlight(...ranges));
-    if (current) highlights.set("rte-find-current", new Highlight(current));
-    else highlights.delete("rte-find-current");
-  };
-
   const render = (): void => {
     const state = info();
     bar.hidden = !state.open;
     if (!state.open) {
-      paint(state);
       lastOpens = state.opens;
       return;
     }
@@ -164,7 +133,6 @@ export function createFindBar(options: FindBarOptions): FindBar {
       if (text !== "") announceTimer = setTimeout(() => options.announce(text), 500);
     }
     for (const b of [previous, next, replaceOne, replaceAll]) b.setAttribute("aria-disabled", String(state.matches.length === 0));
-    paint(state);
     // Asked to open (the key, the button): the focus goes to the search box, with what was there selected for typing over.
     if (state.opens !== lastOpens) {
       lastOpens = state.opens;
@@ -207,7 +175,7 @@ export function createFindBar(options: FindBarOptions): FindBar {
   close.addEventListener("click", () => run("find.close"));
 
   const stop = editor.commands.subscribe("find.set", render);
-  // The matches are repainted when the document changes under an open search; the command's state moves with the document.
+  // The count follows the document under an open search; the command's state moves with it.
   render();
   return {
     element: bar,
@@ -215,9 +183,6 @@ export function createFindBar(options: FindBarOptions): FindBar {
     destroy() {
       stop();
       if (announceTimer) clearTimeout(announceTimer);
-      const highlights = registry();
-      highlights?.delete("rte-find");
-      highlights?.delete("rte-find-current");
       bar.remove();
     },
   };

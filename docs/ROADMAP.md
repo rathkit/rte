@@ -113,7 +113,7 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 - [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([DETAILS.md](DETAILS.md))
 - [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))
 - [x] [2.11](https://github.com/rathkit/rte/issues/35) Decide the extra inline elements *(spike)* `P2` ([CONTENT-POLICY.md](CONTENT-POLICY.md))
-- [ ] [4.15](https://github.com/rathkit/rte/issues/91) Usable with a coding agent: README sections and a test `P1`
+- [x] [4.15](https://github.com/rathkit/rte/issues/91) Usable with a coding agent: README sections and a test `P1`
 
 ### 0.5.0-beta.0
 
@@ -121,7 +121,7 @@ Interface and modes: toolbar configuration, consistent dialogs, the suggestion p
 
 - [ ] [6.1](https://github.com/rathkit/rte/issues/37) Toolbar configuration and responsive layout `P0`
 - [x] [6.2](https://github.com/rathkit/rte/issues/38) Dialogs: one consistent behavior `P0` ([UI.md](UI.md), "Dialogs")
-- [ ] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
+- [x] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
 - [ ] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0`
 - [ ] [6.5](https://github.com/rathkit/rte/issues/41) Textarea upgrade path `P0`
 - [ ] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1`

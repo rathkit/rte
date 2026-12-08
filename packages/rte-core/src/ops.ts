@@ -17,12 +17,12 @@ import { sameLine, SIDES, sidesOf, withSides } from "./cellborder.ts";
 import { extent, fromGrid, inRow, locateCell, meets, selectedCells, selectedRect, toGrid } from "./tablegrid.ts";
 import { ANCHOR_ID, NOTE_ID, COLOR_VALUE, COLUMN_WIDTH, ROW_HEIGHT, inlineLength, inlineText, normalizeInline } from "./model.ts";
 import {
-  asChildren, caret, clampPos, containerPaths, fixup, getBlock, getContent, isCollapsed, kindAt, mapBlockList, pathKey, selectedContainers, setContent,
+  asChildren, blockContainers, caret, clampPos, comparePath, containerPaths, fixup, getBlock, getContent, isCollapsed, kindAt, mapBlockList, pathKey, selectedContainers, setContent,
 } from "./path.ts";
 
 export const ops = {
   // Reading and changing the document by position.
-  isNotes, noteIds, asChildren, caret, clampPos, containerPaths, selectedContainers, getContent, setContent, getBlock, kindAt, mapBlockList, fixup, pathKey, isCollapsed,
+  isNotes, noteIds, asChildren, blockContainers, caret, clampPos, comparePath, containerPaths, selectedContainers, getContent, setContent, getBlock, kindAt, mapBlockList, fixup, pathKey, isCollapsed,
   inlineLength, inlineText, normalizeInline, sliceInline, ANCHOR_ID, NOTE_ID, COLUMN_WIDTH, COLOR_VALUE, ROW_HEIGHT, imageSelection, selectedImage, sameLine, SIDES, sidesOf, withSides,
   // The grid behind a table.
   toGrid, fromGrid, inRow, extent, meets, selectedRect, selectedCells, locateCell,

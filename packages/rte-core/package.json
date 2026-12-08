@@ -104,6 +104,10 @@
       "types": "./dist/linking/index.d.ts",
       "default": "./dist/linking/index.js"
     },
+    "./decorations": {
+      "types": "./dist/decorations/index.d.ts",
+      "default": "./dist/decorations/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -129,7 +133,8 @@
       "details",
       "presets",
       "fonts",
-      "linking"
+      "linking",
+      "decorations"
     ],
     "standard": [
       "standard"
@@ -172,6 +177,12 @@
       {
         "name": "markdown plugin",
         "entry": "dist/markdown/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "decorations plugin",
+        "entry": "dist/decorations/index.js",
         "gzipKB": 15,
         "plugin": true
       },
