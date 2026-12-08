@@ -10,10 +10,10 @@
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
     "@rathkit/rte-core core": 52041,
-    "@rathkit/rte-core core + browser view": 65738,
-    "@rathkit/rte-core decorations plugin": 5384,
+    "@rathkit/rte-core core + browser view": 66228,
+    "@rathkit/rte-core decorations plugin": 5607,
     "@rathkit/rte-core details plugin": 3537,
-    "@rathkit/rte-core find plugin": 3663,
+    "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3878,
     "@rathkit/rte-core images plugin": 7991,
@@ -32,9 +32,9 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 16764,
-    "@rathkit/rte-ui ui element": 17602,
-    "@rathkit/rte-ui ui with default icons": 16839,
+    "@rathkit/rte-ui ui": 16456,
+    "@rathkit/rte-ui ui element": 17294,
+    "@rathkit/rte-ui ui with default icons": 16531,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [
@@ -632,6 +632,48 @@
       "from": null,
       "to": 5384,
       "reason": "new entry: decorations plugin (roadmap 6.3)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65738,
+      "to": 66228,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core decorations plugin",
+      "from": 5384,
+      "to": 5607,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core find plugin",
+      "from": 3663,
+      "to": 3937,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 16764,
+      "to": 16456,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 16839,
+      "to": 16531,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 17602,
+      "to": 17294,
+      "reason": "highlight drawing in the view; find paints its own matches (moved from rte-ui)"
     }
   ]
 }

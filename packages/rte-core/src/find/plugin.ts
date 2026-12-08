@@ -8,6 +8,9 @@ import { currentMatch, findMatches, moveScope, replaceMatches, replaceOne, scope
 
 export const FIND_ID = "rathkit.find";
 
+/** Matches painted at most this many at a time: a search for "e" in a long document should not make a million ranges. */
+const MOST_PAINTED = 2000;
+
 interface FindState {
   readonly query: string;
   readonly matchCase: boolean;
@@ -165,6 +168,27 @@ export function find(): Plugin {
       });
       host.keybinding({ key: "Mod-f", command: "find.open" });
       host.ui("toolbar.main", { kind: "toggle", id: "find", command: "find.toggle", icon: "search", group: "insert", order: 5 });
+    },
+    // In a page the matches are painted while the search is open, as `::highlight(rte-find)` and `::highlight(rte-find-current)`.
+    view(host) {
+      let drawn = false;
+      const clear = (): void => {
+        if (!drawn) return;
+        drawn = false;
+        host.highlight("rte-find", []);
+        host.highlight("rte-find-current", []);
+      };
+      // Told once the page has been redrawn, and also when only the search changed.
+      const stop = host.engine.subscribe((snap) => {
+        if (!stateOf(snap).open) return clear();
+        const { matches, index } = host.engine.commands.state("find.set").value as FindInfo;
+        const spans = matches.slice(0, MOST_PAINTED).map((m) => ({ from: { path: m.path, offset: m.from }, to: { path: m.path, offset: m.to } }));
+        const current = spans[index];
+        host.highlight("rte-find", spans.filter((span) => span !== current));
+        host.highlight("rte-find-current", current ? [current] : [], 1);
+        drawn = true;
+      });
+      return () => { stop(); clear(); };
     },
   };
 }

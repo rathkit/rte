@@ -153,7 +153,7 @@ test("before the plugin is added nothing can be set; a second editor is refused 
 
 test("in the page, what was selected and where the caret went decide which of two equal words it stays on", () => {
   const { engine, marks, layer } = make("<p>the cat</p>");
-  const stop = marks.view?.({ engine } as unknown as ViewHost);
+  const stop = marks.view?.({ engine, highlight: () => undefined } as unknown as ViewHost);
   layer.set("c1", at(0), at(3));
   engine.setSelection(caret(at(0)));
   engine.apply("type", (doc, sel) => insertText(doc, sel, "the "));

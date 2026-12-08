@@ -59,6 +59,11 @@ export interface ViewHost {
    * anything but an image, or when the editor's selection changes.
    */
   holdSelection(): void;
+  /**
+   * Draws these stretches of the document under the CSS highlight `name`, in place of the ones this editor drew there before; an
+   * empty list removes them. Style it with `::highlight(name)`. Call it again after the document changes.
+   */
+  highlight(name: string, spans: readonly { readonly from: Pos; readonly to: Pos }[], priority?: number): void;
   /** Called after the editor has drawn each change. */
   onChange(listener: (change: ViewChange) => void): Unsubscribe;
   /** The position in the document for a place in the page (`Node`, offset), or null. */

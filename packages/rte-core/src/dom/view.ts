@@ -19,6 +19,7 @@ import { cellChain, containerPaths, getBlock, getContent, pathKey, sameCells, se
 import { tableFromText } from "../tablefill.ts";
 import { imageSelection } from "../imageselect.ts";
 import { missingFeatures } from "./support.ts";
+import { createHighlights } from "./highlight.ts";
 import { containerAt, createRenderCache, domFromPos, posFromDom, renderDoc } from "./render.ts";
 
 /** Input types the browser may ask for that are commands here: the command, and what it is given ("data" is the event's text). */
@@ -115,6 +116,7 @@ export class Editor {
   /** Lets each `change` listener forget what it last reported, after the document was replaced. */
   private readonly resyncs = new Set<() => void>();
   private readonly viewHost: ViewHost;
+  private readonly highlights = createHighlights((from, to) => this.rangeFor(from, to));
 
   constructor(options: EditorOptions) {
     this.element = options.element;
@@ -150,6 +152,7 @@ export class Editor {
       listen: (target, type, handler) => this.listen(target as EventTarget, type, handler as (e: Event) => void),
       quiet: () => { this.observer.takeRecords(); },
       holdSelection: () => { this.held = this.engine.selection; this.writeSelection(); },
+      highlight: (name, spans, priority) => this.highlights.set(name, spans, priority),
       onChange: (listener) => { this.changeListeners.add(listener); return () => this.changeListeners.delete(listener); },
       posFromDom: (node, offset) => posFromDom(this.element, node as Node, offset),
       domFromPos: (pos) => domFromPos(this.element, pos),
@@ -383,6 +386,7 @@ export class Editor {
 
   destroy(): void {
     for (const undo of [...this.installed].reverse()) undo();
+    this.highlights.clear();
     for (const cleanup of this.cleanups) cleanup();
     this.cleanups.length = 0;
     this.observer.disconnect();

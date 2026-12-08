@@ -5,12 +5,15 @@ import type { Unsubscribe } from "../commands.ts";
 import type { Doc } from "../model.ts";
 import { inlineLength } from "../model.ts";
 import { comparePath, containerPaths, getContent, isCollapsed, pathKey, type Pos } from "../path.ts";
-import type { EditorHandle, Plugin } from "../plugin.ts";
+import type { EditorHandle, Plugin, ViewHost } from "../plugin.ts";
 import { mapSpans, type EditHint, type Span } from "./map.ts";
 import { findSpan, saveSpan, type SavedHighlight } from "./saved.ts";
 
 /** The plugin id of `decorations()`. */
 export const DECORATIONS_ID = "rathkit.decorations";
+
+/** Highlights drawn at most this many to a layer. */
+const MOST_PAINTED = 2000;
 
 /** The highlights under one name. Draw them by styling `::highlight(name)`. Experimental. */
 export interface DecorationLayer {
@@ -58,6 +61,20 @@ export function decorations(): Decorations {
   /** The document the positions belong to. */
   let mapped: Doc | undefined;
   let telling = false;
+  /** The page the highlights are drawn in, when there is one. */
+  let page: ViewHost | undefined;
+  let queued = false;
+
+  const paint = (): void => {
+    queued = false;
+    for (const [name, layer] of layers) page?.highlight(name, [...layer.marks.values()].flatMap((mark) => mark.at ?? []).slice(0, MOST_PAINTED));
+  };
+  /** Draws again once the page is up to date, however many calls asked. */
+  const repaint = (): void => {
+    if (!page || queued) return;
+    queued = true;
+    queueMicrotask(paint);
+  };
 
   const tell = (): void => {
     telling = false;
@@ -112,6 +129,7 @@ export function decorations(): Decorations {
     const put = (id: string, at: Span): boolean => {
       marks.set(id, { at, seen: new WeakMap() });
       changed.delete(id);
+      repaint();
       return true;
     };
     const api: DecorationLayer = {
@@ -128,6 +146,7 @@ export function decorations(): Decorations {
       },
       delete(id) {
         changed.delete(id);
+        repaint();
         return marks.delete(id);
       },
       save(id) {
@@ -171,13 +190,28 @@ export function decorations(): Decorations {
         for (const layer of layers.values()) layer.marks.clear();
       };
     },
-    // In a page each change is seen as it happens, with what the person had selected.
+    // In a page each change is seen as it happens, with what the person had selected, and the highlights are drawn.
     view(host) {
       if ((host.engine as EditorHandle) !== editor) return undefined;
-      return host.engine.onTransaction((snapshot, previous, change) => {
+      page = host;
+      let redrawn = false;
+      const stopMapping = host.engine.onTransaction((snapshot, previous, change) => {
         if (!change.docChanged) return;
+        redrawn = true;
         sync(isCollapsed(snapshot.selection) && snapshot.canUndo ? { selection: previous.selection, caret: snapshot.selection.focus } : undefined);
       });
+      // Drawing waits until the editor has drawn the change, which the transaction hook may run before.
+      const stopDrawing = host.engine.subscribe(() => {
+        if (redrawn) paint();
+        redrawn = false;
+      });
+      repaint();
+      return () => {
+        stopMapping();
+        stopDrawing();
+        for (const name of layers.keys()) host.highlight(name, []);
+        page = undefined;
+      };
     },
   };
 }
