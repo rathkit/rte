@@ -164,6 +164,8 @@ Typing in the middle of 5,000 paragraphs was 5 to 7 ms in earlier runs on this m
 
 The limits the checks enforce (the speed section fails above them): 10 ms per command at 1,000 paragraphs and 30 ms at 5,000 (p95), loading 1,000 paragraphs within 40 ms, a caret move within 30 ms, typing in a 500-cell table within 12 ms. CI runs on shared machines and multiplies all of them by 2.
 
+Typing with highlights (`decorations`), run of 2026-12-08 on the same machine, Chromium, 5,000 paragraphs of about 90 characters, p95 of 20 keystrokes including the redraw of the highlights: 5.9 to 6.8 ms with none and 6.3 to 6.8 ms with 200 (three runs). The difference is within the noise; the check's limit is 30 ms.
+
 ## Memory
 
 The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. What the first load leaves in the heap after the editor is emptied is measured and compared as a figure of its own. The published figures will be replaced by the next published run.

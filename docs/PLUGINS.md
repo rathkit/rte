@@ -24,6 +24,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/presets` | Named block styles from a list the host gives: a class on paragraphs, headings, lists and tables, kept on load and paste only when listed, and a Styles menu. Opt-in, not in the standard editor; see [PRESETS.md](PRESETS.md) | |
 | `@rathkit/rte-core/fonts` | Font family and size from lists the host gives, kept on load and paste only when listed (a size maps to the nearest), with Font and Size menus. Opt-in, not in the standard editor; see [FONTS.md](FONTS.md) | |
 | `@rathkit/rte-core/linking` | Anchors on paragraphs and headings, heading ids that stay put, the places a link can lead to, a table of contents, opening links, and an address pasted over text. See [LINKS.md](LINKS.md) | 4.0 KB, unminified upper bound (not yet measured minified) |
+| `@rathkit/rte-core/decorations` | Named highlights on text that follow edits, undo and reload, for comments and review notes. Experimental, opt-in; see [DECORATIONS.md](DECORATIONS.md) | 5.5 KB (unminified) |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 
 Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
@@ -69,6 +70,7 @@ the plugin is added, hands it a `ViewHost`, and calls what it returns when the p
 | `element`, `engine`, `ops` | The element the editor is drawn in, the engine, and the editing toolkit. |
 | `listen(target, type, handler)` | Add an event listener that is taken away with the plugin. |
 | `onChange(fn)` | Called after the editor has drawn each change, with `{ docChanged, selectionChanged, focusMoved }`. |
+| `highlight(name, ranges, priority?)` | Draw ranges of the document (`{ from, to }`) as `::highlight(name)`, in place of the ones this editor drew under that name; `[]` removes them. Nothing is added to the page. Find and decorations use it. |
 | `quiet()` | Say that the page was just changed by this plugin, so the editor does not take it for an edit from outside. |
 | `posFromDom(node, offset)`, `domFromPos(pos)` | Map between a place in the page and a position in the document. |
 

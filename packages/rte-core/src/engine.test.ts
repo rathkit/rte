@@ -8,6 +8,8 @@ import { exportHtml } from "./export.ts";
 import { importBlocks, importHtml } from "./import.ts";
 import { Keymap } from "./keymap.ts";
 import { lists } from "./lists/index.ts";
+import { comments } from "./comments.sample.ts";
+import { decorations } from "./decorations/plugin.ts";
 import { shout } from "./mentions.sample.ts";
 import { caret, type Selection } from "./path.ts";
 import type { Plugin } from "./plugin.ts";
@@ -240,12 +242,32 @@ test("a plugin gets the editor and a toolkit, can be removed again, and must nam
   assert.throws(() => e.use({ id: "bad.one", api: "latest", setup: () => undefined }), /needs plugin API/);
 });
 
-test("the sample plugin uses only type imports, so it does not need the editor at run time", () => {
-  const source = readFileSync(new URL("./mentions.sample.ts", import.meta.url), "utf8");
-  const imports = source.split("\n").filter((line) => /^\s*import\b/.test(line));
-  assert.ok(imports.length > 0);
-  for (const line of imports) assert.match(line, /^import type /, line);
-  assert.ok(!/\brequire\(|\bimport\(/.test(source));
+test("the sample plugins use only type imports, so they do not need the editor at run time", () => {
+  for (const sample of ["./mentions.sample.ts", "./comments.sample.ts"]) {
+    const source = readFileSync(new URL(sample, import.meta.url), "utf8");
+    const imports = source.split("\n").filter((line) => /^\s*import\b/.test(line));
+    assert.ok(imports.length > 0, sample);
+    for (const line of imports) assert.match(line, /^import type /, line);
+    assert.ok(!/\brequire\(|\bimport\(/.test(source), sample);
+  }
+});
+
+test("the comments sample highlights the selection, hands over what to store, and opens the thread under the caret", () => {
+  const e = engine("<p>quiet words</p>");
+  const marks = decorations();
+  const added: string[] = [];
+  const opened: string[] = [];
+  e.use(marks);
+  e.use(comments(marks, { onAdd: (id, saved) => added.push(`${id}:${saved.text}`), onOpen: (id) => opened.push(id) }));
+  assert.equal(e.commands.run("comments.add"), false, "a caret is nothing to comment on");
+  e.setSelection(range(6, 11));
+  assert.equal(e.commands.run("comments.add"), true);
+  assert.deepEqual(added, ["comment-1:words"]);
+  e.setSelection(range(8, 8));
+  assert.equal(e.commands.run("comments.openAt"), true);
+  e.setSelection(range(0, 0));
+  assert.equal(e.commands.run("comments.openAt"), false);
+  assert.deepEqual(opened, ["comment-1"]);
 });
 
 test("removing a plugin takes away only what it added to the importer", () => {
