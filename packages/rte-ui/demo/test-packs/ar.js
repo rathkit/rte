@@ -7,6 +7,7 @@ export default {
   dir: "rtl",
   messages: {
     "toolbar.label": "التنسيق",
+    "toolbar.more": "المزيد",
     "floating.label": "تنسيق التحديد",
     "context.label": "أوامر التحرير",
     "dialog.ok": "موافق",

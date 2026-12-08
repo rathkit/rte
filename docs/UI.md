@@ -106,6 +106,42 @@ A `menu` item in the interface list is drawn as a button that opens a list of co
 
 Tooltips are one shared element (`data-rte-part="tooltip"`, `role="tooltip"`) put under the control it is for. The tip shows after a pause when the pointer rests on a control and at once when the keyboard focuses it; it is dismissed with Escape (anywhere on the page) without moving the pointer or the focus; the pointer can move onto it without it going away; and it goes when the pointer or focus leaves. The words are the control's accessible name already, so the tip is not announced a second time. Controls carry the tip text in `data-rte-tip`.
 
+## Configuring the toolbar
+
+One object says what is in the toolbar and how it behaves:
+
+```ts
+createUi(editor, {
+  root,
+  toolbar: {
+    layout: "undo redo | block | bold italic link | *",
+    visible: (item, snapshot) => item.id !== "unlink" || !item.disabled,
+    overflow: true,
+    sticky: true,
+  },
+});
+```
+
+| | |
+| --- | --- |
+| `layout` | which items, in what order and grouping, by item id: groups separated by `\|` in a string, or a list of lists (`[["bold", "italic"], ["link"]]`). `*` stands for every item not named, in their own groups. Without `*`, items not named are left out. An id with no item is passed over, so leaving a plugin out does not change the layout. Default: everything |
+| `visible` | asked with each item's state and the editor's snapshot as the editor changes; `false` hides the control. Keyboard movement and separators follow what is shown |
+| `overflow` | one row, with a More button that shows the rest in place. Default: off, the controls wrap |
+| `sticky` | the toolbar stays at the top of the window while the page scrolls past the editor; set `--rte-toolbar-top` for a page with its own fixed header. No ancestor between the editor and the page may clip with `overflow` |
+
+Item ids are those in `editor.ui.items("toolbar.main")`; the styled interface adds `source` and `shortcuts`. A plugin or your own
+code adds a custom item with `editor.ui.add("toolbar.main", item)` ([PLUGINS.md](PLUGINS.md)), and the layout places it by its id.
+
+`layout` and `visible` belong to `createToolbar` in `@rathkit/rte-headless`, so a toolbar you draw yourself takes them too. The
+framework wrappers give you the editor: pass it to `createUi` or `createToolbar` with the same object. On the elements:
+
+```html
+<rte-toolbar for="body" layout="bold italic | link"></rte-toolbar>
+<rte-ui layout="undo redo | bold italic link" sticky overflow><rte-editor id="body" label="Body"></rte-editor></rte-ui>
+```
+
+`visible` is code: set `config` on `<rte-toolbar>` or `toolbarConfig` on `<rte-ui>`. What they give wins over the attributes.
+
 ## Selection toolbar and context menu
 
 Both are off unless asked for: `createUi(editor, { root, selectionToolbar: true, contextMenu: true })`. They are made from interface items like the main toolbar, so they have the same names, icons, keys, dialogs and disabled and pressed states, and the same keyboard behavior from the headless layer.
@@ -128,7 +164,7 @@ Either list is yours to change: add items to `toolbar.floating` or `menu.context
 
 Register it with `import "@rathkit/rte-ui/element/define"` (or call `defineUi()` from `@rathkit/rte-ui/element`; the name is `rte-ui` unless you pass another). Load `base.css` and a theme's CSS as usual. The interface is drawn inside the `<rte-editor>`, so its value, form behavior, properties and events are unchanged.
 
-Attributes: `theme`, `scheme` and `density` (changing them restyles at once); `selection-toolbar`, `context-menu` and `status="false"` (changing them builds the interface again; the document is kept). The `styleProvider` property takes everything attributes cannot say (icons, messages, tokens, classes), and `ui` is the interface once it is built. In a framework, use the element in a template like any custom element; it is checked in React, Vue, Angular and Svelte (see [ELEMENT.md](ELEMENT.md#in-a-framework), including the one Vue detail). The framework wrappers (`rte-react` and the others) stay without a styled interface; to give one of them the styled interface, call `createUi` with the editor it makes.
+Attributes: `layout`, `sticky` and `overflow` (see [Configuring the toolbar](#configuring-the-toolbar)); `theme`, `scheme` and `density` (changing them restyles at once); `selection-toolbar`, `context-menu` and `status="false"` (changing them builds the interface again; the document is kept). The `styleProvider` property takes everything attributes cannot say (icons, messages, tokens, classes), and `ui` is the interface once it is built. In a framework, use the element in a template like any custom element; it is checked in React, Vue, Angular and Svelte (see [ELEMENT.md](ELEMENT.md#in-a-framework), including the one Vue detail). The framework wrappers (`rte-react` and the others) stay without a styled interface; to give one of them the styled interface, call `createUi` with the editor it makes.
 
 ## Find bar and status line
 

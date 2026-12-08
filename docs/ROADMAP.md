@@ -119,7 +119,7 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 
 Interface and modes: toolbar configuration, consistent dialogs, the suggestion popup and range decorations, editing modes, the textarea upgrade, and embeds (phase 1).
 
-- [ ] [6.1](https://github.com/rathkit/rte/issues/37) Toolbar configuration and responsive layout `P0`
+- [x] [6.1](https://github.com/rathkit/rte/issues/37) Toolbar configuration and responsive layout `P0` ([UI.md](UI.md#configuring-the-toolbar))
 - [x] [6.2](https://github.com/rathkit/rte/issues/38) Dialogs: one consistent behavior `P0` ([UI.md](UI.md), "Dialogs")
 - [x] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
 - [x] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0` ([MODES.md](MODES.md))

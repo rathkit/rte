@@ -33,9 +33,9 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 16456,
-    "@rathkit/rte-ui ui element": 17294,
-    "@rathkit/rte-ui ui with default icons": 16531,
+    "@rathkit/rte-ui ui": 17122,
+    "@rathkit/rte-ui ui element": 18089,
+    "@rathkit/rte-ui ui with default icons": 17197,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [

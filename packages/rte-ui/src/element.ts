@@ -7,7 +7,7 @@
 //
 // It draws inside the <rte-editor>, so the editor's form value, events and properties are unchanged. Load `base.css` and a theme's CSS.
 import { createStandardUi } from "./standard.ts";
-import type { StyleProvider, Ui, UiEditor } from "./types.ts";
+import type { StyleProvider, Ui, UiEditor, UiToolbarConfig } from "./types.ts";
 
 /** The part of <rte-editor> this needs: the editor once it exists. */
 type Host = HTMLElement & { readonly editor?: unknown };
@@ -18,10 +18,18 @@ const STYLE_ATTRIBUTES = ["theme", "scheme", "density"] as const;
 const ElementBase = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 export class RteUiElement extends ElementBase {
-  static observedAttributes = [...STYLE_ATTRIBUTES, "selection-toolbar", "context-menu", "status"];
+  static observedAttributes = [...STYLE_ATTRIBUTES, "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow"];
 
   private current: Ui | undefined;
   private extra: StyleProvider = {};
+  private bar: UiToolbarConfig = {};
+
+  /** What attributes cannot say about the toolbar (see `UiToolbarConfig`); what it gives wins over `layout`, `sticky` and `overflow`. */
+  get toolbarConfig(): UiToolbarConfig { return this.bar; }
+  set toolbarConfig(config: UiToolbarConfig) {
+    this.bar = config;
+    if (this.current) { this.detach(); this.attach(); }
+  }
 
   connectedCallback(): void {
     // The editor inside says when it is built (it may be defined after this element).
@@ -77,6 +85,12 @@ export class RteUiElement extends ElementBase {
       selectionToolbar: this.hasAttribute("selection-toolbar"),
       contextMenu: this.hasAttribute("context-menu"),
       status: this.getAttribute("status") !== "false",
+      toolbar: {
+        ...(this.hasAttribute("layout") ? { layout: this.getAttribute("layout") ?? "" } : {}),
+        sticky: this.hasAttribute("sticky"),
+        overflow: this.hasAttribute("overflow"),
+        ...this.bar,
+      },
     });
   }
 

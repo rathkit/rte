@@ -1,4 +1,4 @@
-import type { Toolbar, ItemState, HeadlessEditor } from "@rathkit/rte-headless";
+import type { Toolbar, ItemState, HeadlessEditor, ToolbarConfig } from "@rathkit/rte-headless";
 import type { Counts, UiItem } from "@rathkit/rte-core";
 import type { TokenName } from "@rathkit/rte-themes";
 
@@ -10,7 +10,7 @@ export type PartName =
 
 /** Words the interface says, by stable id. Each has a default in English; this table is also the way to translate it. */
 export type MessageKey =
-  | "toolbar.label" | "floating.label" | "context.label" | "dialog.ok" | "dialog.cancel" | "dialog.failed" | "field.required" | "field.url" | "field.choose"
+  | "toolbar.label" | "toolbar.more" | "floating.label" | "context.label" | "dialog.ok" | "dialog.cancel" | "dialog.failed" | "field.required" | "field.url" | "field.choose"
   | "toggle.on" | "toggle.off"
   | "status.words" | "status.characters" | "status.selection"
   | "source.label" | "shortcuts.title" | "shortcuts.action" | "shortcuts.keys" | "shortcuts.close" | "shortcuts.leave" | "shortcuts.leaveKeys"
@@ -98,6 +98,14 @@ export type UiEditor = HeadlessEditor & {
   readonly engine?: { readonly importOptions: { readonly linkSchemes?: readonly string[] | undefined } };
 };
 
+/** The styled toolbar: what is in it (see `ToolbarConfig`), and how it sits on the page. */
+export interface UiToolbarConfig extends ToolbarConfig {
+  /** Keep to one row, with a More button that shows the rest. Default: off, and the controls wrap. */
+  readonly overflow?: boolean;
+  /** Stay at the top of the window while the page is scrolled past the editor. `--rte-toolbar-top` moves where it stops. Default: off. */
+  readonly sticky?: boolean;
+}
+
 export interface UiOptions {
   /** The element the interface is built in. It gets the `rte-root` class. */
   readonly root: HTMLElement;
@@ -106,6 +114,8 @@ export interface UiOptions {
   readonly status?: boolean;
   /** Which set of interface items to draw. Default: the main toolbar. */
   readonly slot?: string;
+  /** Which of those items, in what order, when each shows, and how the toolbar behaves when there is not room. */
+  readonly toolbar?: UiToolbarConfig;
   /**
    * A short row of formatting controls over selected text (the items of the `toolbar.floating` slot; when the slot is empty it gets the
    * common formatting controls). Default: off. It stays out of the way of touch selection, and Alt+F10 moves the focus into it.

@@ -42,7 +42,7 @@ keys, `aria-pressed`, focus kept in the editor). It is unstyled and uses text la
 `editor.ui.items("toolbar.main")` with `@rathkit/rte-headless`. A dialog item (Link) does not open anything by itself: the toolbar
 dispatches `rte-open` with the item and the control, and the page, or the styled interface, answers.
 
-`for` names the editor (default: the nearest `<rte-editor>`), `label` names the toolbar, `slot-name` picks which set of items.
+`for` names the editor (default: the nearest `<rte-editor>`), `label` names the toolbar, `slot-name` picks which set of items, and `layout` (or the `config` property) chooses and orders them: see [Configuring the toolbar](UI.md#configuring-the-toolbar).
 
 ## In a framework
 

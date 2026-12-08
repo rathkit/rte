@@ -20,9 +20,22 @@ export interface ItemState {
   readonly shortcut: string | undefined;
   /** The same key written for people ("Ctrl+B"), for a tooltip. */
   readonly shortcutLabel: string | undefined;
+  /** `visible` said no: the control is not shown. */
+  readonly hidden: boolean;
 }
 
-export interface ToolbarOptions {
+/** Which items a toolbar has, and when each is shown. */
+export interface ToolbarConfig {
+  /**
+   * Which items, in what order and grouping, by id: groups separated by `|` in a string, or a list of lists. `*` stands for every
+   * item not named, in its own groups. An id with no item is passed over, so a plugin can be left out without changing this.
+   */
+  readonly layout?: string | readonly (readonly string[])[];
+  /** Asked for each item as the editor changes; false hides it. */
+  readonly visible?: (item: ItemState, snapshot: HeadlessEditor["snapshot"]) => boolean;
+}
+
+export interface ToolbarOptions extends ToolbarConfig {
   /** The place to read items from. Default: the main toolbar. */
   readonly slot?: string;
   /** Names the toolbar for assistive technology. Required in practice: a toolbar without a name is announced as just "toolbar". */
@@ -42,6 +55,8 @@ export interface Toolbar {
   state(id: string): ItemState | undefined;
   /** Runs the item's command: a button or toggle with its own argument; a select with the chosen value. False if it did nothing. */
   activate(id: string, value?: unknown): boolean;
+  /** Brings bound controls up to date now. For an interface that has put controls away itself (`data-rte-over`) or back. */
+  refresh(): void;
   /** Called, once per turn, when the items or the state of any of them change. */
   subscribe(callback: () => void): Unsubscribe;
   /** Makes the elements a person's own interface drew behave. Mark each with `data-rte-item="<id>"`. */
@@ -51,12 +66,27 @@ export interface Toolbar {
 
 const commandOf = (item: UiItem): string | undefined => ("command" in item ? item.command : undefined);
 
+/** The slot's items as the layout asks for them. */
+function arrange(items: readonly UiItem[], layout: ToolbarConfig["layout"]): readonly UiItem[] {
+  if (layout === undefined) return items;
+  const groups = typeof layout === "string" ? layout.split("|").map((group) => group.split(/[\s,]+/).filter(Boolean)) : layout;
+  const named = new Set(groups.flat());
+  const used = new Set<string>();
+  return groups.flatMap((group, index): UiItem[] => group.flatMap((id): UiItem[] => {
+    if (id === "*") return items.filter((item) => !named.has(item.id));
+    const item = items.find((i) => i.id === id);
+    if (!item || used.has(id)) return [];
+    used.add(id);
+    return [{ ...item, group: `layout-${index}` }];
+  }));
+}
+
 export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = {}): Toolbar {
   const slot = options.slot ?? "toolbar.main";
   const labels = new Map(editor.commands.list().map((c) => [c.name, c.label]));
   const listeners = new Set<() => void>();
   const cache = new Map<string, { state: ItemState; source: unknown; label: string; shortcut: string | undefined }>();
-  let items = editor.ui.items(slot);
+  let items = arrange(editor.ui.items(slot), options.layout);
   // Items inside menus have state and can be activated like the others, so they are looked up in this flat list.
   const flatten = (list: readonly UiItem[]): UiItem[] => list.flatMap((i): UiItem[] => (i.kind === "menu" ? [i, ...flatten(i.items)] : [i]));
   let everything = flatten(items);
@@ -88,11 +118,14 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
   };
   watch();
   const stopItems = editor.ui.subscribe(slot, () => {
-    items = editor.ui.items(slot);
+    items = arrange(editor.ui.items(slot), options.layout);
     everything = flatten(items);
     watch();
     notify();
   });
+
+  // What decides visibility may be anything about the editor, not only the commands the items point at.
+  const stopEditor = options.visible ? editor.subscribe(() => notify()) : undefined;
 
   const find = (id: string): UiItem | undefined => everything.find((i) => i.id === id);
 
@@ -104,7 +137,14 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
     const label = ("label" in item && item.label) || (command && labels.get(command)) || item.id;
     const shortcut = command ? editor.keymap.ariaShortcut(command) : undefined;
     const hit = cache.get(id);
-    if (hit && hit.source === source && hit.label === label && hit.shortcut === shortcut) return hit.state;
+    const shown = (state: ItemState): ItemState => {
+      const hidden = options.visible ? !options.visible(state, editor.snapshot) : false;
+      return hidden === state.hidden ? state : { ...state, hidden };
+    };
+    if (hit && hit.source === source && hit.label === label && hit.shortcut === shortcut) {
+      hit.state = shown(hit.state);
+      return hit.state;
+    }
     const arg = "arg" in item ? item.arg : undefined;
     // A toggle that carries an argument ("align center") is on when the command's current value is that argument.
     const pressed = item.kind === "toggle" && source ? (arg !== undefined && source.value !== undefined ? Object.is(source.value, arg) : source.active) : undefined;
@@ -113,9 +153,11 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
       disabled: source ? !source.enabled : false,
       pressed, value: item.kind === "select" ? source?.value : undefined,
       shortcut, shortcutLabel: command ? editor.keymap.shortcutFor(command) : undefined,
+      hidden: false,
     };
-    cache.set(id, { state: next, source, label, shortcut });
-    return next;
+    const state = shown(next);
+    cache.set(id, { state, source, label, shortcut });
+    return state;
   }
 
   function activate(id: string, value?: unknown): boolean {
@@ -131,14 +173,35 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
     root.setAttribute("role", "toolbar");
     root.setAttribute("aria-orientation", options.orientation ?? "horizontal");
     if (options.label) root.setAttribute("aria-label", options.label);
-    const controls = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-rte-item]")];
-    let current = 0;
+    const every = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-rte-item]")];
+    /** The controls that can be seen: not hidden by `visible`, and not put away by an interface for lack of room. */
+    const controls = (): HTMLElement[] => every().filter((c) => !c.hidden && !c.hasAttribute("data-rte-over"));
+    let current: HTMLElement | undefined;
+    /** One of them, and only one, is in the tab order. */
+    const tabStop = (): void => {
+      const shown = controls();
+      if (!current || !shown.includes(current)) current = shown[0];
+      for (const control of every()) control.tabIndex = control === current ? 0 : -1;
+    };
+    /** A separator is shown only with something visible on both sides of it. */
+    const separators = (): void => {
+      let before = false;
+      let pending: HTMLElement | undefined;
+      for (const child of root.children as HTMLCollectionOf<HTMLElement>) {
+        if (child.matches('[role="separator"], [data-rte-part="separator"]')) {
+          child.hidden = true;
+          if (before) pending = child;
+        } else if (!child.hidden && !child.hasAttribute("data-rte-over") && (child.matches("[data-rte-item]") || child.querySelector("[data-rte-item]:not([hidden])"))) {
+          if (pending) { pending.hidden = false; pending = undefined; }
+          before = true;
+        }
+      }
+    };
 
     const sync = (): void => {
-      const all = controls();
-      all.forEach((control, index) => {
+      for (const control of every()) {
         const s = state(control.getAttribute("data-rte-item") ?? "");
-        if (!s) return;
+        if (!s) continue;
         // Disabled controls stay in the tab order with aria-disabled, so a person can find out they exist and why they are unavailable.
         control.setAttribute("aria-disabled", String(s.disabled));
         if (s.pressed !== undefined) control.setAttribute("aria-pressed", String(s.pressed));
@@ -146,8 +209,12 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
         else control.removeAttribute("aria-keyshortcuts");
         if (!control.hasAttribute("aria-label") && !(control.textContent ?? "").trim()) control.setAttribute("aria-label", s.label);
         if (control.tagName === "SELECT" && s.value !== undefined) (control as HTMLSelectElement).value = String(s.value);
-        control.tabIndex = index === current ? 0 : -1;
-      });
+        control.hidden = s.hidden;
+        // A menu's button sits in a wrapper of its own, which goes with it.
+        if (s.kind === "menu" && control.parentElement && control.parentElement !== root) control.parentElement.hidden = s.hidden;
+      }
+      tabStop();
+      separators();
     };
     sync();
     const stop = (() => { listeners.add(sync); return () => listeners.delete(sync); })();
@@ -155,9 +222,9 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
     const focusAt = (index: number): void => {
       const all = controls();
       if (all.length === 0) return;
-      current = (index + all.length) % all.length;
-      all.forEach((c, i) => { c.tabIndex = i === current ? 0 : -1; });
-      all[current]?.focus();
+      current = all[(index + all.length) % all.length];
+      tabStop();
+      current?.focus();
     };
     const control = (target: EventTarget | null): HTMLElement | null => (target instanceof Element ? target.closest<HTMLElement>("[data-rte-item]") : null);
     const press = (el: HTMLElement): void => {
@@ -190,7 +257,7 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
     };
     const onFocusIn = (e: FocusEvent): void => {
       const el = control(e.target);
-      if (el) current = controls().indexOf(el);
+      if (el) current = el;
       sync();
     };
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -230,6 +297,7 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
   return {
     get items() { return items; },
     state, activate,
+    refresh() { for (const callback of [...listeners]) callback(); },
     subscribe(callback) {
       listeners.add(callback);
       return () => listeners.delete(callback);
@@ -238,6 +306,7 @@ export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = 
     destroy() {
       destroyed = true;
       stopItems();
+      stopEditor?.();
       for (const stop of watching) stop();
       watching = [];
       listeners.clear();

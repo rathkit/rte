@@ -398,6 +398,7 @@ type MenuOptions
 type Readable
 type SubmitResult
 type Toolbar
+type ToolbarConfig
 type ToolbarOptions
 type Tooltip
 type TooltipOptions
@@ -521,6 +522,7 @@ type StyleProvider
 type Ui
 type UiEditor
 type UiOptions
+type UiToolbarConfig
 value createUi
 value messageCatalog
 # @rathkit/rte-ui/standard

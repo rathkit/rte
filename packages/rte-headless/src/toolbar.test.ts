@@ -132,3 +132,53 @@ test("items inside a menu have state and can be run, and a change in their comma
   assert.equal(toolbar.state("more-italic")?.pressed, true);
   assert.equal(woke >= 1, true, "heard about the change inside the menu");
 });
+
+const configured = (options: Parameters<typeof createToolbar>[1]) => {
+  const { engine } = setup("<p>one two</p>");
+  const editor = { commands: engine.commands, keymap: engine.keymap, ui: engine.ui, get snapshot() { return engine.snapshot; }, subscribe: engine.subscribe.bind(engine), select: engine.select.bind(engine), focus: () => undefined };
+  return { engine, toolbar: createToolbar(editor, options) };
+};
+const shape = (items: readonly { readonly id: string; readonly group?: string }[]) => {
+  const groups = new Map<string, string[]>();
+  for (const item of items) groups.set(item.group ?? "", [...(groups.get(item.group ?? "") ?? []), item.id]);
+  return [...groups.values()];
+};
+
+test("the layout chooses, orders and groups the items, given as a string or as lists", () => {
+  const wanted = [["bold", "italic"], ["redo", "undo"], ["link"]];
+  assert.deepEqual(shape(configured({ layout: "bold italic | redo undo | link" }).toolbar.items), wanted);
+  assert.deepEqual(shape(configured({ layout: wanted }).toolbar.items), wanted);
+});
+
+test("an id with no item is passed over, and one named twice is shown once", () => {
+  assert.deepEqual(shape(configured({ layout: "bold nothing bold | also-nothing | bold italic" }).toolbar.items), [["bold"], ["italic"]]);
+});
+
+test("a star stands for every item not named, in their own groups", () => {
+  const all = configured({}).toolbar.items.map((i) => i.id);
+  const ids = configured({ layout: "link | * | undo" }).toolbar.items.map((i) => i.id);
+  assert.equal(ids[0], "link");
+  assert.equal(ids.at(-1), "undo");
+  assert.deepEqual([...ids].sort(), [...all].sort());
+});
+
+test("an item a plugin adds later takes the place the layout kept for it", () => {
+  const { engine, toolbar } = configured({ layout: "bold mine italic" });
+  assert.deepEqual(toolbar.items.map((i) => i.id), ["bold", "italic"]);
+  engine.ui.add("toolbar.main", { kind: "button", id: "mine", command: "history.undo", label: "Mine" });
+  assert.deepEqual(toolbar.items.map((i) => i.id), ["bold", "mine", "italic"]);
+  assert.equal(toolbar.state("mine")?.label, "Mine");
+});
+
+test("visible is asked with each item's state, and hiding follows the editor", async () => {
+  const { engine, toolbar } = configured({ layout: "bold undo", visible: (item, snapshot) => item.id !== "bold" || snapshot.selection.anchor.offset !== snapshot.selection.focus.offset });
+  let told = 0;
+  toolbar.subscribe(() => told++);
+  assert.equal(toolbar.state("bold")?.hidden, true);
+  assert.equal(toolbar.state("undo")?.hidden, false);
+  engine.setSelection(range(0, 3));
+  await tick();
+  await tick();
+  assert.equal(toolbar.state("bold")?.hidden, false);
+  assert.ok(told > 0);
+});

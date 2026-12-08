@@ -4,6 +4,7 @@ import type { Message, MessageKey, PluralMessage } from "./types.ts";
 
 export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
   "toolbar.label": "Formatting",
+  "toolbar.more": "More",
   "floating.label": "Selection formatting",
   "context.label": "Editing commands",
   "dialog.ok": "OK",
