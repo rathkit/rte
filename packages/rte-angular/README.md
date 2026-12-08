@@ -57,11 +57,11 @@ import { RteValueAccessor } from "@rathkit/rte-angular/forms";
 - `commandState` is a signal of a command's state; run it with `commands.run(name, argument)` on the editor.
 - For forms, import `RteValueAccessor` from `@rathkit/rte-angular/forms` and use `ngModel` or a form control.
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/EVENTS.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/EVENTS.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
 
 ## License
 

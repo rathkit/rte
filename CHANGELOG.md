@@ -1,3 +1,11 @@
+## 0.4.0-beta.2 (2026-12-07)
+
+Published to the `next` dist-tag only. No change to what the packages do. It is the first version of `@rathkit/rte-server` that the release workflow publishes, so the first with a provenance attestation for all twelve packages. The README and the release notes now say that `rte-server` is on npm.
+
+### Build
+
+- **deps:** take the fixed cross-spawn in the Nuxt test app ([#109](https://github.com/rathkit/rte/pull/109)); test app only, nothing ships
+
 ## 0.4.0-beta.1 (2026-12-07)
 
 Published to the `next` dist-tag only. This is `0.4.0-beta.0` made again: that version never reached npm (see its entry for what is new in 0.4.0, written below), and the only change since is the release workflow. `@rathkit/rte-server` is not on npm yet: its first version has to be published by hand, so this release has the first eleven packages. The input method pass, the screen reader pass and more real paste captures have not been done and moved to the 0.9.0-beta.0 milestone.

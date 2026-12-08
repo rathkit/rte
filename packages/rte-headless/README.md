@@ -43,11 +43,11 @@ toolbar.bind(bar);                            // roving focus, aria-pressed, foc
 - Mark each control with `data-rte-item="<item id>"` and call `toolbar.bind(element)`; it handles keyboard focus and the pressed state. An item id is not a command name.
 - To act without a toolbar, use the editor's commands: `editor.commands.run` and `editor.commands.state`.
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [HEADLESS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/HEADLESS.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/COMMANDS.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [HEADLESS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/HEADLESS.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.1/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
 
 ## License
 

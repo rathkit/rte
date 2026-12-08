@@ -4,7 +4,7 @@ A rich text editor built from scratch, with zero runtime dependencies.
 
 > Built from scratch. Ships with nothing else.
 
-**Status: beta.** `0.4.0-beta.1` of the twelve packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+**Status: beta.** `0.4.0-beta.2` of the twelve packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ```sh
 npm install @rathkit/rte-core@next
@@ -41,7 +41,7 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 | `@rathkit/rte-jquery` | Early. `$(el).rteEditor(options)` over the custom element, with `rte:change` events |
 | `@rathkit/rte-server` | Early. A reference server on `node:http`: image uploads, link checks that keep to the public network, and the clean-up of an HTML value before it is stored. A reference to build on, not a hosted service. See `docs/SERVER.md` |
 
-All twelve are on npm at `0.4.0-beta.1` under `next`. `rte-server` is new: its `0.4.0-beta.1` was published by hand, so it has no provenance attestation.
+All twelve are on npm at `0.4.0-beta.2` under `next`. `rte-server` is new: its `0.4.0-beta.1` was published by hand, so it has no provenance attestation.
 
 ## Using with a coding agent
 
