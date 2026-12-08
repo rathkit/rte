@@ -15,6 +15,30 @@ set -u
 host=${APT_MIRROR_HOST:-azure.archive.ubuntu.com}
 list=${APT_MIRRORS_FILE:-/etc/apt/apt-mirrors.txt}
 
+# `--avoid-regional`, run after a try that did not finish. Some runners list a regional cloud mirror (<region>.ec2.archive.ubuntu.com)
+# first, which at times crawls or stops answering (14 MB took four minutes in one run, where a second is usual), and a second try
+# would go to it again. It is replaced by whichever other Ubuntu mirror downloads fastest right now.
+if [ "${1:-}" = "--avoid-regional" ]; then
+  regional='[a-z0-9-]+\.ec2\.archive\.ubuntu\.com'
+  if ! grep -Eq -- "//$regional/" "$list" 2>/dev/null; then
+    echo "ci-apt-mirror: no regional mirror in $list, nothing to do"
+    exit 0
+  fi
+  best=archive.ubuntu.com
+  most=0
+  for other in archive.ubuntu.com azure.archive.ubuntu.com; do
+    # Bytes per second for the release index, a file of a few hundred kilobytes.
+    speed=$(curl --silent --fail --max-time 10 --output /dev/null --write-out '%{speed_download}' "http://$other/ubuntu/dists/noble/InRelease") || speed=0
+    speed=${speed%.*}
+    echo "ci-apt-mirror: $other downloads at ${speed:-0} bytes per second"
+    if [ "${speed:-0}" -gt "$most" ]; then best=$other most=$speed; fi
+  done
+  edit=(sed -E -i "s|//$regional/|//$best/|" "$list")
+  if [ -w "$list" ]; then "${edit[@]}"; else sudo "${edit[@]}"; fi
+  echo "ci-apt-mirror: the regional mirror is replaced by $best"
+  exit 0
+fi
+
 if ! grep -q -- "$host" "$list" 2>/dev/null; then
   echo "ci-apt-mirror: $host is not in $list, nothing to do"
   exit 0
