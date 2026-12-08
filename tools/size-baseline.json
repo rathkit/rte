@@ -9,8 +9,9 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 51941,
-    "@rathkit/rte-core core + browser view": 65615,
+    "@rathkit/rte-core core": 52041,
+    "@rathkit/rte-core core + browser view": 65738,
+    "@rathkit/rte-core decorations plugin": 5384,
     "@rathkit/rte-core details plugin": 3537,
     "@rathkit/rte-core find plugin": 3663,
     "@rathkit/rte-core fonts plugin": 1966,
@@ -18,7 +19,7 @@
     "@rathkit/rte-core images plugin": 7991,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9580,
-    "@rathkit/rte-core markdown plugin": 15282,
+    "@rathkit/rte-core markdown plugin": 15321,
     "@rathkit/rte-core presets plugin": 2558,
     "@rathkit/rte-core svg plugin": 3811,
     "@rathkit/rte-core tables plugin": 14694,
@@ -603,6 +604,34 @@
       "from": null,
       "to": 1966,
       "reason": "fonts plugin: new opt-in subpath, family and size from the host's lists (2.1, 2.7)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core core",
+      "from": 51941,
+      "to": 52041,
+      "reason": "new entry: decorations plugin (roadmap 6.3)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65615,
+      "to": 65738,
+      "reason": "new entry: decorations plugin (roadmap 6.3)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core markdown plugin",
+      "from": 15282,
+      "to": 15321,
+      "reason": "new entry: decorations plugin (roadmap 6.3)"
+    },
+    {
+      "date": "2026-12-08",
+      "entry": "@rathkit/rte-core decorations plugin",
+      "from": null,
+      "to": 5384,
+      "reason": "new entry: decorations plugin (roadmap 6.3)"
     }
   ]
 }

@@ -352,6 +352,13 @@ value linking
 value slugOf
 value tableOfContents
 value withHeadingIds
+# @rathkit/rte-core/decorations
+value DECORATIONS_ID
+type DecorationLayer
+type Decorations
+type SavedHighlight
+type Span
+value decorations
 # @rathkit/rte-core/standard
 type StandardOptions
 type StandardPluginOptions
