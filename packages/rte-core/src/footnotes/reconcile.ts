@@ -129,12 +129,14 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
     let offsetOf = 0;
     const flatStart = new Map<number, number>();
     for (const b of lists) { flatStart.set(b, offsetOf); offsetOf += (current.blocks[b] as Notes).items.length; }
-    const next: Doc = { blocks };
+    // Taking the notes list away can leave nothing to type in (rules only, or nothing): the caret needs a paragraph.
+    const bare: Doc = { blocks };
+    const next: Doc = ops.containerPaths(bare).length > 0 ? bare : ops.fixup(bare);
     const map = (pos: Pos): Pos => {
       const [b, i, ...rest] = pos.path as [number, number, ...number[]];
       if (lists.includes(b)) {
         const to = moved.get((flatStart.get(b) as number) + i);
-        if (!to || !block) return ops.clampPos(next, { path: [Math.min(at, blocks.length - 1)], offset: 0 });
+        if (!to || to.index < 0 || !block) return ops.clampPos(next, { path: [Math.min(at, next.blocks.length - 1)], offset: 0 });
         const [k, ...deeper] = rest;
         return { path: k === undefined ? [at, to.index] : [at, to.index, k + to.childAdd, ...deeper], offset: pos.offset + (rest.length === 0 ? to.add : 0) };
       }

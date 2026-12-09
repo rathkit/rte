@@ -7,7 +7,8 @@ import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
 import { lists } from "../lists/index.ts";
 import { inlineText } from "../model.ts";
-import { caret, getContent } from "../path.ts";
+import { caret, containerPaths, getContent, hasContainer, setContent } from "../path.ts";
+import { tables } from "../tables/plugin.ts";
 import { footnotes } from "./index.ts";
 
 const make = (html: string): Engine => {
@@ -212,4 +213,47 @@ test("Enter at the end of a note starts an empty paragraph there", () => {
   assert.deepEqual(e.selection.focus, { path: [1, 0], offset: 4 });
   type(e, "d");
   assert.equal(inlineText(notesOf(e)[0]?.items[0]?.content ?? []), "abc\nd");
+});
+
+test("deleting a table that held the only reference, with nothing else to type in, leaves an empty paragraph for the caret", () => {
+  for (const html of ["<table><tbody><tr><td>a</td></tr></tbody></table>", "<hr><table><tbody><tr><td>a</td></tr></tbody></table>"]) {
+    const e = make(html);
+    e.use(tables());
+    e.setSelection(caret({ path: containerPaths(e.document)[0]!, offset: 1 }));
+    e.commands.run("footnote.insert");
+    e.setSelection(caret({ path: containerPaths(e.document)[0]!, offset: 0 }));
+    assert.equal(e.commands.run("table.delete"), true);
+    const paths = containerPaths(e.document);
+    assert.deepEqual(e.selection, caret({ path: paths[0]!, offset: 0 }), html);
+    assert.equal(exportHtml(e.document), `${html.startsWith("<hr>") ? "<hr>" : ""}<p></p>`);
+    e.undo();
+    assert.equal(e.document.blocks.some((b) => b.type === "table"), true);
+  }
+});
+
+test("the list commands leave the notes alone, so a document can not get a second notes section", () => {
+  const e = make("<p>ab</p>");
+  e.commands.run("footnote.insert");
+  const before = e.document;
+  for (const name of ["list.bulleted", "list.numbered", "list.checklist"]) {
+    e.commands.run(name);
+    assert.deepEqual(e.document, before, name);
+  }
+  // With the body selected too, the body becomes a list and the notes stay as they are.
+  e.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [1, 0], offset: 0 } });
+  e.commands.run("list.bulleted");
+  assert.deepEqual(e.document.blocks.map((b) => b.type), ["ul", "ol"]);
+  assert.deepEqual(e.document.blocks[1], before.blocks[1]);
+});
+
+test("a note that goes while the caret is in it, with other notes staying, leaves the caret somewhere real", () => {
+  const e = make("<p>ab</p><p>cd</p>");
+  for (const block of [0, 1]) {
+    e.setSelection(caret({ path: [block], offset: 2 }));
+    e.commands.run("footnote.insert");
+  }
+  // The caret is in the second note; an edit takes the second reference away.
+  e.setSelection(caret({ path: [2, 1], offset: 0 }));
+  e.apply("test", (doc, sel) => ({ doc: setContent(doc, [1], [{ type: "text", text: "cd", marks: [] }]), selection: sel }));
+  assert.equal(hasContainer(e.document, e.selection.focus.path), true, JSON.stringify(e.selection.focus));
 });

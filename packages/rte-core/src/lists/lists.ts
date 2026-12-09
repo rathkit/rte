@@ -2,6 +2,7 @@
 // Pure functions over the document, like the rest of the edit operations.
 import type { ContainerBehavior } from "../behaviors.ts";
 import { deleteSelection, sliceInline } from "../edit.ts";
+import { isNotes } from "../notes.ts";
 import { inlineText, normalizeInline, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem } from "../model.ts";
 import {
   caret, clampPos, containerPaths, selectedContainers, fixup, getBlock, getContent, isCollapsed, kindAt, mapBlockList, pathKey, setContent,
@@ -216,7 +217,8 @@ const sameKind = (a: List | undefined, type: "ul" | "ol", options: ListOptions):
  * an item. Paragraphs next to a list of the same type join it; a list of the other type that the selection touches changes type.
  */
 export function toggleList(doc: Doc, sel: Selection, type: "ul" | "ol", options: ListOptions = {}): EditResult {
-  const paths = selectedContainers(doc, sel);
+  // The footnotes are a list the footnotes plugin looks after: turned into anything else, a second one would be made beside it.
+  const paths = selectedContainers(doc, sel).filter((p) => !isNotes(doc.blocks[p[0] as number]));
   if (paths.length === 0) return { doc, selection: sel };
   const startPath = paths[0] as Path;
   const startList = kindAt(doc, startPath) === "li" ? listOfItem(doc, startPath)?.list : undefined;
@@ -564,7 +566,7 @@ function setChecked(doc: Doc, path: Path, value: boolean | undefined): Doc {
   }));
 }
 
-const selectedItems = (doc: Doc, sel: Selection): Path[] => selectedContainers(doc, sel).filter((p) => kindAt(doc, p) === "li");
+const selectedItems = (doc: Doc, sel: Selection): Path[] => selectedContainers(doc, sel).filter((p) => kindAt(doc, p) === "li" && !isNotes(doc.blocks[p[0] as number]));
 
 /** Whether the item where the selection starts is a task. */
 export function inChecklist(doc: Doc, sel: Selection): boolean {
