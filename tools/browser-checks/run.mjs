@@ -13,6 +13,7 @@ import { decorationChecks } from "./decorations.mjs";
 import { redrawChecks } from "./redraw.mjs";
 import { dialogSuite, linkSuite } from "./dialogs.mjs";
 import { upgradeChecks } from "./upgrade.mjs";
+import { modeChecks } from "./modes.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2523,6 +2524,7 @@ await blockChecks({ engines, open, check });
 await decorationChecks({ engines, open, check });
 await redrawChecks({ engines, open, check });
 await upgradeChecks({ engines, open, check });
+await modeChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 

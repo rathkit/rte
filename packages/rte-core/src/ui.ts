@@ -91,6 +91,20 @@ export class UiRegistry {
     };
   }
 
+  /** Takes an item out of a slot, whoever added it. Returns a function that puts it back where it was. */
+  remove(slot: UiSlot, id: string): Unsubscribe {
+    const entry = this.slots.get(slot);
+    const at = entry?.items.findIndex((i) => i.id === id) ?? -1;
+    if (!entry || at === -1) return () => undefined;
+    const [item] = entry.items.splice(at, 1) as [UiItem];
+    this.changed(slot);
+    return () => {
+      if (entry.items.some((i) => i.id === id)) return;
+      entry.items.splice(at, 0, item);
+      this.changed(slot);
+    };
+  }
+
   /** The items of a slot in display order: by group (in order of first appearance), then by `order`, then as added. */
   items(slot: UiSlot): readonly UiItem[] {
     return this.slots.get(slot)?.sorted ?? [];

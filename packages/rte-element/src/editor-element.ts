@@ -58,6 +58,9 @@ export class RteEditorElement extends ElementBase {
     const profile = this.getAttribute("content");
     const known = profile === "strict" || profile === "standard" || profile === "loose";
     if (profile !== null && !known) this.warn({ code: "bad-option", message: `<rte-editor content="${profile}"> is not a content profile: use strict, standard or loose.` });
+    const mode = this.getAttribute("mode");
+    const knownMode = mode === "inline" || mode === "single-line" || mode === "plain";
+    if (mode !== null && !knownMode) this.warn({ code: "bad-option", message: `<rte-editor mode="${mode}"> is not a mode: use inline, single-line or plain.` });
     const editor = createEditor({
       ...this.opts, element: surface, html: this.html, readOnly: this.hasAttribute("readonly"), disabled: this.hasAttribute("disabled") || this.formDisabled,
       ...(this.hasAttribute("placeholder") ? { placeholder: this.getAttribute("placeholder") ?? "" } : {}),
@@ -65,6 +68,7 @@ export class RteEditorElement extends ElementBase {
       ...(Number.isFinite(maxLength) && maxLength >= 0 ? { maxLength } : {}),
       ...(spellcheck === "true" || spellcheck === "false" ? { spellcheck: spellcheck === "true" } : {}),
       ...(this.hasAttribute("autofocus") ? { autofocus: true } : {}),
+      ...(knownMode ? { mode } : {}),
     });
     this.current = editor;
     const offs = [

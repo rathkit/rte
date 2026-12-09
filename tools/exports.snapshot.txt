@@ -363,6 +363,11 @@ value decorations
 type UpgradeOptions
 type Upgraded
 value upgrade
+# @rathkit/rte-core/modes
+value MODE_ID
+type Mode
+value mode
+value plainText
 # @rathkit/rte-core/standard
 type StandardOptions
 type StandardPluginOptions

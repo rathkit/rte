@@ -25,6 +25,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/fonts` | Font family and size from lists the host gives, kept on load and paste only when listed (a size maps to the nearest), with Font and Size menus. Opt-in, not in the standard editor; see [FONTS.md](FONTS.md) | |
 | `@rathkit/rte-core/linking` | Anchors on paragraphs and headings, heading ids that stay put, the places a link can lead to, a table of contents, opening links, and an address pasted over text. See [LINKS.md](LINKS.md) | 4.0 KB, unminified upper bound (not yet measured minified) |
 | `@rathkit/rte-core/decorations` | Named highlights on text that follow edits, undo and reload, for comments and review notes. Experimental, opt-in; see [DECORATIONS.md](DECORATIONS.md) | 6.3 KB (unminified) |
+| `@rathkit/rte-core/modes` | Keeps the editor to inline text, a single line or plain text; the standard editor's `mode` option. See [MODES.md](MODES.md) | 1.7 KB (unminified) |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 
 Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
