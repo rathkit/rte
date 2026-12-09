@@ -10,6 +10,7 @@ import { provenance } from "../compat-matrix.mjs";
 import { accessibilityAudit } from "./accessibility.mjs";
 import { blockChecks } from "./blocks.mjs";
 import { decorationChecks } from "./decorations.mjs";
+import { longDocumentChecks } from "./long-documents.mjs";
 import { dialogSuite, linkSuite } from "./dialogs.mjs";
 
 const base = process.argv[2];
@@ -2519,6 +2520,7 @@ for (const [name, type] of engines) {
 await accessibilityAudit({ engines, open, check, onePixelPng });
 await blockChecks({ engines, open, check });
 await decorationChecks({ engines, open, check });
+await longDocumentChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 

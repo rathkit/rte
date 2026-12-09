@@ -65,8 +65,9 @@ characters with three marks each. Each command is timed from the event through l
 
 With the CPU four times slower, commands take up to 19 ms at 1,000 paragraphs and 25 to 35 ms at 5,000, so the 5,000-paragraph
 budget is met only narrowly or missed on a slow machine. Cold means the first call after the page loads. Above 200 top-level
-blocks the editor lets the browser skip layout and paint for blocks that are off screen (`content-visibility: auto`), which cut
-set content at 5,000 paragraphs from 176 ms to 95 ms.
+blocks the editor lets the browser skip layout and paint for long blocks (over 200 characters) that are off screen
+(`content-visibility: auto`), which makes loading, resizing and restyling a long document of long paragraphs several times
+faster. Short blocks are always drawn: the browser looks after every skippable block at each frame, which made typing slower.
 
 Memory: a 5,000-paragraph document takes about 5.5 MB, and one undo level adds about 22 KB, which is 0.4% of it. The
 budget is 1%.

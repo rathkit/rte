@@ -36,8 +36,12 @@ function placeholder(): HTMLElement {
   return br;
 }
 
-/** Above this many top-level blocks, blocks that are off screen skip layout and paint until they are needed. */
+/**
+ * Above this many top-level blocks, long ones (this many characters) that are off screen skip layout and paint until they are needed.
+ * The browser looks after each such block at every frame, so for a short one that costs more at each keystroke than skipping it saves.
+ */
 const LARGE_DOCUMENT = 200;
+const LONG_BLOCK = 200;
 
 /**
  * The words the writing area says to assistive technology, by stable id, in English: the name of a footnote list, of a task's checkbox,
@@ -308,7 +312,7 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
     if (hit && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages)) return hit;
     const el = renderBlock(block, [b], options, cache);
     el.setAttribute("data-rte-remote", String(options.loadRemoteImages));
-    if (doc.blocks.length > LARGE_DOCUMENT) {
+    if (doc.blocks.length > LARGE_DOCUMENT && (el.textContent as string).length > LONG_BLOCK) {
       // Off-screen blocks skip layout and paint, which is most of the cost of a long document. They stay searchable and selectable.
       el.style.contentVisibility = "auto";
       el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
