@@ -135,3 +135,10 @@ test("inside a quote, block.details leaves the quote as it is", () => {
   assert.equal(e.commands.run("block.details"), false);
   assert.equal(out(e), "<blockquote><p>a</p><p>b</p></blockquote>");
 });
+
+test("a summary with a line break, made code, keeps the break", () => {
+  const e = make("<details open><summary>one<br>two</summary><p>b</p></details>");
+  e.setSelection({ anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 0 } });
+  assert.equal(e.commands.run("block.code"), true);
+  assert.equal(out(e), "<details open><summary>one<br>two</summary><p>b</p></details>");
+});

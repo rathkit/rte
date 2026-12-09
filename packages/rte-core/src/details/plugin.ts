@@ -1,7 +1,7 @@
 // Collapsible sections as a plugin: make one round the selected blocks and take it away again, open and close it, Enter and Backspace
 // in its summary, and a repair that keeps a summary first in every section. The core reads, draws and writes sections without it (a
 // section is a quote with `details`); this adds the editing. It uses only what any plugin gets from the host.
-import type { Block, Doc, Quote } from "../model.ts";
+import type { Block, Doc, Inline, Quote } from "../model.ts";
 import type { Ops } from "../ops.ts";
 import type { EditResult, Path, Pos, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
@@ -64,6 +64,9 @@ export function wrapInSection(ops: Ops, doc: Doc, sel: Selection): EditResult {
   return { doc: next, selection: ops.caret({ path: [...path, 0], offset: 0 }) };
 }
 
+/** Code as inline text: its line ends become line breaks. */
+const codeLines = (text: string): Inline[] => text.split("\n").flatMap((line, i): Inline[] => [...(i > 0 ? [{ type: "br" as const }] : []), ...(line === "" ? [] : [{ type: "text" as const, text: line, marks: [] }])]);
+
 /** The repair: a section whose first block is not a paragraph gets an empty summary in front, and the selection moves with its blocks. */
 export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => EditResult {
   const good = new WeakSet<Block>();
@@ -78,7 +81,7 @@ export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => Edi
         const head = inner[0];
         // A summary turned into a heading or code (a block command, a typed shortcut) stays the summary, as a paragraph of the same text.
         if (block.details && (head?.type === "h" || head?.type === "pre")) {
-          out = { ...block, blocks: [{ type: "p", content: head.type === "h" ? head.content : head.text === "" ? [] : [{ type: "text", text: head.text, marks: [] }] }, ...inner.slice(1)] };
+          out = { ...block, blocks: [{ type: "p", content: head.type === "h" ? head.content : codeLines(head.text) }, ...inner.slice(1)] };
         } else if (block.details && head?.type !== "p") { fixed.push(path); out = { ...block, blocks: [{ type: "p", content: [] }, ...inner] }; }
         else if (changed) out = { ...block, blocks: inner };
       } else if (block.type === "ul" || block.type === "ol") {
