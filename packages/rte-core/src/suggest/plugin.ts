@@ -35,6 +35,15 @@ const STYLE = `:where([data-rte-suggest]) { position: fixed; z-index: 2147483000
 const styled = new WeakSet<Document | ShadowRoot>();
 let made = 0;
 
+/** Gives a document or shadow root the default look, once. A constructed sheet needs no allowance in a content security policy. */
+function style(root: Document | ShadowRoot): void {
+  if (styled.has(root) || !("adoptedStyleSheets" in root)) return;
+  styled.add(root);
+  const sheet = new (((root as Document).defaultView ?? (root as ShadowRoot).ownerDocument.defaultView) as Window & typeof globalThis).CSSStyleSheet();
+  sheet.replaceSync(STYLE);
+  root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+}
+
 function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>): () => void {
   const element = host.element as HTMLElement;
   const page = element.ownerDocument;
@@ -43,16 +52,10 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
   const limit = options.limit ?? 8;
   const id = `rte-suggest-${++made}`;
 
-  const root = element.getRootNode() as Document | ShadowRoot;
-  if (!styled.has(root) && "adoptedStyleSheets" in root) {
-    styled.add(root);
-    const sheet = new window_.CSSStyleSheet();
-    sheet.replaceSync(STYLE);
-    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
-  }
-
   let list: HTMLElement | undefined;
-  let status: HTMLElement | undefined;
+  const status = page.createElement("div");
+  status.setAttribute("role", "status");
+  status.style.cssText = "position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;";
   let found: Query | undefined;
   let items: readonly T[] = [];
   let chosen = 0;
@@ -68,7 +71,7 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
     items = [];
     for (const name of ["aria-controls", "aria-activedescendant", "aria-haspopup", "aria-autocomplete"]) element.removeAttribute(name);
     host.quiet();
-    if (status) status.textContent = "";
+    status.textContent = "";
   };
   const close = (): void => {
     asking?.abort();
@@ -119,8 +122,10 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
         const option = (e.target as Element).closest('[role="option"]');
         if (option && list) pick([...list.children].indexOf(option));
       });
-      // Inside a modal dialog, anything outside the dialog cannot be used.
-      (element.closest("dialog") ?? page.body).append(list);
+      // Where the editor is now (it may have been made before it was put on the page). Inside a modal dialog, anything outside the
+      // dialog cannot be used or heard.
+      (element.closest("dialog") ?? page.body).append(list, status);
+      style(list.getRootNode() as Document | ShadowRoot);
       element.setAttribute("aria-controls", id);
       element.setAttribute("aria-haspopup", "listbox");
       element.setAttribute("aria-autocomplete", "list");
@@ -140,7 +145,7 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
     chosen = 0;
     mark();
     place();
-    if (status) status.textContent = options.announce?.(items.length) ?? `${items.length} suggestion${items.length === 1 ? "" : "s"}`;
+    status.textContent = options.announce?.(items.length) ?? `${items.length} suggestion${items.length === 1 ? "" : "s"}`;
   };
 
   const pick = (index: number): void => {
@@ -216,16 +221,12 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
   element.addEventListener("beforeinput", onInput, true);
   window_.addEventListener("scroll", place, true);
   window_.addEventListener("resize", place);
-  status = page.createElement("div");
-  status.setAttribute("role", "status");
-  status.style.cssText = "position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;";
-  (element.closest("dialog") ?? page.body).append(status);
   const stop = host.onChange(update);
 
   return () => {
     stop();
     close();
-    status?.remove();
+    status.remove();
     element.removeEventListener("keydown", onKey, true);
     element.removeEventListener("beforeinput", onInput, true);
     window_.removeEventListener("scroll", place, true);

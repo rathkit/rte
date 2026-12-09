@@ -101,6 +101,38 @@ export async function suggestChecks({ engines, open, check }) {
     await page.evaluate(() => window.__s.editor.destroy());
     ok("destroying the editor takes it off the page", await page.evaluate(() => document.querySelectorAll('[role="listbox"]').length === 0));
 
+    // The styled interface is given an element that is not on the page yet, and puts it there itself.
+    // A fresh page, so no earlier editor has styled it.
+    await page.reload();
+    await page.waitForFunction("window.__confReady===true");
+    await page.evaluate(async () => {
+      const { createEditor } = await import("/dist/standard/index.js");
+      const { suggest } = await import("/dist/suggest/index.js");
+      const element = document.createElement("div");
+      element.setAttribute("aria-label", "Later");
+      const editor = createEditor({ element, plugins: [suggest({ trigger: "@", label: "Later people", search: () => [{ label: "Cy" }] })] });
+      const dialog = document.body.appendChild(document.createElement("dialog"));
+      dialog.append(element);
+      dialog.showModal();
+      editor.focus();
+      window.__later = { editor, dialog };
+    });
+    await page.keyboard.type("@");
+    await settle();
+    const later = await page.evaluate(() => {
+      const list = document.querySelector('[role="listbox"]');
+      const option = list?.querySelector('[role="option"]');
+      if (!option) return { list: false };
+      const box = option.getBoundingClientRect();
+      return {
+        position: getComputedStyle(list).position, inDialog: window.__later.dialog.contains(list),
+        onTop: !!document.elementFromPoint(box.left + 5, box.top + 5)?.closest('[role="option"]'),
+        told: window.__later.dialog.querySelector('[role="status"]')?.textContent,
+      };
+    });
+    ok("an editor put on the page after it was made gets the list, styled, in its dialog", later.position === "fixed" && later.inDialog && later.onTop && later.told === "1 suggestion", later);
+    await page.evaluate(() => { window.__later.editor.destroy(); window.__later.dialog.remove(); });
+
     ok("no page errors", errors.length === 0, errors);
     await browser.close();
   }
