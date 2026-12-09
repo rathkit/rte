@@ -156,3 +156,10 @@ test("deeply nested comments are refused quickly, not cut one layer at a time", 
   assert.equal(sanitizeSvg(`<svg xmlns="http://www.w3.org/2000/svg">${nested}<rect width="1" height="1"/></svg>`), undefined);
   assert.ok(Date.now() - started < 1500);
 });
+
+test("a scheme split by line breaks or other invisible characters is still a scheme (found by the fuzzer)", () => {
+  for (const attribute of ['values="java\nscript:x"', 'style="fill:ja&#10;vascript:x; stroke:red"', 'fill="da\tta:x"', 'style="fill:vb​script:x"']) {
+    const clean = sanitizeSvg(wrap(`<rect ${attribute}/>`));
+    if (clean !== undefined) assert.ok(!/script|data:|ta:x/i.test(clean.replace(/\s|​/g, "")), `${JSON.stringify(attribute)} survived in ${JSON.stringify(clean)}`);
+  }
+});

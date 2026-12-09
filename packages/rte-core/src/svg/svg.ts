@@ -123,9 +123,11 @@ function parseXml(source: string, limits: SvgLimits): XNode | undefined {
 
 // A value may reference only things inside the same picture: no scheme, no file, no `url(` that is not `url(#id)`.
 const HAS_BAD_REFERENCE = /javascript:|vbscript:|data:|expression\s*\(|@import|&#|\\/i;
+// Characters a browser can pass over inside an address, so a scheme split by them is still read as one.
+const INVISIBLE = /[\u0000- \u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g;
 function safeValue(value: string): boolean {
   // Markup characters have no business in an attribute value of a picture.
-  if (HAS_BAD_REFERENCE.test(value) || /[<>]/.test(value)) return false;
+  if (HAS_BAD_REFERENCE.test(value.replace(INVISIBLE, "")) || /[<>]/.test(value)) return false;
   // A url( that is never closed runs to the end of the value, as CSS reads it.
   for (const match of value.matchAll(/url\s*\(([^)]*)/gi)) {
     if (!/^\s*['"]?#[\w.-]+['"]?\s*$/.test(match[1] as string)) return false;
