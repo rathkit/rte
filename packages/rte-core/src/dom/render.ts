@@ -194,7 +194,7 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       for (const row of block.rows) {
         for (const cell of row) {
           const found = cache?.cells.get(cell)?.el.closest("table");
-          if (found && !claimed?.has(found) && !cache?.dirty.has(found)) { table = found; break; }
+          if (found && onScreen(cache, found) && !claimed?.has(found) && !cache?.dirty.has(found)) { table = found; break; }
         }
         if (table) break;
       }
@@ -232,7 +232,7 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       const trs = block.rows.map((row, r) => {
         const rowKey = `${where},${r}|${options.loadRemoteImages}|${block.heights?.[r] ?? ""}`;
         const kept = cache?.rows.get(row);
-        if (kept && kept.key === rowKey && !claimed?.has(kept.el) && !cache?.dirty.has(kept.el)) { claimed?.add(kept.el); return kept.el; }
+        if (kept && kept.key === rowKey && onScreen(cache, kept.el) && !claimed?.has(kept.el) && !cache?.dirty.has(kept.el)) { claimed?.add(kept.el); return kept.el; }
         const tr = document.createElement("tr");
         const height = block.heights?.[r];
         if (height) tr.style.height = height;
@@ -241,7 +241,7 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
         const tds = row.map((cell, c) => {
           const key = `${where},${r},${c}|${options.loadRemoteImages}|${scope}`;
           const hit = cache?.cells.get(cell);
-          if (hit && hit.key === key && !claimed?.has(hit.el) && !cache?.dirty.has(hit.el)) { claimed?.add(hit.el); return hit.el; }
+          if (hit && hit.key === key && onScreen(cache, hit.el) && !claimed?.has(hit.el) && !cache?.dirty.has(hit.el)) { claimed?.add(hit.el); return hit.el; }
           const td = document.createElement(cell.header ? "th" : "td");
           if (cell.header) td.setAttribute("scope", scope);
           if (cell.background) td.style.backgroundColor = cell.background;
@@ -291,10 +291,20 @@ export interface RenderCache {
   readonly cells: WeakMap<TableCell, { readonly el: HTMLElement; readonly key: string }>;
   /** The drawn element of each table row. */
   readonly rows: WeakMap<readonly TableCell[], { readonly el: HTMLElement; readonly key: string }>;
+  /** The block each top-level element was last drawn for: a table's element is changed in place for the table's next version. */
+  readonly shows: WeakMap<Node, Block>;
+  /** Where the last drawing went. */
+  root?: Node;
   /** Table elements already used in the drawing in progress, so one element is never put in two places. */
   readonly claimed: Set<Node>;
 }
-export const createRenderCache = (): RenderCache => ({ drawn: new WeakMap(), dirty: new Set(), cells: new WeakMap(), rows: new WeakMap(), claimed: new Set() });
+export const createRenderCache = (): RenderCache => ({ drawn: new WeakMap(), dirty: new Set(), cells: new WeakMap(), rows: new WeakMap(), shows: new WeakMap(), claimed: new Set() });
+
+/**
+ * Whether an element is part of what is drawn now. Only such an element is kept: one that has been taken out may since have had its
+ * rows, cells or a table moved into a newer element, and so no longer shows what it was drawn for (undo asks for it again).
+ */
+const onScreen = (cache: RenderCache | undefined, el: Node): boolean => !!cache?.root?.contains(el);
 
 /**
  * Draws the document into `root`. Blocks that are the same objects as last time, and are untouched, are kept as
@@ -303,9 +313,10 @@ export const createRenderCache = (): RenderCache => ({ drawn: new WeakMap(), dir
  */
 export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = { loadRemoteImages: false }, cache: RenderCache = createRenderCache()): void {
   cache.claimed.clear();
+  cache.root = root;
   const wanted: HTMLElement[] = doc.blocks.map((block, b) => {
     const hit = cache.drawn.get(block);
-    if (hit && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages)) return hit;
+    if (hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages)) return hit;
     const el = renderBlock(block, [b], options, cache);
     el.setAttribute("data-rte-remote", String(options.loadRemoteImages));
     if (doc.blocks.length > LARGE_DOCUMENT) {
@@ -314,6 +325,7 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
       el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
     }
     cache.drawn.set(block, el);
+    cache.shows.set(el, block);
     return el;
   });
   cache.dirty.clear();
