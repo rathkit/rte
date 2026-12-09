@@ -98,6 +98,23 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   // The HTML source view, when the editor can give its HTML: a button for it joins the toolbar.
   const removeSourceItem = editor.getHtml ? editor.ui.add(slot, { kind: "panel", id: "source", name: "source", label: UI_ITEMS.source, icon: "source", group: "tools", order: 1 }) : undefined;
   const removeShortcutsItem = editor.ui.add(slot, { kind: "panel", id: "shortcuts", name: "shortcuts", label: UI_ITEMS.shortcuts, icon: "keyboard", group: "tools", order: 2 });
+  const removeFullscreenItem = options.fullscreen ? editor.ui.add(slot, { kind: "panel", id: "fullscreen", name: "fullscreen", label: UI_ITEMS.fullscreen, icon: "fullscreen", group: "tools", order: 3 }) : undefined;
+  // Full screen: the root is fixed over the window and the page behind it does not scroll.
+  let filling = false;
+  let overflowBefore = "";
+  const pressed = (): void => { toolbarEl.querySelector('[data-rte-item="fullscreen"]')?.setAttribute("aria-pressed", String(filling)); };
+  const setFullscreen = (on: boolean): void => {
+    if (on === filling) return;
+    filling = on;
+    const page = root.ownerDocument.documentElement;
+    if (on) { overflowBefore = page.style.overflow; page.style.overflow = "hidden"; }
+    else page.style.overflow = overflowBefore;
+    root.toggleAttribute("data-rte-fullscreen", on);
+    pressed();
+  };
+  // Whatever closes a menu, a tip or the find bar with Escape takes the key for itself first.
+  const onEscape = (e: KeyboardEvent): void => { if (e.key === "Escape" && filling && !e.defaultPrevented) { e.preventDefault(); setFullscreen(false); } };
+  root.addEventListener("keydown", onEscape);
   // Named in draw(), once the style (and so the language) is known.
   const config = options.toolbar ?? {};
   const toolbar = createToolbar(editor, { slot, ...(config.layout !== undefined ? { layout: config.layout } : {}), ...(config.visible ? { visible: config.visible } : {}) });
@@ -158,7 +175,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
 
   function control(item: UiItem): HTMLElement | undefined {
     if (item.kind === "separator") return part(document.createElement("span"), "separator");
-    if (item.kind === "panel" && item.name !== "source" && item.name !== "shortcuts") return undefined;
+    if (item.kind === "panel" && item.name !== "source" && item.name !== "shortcuts" && item.name !== "fullscreen") return undefined;
     const state = toolbar.state(item.id);
     if (!state) return undefined;
     if (item.kind === "select") {
@@ -324,11 +341,12 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     }
     toolbarEl.replaceChildren(...controls);
     // A menu opens itself (the headless menu listens on its own button), so only dialogs are opened from here.
-    unbind = toolbar.bind(toolbarEl, { onOpen: (item, opener) => { if (item.kind === "dialog") openDialog(item, opener); else if (item.kind === "panel" && item.name === "source") sourceView?.toggle(opener); else if (item.kind === "panel" && item.name === "shortcuts") shortcuts.open(opener); } });
+    unbind = toolbar.bind(toolbarEl, { onOpen: (item, opener) => { if (item.kind === "dialog") openDialog(item, opener); else if (item.kind === "panel" && item.name === "source") sourceView?.toggle(opener); else if (item.kind === "panel" && item.name === "shortcuts") shortcuts.open(opener); else if (item.kind === "panel" && item.name === "fullscreen") setFullscreen(!filling); } });
     // Our click listener goes after the headless layer's, so by the time it runs the command has run and the state is the new one.
     toolbarEl.removeEventListener("click", onToolbarClick);
     toolbarEl.addEventListener("click", onToolbarClick);
     toolbarEl.setAttribute("aria-label", message("toolbar.label"));
+    pressed();
     names();
     menuEntries();
     fit();
@@ -548,6 +566,8 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
 
   return {
     root, toolbar,
+    get fullscreen() { return filling; },
+    setFullscreen,
     setStyle: applyStyle,
     announce: (m) => announcer.announce(m),
     destroy() {
@@ -565,6 +585,9 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       removeSourceItem?.();
       shortcuts.destroy();
       removeShortcutsItem();
+      setFullscreen(false);
+      root.removeEventListener("keydown", onEscape);
+      removeFullscreenItem?.();
       if (statusTimer) clearTimeout(statusTimer);
       statusEl.remove();
       stopRedraw();

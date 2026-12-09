@@ -125,6 +125,7 @@ value endOf
 value exportBlock
 value exportHtml
 value exportInline
+value exportText
 value extractFragment
 value extractSelection
 value fixup
@@ -438,6 +439,7 @@ value defaultIcons
 value directionLtr
 value directionRtl
 value footnote
+value fullscreen
 value highlight
 value image
 value imageProperties

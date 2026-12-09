@@ -56,6 +56,7 @@ export default {
     "uploads.done": "{name} wurde hochgeladen",
     "item.source": "HTML-Quelltext",
     "item.shortcuts": "Tastenkürzel",
+    "item.fullscreen": "Vollbild",
     "item.undo": "Rückgängig",
     "item.redo": "Wiederholen",
     "item.block": "Absatzart",

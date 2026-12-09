@@ -116,6 +116,8 @@ export interface UiOptions {
   readonly slot?: string;
   /** Which of those items, in what order, when each shows, and how the toolbar behaves when there is not room. */
   readonly toolbar?: UiToolbarConfig;
+  /** A toolbar button that lets the editor fill the window; Escape leaves. Default: off. */
+  readonly fullscreen?: boolean;
   /**
    * A short row of formatting controls over selected text (the items of the `toolbar.floating` slot; when the slot is empty it gets the
    * common formatting controls). Default: off. It stays out of the way of touch selection, and Alt+F10 moves the focus into it.
@@ -137,6 +139,10 @@ export interface UiOptions {
 export interface Ui {
   readonly root: HTMLElement;
   readonly toolbar: Toolbar;
+  /** Whether the editor fills the window. */
+  readonly fullscreen: boolean;
+  /** Fills the window with the editor, or puts it back. Works with or without the button. */
+  setFullscreen(on: boolean): void;
   /** Changes how the interface looks, now: nothing is rebuilt. */
   setStyle(next: StyleProvider): void;
   /** Says something to assistive technology. */

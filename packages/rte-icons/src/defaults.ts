@@ -44,6 +44,7 @@ export const defaultIcons: Readonly<Record<string, string>> = {
   "source": icons.source,
   "symbols": icons.symbols,
   "keyboard": icons.keyboard,
+  "fullscreen": icons.fullscreen,
   "direction-ltr": icons.directionLtr,
   "direction-rtl": icons.directionRtl,
   "check": icons.check,

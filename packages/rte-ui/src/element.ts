@@ -18,7 +18,7 @@ const STYLE_ATTRIBUTES = ["theme", "scheme", "density"] as const;
 const ElementBase = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 export class RteUiElement extends ElementBase {
-  static observedAttributes = [...STYLE_ATTRIBUTES, "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow"];
+  static observedAttributes = [...STYLE_ATTRIBUTES, "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow", "fullscreen"];
 
   private current: Ui | undefined;
   private extra: StyleProvider = {};
@@ -91,6 +91,7 @@ export class RteUiElement extends ElementBase {
         overflow: this.hasAttribute("overflow"),
         ...this.bar,
       },
+      fullscreen: this.hasAttribute("fullscreen"),
     });
   }
 
