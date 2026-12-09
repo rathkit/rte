@@ -124,7 +124,7 @@ Interface and modes: toolbar configuration, consistent dialogs, the suggestion p
 - [x] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
 - [x] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0` ([MODES.md](MODES.md))
 - [x] [6.5](https://github.com/rathkit/rte/issues/41) Textarea upgrade path `P0` ([UPGRADE.md](UPGRADE.md))
-- [ ] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1`
+- [x] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1` ([SUGGESTIONS.md](SUGGESTIONS.md))
 - [ ] [6.7](https://github.com/rathkit/rte/issues/43) Fullscreen, print and export `P2`
 - [ ] [2.13](https://github.com/rathkit/rte/issues/44) Embeds, phase 1 (opt-in plugin) `P1`
 - [ ] [4.16](https://github.com/rathkit/rte/issues/97) Architecture page `P2`

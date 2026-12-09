@@ -15,6 +15,7 @@ import { dialogSuite, linkSuite } from "./dialogs.mjs";
 import { upgradeChecks } from "./upgrade.mjs";
 import { modeChecks } from "./modes.mjs";
 import { toolbarChecks } from "./toolbar.mjs";
+import { suggestChecks } from "./suggest.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2527,6 +2528,7 @@ await redrawChecks({ engines, open, check });
 await upgradeChecks({ engines, open, check });
 await modeChecks({ engines, open, check });
 await toolbarChecks({ engines, open, check });
+await suggestChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 

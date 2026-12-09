@@ -115,6 +115,7 @@
 @rathkit/rte-core/svg SvgLimits
 @rathkit/rte-core/svg svg
 @rathkit/rte-core/images isDataImage
+@rathkit/rte-core/suggest SuggestOptions
 @rathkit/rte-core/standard StandardOptions
 @rathkit/rte-core/standard createEditor
 @rathkit/rte-headless Announcer

@@ -116,6 +116,10 @@
       "types": "./dist/modes/index.d.ts",
       "default": "./dist/modes/index.js"
     },
+    "./suggest": {
+      "types": "./dist/suggest/index.d.ts",
+      "default": "./dist/suggest/index.js"
+    },
     "./standard": {
       "types": "./dist/standard/index.d.ts",
       "default": "./dist/standard/index.js"
@@ -143,7 +147,8 @@
       "fonts",
       "linking",
       "decorations",
-      "modes"
+      "modes",
+      "suggest"
     ],
     "standard": [
       "standard",
@@ -199,6 +204,12 @@
       {
         "name": "modes plugin",
         "entry": "dist/modes/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "suggest plugin",
+        "entry": "dist/suggest/index.js",
         "gzipKB": 15,
         "plugin": true
       },
