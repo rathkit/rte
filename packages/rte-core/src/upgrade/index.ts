@@ -60,6 +60,7 @@ function inPlace(target: HTMLElement, options: UpgradeOptions): Upgraded {
 }
 
 function overTextarea(field: HTMLTextAreaElement, options: UpgradeOptions): Upgraded {
+  if (!field.parentNode) throw new Error("upgrade: the textarea has to be inside an element, where the writing area can go before it.");
   const page = field.ownerDocument;
   const original = field.value;
   const restore = remember(field);
@@ -140,7 +141,8 @@ function overTextarea(field: HTMLTextAreaElement, options: UpgradeOptions): Upgr
   // A document set with `editor.setHtml` is not a change event; it reaches the field here.
   const stopSubscribe = editor.subscribe(() => { sync(); check(); });
   // Submit and reset are asked for at the root, so a form given later, or by the `form` attribute, is still heard.
-  const root = field.getRootNode();
+  // For a field not yet on the page, the document it is going to.
+  const root = field.isConnected ? field.getRootNode() : page;
   listen(root, "submit", (e) => { if (e.target === field.form) sync(); }, true);
   // The browser puts the starting value back after the event, so it is read a turn later.
   listen(root, "reset", (e) => { if (e.target === field.form) later(() => { if (!e.defaultPrevented) put(read()); }); }, true);

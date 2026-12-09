@@ -29,7 +29,7 @@ It takes the options of `createEditor` from `@rathkit/rte-core/standard` (all bu
 | `sync()` | writes the document into the textarea now; only needed to read it in the same turn as an `editor.setHtml` |
 | `destroy({ revert })` | takes the editor away. The textarea or element keeps the document; with `revert: true` it gets its starting content back |
 
-Upgrading the same element twice returns the first handle. There is no toolbar: add one with `<rte-toolbar>`, `@rathkit/rte-ui`
+A textarea has to be inside an element when it is upgraded. Upgrading the same element twice returns the first handle. There is no toolbar: add one with `<rte-toolbar>`, `@rathkit/rte-ui`
 or your own controls over `editor.ui`.
 
 ## What a textarea keeps

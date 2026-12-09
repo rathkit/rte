@@ -111,6 +111,22 @@ export async function upgradeChecks({ engines, open, check }) {
     ok("a plain element is left exactly as it was found", await run(() => window.__up.host.querySelector("#plain").outerHTML === window.__up.plainBefore),
       await run(() => window.__up.host.querySelector("#plain").outerHTML));
 
+    ok("a form built before it is put on the page works once it is", await run(async () => {
+      const form = document.createElement("form");
+      form.innerHTML = '<textarea name="later">&lt;p&gt;a&lt;/p&gt;</textarea>';
+      const handle = window.__up.upgrade(form.firstElementChild);
+      document.body.append(form);
+      handle.editor.setHtml("<p>b</p>");
+      let sent;
+      form.addEventListener("submit", (e) => { e.preventDefault(); sent = new FormData(form).get("later"); });
+      form.requestSubmit();
+      return sent === "<p>b</p>";
+    }));
+    ok("a textarea with nowhere to put the writing area is refused, and left alone", await run(() => {
+      const field = document.createElement("textarea");
+      try { window.__up.upgrade(field); return false; } catch { return !field.hasAttribute("style"); }
+    }));
+
     ok("no page errors", errors.length === 0, errors);
     await browser.close();
   }
