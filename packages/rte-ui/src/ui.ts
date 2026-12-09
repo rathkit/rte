@@ -99,7 +99,9 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   const removeSourceItem = editor.getHtml ? editor.ui.add(slot, { kind: "panel", id: "source", name: "source", label: UI_ITEMS.source, icon: "source", group: "tools", order: 1 }) : undefined;
   const removeShortcutsItem = editor.ui.add(slot, { kind: "panel", id: "shortcuts", name: "shortcuts", label: UI_ITEMS.shortcuts, icon: "keyboard", group: "tools", order: 2 });
   // Named in draw(), once the style (and so the language) is known.
-  const toolbar = createToolbar(editor, { slot });
+  const config = options.toolbar ?? {};
+  const toolbar = createToolbar(editor, { slot, ...(config.layout !== undefined ? { layout: config.layout } : {}), ...(config.visible ? { visible: config.visible } : {}) });
+  if (config.sticky) toolbarEl.setAttribute("data-rte-sticky", "");
   const shortcuts = createShortcuts({ editor, root, part: (el, name) => part(el, name as PartName), message: (key, fallback) => message(key as MessageKey, fallback) });
   const sourceView = editor.getHtml ? createSourceView({ editor, content: contentEl, toolbar: toolbarEl, part: (el, name) => part(el, name as PartName), message: (key) => message(key as MessageKey), announce: (m) => announcer.announce(m) }) : undefined;
 
@@ -315,6 +317,11 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       const el = control(item);
       if (el) controls.push(el);
     }
+    if (more) {
+      part(more, "button").setAttribute("aria-label", message("toolbar.more"));
+      more.setAttribute("data-rte-tip", message("toolbar.more"));
+      controls.push(more);
+    }
     toolbarEl.replaceChildren(...controls);
     // A menu opens itself (the headless menu listens on its own button), so only dialogs are opened from here.
     unbind = toolbar.bind(toolbarEl, { onOpen: (item, opener) => { if (item.kind === "dialog") openDialog(item, opener); else if (item.kind === "panel" && item.name === "source") sourceView?.toggle(opener); else if (item.kind === "panel" && item.name === "shortcuts") shortcuts.open(opener); } });
@@ -324,6 +331,54 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     toolbarEl.setAttribute("aria-label", message("toolbar.label"));
     names();
     menuEntries();
+    fit();
+  }
+
+  // ---- one row, when asked for: what does not fit is put away until More is pressed ----------------------------
+  const more = config.overflow ? document.createElement("button") : undefined;
+  let expanded = false;
+  let fitting = false;
+  let frame = 0;
+  let shownBefore = "";
+  const fit = (): void => {
+    if (!more || !toolbarEl.isConnected) return;
+    fitting = true;
+    const inside = (el: Element): Element[] => [el, ...el.querySelectorAll("[data-rte-item]")];
+    for (const el of toolbarEl.querySelectorAll("[data-rte-over]")) el.removeAttribute("data-rte-over");
+    toolbarEl.removeAttribute("data-rte-expanded");
+    more.hidden = true;
+    toolbar.refresh();
+    const wide = (): boolean => toolbarEl.scrollWidth > toolbarEl.clientWidth;
+    if (!wide()) expanded = false;
+    else {
+      more.hidden = false;
+      if (!expanded) {
+        for (let child = more.previousElementSibling; child && wide(); child = child.previousElementSibling) {
+          for (const el of inside(child)) el.setAttribute("data-rte-over", "");
+        }
+      }
+    }
+    toolbarEl.toggleAttribute("data-rte-expanded", expanded);
+    more.setAttribute("aria-expanded", String(expanded));
+    toolbar.refresh();
+    fitting = false;
+  };
+  const fitSoon = (): void => { if (more && !frame) frame = requestAnimationFrame(() => { frame = 0; fit(); }); };
+  // Measured again when the room changes, or when `visible` shows or hides something.
+  let width = -1;
+  const room = more && typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (toolbarEl.clientWidth !== width) { width = toolbarEl.clientWidth; fitSoon(); } }) : undefined;
+  if (more) {
+    more.type = "button";
+    more.textContent = "⋯";
+    more.setAttribute("data-rte-item", "more");
+    more.addEventListener("click", () => { expanded = !expanded; fit(); more.focus(); });
+    toolbarEl.setAttribute("data-rte-one-row", "");
+    room?.observe(toolbarEl);
+    toolbar.subscribe(() => {
+      if (fitting) return;
+      const shown = toolbar.items.map((i) => (toolbar.state(i.id)?.hidden ? "0" : "1")).join("");
+      if (shown !== shownBefore) { shownBefore = shown; fitSoon(); }
+    });
   }
 
   /** Names for everything drawn: the accessible name and the tooltip, with the key that runs it. */
@@ -497,6 +552,8 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     announce: (m) => announcer.announce(m),
     destroy() {
       unbind?.();
+      room?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
       for (const menu of menus.splice(0)) menu.destroy();
       tooltip.destroy();
       tipEl.remove();

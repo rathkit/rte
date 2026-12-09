@@ -6,6 +6,7 @@ export default {
   dir: "ltr",
   messages: {
     "toolbar.label": "Formatierung",
+    "toolbar.more": "Mehr",
     "floating.label": "Formatierung der Auswahl",
     "context.label": "Bearbeitungsbefehle",
     "dialog.ok": "OK",

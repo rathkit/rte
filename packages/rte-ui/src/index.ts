@@ -3,4 +3,4 @@
 // `style.icons`, or use `@rathkit/rte-ui/standard`, which brings the default set.
 export { createUi } from "./ui.ts";
 export { DEFAULT_MESSAGES, messageCatalog, type CatalogEditor } from "./messages.ts";
-export type { Message, MessageKey, MessagePack, PartContext, PluralMessage, PartName, StyleProvider, Ui, UiEditor, UiOptions } from "./types.ts";
+export type { Message, MessageKey, MessagePack, PartContext, PluralMessage, PartName, StyleProvider, Ui, UiEditor, UiOptions, UiToolbarConfig } from "./types.ts";

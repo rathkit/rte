@@ -1,15 +1,23 @@
 // <rte-toolbar>: a plain toolbar for an <rte-editor>, built from the editor's interface items and made to behave by the headless layer.
 // Unstyled, with text labels: style it from the page, or draw your own from `editor.ui` and the headless layer instead.
-import { createToolbar, type Toolbar } from "@rathkit/rte-headless";
+import { createToolbar, type Toolbar, type ToolbarConfig } from "@rathkit/rte-headless";
 import { ElementBase } from "./base.ts";
 import type { RteEditorElement } from "./editor-element.ts";
 
 export class RteToolbarElement extends ElementBase {
-  static observedAttributes = ["for", "label", "slot-name"];
+  static observedAttributes = ["for", "label", "slot-name", "layout"];
   private toolbar: Toolbar | undefined;
   private unbind: (() => void) | undefined;
   private unwatch: (() => void) | undefined;
   private building = 0;
+  private given: ToolbarConfig = {};
+
+  /** Which items and when (see `ToolbarConfig`). What it gives wins over the `layout` attribute. */
+  get config(): ToolbarConfig { return this.given; }
+  set config(config: ToolbarConfig) {
+    this.given = config;
+    if (this.isConnected) void this.build();
+  }
 
   connectedCallback(): void { void this.build(); }
   disconnectedCallback(): void { this.teardown(); }
@@ -37,7 +45,8 @@ export class RteToolbarElement extends ElementBase {
     await customElements.whenDefined("rte-editor");
     const editor = await host.whenReady();
     if (ticket !== this.building || !this.isConnected) return;
-    const toolbar = createToolbar(editor, { label: this.getAttribute("label") ?? "Formatting", slot: this.getAttribute("slot-name") ?? "toolbar.main" });
+    const layout = this.getAttribute("layout");
+    const toolbar = createToolbar(editor, { label: this.getAttribute("label") ?? "Formatting", slot: this.getAttribute("slot-name") ?? "toolbar.main", ...(layout !== null ? { layout } : {}), ...this.given });
     this.toolbar = toolbar;
     const draw = (): void => {
       this.unbind?.();
@@ -70,6 +79,9 @@ export class RteToolbarElement extends ElementBase {
       this.unbind = toolbar.bind(this, { onOpen: (item, control) => this.dispatchEvent(new CustomEvent("rte-open", { bubbles: true, composed: true, detail: { item, control } })) });
     };
     draw();
-    this.unwatch = editor.ui.subscribe(this.getAttribute("slot-name") ?? "toolbar.main", draw);
+    // The toolbar's own items have changed by the time its listeners are told, a turn after the slot's.
+    let drawn = toolbar.items;
+    const stopRedraw = toolbar.subscribe(() => { if (toolbar.items !== drawn) { drawn = toolbar.items; draw(); } });
+    this.unwatch = stopRedraw;
   }
 }

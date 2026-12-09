@@ -45,6 +45,11 @@
     border-bottom: var(--rte-border-width) solid var(--rte-border);
     border-radius: calc(var(--rte-radius-m) - var(--rte-border-width)) calc(var(--rte-radius-m) - var(--rte-border-width)) 0 0;
   }
+  [data-rte-part="toolbar"] [hidden], [data-rte-part="toolbar"] [data-rte-over] { display: none !important; }
+  [data-rte-part="toolbar"][data-rte-one-row] { flex-wrap: nowrap; }
+  [data-rte-part="toolbar"][data-rte-one-row] > * { flex-shrink: 0; }
+  [data-rte-part="toolbar"][data-rte-expanded] { flex-wrap: wrap; }
+  [data-rte-part="toolbar"][data-rte-sticky] { position: sticky; top: var(--rte-toolbar-top, 0px); z-index: 12; }
   [data-rte-part="separator"] {
     align-self: stretch;
     width: var(--rte-border-width);
