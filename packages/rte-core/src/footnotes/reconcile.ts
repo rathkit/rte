@@ -136,7 +136,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
       const [b, i, ...rest] = pos.path as [number, number, ...number[]];
       if (lists.includes(b)) {
         const to = moved.get((flatStart.get(b) as number) + i);
-        if (!to || !block) return ops.clampPos(next, { path: [Math.min(at, next.blocks.length - 1)], offset: 0 });
+        if (!to || to.index < 0 || !block) return ops.clampPos(next, { path: [Math.min(at, next.blocks.length - 1)], offset: 0 });
         const [k, ...deeper] = rest;
         return { path: k === undefined ? [at, to.index] : [at, to.index, k + to.childAdd, ...deeper], offset: pos.offset + (rest.length === 0 ? to.add : 0) };
       }

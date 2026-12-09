@@ -7,7 +7,7 @@ import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
 import { lists } from "../lists/index.ts";
 import { inlineText } from "../model.ts";
-import { caret, containerPaths, getContent } from "../path.ts";
+import { caret, containerPaths, getContent, hasContainer, setContent } from "../path.ts";
 import { tables } from "../tables/plugin.ts";
 import { footnotes } from "./index.ts";
 
@@ -244,4 +244,16 @@ test("the list commands leave the notes alone, so a document can not get a secon
   e.commands.run("list.bulleted");
   assert.deepEqual(e.document.blocks.map((b) => b.type), ["ul", "ol"]);
   assert.deepEqual(e.document.blocks[1], before.blocks[1]);
+});
+
+test("a note that goes while the caret is in it, with other notes staying, leaves the caret somewhere real", () => {
+  const e = make("<p>ab</p><p>cd</p>");
+  for (const block of [0, 1]) {
+    e.setSelection(caret({ path: [block], offset: 2 }));
+    e.commands.run("footnote.insert");
+  }
+  // The caret is in the second note; an edit takes the second reference away.
+  e.setSelection(caret({ path: [2, 1], offset: 0 }));
+  e.apply("test", (doc, sel) => ({ doc: setContent(doc, [1], [{ type: "text", text: "cd", marks: [] }]), selection: sel }));
+  assert.equal(hasContainer(e.document, e.selection.focus.path), true, JSON.stringify(e.selection.focus));
 });
