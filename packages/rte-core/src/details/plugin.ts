@@ -1,7 +1,7 @@
 // Collapsible sections as a plugin: make one round the selected blocks and take it away again, open and close it, Enter and Backspace
 // in its summary, and a repair that keeps a summary first in every section. The core reads, draws and writes sections without it (a
 // section is a quote with `details`); this adds the editing. It uses only what any plugin gets from the host.
-import type { Block, Doc, Quote } from "../model.ts";
+import type { Block, Doc, Inline, Quote } from "../model.ts";
 import type { Ops } from "../ops.ts";
 import type { EditResult, Path, Pos, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
@@ -40,10 +40,16 @@ export function setSectionOpen(ops: Ops, doc: Doc, path: Path, open?: boolean): 
 /** Takes the section at `path` away, leaving its summary as a paragraph followed by its content. The selection stays on the same text. */
 export function unwrapSection(ops: Ops, doc: Doc, sel: Selection, path: Path): EditResult {
   const at = path[path.length - 1] as number;
+  const parent = path.slice(0, -1);
+  const count = (ops.getBlock(doc, path) as Quote).blocks.length;
   const move = (pos: Pos): Pos => {
     const p = pos.path;
-    const inside = p.length > path.length && path.every((n, i) => p[i] === n);
-    return inside ? { path: [...path.slice(0, -1), at + (p[path.length] as number), ...p.slice(path.length + 1)], offset: pos.offset } : pos;
+    const index = p[parent.length] as number;
+    // Only places beside the section, or in it, move.
+    if (p.length <= parent.length || !parent.every((n, i) => p[i] === n) || index < at) return pos;
+    // After it: along by the blocks it turns into. In it: up a level.
+    const moved = index > at ? [index + count - 1, ...p.slice(path.length)] : [at + (p[path.length] as number), ...p.slice(path.length + 1)];
+    return { path: [...parent, ...moved], offset: pos.offset };
   };
   const next = withSection(ops, doc, path, (s, blocks, i) => [...blocks.slice(0, i), ...s.blocks, ...blocks.slice(i + 1)]);
   return { doc: ops.fixup(next), selection: { anchor: move(sel.anchor), focus: move(sel.focus) } };
@@ -52,16 +58,20 @@ export function unwrapSection(ops: Ops, doc: Doc, sel: Selection, path: Path): E
 /** Puts the selected blocks in a new open section with an empty summary, and the caret in the summary. */
 export function wrapInSection(ops: Ops, doc: Doc, sel: Selection): EditResult {
   const wrapped = ops.toggleQuote(doc, sel);
-  if (wrapped.doc === doc) return { doc, selection: sel };
-  // The new quote is where the old and new paths of the caret first differ.
-  const before = sel.focus.path;
+  // The new quote is the one on the way to the caret whose first block is what stood in its place before. There is none when the
+  // command could not wrap: nothing to wrap, or blocks already in a quote, which `toggleQuote` takes out of it instead.
   const after = wrapped.selection.focus.path;
-  let k = 0;
-  while (k < before.length && before[k] === after[k]) k++;
-  const path = after.slice(0, k + 1);
+  const path = after.map((_, k) => after.slice(0, k + 1)).find((p) => {
+    const made = ops.getBlock(wrapped.doc, p);
+    return made?.type === "quote" && made.details === undefined && made.blocks[0] === ops.getBlock(doc, p);
+  });
+  if (!path) return { doc, selection: sel };
   const next = ops.mapBlockList(wrapped.doc, path, (blocks, at) => blocks.map((b, i) => (i === at && b.type === "quote" ? { ...b, details: "open" as const, blocks: [{ type: "p" as const, content: [] }, ...b.blocks] } : b)));
   return { doc: next, selection: ops.caret({ path: [...path, 0], offset: 0 }) };
 }
+
+/** Code as inline text: its line ends become line breaks. */
+const codeLines = (text: string): Inline[] => text.split("\n").flatMap((line, i): Inline[] => [...(i > 0 ? [{ type: "br" as const }] : []), ...(line === "" ? [] : [{ type: "text" as const, text: line, marks: [] }])]);
 
 /** The repair: a section whose first block is not a paragraph gets an empty summary in front, and the selection moves with its blocks. */
 export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => EditResult {
@@ -77,7 +87,7 @@ export function createSummaryRepair(ops: Ops): (doc: Doc, sel: Selection) => Edi
         const head = inner[0];
         // A summary turned into a heading or code (a block command, a typed shortcut) stays the summary, as a paragraph of the same text.
         if (block.details && (head?.type === "h" || head?.type === "pre")) {
-          out = { ...block, blocks: [{ type: "p", content: head.type === "h" ? head.content : head.text === "" ? [] : [{ type: "text", text: head.text, marks: [] }] }, ...inner.slice(1)] };
+          out = { ...block, blocks: [{ type: "p", content: head.type === "h" ? head.content : codeLines(head.text) }, ...inner.slice(1)] };
         } else if (block.details && head?.type !== "p") { fixed.push(path); out = { ...block, blocks: [{ type: "p", content: [] }, ...inner] }; }
         else if (changed) out = { ...block, blocks: inner };
       } else if (block.type === "ul" || block.type === "ol") {

@@ -12,7 +12,7 @@
     "@rathkit/rte-core core": 52041,
     "@rathkit/rte-core core + browser view": 66228,
     "@rathkit/rte-core decorations plugin": 6404,
-    "@rathkit/rte-core details plugin": 3537,
+    "@rathkit/rte-core details plugin": 3688,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3878,
@@ -681,6 +681,13 @@
       "from": 5607,
       "to": 6404,
       "reason": "review fixes: whole-word replacements, per-document caching"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-core details plugin",
+      "from": 3537,
+      "to": 3688,
+      "reason": "collapsible sections: make one from a caret, keep the selection when one is removed"
     }
   ]
 }

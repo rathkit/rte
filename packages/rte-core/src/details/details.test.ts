@@ -5,6 +5,7 @@ import { insertBlocks, insertText, splitBlock } from "../edit.ts";
 import type { Engine } from "../engine.ts";
 import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
+import { hasContainer } from "../path.ts";
 import { lists } from "../lists/index.ts";
 import { caret } from "../path.ts";
 import { detailsEngine } from "./plugin.ts";
@@ -106,4 +107,46 @@ test("a summary turned into a heading or code stays the summary, with its text",
 test("the toolbar has a toggle for sections", () => {
   const e = make("<p>a</p>");
   assert.ok(e.ui.items("toolbar.main").some((i) => i.id === "details" && i.kind === "toggle" && i.command === "block.details"));
+});
+
+test("with only a caret, and wherever the block is, block.details makes a section with the caret in its summary", () => {
+  const cases: readonly [name: string, html: string, anchor: number[], focus: number[], wanted: string][] = [
+    ["a caret", "<p>a</p><p>b</p>", [1], [1], "<p>a</p><details open><summary></summary><p>b</p></details>"],
+    ["a selection made backwards", "<p>a</p><p>b</p>", [1], [0], "<details open><summary></summary><p>a</p><p>b</p></details>"],
+    ["a heading", "<h2>a</h2>", [0], [0], "<details open><summary></summary><h2>a</h2></details>"],
+    ["a list", "<ul><li>a</li></ul>", [0, 0], [0, 0], "<details open><summary></summary><ul><li>a</li></ul></details>"],
+    ["a table cell", "<table><tbody><tr><td><p>a</p><p>b</p></td></tr></tbody></table>", [0, 0, 0, 1], [0, 0, 0, 1], "<table><tbody><tr><td><p>a</p><details open><summary></summary><p>b</p></details></td></tr></tbody></table>"],
+  ];
+  for (const [name, html, anchor, focus, wanted] of cases) {
+    const e = make(html);
+    e.setSelection({ anchor: { path: anchor, offset: 0 }, focus: { path: focus, offset: 0 } });
+    assert.equal(e.commands.run("block.details"), true, name);
+    assert.equal(out(e), wanted, name);
+    assert.equal(hasContainer(e.document, e.selection.focus.path), true, name);
+    assert.equal(e.commands.state("block.details").active, true, name);
+    type(e, "S");
+    assert.equal(out(e), wanted.replace("<summary></summary>", "<summary>S</summary>"), name);
+  }
+});
+
+test("inside a quote, block.details leaves the quote as it is", () => {
+  const e = make("<blockquote><p>a</p><p>b</p></blockquote>");
+  e.setSelection({ anchor: { path: [0, 1], offset: 0 }, focus: { path: [0, 1], offset: 0 } });
+  assert.equal(e.commands.run("block.details"), false);
+  assert.equal(out(e), "<blockquote><p>a</p><p>b</p></blockquote>");
+});
+
+test("a summary with a line break, made code, keeps the break", () => {
+  const e = make("<details open><summary>one<br>two</summary><p>b</p></details>");
+  e.setSelection({ anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 0 } });
+  assert.equal(e.commands.run("block.code"), true);
+  assert.equal(out(e), "<details open><summary>one<br>two</summary><p>b</p></details>");
+});
+
+test("taking a section away keeps the far end of a selection that reaches past it on the same text", () => {
+  const e = make("<details open><summary>s</summary><p>a</p></details><p>x</p><p>y</p>");
+  e.setSelection({ anchor: { path: [1], offset: 1 }, focus: { path: [0, 1], offset: 0 } });
+  assert.equal(e.commands.run("block.details"), true);
+  assert.equal(out(e), "<p>s</p><p>a</p><p>x</p><p>y</p>");
+  assert.deepEqual(e.selection, { anchor: { path: [2], offset: 1 }, focus: { path: [1], offset: 0 } });
 });
