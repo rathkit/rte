@@ -52,13 +52,14 @@ export function unwrapSection(ops: Ops, doc: Doc, sel: Selection, path: Path): E
 /** Puts the selected blocks in a new open section with an empty summary, and the caret in the summary. */
 export function wrapInSection(ops: Ops, doc: Doc, sel: Selection): EditResult {
   const wrapped = ops.toggleQuote(doc, sel);
-  if (wrapped.doc === doc) return { doc, selection: sel };
-  // The new quote is where the old and new paths of the caret first differ.
-  const before = sel.focus.path;
+  // The new quote is the one on the way to the caret whose first block is what stood in its place before. There is none when the
+  // command could not wrap: nothing to wrap, or blocks already in a quote, which `toggleQuote` takes out of it instead.
   const after = wrapped.selection.focus.path;
-  let k = 0;
-  while (k < before.length && before[k] === after[k]) k++;
-  const path = after.slice(0, k + 1);
+  const path = after.map((_, k) => after.slice(0, k + 1)).find((p) => {
+    const made = ops.getBlock(wrapped.doc, p);
+    return made?.type === "quote" && made.details === undefined && made.blocks[0] === ops.getBlock(doc, p);
+  });
+  if (!path) return { doc, selection: sel };
   const next = ops.mapBlockList(wrapped.doc, path, (blocks, at) => blocks.map((b, i) => (i === at && b.type === "quote" ? { ...b, details: "open" as const, blocks: [{ type: "p" as const, content: [] }, ...b.blocks] } : b)));
   return { doc: next, selection: ops.caret({ path: [...path, 0], offset: 0 }) };
 }
