@@ -10,23 +10,23 @@
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
     "@rathkit/rte-core core": 52155,
-    "@rathkit/rte-core core + browser view": 66342,
+    "@rathkit/rte-core core + browser view": 66430,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
-    "@rathkit/rte-core footnotes plugin": 3878,
+    "@rathkit/rte-core footnotes plugin": 3911,
     "@rathkit/rte-core images plugin": 7991,
     "@rathkit/rte-core linking plugin": 4399,
-    "@rathkit/rte-core lists plugin": 9580,
+    "@rathkit/rte-core lists plugin": 9604,
     "@rathkit/rte-core markdown plugin": 15321,
     "@rathkit/rte-core modes plugin": 1791,
     "@rathkit/rte-core presets plugin": 2558,
     "@rathkit/rte-core svg plugin": 3811,
     "@rathkit/rte-core tables plugin": 14694,
     "@rathkit/rte-core word plugin": 1918,
-    "@rathkit/rte-element element": 3553,
-    "@rathkit/rte-headless headless": 9098,
+    "@rathkit/rte-element element": 3661,
+    "@rathkit/rte-headless headless": 9696,
     "@rathkit/rte-icons all icons": 2326,
     "@rathkit/rte-jquery jquery": 777,
     "@rathkit/rte-react react": 1088,
@@ -689,6 +689,41 @@
       "from": 3537,
       "to": 3688,
       "reason": "collapsible sections: make one from a caret, keep the selection when one is removed"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 66342,
+      "to": 66430,
+      "reason": "toolbar configuration: layout, visibility, overflow and sticky"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-core lists plugin",
+      "from": 9580,
+      "to": 9604,
+      "reason": "toolbar configuration: layout, visibility, overflow and sticky"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-core footnotes plugin",
+      "from": 3878,
+      "to": 3911,
+      "reason": "toolbar configuration: layout, visibility, overflow and sticky"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-element element",
+      "from": 3553,
+      "to": 3661,
+      "reason": "toolbar configuration: layout, visibility, overflow and sticky"
+    },
+    {
+      "date": "2026-12-09",
+      "entry": "@rathkit/rte-headless headless",
+      "from": 9098,
+      "to": 9696,
+      "reason": "toolbar configuration: layout, visibility, overflow and sticky"
     }
   ]
 }
