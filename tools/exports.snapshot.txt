@@ -359,6 +359,10 @@ type Decorations
 type SavedHighlight
 type Span
 value decorations
+# @rathkit/rte-core/upgrade
+type UpgradeOptions
+type Upgraded
+value upgrade
 # @rathkit/rte-core/standard
 type StandardOptions
 type StandardPluginOptions

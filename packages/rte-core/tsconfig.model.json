@@ -14,6 +14,7 @@
   "exclude": [
     "src/dom",
     "src/standard",
+    "src/upgrade",
     "src/tables/view.ts",
     "src/tables/cells.ts",
     "src/tables/grips.ts",
