@@ -145,7 +145,12 @@ function overTextarea(field: HTMLTextAreaElement, options: UpgradeOptions): Upgr
   const root = field.isConnected ? field.getRootNode() : page;
   listen(root, "submit", (e) => { if (e.target === field.form) sync(); }, true);
   // The browser puts the starting value back after the event, so it is read a turn later.
-  listen(root, "reset", (e) => { if (e.target === field.form) later(() => { if (!e.defaultPrevented) put(read()); }); }, true);
+  // What is waiting to be written goes in first, so that it does not land on top of the value the reset puts back.
+  listen(root, "reset", (e) => {
+    if (e.target !== field.form) return;
+    sync();
+    later(() => { if (!e.defaultPrevented) put(read()); });
+  }, true);
   // The browser focuses an invalid field to show its message; the writing area is where the person needs to be.
   listen(field, "invalid", () => { surface.setAttribute("aria-invalid", "true"); later(() => editor.focus()); });
   listen(field, "focus", () => later(() => editor.focus()));
