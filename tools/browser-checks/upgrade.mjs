@@ -122,6 +122,18 @@ export async function upgradeChecks({ engines, open, check }) {
       form.requestSubmit();
       return sent === "<p>b</p>";
     }));
+    ok("so does a field moved into its form after it was upgraded off the page", await run(async () => {
+      const box = document.createElement("div");
+      box.innerHTML = '<textarea name="moved">&lt;p&gt;a&lt;/p&gt;</textarea>';
+      const handle = window.__up.upgrade(box.firstElementChild);
+      const form = document.body.appendChild(document.createElement("form"));
+      form.append(box);
+      handle.editor.focus();
+      handle.editor.setHtml("<p>c</p>");
+      form.reset();
+      await new Promise((done) => setTimeout(done, 30));
+      return handle.editor.getHtml() === "<p>a</p>";
+    }));
     ok("a textarea with nowhere to put the writing area is refused, and left alone", await run(() => {
       const field = document.createElement("textarea");
       try { window.__up.upgrade(field); return false; } catch { return !field.hasAttribute("style"); }
