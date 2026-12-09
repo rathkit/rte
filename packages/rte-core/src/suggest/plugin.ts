@@ -64,6 +64,16 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
   let dismissed = "";
   const key = (q: Query): string => `${q.path.join(".")}:${q.from}`;
 
+  // A screen reader says what changes in a region it already knows, so the region goes on the page ahead of anything to say: now if
+  // the editor is there, else when the list first opens.
+  const container = (): HTMLElement => element.closest("dialog") ?? page.body;
+  if (element.isConnected) container().append(status);
+  const say = (words: string): void => {
+    if (status.parentNode === container()) { status.textContent = words; return; }
+    container().append(status);
+    window_.requestAnimationFrame(() => { if (list) status.textContent = words; });
+  };
+
   const hide = (): void => {
     if (!list) return;
     list.remove();
@@ -124,7 +134,7 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
       });
       // Where the editor is now (it may have been made before it was put on the page). Inside a modal dialog, anything outside the
       // dialog cannot be used or heard.
-      (element.closest("dialog") ?? page.body).append(list, status);
+      container().append(list);
       style(list.getRootNode() as Document | ShadowRoot);
       element.setAttribute("aria-controls", id);
       element.setAttribute("aria-haspopup", "listbox");
@@ -145,7 +155,7 @@ function view<T extends Suggestion>(host: ViewHost, options: SuggestOptions<T>):
     chosen = 0;
     mark();
     place();
-    status.textContent = options.announce?.(items.length) ?? `${items.length} suggestion${items.length === 1 ? "" : "s"}`;
+    say(options.announce?.(items.length) ?? `${items.length} suggestion${items.length === 1 ? "" : "s"}`);
   };
 
   const pick = (index: number): void => {

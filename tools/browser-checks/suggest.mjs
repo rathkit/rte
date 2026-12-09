@@ -26,6 +26,7 @@ export async function suggestChecks({ engines, open, check }) {
     const settle = () => page.waitForTimeout(60);
 
     await reset();
+    ok("the announcement region is on the page before anything is said, as screen readers need", await page.evaluate(() => [...document.querySelectorAll('[role="status"]')].filter((el) => el.textContent === "").length === 2));
     await page.keyboard.type("hi @");
     await settle();
     let now = await list();
