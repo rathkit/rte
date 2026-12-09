@@ -1,0 +1,2 @@
+<svg><circle fill="url(#g)" style="fill:ur'l(ja
+vascript:⺛x)" width="10"></circle><desc x="1" filter="url(#f)">&x;</desc></svg>
