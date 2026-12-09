@@ -142,3 +142,11 @@ test("a summary with a line break, made code, keeps the break", () => {
   assert.equal(e.commands.run("block.code"), true);
   assert.equal(out(e), "<details open><summary>one<br>two</summary><p>b</p></details>");
 });
+
+test("taking a section away keeps the far end of a selection that reaches past it on the same text", () => {
+  const e = make("<details open><summary>s</summary><p>a</p></details><p>x</p><p>y</p>");
+  e.setSelection({ anchor: { path: [1], offset: 1 }, focus: { path: [0, 1], offset: 0 } });
+  assert.equal(e.commands.run("block.details"), true);
+  assert.equal(out(e), "<p>s</p><p>a</p><p>x</p><p>y</p>");
+  assert.deepEqual(e.selection, { anchor: { path: [2], offset: 1 }, focus: { path: [1], offset: 0 } });
+});

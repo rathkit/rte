@@ -40,10 +40,16 @@ export function setSectionOpen(ops: Ops, doc: Doc, path: Path, open?: boolean): 
 /** Takes the section at `path` away, leaving its summary as a paragraph followed by its content. The selection stays on the same text. */
 export function unwrapSection(ops: Ops, doc: Doc, sel: Selection, path: Path): EditResult {
   const at = path[path.length - 1] as number;
+  const parent = path.slice(0, -1);
+  const count = (ops.getBlock(doc, path) as Quote).blocks.length;
   const move = (pos: Pos): Pos => {
     const p = pos.path;
-    const inside = p.length > path.length && path.every((n, i) => p[i] === n);
-    return inside ? { path: [...path.slice(0, -1), at + (p[path.length] as number), ...p.slice(path.length + 1)], offset: pos.offset } : pos;
+    const index = p[parent.length] as number;
+    // Only places beside the section, or in it, move.
+    if (p.length <= parent.length || !parent.every((n, i) => p[i] === n) || index < at) return pos;
+    // After it: along by the blocks it turns into. In it: up a level.
+    const moved = index > at ? [index + count - 1, ...p.slice(path.length)] : [at + (p[path.length] as number), ...p.slice(path.length + 1)];
+    return { path: [...parent, ...moved], offset: pos.offset };
   };
   const next = withSection(ops, doc, path, (s, blocks, i) => [...blocks.slice(0, i), ...s.blocks, ...blocks.slice(i + 1)]);
   return { doc: ops.fixup(next), selection: { anchor: move(sel.anchor), focus: move(sel.focus) } };
