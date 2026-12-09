@@ -60,6 +60,7 @@ export default {
     "uploads.done": "تم رفع {name}",
     "item.source": "مصدر HTML",
     "item.shortcuts": "اختصارات لوحة المفاتيح",
+    "item.fullscreen": "ملء الشاشة",
     "item.undo": "تراجع",
     "item.redo": "إعادة",
     "item.block": "نوع الفقرة",

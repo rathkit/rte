@@ -158,6 +158,7 @@
 @rathkit/rte-icons directionLtr
 @rathkit/rte-icons directionRtl
 @rathkit/rte-icons footnote
+@rathkit/rte-icons fullscreen
 @rathkit/rte-icons highlight
 @rathkit/rte-icons image
 @rathkit/rte-icons imageProperties

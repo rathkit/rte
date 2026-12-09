@@ -55,7 +55,7 @@ export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
 };
 
 /** The items the styled interface adds to the toolbar itself, with their words. */
-export const UI_ITEMS = { source: "HTML source", shortcuts: "Keyboard shortcuts" } as const;
+export const UI_ITEMS = { source: "HTML source", shortcuts: "Keyboard shortcuts", fullscreen: "Full screen" } as const;
 
 /**
  * The stable id of every word that comes from an interface item or a command. One place builds them, so what the interface looks up and

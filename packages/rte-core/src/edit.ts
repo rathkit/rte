@@ -717,6 +717,14 @@ export function extractSelection(doc: Doc, sel: Selection): Block[] {
   return cropBlocks(doc.blocks);
 }
 
+/** The whole document as plain text: a line to a block, table cells of a row apart by tabs. */
+export function exportText(doc: Doc): string {
+  const paths = containerPaths(doc);
+  const first = paths[0];
+  const last = paths[paths.length - 1];
+  return first && last ? selectedText(doc, { anchor: { path: first, offset: 0 }, focus: { path: last, offset: inlineLength(getContent(doc, last)) } }) : "";
+}
+
 /**
  * Plain text of a selection, for copy. Containers are separated by newlines, except that the cells of one table row are separated by
  * tabs, which is how a spreadsheet (and a paste into a table here) reads rows of cells.

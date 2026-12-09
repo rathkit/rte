@@ -283,6 +283,18 @@
   ::highlight(rte-find) { background-color: #fff0b3; color: #14181f; }
   ::highlight(rte-find-current) { background-color: #d96a00; color: #14181f; }
 
+  /* ---- full screen: over the page, the writing area taking what the toolbar leaves ---- */
+  .rte-root[data-rte-fullscreen] { position: fixed; inset: 0; z-index: var(--rte-fullscreen-z, 2147482000); width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .rte-root[data-rte-fullscreen] [data-rte-part="content"] { flex: 1; min-height: 0; overflow: auto; }
+
+  /* ---- print: the writing alone, as part of the page ---- */
+  @media print {
+    .rte-root, .rte-root[data-rte-fullscreen] { position: static; border: 0; background: none; }
+    .rte-root > :not([data-rte-part="content"]) { display: none !important; }
+    .rte-root [data-rte-part="content"] { height: auto; max-height: none; overflow: visible; }
+    .rte-root:focus-within { outline: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) { .rte-root { --rte-motion-scale: 0; } }
 
   /* Forced colors (Windows high contrast): use the user's colors, and real borders and outlines, which survive where shadows and tints do not. */
