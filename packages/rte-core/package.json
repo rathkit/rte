@@ -163,7 +163,7 @@
       {
         "name": "core + browser view",
         "entry": "dist/dom/index.js",
-        "gzipKB": 65
+        "gzipKB": 67
       },
       {
         "name": "lists plugin",

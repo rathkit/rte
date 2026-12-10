@@ -1,6 +1,6 @@
 # Embeds: scope
 
-Status: **scoped and decided, not started** (decisions of 2026-11-03 are at the end; work begins when the owner says). This is about putting a web page or a video inside a document: an `iframe` from an approved provider, and later a plain `video` or `audio` file.
+Status: **phase 1 in progress** (decisions of 2026-11-03 are at the end; the owner started the work on 2026-12-10). This is about putting a web page or a video inside a document: an `iframe` from an approved provider, and later a plain `video` or `audio` file.
 
 ## Where things stand
 
@@ -67,7 +67,7 @@ Arbitrary `iframe` markup; scripts; social-post widgets that run their own scrip
 
 ## Size and files
 
-- Core: the `Embed` type, a render case, export and import of the one shape. Estimated at about 1 KB gzipped, unmeasured. Core plus view is at 54.1 of 60 KB, so this fits but uses most of what is left; render could move into a `view` extension if it does not.
+- Core: the `Embed` type, a render case, export and import of the one shape. Estimated at about 1 KB gzipped, unmeasured. Core plus view was at 64.9 of 65 KB on 2026-12-10, so it did not fit; the owner raised that budget to 67 KB and asked for the core to be made smaller later.
 - Plugin: `src/embeds/{index,plugin,providers,embeds.test}.ts`, budget 15 KB (expected well under 5 KB). Entry `./embeds`; added to the standard editor or kept opt-in (open question 2).
 - Icons: an "embed" and a "video" icon in `rte-icons`.
 - Docs: `docs/EMBEDS.md` becomes the reference; an entry in `PLUGINS.md`, `HAND-TESTING.md` (screen reader and keyboard steps) and the site features page.

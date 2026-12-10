@@ -29,7 +29,7 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/suggest` | A list of suggestions at the caret, for mentions and the like. Experimental, opt-in; see [SUGGESTIONS.md](SUGGESTIONS.md) | 3.5 KB (unminified) |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 
-Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
+Budgets are 65 KB for the core, 67 KB for the core plus the browser view, and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
 while that is still changing; CI checks the stricter unminified number. `pnpm check:graph` fails if a core file imports a
 plugin, so "core without plugins" stays true.
 

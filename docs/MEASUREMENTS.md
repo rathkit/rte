@@ -111,7 +111,7 @@ A budget is a ceiling with room under it, so it cannot see a change that makes s
 
 ## Size
 
-`pnpm check:size` gzips the built JavaScript of each entry point (level 9) and compares it with the budget in the package's `package.json`. Without a minifier it gzips each file on its own and adds them up, which is an upper bound; that is what CI checks and what is quoted here. Comments are not in the shipped JavaScript. Date: 2026-10-24. The budget for the core and for core plus view has been 65 KB since 2026-11-12 (see above).
+`pnpm check:size` gzips the built JavaScript of each entry point (level 9) and compares it with the budget in the package's `package.json`. Without a minifier it gzips each file on its own and adds them up, which is an upper bound; that is what CI checks and what is quoted here. Comments are not in the shipped JavaScript. Date: 2026-10-24. The budget for the core has been 65 KB since 2026-11-12 (see above); the budget for core plus view was raised to 67 KB on 2026-12-10, by the owner's decision, to make room for embeds, with a smaller core to follow.
 
 | Entry point | gzipped | budget |
 | --- | --- | --- |
