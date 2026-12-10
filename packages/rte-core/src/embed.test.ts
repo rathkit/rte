@@ -91,3 +91,16 @@ test("a document of only an embed gets a paragraph to type in", () => {
 test("an embed is written in Markdown as its address on a line of its own", () => {
   assert.equal(exportMarkdown({ blocks: [{ type: "p", content: [{ type: "text", text: "before", marks: [] }] }, embed] }), "before\n\nhttps://player.example.test/v/1");
 });
+
+test("an embed written as Markdown holds only a checked address, never a line of markup", () => {
+  const text = exportMarkdown({ blocks: [{ type: "p", content: [{ type: "text", text: "a", marks: [] }] }, { type: "embed", src: "https://player.example.test/x\n<script>alert(1)</script>", title: "t" }, { type: "embed", src: "javascript:alert(1)", title: "t" }] });
+  assert.ok(!/<script|javascript/.test(text), text);
+  assert.equal(text.split("\n").length, 3, "the address is one line, encoded as the browser encodes it: " + text);
+  assert.ok(text.startsWith("a\n\nhttps://player.example.test/x%3Cscript%3E"), text);
+});
+
+test("the frame's attributes are the fixed ones, whatever the shape says, including a hostile value put straight in the document", () => {
+  const html = exportHtml({ blocks: [{ ...embed, ratio: '4:3" onload="x' as never, caption: "c" }] });
+  const frame = html.match(/<iframe[^>]*>/)?.[0] ?? "";
+  assert.deepEqual([...frame.replace(/"[^"]*"/g, "").matchAll(/[a-z-]+(?==|\s|>)/g)].map((m) => m[0]), ["iframe", "src", "title", "loading", "referrerpolicy", "sandbox", "allow", "allowfullscreen", "style"], frame);
+});

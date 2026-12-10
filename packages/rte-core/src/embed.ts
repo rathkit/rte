@@ -12,5 +12,8 @@ export function httpsAddress(value: string | undefined): string | undefined {
   }
 }
 
+/** The shape as CSS: one of the three, whatever the document holds (a value it does not know is the default). */
+export const embedShape = (ratio: unknown): string => (ratio === "4:3" ? "4 / 3" : ratio === "1:1" ? "1 / 1" : "16 / 9");
+
 /** The frame's `style`: the width of the page and one of the three shapes. Written, and read back only in exactly this form. */
-export const embedStyle = (ratio: Embed["ratio"] = "16:9"): string => `width: 100%; aspect-ratio: ${ratio.replace(":", " / ")}; border: 0;`;
+export const embedStyle = (ratio?: Embed["ratio"]): string => `width: 100%; aspect-ratio: ${embedShape(ratio)}; border: 0;`;

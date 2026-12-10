@@ -15,7 +15,7 @@ createEditor({ element, plugins: [embeds({ providers: [youtube, vimeo] })] });
 ```
 
 - **Providers.** `youtube`, `vimeo` and `openStreetMap` are presets; a host passes only the ones it wants. Your own is `{ name, hosts, fromUrl? }`: `hosts` are lowercase host names (a host matches itself and its subdomains, never a name that only ends the same way); `fromUrl(url)` turns a page address into the player's address, or returns undefined to refuse it. Whatever it returns is checked again: `https`, no user name, no port, and a host the same provider covers.
-- **Insert.** The toolbar gets an Embed button with a dialog (address, title, shape, caption), or run `embed.insert` with `{ url, title, ratio?, caption? }`. The block goes after the block the caret is in (in place of an empty paragraph) with a paragraph after it. An embed is only ever at the top level.
+- **Insert.** The toolbar gets an Embed button with a dialog (address, title, shape, caption), or run `embed.insert` with `{ url, title, ratio?, caption? }`. The block goes after the block the caret is in (in place of an empty paragraph) with a paragraph after it. An embed is only ever at the top level: one that ends up inside a quote, a section, a table or a list (a quote made round a range that held it) is lifted out and placed just after the block it was in.
 - **Paste.** An approved address pasted into an empty paragraph comes in as a link and then becomes an embed, as a second step: one Undo gives the link. Anywhere else it is pasted as before.
 - **While editing** the block is a card (title, host, caption, a Load button). No request goes to the provider until a person presses Load. `embeds({ providers, live: true })` shows the frame at once. Backspace right after an embed, or Delete at the end of the text before it, removes it as one undo step, as it does a rule.
 - **Output** is exactly this, from the checked fields only, whatever the document holds:
@@ -24,7 +24,7 @@ createEditor({ element, plugins: [embeds({ providers: [youtube, vimeo] })] });
   <figure class="rte-embed"><iframe src="https://…" title="…" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="" allowfullscreen style="width: 100%; aspect-ratio: 16 / 9; border: 0;"></iframe><figcaption>…</figcaption></figure>
   ```
 
-- **Reading it back** works only with the plugin on (its providers decide): this shape, and a foreign `iframe` from an approved provider (the usual copy-the-embed-code case, which takes its `title`, or the host name). Every other `iframe`, `object` and `embed` is dropped, as ever. A document loaded with an embed that no provider approves loads without it.
+- **Reading it back** works only with the plugin on (its providers decide): this shape, and a foreign `iframe` from an approved provider (the usual copy-the-embed-code case, which takes its `title`, or the host name). Every other `iframe`, `object` and `embed` is dropped, as ever. A document loaded with an embed that no provider approves loads without it. (A document handed to `createEngine` before the plugin is added is only repaired at its first edit, or when it is set again.)
 - **Markdown.** An embed is written as its address on a line of its own.
 
 ### Content security policy
@@ -133,7 +133,9 @@ Arbitrary `iframe` markup; scripts; social-post widgets that run their own scrip
 - **Escape** on the card (its Load button) returns the focus to the editor. Once a frame has the focus its own keys are the provider's, and the page cannot see them.
 - **Paste** goes in as a link first and becomes an embed at the next change, so the two steps are separate history entries. It works for an address that came from any source, Markdown included, but only into an empty paragraph. Reading a Markdown *file* back does not turn an address line into an embed.
 - **`sandbox`** is always the three tokens above; a provider cannot ask for fewer yet.
-- **The element and wrappers** take the plugin through their existing `plugins` option; there is no attribute for it.
+- **The element and wrappers** take the plugin through the `plugins` option they already pass to the editor (the element's `options` property, the React and Vue `options`); there is no attribute for it.
+- **Nested embeds are lifted, not dropped.** The plan said embeds in cells, items and quotes are out of scope; one that gets there (by wrapping a range) is moved out after the block it was in, so nothing is lost.
+- **The shape is one of three** (`16:9`, `4:3`, `1:1`) in every path: any other value in a document is written and drawn as `16:9`.
 
 ## Decisions (owner, 2026-11-03)
 

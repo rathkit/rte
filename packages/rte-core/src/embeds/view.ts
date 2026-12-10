@@ -37,10 +37,19 @@ export function embedsView(options: EmbedsOptions): (host: ViewHost) => Unsubscr
       event.preventDefault();
       load(card);
     });
-    host.listen(root, "keydown", (event: KeyboardEvent) => {
-      if (event.key === "Escape" && (event.target as Element | null)?.closest?.("figure.rte-embed")) root.focus({ preventScroll: true });
-    });
+    // Keys from a card's button belong to the button, not to the editor behind it: Enter and Space load, Escape gives the focus back, Tab
+    // moves on, and any other key does nothing (it must not edit the document at the place the caret was). Heard before the editor does.
+    const onKey = (event: KeyboardEvent): void => {
+      const card = (event.target as Element | null)?.closest?.<HTMLElement>("figure.rte-embed");
+      if (!card || !root.contains(card) || event.key === "Tab") return;
+      event.stopPropagation();
+      if (event.key === "Escape") root.focus({ preventScroll: true });
+      else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); load(card); }
+      else if (!(event.ctrlKey || event.metaKey) || event.key.length !== 1) event.preventDefault();
+    };
+    root.addEventListener("keydown", onKey, true);
     loadAll();
-    return host.onChange(loadAll);
+    const stop = host.onChange(loadAll);
+    return () => { root.removeEventListener("keydown", onKey, true); stop(); };
   };
 }

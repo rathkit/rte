@@ -2,7 +2,7 @@
 // Every container (paragraph, heading, code block, list item) carries `data-rte="<path>"`; that is how the
 // view finds a container again. The attributes live only in the editing surface, never in saved HTML.
 import { lineCss, SIDES } from "../cellborder.ts";
-import { httpsAddress } from "../embed.ts";
+import { embedShape, httpsAddress } from "../embed.ts";
 import { headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type Mark, type TableCell } from "../model.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
 
@@ -287,7 +287,7 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       card.setAttribute("role", "group");
       card.setAttribute("aria-label", say(options, "content.embed").replaceAll("{host}", host).replaceAll("{title}", block.title));
       card.setAttribute("data-rte-embed", src ?? "");
-      card.style.cssText = `margin: 1em 0; padding: 1em; border: 1px solid; aspect-ratio: ${(block.ratio ?? "16:9").replace(":", " / ")}; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5em;`;
+      card.style.cssText = `margin: 1em 0; padding: 1em; border: 1px solid; aspect-ratio: ${embedShape(block.ratio)}; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5em;`;
       const text = (value: string, bold?: boolean): HTMLElement => { const span = document.createElement(bold ? "strong" : "span"); span.textContent = value; return span; };
       const load = document.createElement("button");
       load.type = "button";

@@ -115,8 +115,6 @@
 @rathkit/rte-core/svg SvgLimits
 @rathkit/rte-core/svg svg
 @rathkit/rte-core/images isDataImage
-@rathkit/rte-core/embeds EMBEDS_ID
-@rathkit/rte-core/embeds/providers EmbedProvider
 @rathkit/rte-core/suggest SuggestOptions
 @rathkit/rte-core/standard StandardOptions
 @rathkit/rte-core/standard createEditor
@@ -159,7 +157,6 @@
 @rathkit/rte-icons defaultIcons
 @rathkit/rte-icons directionLtr
 @rathkit/rte-icons directionRtl
-@rathkit/rte-icons embed
 @rathkit/rte-icons footnote
 @rathkit/rte-icons fullscreen
 @rathkit/rte-icons highlight

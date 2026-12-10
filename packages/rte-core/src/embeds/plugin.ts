@@ -6,6 +6,7 @@ import type { EditResult, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
 import { approveEmbed, type EmbedProvider } from "./providers.ts";
 
+/** The id of the embeds plugin. */
 export const EMBEDS_ID = "rathkit.embeds";
 
 export interface EmbedsOptions {
@@ -54,7 +55,7 @@ export function embedsEngine(options: EmbedsOptions = {}): Plugin {
           const title = String(arg?.title ?? "").trim().slice(0, 200);
           if (!src || title === "") return false;
           const caption = String(arg?.caption ?? "").trim().slice(0, 1000);
-          const embed: Embed = { type: "embed", src, title, ...(arg.ratio && arg.ratio !== "16:9" ? { ratio: arg.ratio } : {}), ...(caption ? { caption } : {}) };
+          const embed: Embed = { type: "embed", src, title, ...(arg.ratio === "4:3" || arg.ratio === "1:1" ? { ratio: arg.ratio } : {}), ...(caption ? { caption } : {}) };
           return ctx.apply("embed", (doc, sel) => insert(doc, sel, embed));
         },
       });
@@ -94,29 +95,35 @@ export function embedsEngine(options: EmbedsOptions = {}): Plugin {
         return blocks;
       });
 
-      // Only approved embeds at the top level stay, whatever was loaded or pasted, so a changed list cannot leave a frame that is no longer approved.
+      // Only approved embeds, and only at the top level, stay, whatever was loaded or pasted, so a changed list cannot leave a frame that is no
+      // longer approved. An approved one that ended up inside something (a quote made round a range that held it) is lifted out and put
+      // after the top-level block it was in, so wrapping a range never loses one.
       host.normalize((doc, selection) => {
         let changed = false;
+        let lifted: Embed[] = [];
         const clean = (blocks: readonly Block[], top: boolean): readonly Block[] => {
           const out = blocks.flatMap((block): Block[] => {
             if (block.type === "embed") {
-              const keep = top && approve(block.src) !== undefined;
-              if (!keep) changed = true;
-              return keep ? [block] : [];
+              const keep = approve(block.src) !== undefined;
+              if (!keep || !top) changed = true;
+              if (keep && !top) lifted.push(block);
+              return keep && top ? [block] : [];
             }
-            if (block.type === "quote") { const inner = clean(block.blocks, false); return inner === block.blocks ? [block] : [{ ...block, blocks: inner }]; }
+            let next: Block = block;
+            if (block.type === "quote") { const inner = clean(block.blocks, false); if (inner !== block.blocks) next = { ...block, blocks: inner }; }
             if (block.type === "table") {
               const rows = block.rows.map((row) => row.map((cell) => { const inner = clean(cell.blocks, false); return inner === cell.blocks ? cell : { ...cell, blocks: inner }; }));
-              return [rows.every((row, r) => row.every((cell, c) => cell === block.rows[r]?.[c])) ? block : { ...block, rows }];
+              if (!rows.every((row, r) => row.every((cell, c) => cell === block.rows[r]?.[c]))) next = { ...block, rows };
             }
             if (block.type === "ul" || block.type === "ol") {
               const items = block.items.map((item) => {
                 const children = clean(item.children, false) as typeof item.children;
                 return children === item.children ? item : { ...item, children };
               });
-              return [items.every((item, i) => item === block.items[i]) ? block : { ...block, items }];
+              if (!items.every((item, i) => item === block.items[i])) next = { ...block, items };
             }
-            return [block];
+            if (top && lifted.length > 0) { const after = lifted; lifted = []; return [next, ...after]; }
+            return [next];
           });
           return out.length === blocks.length && out.every((b, i) => b === blocks[i]) ? blocks : out;
         };

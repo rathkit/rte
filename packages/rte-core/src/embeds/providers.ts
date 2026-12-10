@@ -1,6 +1,7 @@
 // Providers: which hosts an embed may come from, and how an address a person pastes (a watch link) becomes the address of the player.
 // None is on unless a host passes it to `embeds({ providers })`. A provider list does not replace the page's own `frame-src` policy.
 
+/** A provider of embedded content: which hosts it covers and how a page address becomes the player's. */
 export interface EmbedProvider {
   /** For the person: shown on the card. */
   readonly name: string;

@@ -94,16 +94,26 @@ test("an embed replaces an empty paragraph and goes after the top-level block wh
   assert.deepEqual(kinds(quoted), ["quote", "embed", "p", "p"]);
 });
 
-test("loading drops what is not approved, and embeds that are not at the top level", () => {
-  const quoted = make(`<blockquote><p>in</p>${frame("https://player.example.test/v/1")}</blockquote>${frame("https://player.example.test/v/2")}`);
-  quoted.apply("touch", (doc, selection) => ({ doc: { blocks: [...doc.blocks] }, selection }));
-  assert.deepEqual(quoted.document.blocks.map((b) => b.type), ["quote", "embed", "p"].slice(0, quoted.document.blocks.length));
-  assert.equal(out(quoted).match(/<iframe/g)?.length, 1, "only the top-level one stays");
+test("loading drops what is not approved, and lifts an approved embed out of anything it is inside, to just after it", () => {
+  const quoted = make(`<blockquote><p>in</p>${frame("https://player.example.test/v/1")}${frame("https://evil.test/v/1")}</blockquote>${frame("https://player.example.test/v/2")}`);
+  assert.deepEqual(kinds(quoted), ["quote", "embed", "embed"], "nothing is lost but the one that is not approved");
+  assert.deepEqual(quoted.document.blocks.filter((b) => b.type === "embed").map((b) => (b as { src: string }).src), ["https://player.example.test/v/1", "https://player.example.test/v/2"]);
   const cell = make(`<table><tbody><tr><td>${frame("https://player.example.test/v/1")}</td></tr></tbody></table>`);
-  cell.apply("touch", (doc, selection) => ({ doc: { blocks: [...doc.blocks] }, selection }));
-  assert.ok(!out(cell).includes("<iframe"));
+  assert.deepEqual(kinds(cell), ["table", "embed", "p"]);
+  assert.ok(out(cell).includes("<iframe") && out(cell).indexOf("</table>") < out(cell).indexOf("<iframe"));
   const other = make(frame("https://evil.test/v/1"));
   assert.ok(!out(other).includes("<iframe"));
+});
+
+test("wrapping a range that holds an embed in a quote does not lose it", () => {
+  const e = make(`<p>one</p>${frame("https://player.example.test/v/1")}<p>two</p>`);
+  assert.deepEqual(kinds(e), ["p", "embed", "p"]);
+  e.setSelection({ anchor: { path: [0], offset: 1 }, focus: { path: [2], offset: 1 } });
+  assert.equal(e.commands.run("block.quote"), true);
+  assert.ok(kinds(e).includes("embed"), `the embed is still there: ${kinds(e).join()}`);
+  assert.equal(kinds(e)[0], "quote");
+  assert.ok(e.undo());
+  assert.deepEqual(kinds(e), ["p", "embed", "p"]);
 });
 
 test("a list of providers that changes later leaves no frame that is no longer approved", () => {
@@ -174,4 +184,16 @@ test("an editor kept to one paragraph(inline, single-line, plain text) leaves no
   assert.deepEqual(kinds(e), ["p"]);
   assert.equal(e.commands.run("embed.insert", { url: "https://player.example.test/v/1", title: "Clip" }), true, "the command still runs; the mode then repairs the document");
   assert.deepEqual(kinds(e), ["p"]);
+});
+
+test("the shape is one of three whatever the document holds: nothing a ratio says can leave its attribute", () => {
+  const hostile = '1:1" onload="alert(1)';
+  const html = exportHtml({ blocks: [{ type: "embed", src: "https://player.example.test/v/1", title: "Clip", ratio: hostile as never }] });
+  assert.ok(!/onload/.test(html), html);
+  assert.ok(html.includes("aspect-ratio: 16 / 9;"), html);
+  assert.ok(!/onload|background|url\(/.test(html.replace(/title="[^"]*"/, "")), html);
+  const e = make("<p>x</p>");
+  e.setSelection({ anchor: { path: [0], offset: 1 }, focus: { path: [0], offset: 1 } });
+  e.commands.run("embed.insert", { url: "https://player.example.test/v/1", title: "Clip", ratio: "1:1; background: url(https://evil.test/t)" });
+  assert.equal((e.document.blocks[1] as { ratio?: string }).ratio, undefined, "an unknown shape is not stored");
 });

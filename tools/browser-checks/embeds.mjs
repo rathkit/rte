@@ -89,8 +89,43 @@ export async function embedChecks({ engines, open, check }) {
     await paste("", SHAPE("https://embed.test/v/3", "Copied"));
     await settle();
     ok("the markup the editor wrote pastes back as an embed", (await cards()).cards === 1 && (await html()).includes('title="Copied"'), await html());
+    // --- keys while the focus is on the Load button belong to the button
+    const cardDoc = `<p>a</p><figure class="rte-embed"><iframe src="https://embed.test/v/1" title="Talk"></iframe></figure><p>b</p>`;
+    const focusLoad = async () => {
+      await page.evaluate((h) => { const ed = window.__e.editor; ed.setHtml(h); ed.focus(); ed.setSelection({ anchor: { path: [2], offset: 1 }, focus: { path: [2], offset: 1 } }); }, cardDoc);
+      await settle();
+      await page.evaluate(() => window.__e.element.querySelector("[data-rte-load]").focus());
+    };
+    await focusLoad();
+    const before = await html();
+    for (const key of ["x", "Backspace", "Delete", "Enter!", "ArrowLeft", "Control+b"]) {
+      if (key === "Enter!") continue;
+      await page.keyboard.press(key);
+    }
+    ok("typing and editing keys with the focus on Load change nothing", (await html()) === before && (await cards()).frames === 0, await html());
+    await page.keyboard.press("Enter");
+    await settle();
+    ok("Enter on Load loads the frame and leaves the document as it was", (await cards()).frames === 1 && (await html()) === before, { cards: await cards(), html: await html() });
+    await focusLoad();
+    await page.keyboard.press("Space");
+    await settle();
+    ok("so does Space", (await cards()).frames === 1 && (await html()) === before, { cards: await cards(), html: await html() });
+    // --- a document handed to the editor at the start is repaired before anything is edited
+    const started = await page.evaluate(async () => {
+      const { createEditor } = await import("/dist/standard/index.js");
+      const { embeds } = await import("/dist/embeds/index.js");
+      const element = document.body.appendChild(document.createElement("div"));
+      element.setAttribute("aria-label", "Started");
+      const html = '<p>a</p><iframe src="https://evil.test/v"></iframe><blockquote><p>q</p><figure class="rte-embed"><iframe src="https://embed.test/v/7" title="Seven"></iframe></figure></blockquote>';
+      const editor = createEditor({ element, html, plugins: [embeds({ providers: [{ name: "Test", hosts: ["embed.test"] }] })] });
+      const out = editor.getHtml();
+      editor.destroy();
+      element.remove();
+      return out;
+    });
+    ok("a document loaded with the editor has the frame that is not approved gone, and the approved one lifted out, before any edit", !started.includes("evil.test") && started.indexOf("</blockquote>") < started.indexOf("embed.test/v/7"), started);
     // --- Escape on a card gives the focus back to the editor
-    await page.evaluate(() => { const b = window.__e.element.querySelector("[data-rte-load]"); b.focus(); });
+    await focusLoad();
     await page.keyboard.press("Escape");
     ok("Escape on a card returns the focus to the editor", await page.evaluate(() => document.activeElement === window.__e.element), await page.evaluate(() => document.activeElement?.tagName));
     // --- live: the frame is there without asking
@@ -115,7 +150,7 @@ export async function embedChecks({ engines, open, check }) {
     ].join("")));
     await settle();
     const after = await page.evaluate(() => ({ iframes: document.querySelectorAll("iframe").length, objects: document.querySelectorAll("object, embed").length, pwned: window.__pwned, html: window.__e.editor.getHtml() }));
-    ok("frames that are not approved, or not at the top level, come to nothing", after.iframes === 0 && after.objects === 0 && !after.html.includes("<iframe") && after.pwned === undefined, after);
+    ok("frames that are not approved come to nothing, and the approved one that was inside a quote comes out of it as a card", after.iframes === 0 && after.objects === 0 && (after.html.match(/<iframe/g) ?? []).length === 1 && after.html.startsWith('<figure class="rte-embed"><iframe src="https://embed.test/v/1" title="nested"') && !/evil|srcdoc|pwned/.test(after.html) && after.pwned === undefined, after);
     ok("and no request left the page or went to the provider", seen.length === 0 && outside.length === 0, { seen, outside });
     ok("no page errors (embeds)", errors.length === 0, errors);
     await browser.close();
