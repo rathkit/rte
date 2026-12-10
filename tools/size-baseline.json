@@ -13,7 +13,7 @@
     "@rathkit/rte-core core + browser view": 67793,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
-    "@rathkit/rte-core embeds plugin": 3606,
+    "@rathkit/rte-core embeds plugin": 3735,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
@@ -21,7 +21,7 @@
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
     "@rathkit/rte-core markdown plugin": 15332,
-    "@rathkit/rte-core modes plugin": 1791,
+    "@rathkit/rte-core modes plugin": 1796,
     "@rathkit/rte-core presets plugin": 2558,
     "@rathkit/rte-core suggest plugin": 3640,
     "@rathkit/rte-core svg plugin": 3867,
@@ -817,6 +817,20 @@
       "from": 2367,
       "to": 2404,
       "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core modes plugin",
+      "from": 1791,
+      "to": 1796,
+      "reason": "embeds plugin: paste moved to a paste transform so any source of the link is seen"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core embeds plugin",
+      "from": 3606,
+      "to": 3735,
+      "reason": "embeds plugin: paste moved to a paste transform so any source of the link is seen"
     }
   ]
 }

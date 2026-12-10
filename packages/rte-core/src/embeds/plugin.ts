@@ -59,8 +59,8 @@ export function embedsEngine(options: EmbedsOptions = {}): Plugin {
         },
       });
 
-      // A bare address pasted into an empty paragraph first goes in as a link (one step), then becomes an embed (a second step), so Undo
-      // once gives the link. Anywhere else it is pasted as before.
+      // A bare address pasted into an empty paragraph first goes in as a link (one step, whoever made the link), then becomes an embed (a
+      // second step), so Undo once gives the link. Anywhere else it is pasted as before.
       host.command<void, never>({
         name: "embed.fromLink",
         label: "Embed the link",
@@ -74,15 +74,24 @@ export function embedsEngine(options: EmbedsOptions = {}): Plugin {
           return insert(doc, sel, { type: "embed", src, title: new URL(src).hostname }, true);
         }),
       });
-      host.pasteHandler((data) => {
-        const text = (data.text ?? "").trim();
-        if (text === "" || /\s/.test(text) || !approve(text)) return undefined;
+      host.pasteTransform((blocks) => {
+        const [only, ...rest] = blocks;
+        const text = only?.type === "p" && only.content.length === 1 ? only.content[0] : undefined;
+        const link = text?.type === "text" ? text.marks.find((m) => m.type === "link") : undefined;
+        if (rest.length > 0 || link?.type !== "link" || text?.type !== "text" || text.text !== link.href || !approve(link.href)) return blocks;
         const { doc, selection } = editor.snapshot;
         const here = selection.focus.path;
-        const block = here.length === 1 ? doc.blocks[here[0] as number] : undefined;
-        if (block?.type !== "p" || block.content.length > 0) return undefined;
-        queueMicrotask(() => { editor.commands.run("embed.fromLink"); });
-        return [{ type: "p", content: [{ type: "text", text, marks: [{ type: "link", href: text }] } as Inline] }];
+        const block = here.length === 1 && ops.isCollapsed(selection) ? doc.blocks[here[0] as number] : undefined;
+        if (block?.type !== "p" || block.content.length > 0) return blocks;
+        // A paste can wait for others to change the blocks (an upload), so the conversion runs after the paste has gone in: at the next change.
+        const stop = editor.subscribe((now, before) => {
+          if (now.doc === before.doc) return;
+          stop();
+          clearTimeout(give);
+          queueMicrotask(() => { editor.commands.run("embed.fromLink"); });
+        });
+        const give = setTimeout(stop, 5000);
+        return blocks;
       });
 
       // Only approved embeds at the top level stay, whatever was loaded or pasted, so a changed list cannot leave a frame that is no longer approved.

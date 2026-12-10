@@ -11,7 +11,7 @@ export type Mode = "inline" | "single-line" | "plain";
 /** The plugin id: one mode per editor. */
 export const MODE_ID = "rathkit.mode";
 
-const BLOCK_ITEMS = ["block", "quote", "code-block", "rule", "align-left", "align-center", "align-right", "align-justify", "direction-ltr", "direction-rtl", "outdent", "indent"];
+const BLOCK_ITEMS = ["block", "quote", "code-block", "rule", "embed", "align-left", "align-center", "align-right", "align-justify", "direction-ltr", "direction-rtl", "outdent", "indent"];
 const FORMAT_ITEMS = ["bold", "italic", "underline", "strike", "code", "superscript", "subscript", "clear-format", "text-color", "highlight", "link", "unlink"];
 
 /** Where a position in the old document ended up: which line, and how far along it. */

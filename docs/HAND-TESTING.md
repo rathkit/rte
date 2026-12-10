@@ -98,6 +98,17 @@ In the standard editor (or with `footnotes()` from `@rathkit/rte-core/footnotes`
 4. With a screen reader on, move onto a reference and into the list. Expect: the reference is read as a footnote reference ("Footnote 1") and the list as notes. This has not been tried on a real screen reader.
 5. Copy a paragraph that has a reference and paste it somewhere else in the document. Expect: a second reference with its own copy of the note.
 
+## Embeds
+
+Needs a page with the embeds plugin and one provider whose address you can reach. Do each with a screen reader and with the keyboard alone.
+
+1. Insert an embed from the toolbar (address, title). Expect: the dialog names its fields, a refused address says why and stays open, and after inserting the focus is in the paragraph after the card.
+2. Move the caret across the card. Expect: the screen reader says "Embedded content from <host>: <title>" once, as a group, and the caret can be placed before and after it.
+3. Tab to Load and press Enter. Expect: the frame appears and the Load button is gone; before this, no request went to the provider (check the network panel).
+4. Press Escape with the focus on Load. Expect: the focus returns to the editor.
+5. Backspace right after an embed. Expect: it goes in one step and Undo brings it back.
+6. Paste an approved address into an empty paragraph. Expect: an embed; Undo once gives the link.
+
 ## Spell checking and speech
 
 1. Misspell a word. Expect: the browser underlines it; the context menu offers

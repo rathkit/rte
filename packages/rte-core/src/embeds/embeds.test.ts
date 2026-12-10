@@ -6,6 +6,7 @@ import type { Engine } from "../engine.ts";
 import { exportHtml } from "../export.ts";
 import { importHtml } from "../import.ts";
 import type { Block } from "../model.ts";
+import { mode } from "../modes/plugin.ts";
 import { caret } from "../path.ts";
 import { embedsEngine } from "./plugin.ts";
 import { approveEmbed, openStreetMap, vimeo, youtube, type EmbedProvider } from "./providers.ts";
@@ -130,29 +131,47 @@ test("Backspace right after an embed removes it, as one undo step", () => {
   assert.deepEqual(kinds(e), ["embed", "p"]);
 });
 
+const link = (text: string): Block => ({ type: "p", content: [{ type: "text", text, marks: [{ type: "link", href: text }] }] });
+const transform = (e: Engine) => (e as unknown as { pasteTransforms: ((blocks: readonly Block[]) => readonly Block[])[] }).pasteTransforms[0] as (blocks: readonly Block[]) => readonly Block[];
+
 test("a bare address pasted into an empty paragraph is a link first and an embed next: one Undo gives the link", async () => {
   const e = make("<p></p>");
-  const handlers = (e as unknown as { pasteHandlers: ((d: { text?: string }) => readonly Block[] | undefined)[] }).pasteHandlers;
-  const pasted = handlers[0]?.({ text: " https://player.example.test/v/9 \n" });
-  assert.ok(pasted, "taken");
-  e.apply("paste", (d, s) => ({ doc: { blocks: [...pasted] }, selection: caret({ path: [0], offset: 33 }) }));
+  const address = "https://player.example.test/v/9";
+  const pasted = transform(e)([link(address)]);
+  e.apply("paste", () => ({ doc: { blocks: [...pasted] }, selection: caret({ path: [0], offset: address.length }) }));
   assert.deepEqual(kinds(e), ["p"]);
-  await Promise.resolve();
+  await new Promise((done) => setTimeout(done, 5));
   assert.deepEqual(kinds(e), ["embed", "p"]);
   assert.equal((e.document.blocks[0] as { title: string }).title, "player.example.test");
   assert.ok(e.undo());
-  assert.equal(out(e), '<p><a href="https://player.example.test/v/9">https://player.example.test/v/9</a></p>');
+  assert.equal(out(e), `<p><a href="${address}">${address}</a></p>`);
   assert.ok(e.undo());
   assert.equal(out(e), "<p></p>");
 });
 
-test("an address is pasted as before when the paragraph is not empty, when it has more than an address, or when no provider covers it", () => {
-  const handlers = (e: Engine) => (e as unknown as { pasteHandlers: ((d: { text?: string }) => unknown)[] }).pasteHandlers;
+test("an address is pasted as before when the paragraph is not empty, when it has more than an address, or when no provider covers it", async () => {
   const filled = make("<p>text</p>");
   filled.setSelection({ anchor: { path: [0], offset: 4 }, focus: { path: [0], offset: 4 } });
-  assert.equal(handlers(filled)[0]?.({ text: "https://player.example.test/v/9" }), undefined);
+  const address = "https://player.example.test/v/9";
+  filled.apply("paste", () => ({ doc: { blocks: [...transform(filled)([link(address)])] }, selection: caret({ path: [0], offset: 4 }) }));
+  await new Promise((done) => setTimeout(done, 5));
+  assert.deepEqual(kinds(filled), ["p"]);
   const empty = make("<p></p>");
-  for (const text of ["https://player.example.test/v/9 and more", "see https://player.example.test/v/9", "https://evil.test/v/9", "", "line one\nhttps://player.example.test/v/9"]) {
-    assert.equal(handlers(empty)[0]?.({ text }), undefined, text);
+  for (const blocks of [[link("https://evil.test/v/9")], [link(address), { type: "p", content: [] } as Block], [{ type: "p", content: [{ type: "text", text: `see ${address}`, marks: [] }] } as Block]]) {
+    empty.apply("paste", () => ({ doc: { blocks: [...transform(empty)(blocks)] }, selection: caret({ path: [0], offset: 1 }) }));
+    await new Promise((done) => setTimeout(done, 5));
+    assert.ok(!kinds(empty).includes("embed"), JSON.stringify(blocks));
+    empty.setDocument(importHtml("<p></p>", empty.importOptions));
   }
+});
+
+test("an editor kept to one paragraph(inline, single-line, plain text) leaves no embed in it", () => {
+  const e = createEngine({ platform: "other", onWarning: () => undefined });
+  e.use(embedsEngine({ providers: [demo] }));
+  e.use(mode("plain"));
+  e.setDocument(importHtml(`<p>text</p>${frame("https://player.example.test/v/1")}`, e.importOptions));
+  e.apply("touch", (doc, selection) => ({ doc: { blocks: [...doc.blocks] }, selection }));
+  assert.deepEqual(kinds(e), ["p"]);
+  assert.equal(e.commands.run("embed.insert", { url: "https://player.example.test/v/1", title: "Clip" }), true, "the command still runs; the mode then repairs the document");
+  assert.deepEqual(kinds(e), ["p"]);
 });
