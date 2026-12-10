@@ -17,6 +17,7 @@ import { modeChecks } from "./modes.mjs";
 import { toolbarChecks } from "./toolbar.mjs";
 import { suggestChecks } from "./suggest.mjs";
 import { fullscreenChecks } from "./fullscreen.mjs";
+import { largeDocumentChecks } from "./largedoc.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2531,6 +2532,7 @@ await modeChecks({ engines, open, check });
 await toolbarChecks({ engines, open, check });
 await suggestChecks({ engines, open, check });
 await fullscreenChecks({ engines, open, check });
+await largeDocumentChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 
