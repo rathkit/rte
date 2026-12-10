@@ -25,6 +25,8 @@
     "src/code/index.ts",
     "src/details/view.ts",
     "src/details/index.ts",
+    "src/embeds/view.ts",
+    "src/embeds/index.ts",
     "src/suggest/plugin.ts",
     "src/suggest/index.ts",
     "src/people.sample.ts"

@@ -27,9 +27,10 @@ the styled one (see `HEADLESS.md`).
 | `@rathkit/rte-core/decorations` | Named highlights on text that follow edits, undo and reload, for comments and review notes. Experimental, opt-in; see [DECORATIONS.md](DECORATIONS.md) | 6.3 KB (unminified) |
 | `@rathkit/rte-core/modes` | Keeps the editor to inline text, a single line or plain text; the standard editor's `mode` option. See [MODES.md](MODES.md) | 1.7 KB (unminified) |
 | `@rathkit/rte-core/suggest` | A list of suggestions at the caret, for mentions and the like. Experimental, opt-in; see [SUGGESTIONS.md](SUGGESTIONS.md) | 3.5 KB (unminified) |
+| `@rathkit/rte-core/embeds` | A page or a video from an approved provider, in a frame: closed by default (no providers, no embeds), a card until Load, the insert command and dialog, a pasted address, and presets in `embeds/providers`. See [EMBEDS.md](EMBEDS.md) | unmeasured |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 
-Budgets are 65 KB for the core and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
+Budgets are 65 KB for the core, 67 KB for the core plus the browser view, and 15 KB for each plugin. The sizes above come from `rathkit-pack`'s minifier and are provisional
 while that is still changing; CI checks the stricter unminified number. `pnpm check:graph` fails if a core file imports a
 plugin, so "core without plugins" stays true.
 

@@ -70,7 +70,7 @@ those keys, so a pack's `messages` can be given as they are. It is read when the
 | `item.<id>.<field>` | a field of a dialog: `item.link.href` |
 | `item.<id>.<field>=<value>` | a choice of a dialog's field: `item.image-properties.align=left` |
 | `command.<name>` | a command, as the keyboard shortcuts list names it: `command.format.bold` |
-| `content.notes`, `content.done`, `content.footnote` | the list of footnotes, a task's checkbox, a footnote reference (`{n}`); `CONTENT_MESSAGES` in `@rathkit/rte-core/dom` |
+| `content.notes`, `content.done`, `content.footnote`, `content.embed`, `content.load` | the list of footnotes, a task's checkbox, a footnote reference (`{n}`), an embed's card (`{host}` and `{title}`) and its Load button; `CONTENT_MESSAGES` in `@rathkit/rte-core/dom` |
 
 `messageCatalog(editor)` from `@rathkit/rte-ui` returns every key the interface can say for that editor, with its English words: a
 starting point for a pack. It covers the items of every plugin the editor has when it is called, so call it on an editor with all the

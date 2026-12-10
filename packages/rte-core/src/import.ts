@@ -1,11 +1,12 @@
 // HTML and plain text in, document model out. This is the one pipeline for load, set-content, paste and drop:
 // it parses without a DOM, applies the allow-lists, then builds the model, so nothing unsafe is ever created.
+import { httpsAddress } from "./embed.ts";
 import { decodeEntities } from "./html/entities.ts";
 import { parseHtml, type HElement, type HNode } from "./html/parse.ts";
 import { CONTENT_PROFILES, DATA_IMAGE_SIGNATURES, DEFAULT_LINK_SCHEMES, DROPPED_ELEMENTS, GROUPING_ELEMENTS, IMAGE_SCHEMES } from "./policy.ts";
 import { parseLine, SIDES, withSides, type Line, type Side } from "./cellborder.ts";
 import {
-  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
+  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Embed, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
   type TableCell,
 } from "./model.ts";
 import { asChildren, fixup } from "./path.ts";
@@ -50,6 +51,11 @@ export interface ImportOptions {
   readonly sanitizeSvg?: ((dataUrl: string) => string | undefined) | undefined;
   /** Recognizers for markup from particular sources, tried in order. */
   readonly recognizers?: readonly ImportRecognizer[];
+  /**
+   * Which `iframe` addresses become embeds (the embeds plugin sets it): asked with the address as the markup gave it, it answers the
+   * address of the player to keep, or undefined to drop the frame. Without it every `iframe` is dropped.
+   */
+  readonly embedSrc?: ((src: string) => string | undefined) | undefined;
   /**
    * Which class names a block, or a span of text, keeps (the presets plugin sets it): asked with the tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`, `span`)
    * and each name in its `class`, in order; the first it accepts is kept. Without it no class is kept.
@@ -104,6 +110,7 @@ interface Settings {
   readonly recognizers: readonly ImportRecognizer[];
   readonly cls: ImportOptions["blockClass"];
   readonly font: ImportOptions["fontValue"];
+  readonly embed: ImportOptions["embedSrc"];
 }
 
 const DROP = DROPPED_ELEMENTS;
@@ -452,8 +459,21 @@ const noteId = (raw: string | undefined, strip: boolean): string | undefined => 
 };
 const hasClass = (el: HElement, name: string): boolean => (el.attrs.class ?? "").split(/\s+/).includes(name);
 
+/** The frame as an embed, if the plugin approves its address. The title is the frame's own, else the name of its host. */
+function embedOf(el: HElement, settings: Settings): Embed | undefined {
+  const src = httpsAddress(settings.embed?.(el.attrs.src ?? ""));
+  if (!src) return undefined;
+  const ratio = /^width: 100%; aspect-ratio: (16 \/ 9|4 \/ 3|1 \/ 1); border: 0;$/.exec((el.attrs.style ?? "").trim())?.[1]?.replace(" / ", ":") as Embed["ratio"];
+  return { type: "embed", src, title: (el.attrs.title ?? "").trim().slice(0, 200) || new URL(src).hostname, ...(ratio && ratio !== "16:9" ? { ratio } : {}) };
+}
+
 function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings): void {
   const tag = el.tag;
+  if (tag === "iframe") {
+    const embed = embedOf(el, settings);
+    if (embed) { sink.flush(); sink.blocks.push(embed); }
+    return;
+  }
   if (DROP.has(tag) || tag === "title") return;
   if (el.attrs.hidden !== undefined || /display\s*:\s*none/i.test(el.attrs.style ?? "")) return;
 
@@ -522,6 +542,15 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
       return;
     }
     case "figure": {
+      const frame = settings.embed ? el.children.find((n): n is HElement => n.type === "el" && n.tag === "iframe") : undefined;
+      const embed = frame && embedOf(frame, settings);
+      if (embed) {
+        const note = el.children.find((n): n is HElement => n.type === "el" && n.tag === "figcaption");
+        const caption = note ? inlineText(inlineOf(note.children, ctx, settings)).trim().slice(0, 1000) : "";
+        sink.flush();
+        sink.blocks.push(caption ? { ...embed, caption } : embed);
+        return;
+      }
       // A figure with one picture and a caption is a paragraph holding the picture with its caption.
       const pictures: HElement[] = [];
       const captions: HElement[] = [];
@@ -1045,6 +1074,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     recognizers: options.recognizers ?? [],
     cls: options.blockClass,
     font: options.fontValue,
+    embed: options.embedSrc,
   };
   const maxInput = options.maxInputLength ?? CONTENT_PROFILES.standard.maxInputLength;
   if (html.length > maxInput) {
@@ -1067,7 +1097,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
 export function importHtml(html: string, options: ImportOptions = {}): Doc {
   const blocks = importBlocks(html, { keepEmptyBlocks: true, ...options });
   // Something to type in: a document of only rules (or nothing) gets an empty paragraph at the end.
-  return blocks.some((b) => b.type !== "hr") ? { blocks } : fixup({ blocks });
+  return blocks.some((b) => b.type !== "hr" && b.type !== "embed") ? { blocks } : fixup({ blocks });
 }
 
 /** Plain text: a blank line starts a paragraph, a single line break stays a line break, spaces are kept. */

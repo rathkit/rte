@@ -32,6 +32,7 @@ export const defaultIcons: Readonly<Record<string, string>> = {
   "quote": icons.quote,
   "code-block": icons.codeBlock,
   "rule": icons.rule,
+  "embed": icons.embed,
   "clear-format": icons.clearFormat,
   "text-color": icons.textColor,
   "highlight": icons.highlight,

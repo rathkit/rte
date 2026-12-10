@@ -1,6 +1,7 @@
 // Document model to Markdown text, the same document always giving the same text. What Markdown cannot say is dropped, never
 // written as inline HTML (the reader here treats HTML as text, so it would not come back). The list of what is dropped is in docs/MARKDOWN.md.
 import type { Align, Block, Doc, Inline, ItemChild, List, Mark, Table, TableCell } from "../model.ts";
+import { httpsAddress } from "../embed.ts";
 import { noteIds } from "../notes.ts";
 
 type Span = "bold" | "italic" | "strike" | "link" | "underline" | "sup" | "sub" | "highlight";
@@ -236,6 +237,7 @@ function render(block: Block, flip: boolean): string {
       return block.text === "" ? `${open}\n${fence}` : `${open}\n${block.text}\n${fence}`;
     }
     case "hr": return "---";
+    case "embed": return httpsAddress(block.src) ?? "";
   }
 }
 

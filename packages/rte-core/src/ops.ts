@@ -10,6 +10,7 @@ import { importBlocks, importHtml, importText } from "./import.ts";
 import { setLink } from "./links.ts";
 import { isNotes, noteIds } from "./notes.ts";
 import { decodeBase64, encodeBase64 } from "./base64.ts";
+import { embedStyle } from "./embed.ts";
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { checkImageSrc, parseStyle } from "./import.ts";
 import { imageSelection, selectedImage } from "./imageselect.ts";
@@ -27,7 +28,7 @@ export const ops = {
   // The grid behind a table.
   toGrid, fromGrid, inRow, extent, meets, selectedRect, selectedCells, locateCell,
   // Importing, with the same address checks the editor uses.
-  parseStyle, checkImageSrc, escapeText, escapeAttribute, encodeBase64, decodeBase64,
+  parseStyle, checkImageSrc, embedStyle, escapeText, escapeAttribute, encodeBase64, decodeBase64,
   // Editing.
   insertText, insertBlocks, insertLineBreak, splitBlock, deleteSelection, deleteBackward, deleteForward, moveSelection,
   extractSelection, selectedText, toggleMark, setMark, removeMarks, rangeHasMark, setBlockType, setAlign, setLink, toggleQuote, toggleCodeBlock, insertRule,

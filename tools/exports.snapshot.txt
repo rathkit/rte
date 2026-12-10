@@ -39,6 +39,7 @@ type Doc
 type EditResult
 type EditorHandle
 type EditorSnapshot
+type Embed
 value Engine
 type EngineOptions
 type ExportOptions
@@ -323,6 +324,17 @@ value highlightHtml
 value indentCode
 value setCodeLanguage
 value tokenize
+# @rathkit/rte-core/embeds
+value EMBEDS_ID
+type EmbedInsert
+type EmbedsOptions
+value embeds
+# @rathkit/rte-core/embeds/providers
+type EmbedProvider
+value approveEmbed
+value openStreetMap
+value vimeo
+value youtube
 # @rathkit/rte-core/details
 value DETAILS_ID
 value createSummaryRepair
@@ -438,6 +450,7 @@ value codeBlock
 value defaultIcons
 value directionLtr
 value directionRtl
+value embed
 value footnote
 value fullscreen
 value highlight

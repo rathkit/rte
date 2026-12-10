@@ -67,7 +67,7 @@ function blockPaths(block: Block, prefix: readonly number[], out: Path[], rules?
       block.rows.forEach((row, r) => row.forEach((cell, c) => cell.blocks.forEach((inner, n) => blockPaths(inner, [...prefix, r, c, n], out, rules))));
       break;
     case "quote": block.blocks.forEach((inner, n) => blockPaths(inner, [...prefix, n], out, rules)); break;
-    case "hr": rules?.push({ path: prefix, before: out.length }); break;
+    case "hr": case "embed": rules?.push({ path: prefix, before: out.length }); break;
   }
 }
 
@@ -129,7 +129,7 @@ function slotInBlock(block: Block, rest: Path): Slot | undefined {
       return cell ? slotInBlocks(cell.blocks, more) : undefined;
     }
     case "quote": return slotInBlocks(block.blocks, rest);
-    case "hr": return undefined;
+    case "hr": case "embed": return undefined;
   }
 }
 
@@ -190,7 +190,7 @@ function updateBlock(block: Block, rest: Path, content: readonly Inline[]): Bloc
       } satisfies Table;
     }
     case "quote": return { ...block, blocks: updateBlocks(block.blocks, rest, content) };
-    case "hr": return block;
+    case "hr": case "embed": return block;
   }
 }
 
@@ -244,6 +244,7 @@ export function asChildren(blocks: readonly Block[]): ItemChild[] {
     switch (block.type) {
       case "table": return block.rows.flatMap((row) => row.flatMap((cell) => asChildren(cell.blocks)));
       case "dl": return block.entries.map((entry) => ({ type: "p" as const, content: entry.content }));
+      case "embed": return [];
       default: return [block];
     }
   });

@@ -1,5 +1,6 @@
 // Document model in, deterministic HTML out. Empty blocks are written without padding. Attribute
 // order is fixed. Marks nest in a fixed order so the same document always serializes the same way.
+import { embedStyle, httpsAddress } from "./embed.ts";
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { lineCss, SIDES } from "./cellborder.ts";
 import { noteIds } from "./notes.ts";
@@ -175,6 +176,11 @@ export function exportBlock(block: Block): string {
       return `<pre>${block.text.startsWith("\n") ? "\n" : ""}${escapeText(block.text)}</pre>`;
     }
     case "hr": return "<hr>";
+    case "embed": {
+      // Written from the checked fields only: a fixed set of attributes, and a sandbox always.
+      const src = httpsAddress(block.src);
+      return src ? `<figure class="rte-embed"><iframe src="${escapeAttribute(src)}" title="${escapeAttribute(block.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="" allowfullscreen style="${embedStyle(block.ratio)}"></iframe>${block.caption ? `<figcaption>${escapeText(block.caption)}</figcaption>` : ""}</figure>` : "";
+    }
   }
 }
 

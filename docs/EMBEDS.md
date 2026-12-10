@@ -1,6 +1,45 @@
 # Embeds: scope
 
-Status: **scoped and decided, not started** (decisions of 2026-11-03 are at the end; work begins when the owner says). This is about putting a web page or a video inside a document: an `iframe` from an approved provider, and later a plain `video` or `audio` file.
+Status: **phase 1 built** (2026-12-10); phase 2 (`media`) is not started. The first part below says how to use it; the scope and the owner's decisions of 2026-11-03 follow, with a list of where the build differs from them. This is about putting a web page or a video inside a document: an `iframe` from an approved provider, and later a plain `video` or `audio` file.
+
+## Using embeds
+
+Embeds are off until a host turns them on and says which providers it trusts. Without providers nothing is an embed, on any path.
+
+```ts
+import { createEditor } from "@rathkit/rte-core/standard";
+import { embeds } from "@rathkit/rte-core/embeds";
+import { youtube, vimeo, openStreetMap } from "@rathkit/rte-core/embeds/providers";
+
+createEditor({ element, plugins: [embeds({ providers: [youtube, vimeo] })] });
+```
+
+- **Providers.** `youtube`, `vimeo` and `openStreetMap` are presets; a host passes only the ones it wants. Your own is `{ name, hosts, fromUrl? }`: `hosts` are lowercase host names (a host matches itself and its subdomains, never a name that only ends the same way); `fromUrl(url)` turns a page address into the player's address, or returns undefined to refuse it. Whatever it returns is checked again: `https`, no user name, no port, and a host the same provider covers.
+- **Insert.** The toolbar gets an Embed button with a dialog (address, title, shape, caption), or run `embed.insert` with `{ url, title, ratio?, caption? }`. The block goes after the block the caret is in (in place of an empty paragraph) with a paragraph after it. An embed is only ever at the top level: one that ends up inside a quote, a section, a table or a list (a quote made round a range that held it) is lifted out and placed just after the block it was in.
+- **Paste.** An approved address pasted into an empty paragraph comes in as a link and then becomes an embed, as a second step: one Undo gives the link. Anywhere else it is pasted as before.
+- **While editing** the block is a card (title, host, caption, a Load button). No request goes to the provider until a person presses Load. `embeds({ providers, live: true })` shows the frame at once. Backspace right after an embed, or Delete at the end of the text before it, removes it as one undo step, as it does a rule.
+- **Output** is exactly this, from the checked fields only, whatever the document holds:
+
+  ```html
+  <figure class="rte-embed"><iframe src="https://…" title="…" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="" allowfullscreen style="width: 100%; aspect-ratio: 16 / 9; border: 0;"></iframe><figcaption>…</figcaption></figure>
+  ```
+
+- **Reading it back** works only with the plugin on (its providers decide): this shape, and a foreign `iframe` from an approved provider (the usual copy-the-embed-code case, which takes its `title`, or the host name). Every other `iframe`, `object` and `embed` is dropped, as ever. A document loaded with an embed that no provider approves loads without it. (A document handed to `createEngine` before the plugin is added is only repaired at its first edit, or when it is set again.)
+- **Markdown.** An embed is written as its address on a line of its own.
+
+### Content security policy
+
+The editor's provider list is a courtesy, not the guard. The page that shows the saved HTML must allow the providers' frames, and nothing else, in its policy:
+
+```
+Content-Security-Policy: frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.openstreetmap.org
+```
+
+List only the hosts of the providers you pass in (`youtube` needs the first, `vimeo` the second, `openStreetMap` the third). A page with `frame-src 'none'` shows no embed, which is the right failure.
+
+### What it will not do
+
+It does not fetch anything from a provider (no oEmbed), does not run provider scripts in the editor's page (the frame is sandboxed and the card is the default), and does not store markup: a document holds an address, a title, a shape and a caption.
 
 ## Where things stand
 
@@ -67,7 +106,7 @@ Arbitrary `iframe` markup; scripts; social-post widgets that run their own scrip
 
 ## Size and files
 
-- Core: the `Embed` type, a render case, export and import of the one shape. Estimated at about 1 KB gzipped, unmeasured. Core plus view is at 54.1 of 60 KB, so this fits but uses most of what is left; render could move into a `view` extension if it does not.
+- Core: the `Embed` type, a render case, export and import of the one shape. Estimated at about 1 KB gzipped, unmeasured. Core plus view was at 64.9 of 65 KB on 2026-12-10, so it did not fit; the owner raised that budget to 67 KB and asked for the core to be made smaller later.
 - Plugin: `src/embeds/{index,plugin,providers,embeds.test}.ts`, budget 15 KB (expected well under 5 KB). Entry `./embeds`; added to the standard editor or kept opt-in (open question 2).
 - Icons: an "embed" and a "video" icon in `rte-icons`.
 - Docs: `docs/EMBEDS.md` becomes the reference; an entry in `PLUGINS.md`, `HAND-TESTING.md` (screen reader and keyboard steps) and the site features page.
@@ -86,6 +125,17 @@ Arbitrary `iframe` markup; scripts; social-post widgets that run their own scrip
 3. Plugin: command, provider list, paste, placeholder card, dialog.
 4. Browser checks, keyboard and screen-reader steps, docs.
 5. Phase 2 (`media`) as its own change.
+
+## Where the build differs from the plan above
+
+- **`embedSrc`, not `embedHosts`.** The import option is a function (`embedSrc(src)` answers the player's address to keep, or undefined) rather than a list of hosts, so the provider's rewriting and its host check run in one place.
+- **Backspace and Delete remove at once.** The plan said they select the block first. A rule has no selected state in the model, so an embed behaves as a rule does: removed in one step, and Undo brings it back.
+- **Escape** on the card (its Load button) returns the focus to the editor. Once a frame has the focus its own keys are the provider's, and the page cannot see them.
+- **Paste** goes in as a link first and becomes an embed at the next change, so the two steps are separate history entries. It works for an address that came from any source, Markdown included, but only into an empty paragraph. Reading a Markdown *file* back does not turn an address line into an embed.
+- **`sandbox`** is always the three tokens above; a provider cannot ask for fewer yet.
+- **The element and wrappers** take the plugin through the `plugins` option they already pass to the editor (the element's `options` property, the React and Vue `options`); there is no attribute for it.
+- **Nested embeds are lifted, not dropped.** The plan said embeds in cells, items and quotes are out of scope; one that gets there (by wrapping a range) is moved out after the block it was in, so nothing is lost.
+- **The shape is one of three** (`16:9`, `4:3`, `1:1`) in every path: any other value in a document is written and drawn as `16:9`.
 
 ## Decisions (owner, 2026-11-03)
 

@@ -204,7 +204,22 @@ export interface CodeBlock {
 export interface Rule {
   readonly type: "hr";
 }
-export type Block = Paragraph | Heading | List | DefinitionList | Table | Quote | CodeBlock | Rule;
+/**
+ * A page or a video from an approved provider, shown in a frame. It sits between paragraphs, at the top level only; it has no text, and
+ * the caret is placed before and after it. It holds an address, never markup.
+ */
+export interface Embed {
+  readonly type: "embed";
+  /** The address of the player, `https` only. Written only if it still passes the approved providers. */
+  readonly src: string;
+  /** The frame's accessible name. */
+  readonly title: string;
+  /** The shape of the frame. Absent: 16:9. */
+  readonly ratio?: "16:9" | "4:3" | "1:1";
+  /** What the frame shows, as plain text. */
+  readonly caption?: string;
+}
+export type Block = Paragraph | Heading | List | DefinitionList | Table | Quote | CodeBlock | Rule | Embed;
 
 export interface Doc {
   readonly blocks: readonly Block[];

@@ -281,5 +281,7 @@ export default {
     "content.notes": "Anmerkungen",
     "content.done": "Erledigt",
     "content.footnote": "Fußnote {n}",
+    "content.embed": "Eingebetteter Inhalt von {host}: {title}",
+    "content.load": "Laden",
   },
 };

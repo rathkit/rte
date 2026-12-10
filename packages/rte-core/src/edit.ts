@@ -711,7 +711,7 @@ export function extractSelection(doc: Doc, sel: Selection): Block[] {
           return any ? [{ ...block, rows }] : [];
         }
         // A rule has no text, so it is in the selection when the selection runs from a container before it to one after it.
-        case "hr": return first < n && n <= last ? [block] : [];
+        case "hr": case "embed": return first < n && n <= last ? [block] : [];
       }
     });
   return cropBlocks(doc.blocks);
