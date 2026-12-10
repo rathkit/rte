@@ -2,6 +2,7 @@
 // Every container (paragraph, heading, code block, list item) carries `data-rte="<path>"`; that is how the
 // view finds a container again. The attributes live only in the editing surface, never in saved HTML.
 import { lineCss, SIDES } from "../cellborder.ts";
+import { httpsAddress } from "../embed.ts";
 import { headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type Mark, type TableCell } from "../model.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
 
@@ -48,7 +49,10 @@ const LONG_BLOCK = "GestureEvent" in globalThis ? 200 : 0;
  * The words the writing area says to assistive technology, by stable id, in English: the name of a footnote list, of a task's checkbox,
  * and of a footnote reference (`{n}` is its number). Give others in the editor's `messages` option.
  */
-export const CONTENT_MESSAGES = { "content.notes": "Notes", "content.done": "Done", "content.footnote": "Footnote {n}" } as const;
+export const CONTENT_MESSAGES = {
+  "content.notes": "Notes", "content.done": "Done", "content.footnote": "Footnote {n}",
+  "content.embed": "Embedded content from {host}: {title}", "content.load": "Load",
+} as const;
 
 export interface RenderOptions {
   /** Draw `http` and `https` images with their real address. Off by default: a pasted image never causes a request. */
@@ -272,6 +276,26 @@ function renderBlock(block: Block, path: readonly number[], options: RenderOptio
       const hr = document.createElement("hr");
       hr.setAttribute("contenteditable", "false");
       return hr;
+    }
+    case "embed": {
+      // A card, never the frame: nothing is asked of the provider until a person presses Load (the embeds plugin's view does the rest).
+      const src = httpsAddress(block.src);
+      const host = src ? new URL(src).hostname : "";
+      const card = document.createElement("figure");
+      card.className = "rte-embed";
+      card.setAttribute("contenteditable", "false");
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", say(options, "content.embed").replaceAll("{host}", host).replaceAll("{title}", block.title));
+      card.setAttribute("data-rte-embed", src ?? "");
+      card.style.cssText = `margin: 1em 0; padding: 1em; border: 1px solid; aspect-ratio: ${(block.ratio ?? "16:9").replace(":", " / ")}; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5em;`;
+      const text = (value: string, bold?: boolean): HTMLElement => { const span = document.createElement(bold ? "strong" : "span"); span.textContent = value; return span; };
+      const load = document.createElement("button");
+      load.type = "button";
+      load.setAttribute("data-rte-load", "");
+      load.textContent = say(options, "content.load");
+      card.append(text(block.title, true), text(host), load);
+      if (block.caption) { const note = document.createElement("figcaption"); note.textContent = block.caption; card.appendChild(note); }
+      return card;
     }
   }
 }

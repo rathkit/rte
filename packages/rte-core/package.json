@@ -88,6 +88,14 @@
       "types": "./dist/code/index.d.ts",
       "default": "./dist/code/index.js"
     },
+    "./embeds": {
+      "types": "./dist/embeds/index.d.ts",
+      "default": "./dist/embeds/index.js"
+    },
+    "./embeds/providers": {
+      "types": "./dist/embeds/providers.d.ts",
+      "default": "./dist/embeds/providers.js"
+    },
     "./details": {
       "types": "./dist/details/index.d.ts",
       "default": "./dist/details/index.js"
@@ -148,7 +156,8 @@
       "linking",
       "decorations",
       "modes",
-      "suggest"
+      "suggest",
+      "embeds"
     ],
     "standard": [
       "standard",
@@ -204,6 +213,12 @@
       {
         "name": "modes plugin",
         "entry": "dist/modes/index.js",
+        "gzipKB": 15,
+        "plugin": true
+      },
+      {
+        "name": "embeds plugin",
+        "entry": "dist/embeds/index.js",
         "gzipKB": 15,
         "plugin": true
       },

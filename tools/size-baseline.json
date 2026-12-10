@@ -9,26 +9,27 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 52201,
-    "@rathkit/rte-core core + browser view": 66469,
+    "@rathkit/rte-core core": 53027,
+    "@rathkit/rte-core core + browser view": 67793,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
+    "@rathkit/rte-core embeds plugin": 3606,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
     "@rathkit/rte-core images plugin": 7991,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
-    "@rathkit/rte-core markdown plugin": 15321,
+    "@rathkit/rte-core markdown plugin": 15332,
     "@rathkit/rte-core modes plugin": 1791,
     "@rathkit/rte-core presets plugin": 2558,
     "@rathkit/rte-core suggest plugin": 3640,
-    "@rathkit/rte-core svg plugin": 3811,
+    "@rathkit/rte-core svg plugin": 3867,
     "@rathkit/rte-core tables plugin": 14694,
     "@rathkit/rte-core word plugin": 1918,
     "@rathkit/rte-element element": 3661,
     "@rathkit/rte-headless headless": 9696,
-    "@rathkit/rte-icons all icons": 2367,
+    "@rathkit/rte-icons all icons": 2404,
     "@rathkit/rte-jquery jquery": 777,
     "@rathkit/rte-react react": 1088,
     "@rathkit/rte-server server": 7415,
@@ -774,6 +775,48 @@
       "from": 18089,
       "to": 18435,
       "reason": "full screen button and print styles in the ui"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core core",
+      "from": 52201,
+      "to": 53027,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 66469,
+      "to": 67793,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core markdown plugin",
+      "from": 15321,
+      "to": 15332,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core embeds plugin",
+      "from": null,
+      "to": 3606,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-core svg plugin",
+      "from": 3811,
+      "to": 3867,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
+    },
+    {
+      "date": "2026-12-10",
+      "entry": "@rathkit/rte-icons all icons",
+      "from": 2367,
+      "to": 2404,
+      "reason": "embeds: the embed block in the core (model, card, export, import) and the new embeds plugin"
     }
   ]
 }

@@ -127,7 +127,7 @@ if (problems.length === 0) {
   // The ones that run in Node import, entry point by entry point. Importing must not need a browser (a server-rendered app imports
   // everything it uses on the server); only what runs against a page, such as `define()`, is left until the client.
   const nodeSafe = {
-    "@rathkit/rte-core": ["", "/dom", "/standard", "/lists", "/tables", "/find", "/autoformat", "/markdown", "/footnotes", "/word", "/svg", "/images", "/code", "/details", "/presets", "/decorations", "/upgrade", "/modes", "/suggest"],
+    "@rathkit/rte-core": ["", "/dom", "/standard", "/lists", "/tables", "/find", "/autoformat", "/markdown", "/footnotes", "/word", "/svg", "/images", "/code", "/details", "/presets", "/decorations", "/upgrade", "/modes", "/suggest", "/embeds", "/embeds/providers"],
     "@rathkit/rte-headless": [""],
     "@rathkit/rte-element": ["", "/define"],
     "@rathkit/rte-ui": ["", "/standard", "/element", "/element/define"],
@@ -159,7 +159,7 @@ if (problems.length === 0) {
   }
 
   // The types, for someone using TypeScript: everything that does not need a framework's own types.
-  const typed = ["@rathkit/rte-core", "@rathkit/rte-core/lists", "@rathkit/rte-core/tables", "@rathkit/rte-core/find", "@rathkit/rte-core/autoformat", "@rathkit/rte-core/markdown", "@rathkit/rte-core/footnotes", "@rathkit/rte-core/word", "@rathkit/rte-core/svg", "@rathkit/rte-core/images", "@rathkit/rte-core/presets", "@rathkit/rte-core/fonts", "@rathkit/rte-core/code", "@rathkit/rte-core/details", "@rathkit/rte-core/decorations", "@rathkit/rte-core/upgrade", "@rathkit/rte-core/modes", "@rathkit/rte-core/suggest", "@rathkit/rte-core/dom", "@rathkit/rte-core/standard", "@rathkit/rte-headless", "@rathkit/rte-icons", "@rathkit/rte-themes", "@rathkit/rte-ui", "@rathkit/rte-ui/element", "@rathkit/rte-element", "@rathkit/rte-jquery", "@rathkit/rte-svelte", "@rathkit/rte-server", "@rathkit/rte-server/clean"];
+  const typed = ["@rathkit/rte-core", "@rathkit/rte-core/lists", "@rathkit/rte-core/tables", "@rathkit/rte-core/find", "@rathkit/rte-core/autoformat", "@rathkit/rte-core/markdown", "@rathkit/rte-core/footnotes", "@rathkit/rte-core/word", "@rathkit/rte-core/svg", "@rathkit/rte-core/images", "@rathkit/rte-core/presets", "@rathkit/rte-core/fonts", "@rathkit/rte-core/code", "@rathkit/rte-core/details", "@rathkit/rte-core/decorations", "@rathkit/rte-core/upgrade", "@rathkit/rte-core/modes", "@rathkit/rte-core/suggest", "@rathkit/rte-core/embeds", "@rathkit/rte-core/embeds/providers", "@rathkit/rte-core/dom", "@rathkit/rte-core/standard", "@rathkit/rte-headless", "@rathkit/rte-icons", "@rathkit/rte-themes", "@rathkit/rte-ui", "@rathkit/rte-ui/element", "@rathkit/rte-element", "@rathkit/rte-jquery", "@rathkit/rte-svelte", "@rathkit/rte-server", "@rathkit/rte-server/clean"];
   writeFileSync(join(project, "check.ts"), typed.map((name, i) => `import * as m${i} from ${JSON.stringify(name)};\nvoid m${i};`).join("\n") + "\nexport {};\n");
   writeFileSync(join(project, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2023", module: "NodeNext", moduleResolution: "NodeNext", strict: true, noEmit: true, skipLibCheck: false, lib: ["ES2023", "DOM"], types: [] }, files: ["check.ts"] }));
   try {

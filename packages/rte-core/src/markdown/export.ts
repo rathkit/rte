@@ -236,6 +236,7 @@ function render(block: Block, flip: boolean): string {
       return block.text === "" ? `${open}\n${fence}` : `${open}\n${block.text}\n${fence}`;
     }
     case "hr": return "---";
+    case "embed": return block.src;
   }
 }
 

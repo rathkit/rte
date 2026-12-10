@@ -285,5 +285,7 @@ export default {
     "content.notes": "الحواشي",
     "content.done": "منجز",
     "content.footnote": "الحاشية {n}",
+    "content.embed": "محتوى مضمّن من {host}: {title}",
+    "content.load": "تحميل",
   },
 };
