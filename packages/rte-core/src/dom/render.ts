@@ -38,6 +38,11 @@ function placeholder(): HTMLElement {
 
 /** Above this many top-level blocks, blocks that are off screen skip layout and paint until they are needed. */
 const LARGE_DOCUMENT = 200;
+/**
+ * WebKit looks after every such block at each frame, which costs more at each keystroke than skipping a short one saves (430 ms
+ * against 43 ms at 10,000 paragraphs), so there only long blocks are marked. Only WebKit has gesture events.
+ */
+const LONG_BLOCK = "GestureEvent" in globalThis ? 200 : 0;
 
 /**
  * The words the writing area says to assistive technology, by stable id, in English: the name of a footnote list, of a task's checkbox,
@@ -319,7 +324,7 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
     if (hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages)) return hit;
     const el = renderBlock(block, [b], options, cache);
     el.setAttribute("data-rte-remote", String(options.loadRemoteImages));
-    if (doc.blocks.length > LARGE_DOCUMENT) {
+    if (doc.blocks.length > LARGE_DOCUMENT && (el.textContent as string).length >= LONG_BLOCK) {
       // Off-screen blocks skip layout and paint, which is most of the cost of a long document. They stay searchable and selectable.
       el.style.contentVisibility = "auto";
       el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
