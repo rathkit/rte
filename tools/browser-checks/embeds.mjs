@@ -40,6 +40,7 @@ export async function embedChecks({ engines, open, check }) {
     await settle();
     const framed = await page.evaluate(() => { const f = window.__e.element.querySelector("iframe"); return f ? { src: f.getAttribute("src"), sandbox: f.getAttribute("sandbox"), title: f.getAttribute("title"), referrer: f.getAttribute("referrerpolicy"), caption: !!window.__e.element.querySelector("figcaption"), button: !!window.__e.element.querySelector("[data-rte-load]") } : null; });
     ok("Load puts the frame in, sandboxed, with its title and a strict referrer policy", framed?.src === "https://embed.test/v/1" && framed.sandbox === "allow-scripts allow-same-origin allow-presentation" && /Talk/.test(framed.title) && framed.referrer === "strict-origin-when-cross-origin" && framed.caption && !framed.button, framed);
+    for (let waited = 0; seen.length === 0 && waited < 5000; waited += 100) await page.waitForTimeout(100); // the frame asks in its own time
     ok("and only then does the provider get a request", seen.length >= 1, seen);
     ok("the document is the same after Load", (await html()) === `<p>a</p>${SHAPE("https://embed.test/v/1", "Talk", "<figcaption>Why</figcaption>")}<p>b</p>`, await html());
     // --- typing elsewhere keeps the frame, and Backspace after it removes it
