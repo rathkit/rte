@@ -1,3 +1,41 @@
+## 0.4.0-beta.3 (2026-12-10)
+
+Published to the `next` dist-tag only. The new embeds plugin (`@rathkit/rte-core/embeds`) is off until a host adds it with a list of providers.
+
+**What could break an upgrade from 0.4.0-beta.2**
+
+- The `Block` type has a new member, `embed`: code that checks every case of it needs the new one. The core budget for core plus the browser view is now 67 KB (was 65).
+
+### Features
+
+- **core:** range decorations ([#114](https://github.com/rathkit/rte/pull/114))
+- **core:** upgrade a textarea or an HTML element into the editor ([#115](https://github.com/rathkit/rte/pull/115))
+- **core:** inline, single-line and plain-text editing modes ([#116](https://github.com/rathkit/rte/pull/116))
+- **core:** suggestion popup for mentions and the like ([#118](https://github.com/rathkit/rte/pull/118))
+- **core:** embeds, phase 1: the embed block and an opt-in embeds plugin ([#126](https://github.com/rathkit/rte/pull/126))
+- **ui:** configure the toolbar: layout, visibility, one row and sticky ([#117](https://github.com/rathkit/rte/pull/117))
+- **ui:** full screen, print styles and a plain-text export ([#119](https://github.com/rathkit/rte/pull/119))
+
+### Fixes
+
+- **core:** show the right content after undo and redo in tables ([#123](https://github.com/rathkit/rte/pull/123))
+- **core:** refuse an address scheme split by invisible characters in an SVG value ([#124](https://github.com/rathkit/rte/pull/124))
+- **details:** keep the caret when making and removing collapsible sections ([#122](https://github.com/rathkit/rte/pull/122))
+- **footnotes:** keep the caret and one notes section when editing footnotes ([#121](https://github.com/rathkit/rte/pull/121))
+
+### Speed
+
+- **core:** mark only long blocks to skip drawing in long documents on WebKit ([#125](https://github.com/rathkit/rte/pull/125))
+
+### Build
+
+- **deps:** move to Nx 24.1.1, which takes the fixed minimatch ([#110](https://github.com/rathkit/rte/pull/110))
+- **deps:** override minimatch to the patched 11.0.10 ([#112](https://github.com/rathkit/rte/pull/112))
+
+### Continuous integration
+
+- refuse AI attribution lines ([#111](https://github.com/rathkit/rte/pull/111))
+
 ## 0.4.0-beta.2 (2026-12-07)
 
 Published to the `next` dist-tag only. No change to what the packages do. It is the first version of `@rathkit/rte-server` that the release workflow publishes, so the first with a provenance attestation for all twelve packages. The README and the release notes now say that `rte-server` is on npm.

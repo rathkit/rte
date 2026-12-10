@@ -41,11 +41,11 @@ export function Field() {
 - `onChange` receives the HTML after each change. `readOnly` and `disabled` can change at any time.
 - `useCommand(editor, name)` gives a command's state (`enabled`, `active`, `value`); run it with `editor.commands.run(name, argument)`. The editor is `undefined` until ready.
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/EVENTS.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/EVENTS.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/VERIFY.md).
 
 ## License
 

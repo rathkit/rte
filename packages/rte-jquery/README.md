@@ -33,11 +33,11 @@ $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>
 - `rteEditor("html")` reads the document and `rteEditor("html", value)` replaces it. Changes arrive as `rte:change`, with the HTML as the second argument of the handler.
 - `await $(element).rteEditor("editor")` gives the editor, for `commands.run` and `commands.state`. `rteEditor("destroy")` removes it.
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/EVENTS.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/EVENTS.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/VERIFY.md).
 
 ## License
 

@@ -37,11 +37,11 @@ This package has no dependencies of its own. It works with `@rathkit/rte-core`, 
 - `<rte-toolbar for="…">`, with the editor's `id`, is a plain working toolbar. In Vue, bind starting content as `:value.attr`.
 - Without a bundler, the import map also needs entries for `@rathkit/rte-core/standard` and `@rathkit/rte-headless`, which this package imports.
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [ELEMENT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/ELEMENT.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/EVENTS.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [ELEMENT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/ELEMENT.md), [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/EVENTS.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/VERIFY.md).
 
 ## License
 

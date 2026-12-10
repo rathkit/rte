@@ -64,11 +64,11 @@ editor.commands.run("table.insert", { rows: 2, cols: 2 });
 editor.commands.subscribe("format.bold", ({ enabled, active }) => console.log(enabled, active)); // for a button's state
 ```
 
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/EVENTS.md), [CONTENT-POLICY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/CONTENT-POLICY.md).
+This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/EVENTS.md), [CONTENT-POLICY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/CONTENT-POLICY.md).
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.2/docs/VERIFY.md).
+Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.4.0-beta.3/docs/VERIFY.md).
 
 ## License
 
