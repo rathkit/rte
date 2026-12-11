@@ -19,6 +19,7 @@ import { suggestChecks } from "./suggest.mjs";
 import { fullscreenChecks } from "./fullscreen.mjs";
 import { largeDocumentChecks } from "./largedoc.mjs";
 import { embedChecks } from "./embeds.mjs";
+import { uploadChecks } from "./uploads.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2535,6 +2536,7 @@ await suggestChecks({ engines, open, check });
 await fullscreenChecks({ engines, open, check });
 await largeDocumentChecks({ engines, open, check });
 await embedChecks({ engines, open, check });
+await uploadChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 

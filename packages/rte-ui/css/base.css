@@ -278,6 +278,29 @@
   }
   [data-rte-part="action"][data-primary] { color: var(--rte-accent-fg); background: var(--rte-accent); border-color: var(--rte-accent); }
 
+  /* ---- the Image dialog's Upload tab: two tabs and a drop zone ---- */
+  [data-rte-part="tabs"] { display: flex; gap: var(--rte-space-1); margin-bottom: var(--rte-space-2); border-bottom: var(--rte-border-width) solid var(--rte-border); }
+  [data-rte-part="tab"] {
+    min-height: var(--rte-control-size); padding: 0 var(--rte-space-3); font: inherit; font-weight: 600; color: var(--rte-fg-muted); background: transparent;
+    border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer;
+  }
+  [data-rte-part="tab"][aria-selected="true"] { color: var(--rte-fg); border-bottom-color: var(--rte-accent); }
+  [data-rte-part="drop-zone"] {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--rte-space-2); box-sizing: border-box; min-height: 7rem; padding: var(--rte-space-3);
+    text-align: center; color: var(--rte-fg); background: var(--rte-bg); border: 2px dashed var(--rte-border); border-radius: var(--rte-radius-m);
+  }
+  [data-rte-part="drop-zone"][data-rte-over] { border-color: var(--rte-accent); border-style: solid; background: var(--rte-surface-raised); }
+  [data-rte-part="drop-text-touch"] { display: none; }
+  [data-rte-part="drop-input"] { max-width: 100%; min-height: var(--rte-control-size); font: inherit; color: var(--rte-fg); }
+  [data-rte-part="drop-input"][aria-invalid="true"] { outline: 2px solid var(--rte-danger); outline-offset: 2px; }
+  [data-rte-part="drop-note"] { margin: var(--rte-space-1) 0 0; min-height: 1.4em; color: var(--rte-fg-muted); font-size: 0.9em; overflow-wrap: anywhere; }
+  @media (pointer: coarse) {
+    [data-rte-part="drop-text"] { display: none; }
+    [data-rte-part="drop-text-touch"] { display: inline; }
+    [data-rte-part="tab"] { min-height: 44px; }
+    [data-rte-part="drop-input"] { min-height: 44px; }
+  }
+
   /* Matches painted by the page's highlight registry (nothing in the document changes). Dark text on a strong tint reads on any theme.
      The match being looked at is 3:1 darker than the others, so it is told apart by more than its hue; the text keeps 4.5:1 on both. */
   ::highlight(rte-find) { background-color: #fff0b3; color: #14181f; }

@@ -445,7 +445,10 @@ export function images(options: ImagesOptions = {}): Plugin {
       };
       if (requireAlt) host.pasteTransform((blocks) => flagMissingAlt(blocks));
       // A button for choosing a file, when the host has somewhere to send it (embedding every picked file would make large documents).
-      if (upload) host.ui("toolbar.main", { kind: "button", id: "image-upload", command: "image.upload.pick", label: "Upload image", icon: "image-upload", group: "insert", order: 3.5 });
+      // With requireAlt the button cannot send a file before it has a description, so it opens a dialog (the Image dialog's upload side) instead of the file chooser.
+      if (upload) host.ui("toolbar.main", requireAlt
+        ? { kind: "dialog", id: "image-upload", command: "image.upload", label: "Upload image", icon: "image-upload", group: "insert", order: 3.5, fields: [{ name: "alt", type: "text", label: "Description for people who cannot see the image" }, ...decorativeBox], ...altCheck("image") }
+        : { kind: "button", id: "image-upload", command: "image.upload.pick", label: "Upload image", icon: "image-upload", group: "insert", order: 3.5 });
       host.fileHandler(async (files) => {
         // With somewhere to send them, raster images are started here, where they were dropped, and put in when they arrive (not waited for).
         const at = host.editor.snapshot.selection.focus;
