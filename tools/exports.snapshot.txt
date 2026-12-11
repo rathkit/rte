@@ -302,6 +302,9 @@ value sanitizeSvgDataUrl
 value svg
 # @rathkit/rte-core/images
 type ImageUpload
+type ImageUploadContext
+type ImageUploadResult
+type ImageUploader
 type ImagesOptions
 type UploadControl
 value collectImages

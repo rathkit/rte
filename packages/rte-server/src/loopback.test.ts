@@ -1,4 +1,4 @@
-// The editor's image upload driven against the reference server over a real loopback connection: the docs' own `uploadImage`, progress,
+// The editor's image upload driven against the reference server over a real loopback connection: the docs' own `upload`, progress,
 // cancelling (the request really is aborted) and a refusal from the server.
 import { createEngine, exportHtml } from "@rathkit/rte-core";
 import { images } from "@rathkit/rte-core/images";
@@ -20,17 +20,17 @@ async function start(options: ServerOptions): Promise<string> {
 after(() => { for (const s of servers) { s.closeAllConnections(); s.close(); } });
 const until = async (done: () => boolean): Promise<void> => { for (let i = 0; i < 400 && !done(); i++) await new Promise((r) => setTimeout(r, 5)); assert.ok(done(), "timed out"); };
 
-/** The `uploadImage` from docs/SERVER.md, with the signal passed on. */
-const uploader = (base: string) => async (file: Blob, _info: unknown, control: { signal: AbortSignal; progress(n: number): void }): Promise<string> => {
-  const res = await fetch(`${base}/uploads`, { method: "POST", body: file, headers: { "content-type": file.type }, signal: control.signal });
+/** The `upload` function from docs/SERVER.md, with the signal passed on. */
+const uploader = (base: string) => async (file: File, { signal, onProgress }: { signal: AbortSignal; onProgress(n: number): void }): Promise<{ url: string }> => {
+  const res = await fetch(`${base}/uploads`, { method: "POST", body: file, headers: { "content-type": file.type }, signal });
   const body = await res.json() as { url?: string; error?: { code: string } };
   if (!res.ok) throw new Error(body.error?.code ?? String(res.status));
-  control.progress(1);
-  return `${base}${body.url}`;
+  onProgress(1);
+  return { url: `${base}${body.url}` };
 };
 const editor = (base: string) => {
   const engine = createEngine({ onWarning: () => undefined });
-  engine.use(images({ uploadImage: uploader(base) }));
+  engine.use(images({ upload: uploader(base) }));
   const uploads = () => (engine.commands.state("image.upload").value as { uploads: readonly { id: number; status: string; error?: string }[] }).uploads;
   return { engine, uploads };
 };

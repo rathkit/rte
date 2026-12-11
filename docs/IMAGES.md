@@ -26,10 +26,10 @@ Embedding an image as base64 makes it a third larger and puts it in every save. 
 
 - With **no upload function**, a raster image is embedded only up to `maxInlineImageBytes` (512 KB by default). A larger one is
   left out, and `onImageRejected` is called with the reason (`too-large`), so the host can tell the person.
-- With **`uploadImage`**, pasted and dropped raster images, and images that arrive as data addresses inside pasted HTML, are
+- With **`upload`**, pasted and dropped raster images, and images that arrive as data addresses inside pasted HTML, are
   handed to the host's function, which stores them on the host's own server and returns an address. Only the address goes in
   the document. Uploads of one paste run side by side. If the function fails or returns an address the policy refuses, that
-  image is left out and `onImageRejected` is called (`upload-failed` or `unsupported`).
+  image is left out and `onImageRejected` is called (`upload-failed` or `unsupported`). (`uploadImage`, which only returns the address, still works but is deprecated and goes in 0.5.0. If both are given, `upload` is used and the conflict is reported once as `bad-option`.)
 - SVG is always embedded (it is small and capped), never uploaded.
 - `maxImageFileBytes` (20 MB by default) is the largest file the editor will read at all.
 
@@ -71,23 +71,26 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
 
 ## Uploading: progress, cancel and retry
 
-`uploadImage(file, info, control)` is called with a third argument, `control`, which a function may use or ignore:
+`upload(file, { signal, onProgress })` is given a real `File` (a pasted or dropped data image is wrapped as `image.png`, `image.jpg`, and so on) and answers with `{ url, width?, height? }`. The second argument may be used or ignored:
 
 ```ts
 images({
-  uploadImage: async (file, info, { signal, progress }) => {
+  upload: async (file, { signal, onProgress }) => {
     const res = await fetch("/rte/uploads", { method: "POST", body: file, headers: { "content-type": file.type }, signal });
     if (!res.ok) throw new Error((await res.json()).error.code);   // shown as the reason, and the upload can be retried
-    progress(1);                                                    // 0 to 1; `fetch` cannot report how far it got, `XMLHttpRequest` can
-    return (await res.json()).url;
+    onProgress(1);                                                  // 0 to 1; `fetch` cannot report how far it got, `XMLHttpRequest` can
+    const { url, width, height } = await res.json();
+    return { url, width, height };                                  // the size is optional; with it the page does not jump while the image loads
   },
 });
 ```
 
-- `control.signal` is aborted when the person cancels. Passing it to `fetch` stops the request. A function that ignores it still works: the editor stops waiting at once and puts nothing in if the answer comes later.
-- `control.progress(fraction)` drives the progress bar. Values are clamped to 0 to 1 and anything that is not a number is ignored. An upload that never calls it stays at 0.
+- `signal` is aborted when the person cancels. Passing it to `fetch` stops the request. A function that ignores it still works: the editor stops waiting at once and puts nothing in if the answer comes later.
+- `onProgress(fraction)` drives the progress bar. Values are clamped to 0 to 1 and anything that is not a number is ignored, as is anything after the abort. An upload that never calls it stays at 0.
+- `url` goes through the same check as a pasted image address (a script address, or a data address of another type, is refused: nothing is inserted and `onImageRejected` gets `unsupported`). A relative address such as `/uploads/a.png` is accepted. `width` and `height` are written to the image as its size when they are whole numbers from 1 to 10000, and dropped otherwise.
+- The deprecated `uploadImage(file, info, { signal, progress })` returns the address as a string and has no size; it is adapted to `upload` inside the editor.
 
-**The commands.** `image.upload` takes `{ file }` (a `File` from a file input) and starts an upload; it returns `false` for a file that is not an image or is over `maxImageFileBytes` (and calls `onImageRejected`), and the bytes of the file must match its type, as for paste. A raster image is sent with `uploadImage`; an SVG, or any image when there is no `uploadImage`, is embedded as paste does. When it is stored the image is inserted at the caret, as one history step. `image.upload.cancel` and `image.upload.retry` take `{ id }`.
+**The commands.** `image.upload` takes `{ file }` (a `File` from a file input) and starts an upload; it returns `false` for a file that is not an image or is over `maxImageFileBytes` (and calls `onImageRejected`), and the bytes of the file must match its type, as for paste. `image.upload` also takes `alt` (a description) and `decorative` (an empty one), which are put on the image when it arrives. A raster image is sent with `upload`; an SVG, or any image when there is no `upload`, is embedded as paste does. When it is stored the image is inserted at the caret, as one history step. `image.upload.cancel` and `image.upload.retry` take `{ id }`.
 
 **The list.** `commands.state("image.upload").value` is `{ uploads: ImageUpload[] }`, the same object until something changes, so a user interface can subscribe to it:
 
@@ -101,7 +104,7 @@ images({
 
 Files that are pasted or dropped are in the list while they are sent, so they can be cancelled too; a failure there is reported (`upload-failed`) and removed, since the paste has nothing to retry. A failed `image.upload` stays in the list until it is retried or cancelled (cancelling a failed one dismisses it). Every failure is also reported with `onImageRejected` and the warning `upload-failed`.
 
-With `uploadImage` set, the styled interface adds an Upload image button and a list of what is being sent (`docs/UI.md`). `lazyImages`, `fluidImages` and `requireAlt` can be given to the standard `createEditor` along with `uploadImage`.
+With `upload` set, the styled interface adds an Upload image button and a list of what is being sent (`docs/UI.md`). `lazyImages`, `fluidImages` and `requireAlt` can be given to the standard `createEditor` along with `upload`.
 
 The reference server in `@rathkit/rte-server` is tested with exactly this flow over a real loopback connection (`packages/rte-server/src/loopback.test.ts`).
 

@@ -17,7 +17,7 @@
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
-    "@rathkit/rte-core images plugin": 7991,
+    "@rathkit/rte-core images plugin": 8392,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
     "@rathkit/rte-core markdown plugin": 15354,
@@ -859,6 +859,13 @@
       "from": 3735,
       "to": 3933,
       "reason": "embeds plugin: keep a nested approved embed (lift it out) and keep keys on the Load button"
+    },
+    {
+      "date": "2026-12-11",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 7991,
+      "to": 8392,
+      "reason": "images: the upload option (File in, address and size out), alt on image.upload, the deprecated uploadImage adapted (+401 B)"
     }
   ]
 }

@@ -34,7 +34,7 @@ editor down. Warnings are for developers; show a user-facing message with your o
 | `content-too-long` | Markup or pasted text was longer than `maxInputLength` | Nothing was read |
 | `content-unreadable` | The reader failed on markup for a reason inside it | The content was left out |
 | `copy-failed` | Copying to the clipboard failed (Copy as Markdown) | Nothing was copied |
-| `upload-failed` | The `uploadImage` function threw or rejected | The image was left out (and `onImageRejected` was told) |
+| `upload-failed` | The `upload` (or `uploadImage`) function threw or rejected | The image was left out (and `onImageRejected` was told) |
 | `image-needs-alt` | An image was pasted or dropped without a description while `requireAlt` is on | The image was added; ask the person for its description (or to mark it decorative) |
 | `bad-option` | An option cannot be used (an unknown content profile, a depth that is not a whole number of at least 1) | The profile's value was used |
 | `missing-label` | `<rte-editor>` has no `label`, `aria-label` or `aria-labelledby`; or a dialog given to `createDialog` in `@rathkit/rte-headless` has no `aria-label` or `aria-labelledby` | Nothing; it has no accessible name until one is given |
@@ -80,6 +80,6 @@ same `{ code, message }` shape and the same default (the console, as `[rte] <cod
 
 ## Not covered by this model
 
-Your own callbacks given as options (`onMaxLength`, `onImageRejected`, `uploadImage`) are called as you wrote them; a throw inside
-`uploadImage` is reported, the others are yours to handle.
+Your own callbacks given as options (`onMaxLength`, `onImageRejected`, `upload`) are called as you wrote them; a throw inside
+`upload` is reported, the others are yours to handle.
 
