@@ -18,7 +18,7 @@ window.__rejected = [];
 const common = {
   element: el,
   onImageRejected: (info) => window.__rejected.push(info),
-  ...(cfg.upload ? { uploadImage: async (file, info) => { window.__uploads.push(info); await new Promise((r) => setTimeout(r, 20)); return `https://cdn.test/${window.__uploads.length}.png`; } } : {}),
+  ...(cfg.upload ? { upload: async (file) => { window.__uploads.push({ name: file.name, type: file.type, size: file.size }); await new Promise((r) => setTimeout(r, 20)); return { url: `https://cdn.test/${window.__uploads.length}.png` }; } } : {}),
   ...(cfg.maxInline ? { maxInlineImageBytes: cfg.maxInline } : {}),
 };
 const editor = cfg.core ? new Editor({ element: el }) : createEditor(common);

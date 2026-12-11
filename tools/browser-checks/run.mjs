@@ -2982,7 +2982,7 @@ for (const [name, type] of engines) {
     const surface = document.createElement("div");
     const editor = createEditor({
       element: surface, html: "<p>x</p>", lazyImages: true, fluidImages: true, onWarning: () => undefined,
-      uploadImage: (file, info, control) => new Promise((resolve, reject) => { window.__ups.push({ info, control, resolve, reject }); }),
+      upload: (file, { signal, onProgress }) => new Promise((resolve, reject) => { window.__ups.push({ info: { name: file.name, type: file.type, size: file.size, isFile: file instanceof File }, control: { signal, progress: onProgress }, resolve, reject }); }),
     });
     window.__ue = editor;
     window.__uui = createStandardUi(editor, { root, style: { theme: "light" } });
@@ -3015,10 +3015,10 @@ for (const [name, type] of engines) {
   await page.waitForTimeout(100);
   now = await rows();
   check(`${name} (uploads) Try again sends the same file again`, (await page.evaluate(() => window.__ups.length)) === 3 && now.rows[0]?.barHidden === false && now.rows[0]?.retryHidden === true, now);
-  await page.evaluate(() => window.__ups[2].resolve("https://example.test/b.png"));
+  await page.evaluate(() => window.__ups[2].resolve({ url: "https://example.test/b.png", width: 640, height: 480 }));
   await page.waitForTimeout(100);
   const html = await page.evaluate(() => window.__ue.getHtml());
-  check(`${name} (uploads) when it is stored the list empties and the image goes in, lazy and fluid as asked`, (await rows()).hidden === true && /<img src="https:\/\/example\.test\/b\.png" loading="lazy" decoding="async" style="max-width: 100%; height: auto;">/.test(html), html);
+  check(`${name} (uploads) when it is stored the list empties and the image goes in with the size the server gave, lazy and fluid as asked`, (await rows()).hidden === true && /<img src="https:\/\/example\.test\/b\.png" width="640" height="480" loading="lazy" decoding="async" style="max-width: 100%; height: auto;">/.test(html), html);
   await t.browser.close();
 }
 

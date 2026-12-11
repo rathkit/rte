@@ -16,6 +16,26 @@ export interface UploadControl {
   readonly progress: (fraction: number) => void;
 }
 
+/** What an upload function is given besides the file: a signal that aborts when the person cancels, and a way to report how far it has got. A function that ignores both still works. */
+export interface ImageUploadContext {
+  /** Aborted when the person cancels the upload (or removes it from the list). Pass it to `fetch`, or stop sending. */
+  readonly signal: AbortSignal;
+  /** Tells how much has been sent, from 0 to 1 (values outside that are clamped; anything else, and anything after the abort, is ignored). Drives the progress bar. */
+  readonly onProgress: (fraction: number) => void;
+}
+
+/** What an upload function answers with: where the image is now, and optionally how big it is, so the page does not jump when it loads. */
+export interface ImageUploadResult {
+  /** The address of the stored image. It is checked as a pasted image address is: a script address or a bad data address is refused. */
+  readonly url: string;
+  /** The image's own size in pixels, written to the image as width and height. Whole numbers from 1 to 10000; anything else is dropped. */
+  readonly width?: number;
+  readonly height?: number;
+}
+
+/** Stores one image file on the host's own server. Rejecting with an `Error` fails the upload, and the message is the reason shown to the person. */
+export type ImageUploader = (file: File, context: ImageUploadContext) => Promise<ImageUploadResult>;
+
 /** An upload in progress, or one that failed and can be retried, as `image.upload`'s state lists it. */
 export interface ImageUpload {
   readonly id: number;
@@ -31,8 +51,14 @@ export interface ImageUpload {
 
 export interface ImagesOptions {
   /**
-   * Stores an image on the host's own server and returns its address. When set, pasted and dropped raster images are uploaded
-   * instead of being embedded in the document, so documents stay small. Nothing is sent anywhere without it.
+   * Stores an image on the host's own server and returns its address, and optionally its size. When set, pasted, dropped and
+   * chosen raster images are uploaded instead of being embedded in the document, so documents stay small. Nothing is sent
+   * anywhere without it. If `uploadImage` is also given, this one is used (and the conflict is reported once).
+   */
+  readonly upload?: ImageUploader;
+  /**
+   * Stores an image and returns its address.
+   * @deprecated Use `upload`, which also takes the image's size and is given a real `File`. This still works, and will be removed in 0.5.0.
    */
   readonly uploadImage?: (file: Blob, info: { readonly name: string; readonly type: string; readonly size: number }, control: UploadControl) => Promise<string>;
   /** Largest raster image, in bytes, that is embedded when there is no `uploadImage`. Default 512 KB. */
@@ -56,7 +82,11 @@ export interface ImagesOptions {
 export function images(options: ImagesOptions = {}): Plugin {
   const maxInline = options.maxInlineImageBytes ?? 512 * 1024;
   const maxFile = options.maxImageFileBytes ?? 20_000_000;
-  const upload = options.uploadImage;
+  const legacy = options.uploadImage;
+  // The one function that sends a file; the deprecated option is adapted to it.
+  const upload: ImageUploader | undefined = options.upload ?? (legacy
+    ? async (file, { signal, onProgress }) => ({ url: await legacy(file, { name: file.name, type: file.type, size: file.size }, { signal, progress: onProgress }) })
+    : undefined);
   const rejected = options.onImageRejected;
   const requireAlt = options.requireAlt === true;
   const PROBLEMS = { "item.image.alt-needed": "Describe the image, or tick Decorative image.", "item.image-properties.alt-needed": "Describe the image, or tick Decorative image." } as const;
@@ -65,6 +95,7 @@ export function images(options: ImagesOptions = {}): Plugin {
     id: "rathkit.images",
     api: "1",
     setup(host) {
+      if (options.upload && legacy) host.editor.report({ code: "bad-option", message: "Both upload and uploadImage are set; upload is used and uploadImage is ignored." });
       if (options.lazyImages || options.fluidImages) host.exportOptions({ ...(options.lazyImages ? { lazyImages: true } : {}), ...(options.fluidImages ? { fluidImages: true } : {}) });
       const sanitizeSvg = (): ((dataUrl: string) => string | undefined) | undefined => host.editor.importOptions.sanitizeSvg;
       const reject = (reason: "too-large" | "unsupported" | "upload-failed", type: string, size: number): undefined => {
@@ -78,18 +109,36 @@ export function images(options: ImagesOptions = {}): Plugin {
       const stateOf = (snap: { readonly plugins: Readonly<Record<string, unknown>> }): { readonly uploads: readonly ImageUpload[] } => (snap.plugins[STATE_ID] as typeof NONE | undefined) ?? NONE;
       let nextId = 1;
       const live = new Map<number, AbortController>();
-      const kept = new Map<number, FileLike>();
+      const kept = new Map<number, { readonly file: FileLike; readonly alt?: string }>();
       type Change = { readonly add?: ImageUpload; readonly id?: number; readonly set?: Partial<ImageUpload>; readonly remove?: boolean };
       const track = (change: Change): void => { host.editor.commands.run("image.upload.update", change); };
 
+      /** A size in pixels from a number or text like "300" or "300px": a whole number from 1 to 10000, else undefined; null and "" clear it. */
+      const sizeOf = (value: number | string | null | undefined): number | null | undefined => {
+        if (value === null || value === "") return null;
+        const n = typeof value === "number" ? value : /^\d{1,5}(px)?$/.test(String(value).trim()) ? Number.parseInt(String(value), 10) : Number.NaN;
+        return Number.isInteger(n) && n >= 1 && n <= 10000 ? n : undefined;
+      };
+      /** An uploaded image's address (checked) and size (kept only if it is a sensible one). */
+      interface Stored { readonly src: string; readonly width?: number; readonly height?: number }
+      const dims = (result: ImageUploadResult | string | undefined): Stored | undefined => {
+        const url = typeof result === "string" ? result : result?.url;
+        const src = typeof url === "string" ? checkImageSrc(url) : undefined;
+        if (!src) return undefined;
+        const w = typeof result === "object" && typeof result.width === "number" ? sizeOf(result.width) : undefined;
+        const h = typeof result === "object" && typeof result.height === "number" ? sizeOf(result.height) : undefined;
+        return { src, ...(w ? { width: w } : {}), ...(h ? { height: h } : {}) };
+      };
+      const imageOf = (stored: Stored, alt?: string): Extract<Inline, { type: "image" }> => ({ type: "image", src: stored.src, ...(alt !== undefined ? { alt } : {}), ...(stored.width ? { width: stored.width } : {}), ...(stored.height ? { height: stored.height } : {}) });
+
       /** Sends a file or embedded image and returns its address, checked, or undefined (and reports why). `keepFailed` leaves a failure in the list to retry. */
-      const send = async (file: Blob, id: number, keepFailed: boolean): Promise<string | undefined> => {
+      const send = async (file: File, id: number, keepFailed: boolean): Promise<Stored | undefined> => {
         const controller = new AbortController();
         live.set(id, controller);
         let last = 0;
-        const control: UploadControl = {
+        const context: ImageUploadContext = {
           signal: controller.signal,
-          progress: (fraction) => {
+          onProgress: (fraction) => {
             if (typeof fraction !== "number" || !Number.isFinite(fraction) || controller.signal.aborted) return;
             const progress = Math.min(1, Math.max(0, fraction));
             if (progress !== last) { last = progress; track({ id, set: { progress } }); }
@@ -98,11 +147,10 @@ export function images(options: ImagesOptions = {}): Plugin {
         try {
           // Cancelling ends the wait at once, even when the host's function ignores the signal and keeps going.
           const cancelled = new Promise<undefined>((resolve) => controller.signal.addEventListener("abort", () => resolve(undefined), { once: true }));
-          const url = await Promise.race([upload?.(file, { name: (file as { name?: string }).name ?? "image", type: file.type, size: file.size }, control), cancelled]);
+          const result = await Promise.race([upload?.(file, context), cancelled]);
           if (controller.signal.aborted) return undefined;
           track({ id, remove: true });
-          const checked = url ? checkImageSrc(url) : undefined;
-          return checked ?? reject("unsupported", file.type, file.size);
+          return dims(result) ?? reject("unsupported", file.type, file.size);
         } catch (error) {
           if (controller.signal.aborted) return undefined;
           const why = error instanceof Error ? error.message : String(error);
@@ -114,8 +162,10 @@ export function images(options: ImagesOptions = {}): Plugin {
           live.delete(id);
         }
       };
+      /** The file an upload function is given: always a `File`. */
+      const asFile = async (file: FileLike): Promise<File> => file instanceof File ? file : new File([await file.arrayBuffer()], file.name || "image", { type: file.type });
       /** Uploads a file or embedded image that nothing keeps for a retry (paste and drop): it shows in the list while it is sent. */
-      const uploadAddress = (file: Blob): Promise<string | undefined> => {
+      const uploadAddress = (file: File): Promise<Stored | undefined> => {
         const id = nextId++;
         track({ add: { id, name: (file as { name?: string }).name ?? "image", type: file.type, size: file.size, progress: 0, status: "uploading" } });
         return send(file, id, false);
@@ -129,8 +179,8 @@ export function images(options: ImagesOptions = {}): Plugin {
           return rewriteImages(blocks, async (image) => {
             const info = readDataImage(image.src);
             if (!info) return image;
-            const src = await uploadAddress(new Blob([info.bytes as never], { type: info.type }));
-            return src ? { ...image, src } : undefined;
+            const stored = await uploadAddress(new File([info.bytes as never], `image.${info.type.slice(6).replace("jpeg", "jpg").replace(/\+.*/, "")}`, { type: info.type }));
+            return stored ? { ...image, ...imageOf(stored) } : undefined;
           });
         }
         return mapImages(blocks, (image) => {
@@ -154,8 +204,8 @@ export function images(options: ImagesOptions = {}): Plugin {
         const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
         if (!checkImageSrc(`data:${file.type};base64,${encodeBase64(head)}`)) return reject("unsupported", file.type, file.size);
         if (upload) {
-          const src = await uploadAddress(file as unknown as Blob);
-          return src ? { type: "p", content: [{ type: "image", src }] } : undefined;
+          const stored = await uploadAddress(await asFile(file));
+          return stored ? { type: "p", content: [imageOf(stored)] } : undefined;
         }
         if (file.size > maxInline) return reject("too-large", file.type, file.size);
         const src = checkImageSrc(`data:${file.type};base64,${encodeBase64(new Uint8Array(await file.arrayBuffer()))}`);
@@ -193,34 +243,35 @@ export function images(options: ImagesOptions = {}): Plugin {
         if (requireAlt && image.type === "image" && image.alt === undefined) host.editor.report({ code: "image-needs-alt", message: "An image was added without a description (alt text)." });
       };
       /** Starts one chosen file: a raster image is sent (and can be cancelled or retried), anything else the editor embeds is embedded now. */
-      const begin = async (file: FileLike): Promise<void> => {
+      const begin = async (file: FileLike, alt: string | undefined): Promise<void> => {
         if (file.type === "image/svg+xml" || !upload) {
           const block = await imageFromFile(file);
           const image = block?.type === "p" ? block.content.find((n): n is Extract<Inline, { type: "image" }> => n.type === "image") : undefined;
-          if (image) insertUploaded(image);
+          if (image) insertUploaded(alt === undefined ? image : { ...image, alt });
           return;
         }
         const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
         if (!checkImageSrc(`data:${file.type};base64,${encodeBase64(head)}`)) { reject("unsupported", file.type, file.size); return; }
         const id = nextId++;
-        kept.set(id, file);
+        kept.set(id, { file, ...(alt !== undefined ? { alt } : {}) });
         track({ add: { id, name: file.name || "image", type: file.type, size: file.size, progress: 0, status: "uploading" } });
         await finishUpload(id);
       };
       const finishUpload = async (id: number): Promise<void> => {
-        const file = kept.get(id);
-        if (!file) return;
-        const src = await send(file as unknown as Blob, id, true);
-        if (src && kept.delete(id)) insertUploaded({ type: "image", src });
+        const entry = kept.get(id);
+        if (!entry) return;
+        const stored = await send(await asFile(entry.file), id, true);
+        if (stored && kept.delete(id)) insertUploaded(imageOf(stored, entry.alt));
         else if (!stateOf(host.editor.snapshot).uploads.some((u) => u.id === id)) kept.delete(id);
       };
       host.command({
         name: "image.upload", label: "Upload image",
-        run: (_ctx, arg: { readonly file?: FileLike } | undefined) => {
+        run: (_ctx, arg: { readonly file?: FileLike; readonly alt?: string; readonly decorative?: boolean } | undefined) => {
           const file = arg?.file;
           if (!file || typeof file.type !== "string" || !file.type.startsWith("image/")) return false;
           if (file.size > maxFile) { reject("too-large", file.type, file.size); return false; }
-          void begin(file);
+          const described = typeof arg?.alt === "string" && arg.alt.trim() !== "" ? arg.alt.trim() : undefined;
+          void begin(file, described ?? (arg?.decorative === true ? "" : undefined));
           return true;
         },
         // The list of uploads: the same object until something about them changes.
@@ -290,12 +341,6 @@ export function images(options: ImagesOptions = {}): Plugin {
       });
       // Changing the image that is selected: its description, and its size (a drag on its corner runs this with a width).
       type Update = { readonly alt?: string | null; readonly decorative?: boolean; readonly width?: number | string | null; readonly height?: number | string | null; readonly align?: string | null; readonly caption?: string | null; readonly path?: readonly number[]; readonly offset?: number };
-      /** A size in pixels from a number or text like "300" or "300px": a whole number from 1 to 10000, else undefined; null and "" clear it. */
-      const sizeOf = (value: number | string | null | undefined): number | null | undefined => {
-        if (value === null || value === "") return null;
-        const n = typeof value === "number" ? value : /^\d{1,5}(px)?$/.test(String(value).trim()) ? Number.parseInt(String(value), 10) : Number.NaN;
-        return Number.isInteger(n) && n >= 1 && n <= 10000 ? n : undefined;
-      };
       host.command({
         name: "image.update", label: "Image properties",
         run: (ctx, arg: Update | undefined) => {

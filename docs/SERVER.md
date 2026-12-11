@@ -243,15 +243,15 @@ server.listen(Number(process.env.PORT ?? 8080), "127.0.0.1", () => {
 });
 ```
 
-On the page, the editor's `uploadImage` sends the file to it:
+On the page, the editor's `upload` sends the file to it:
 
 ```js
 const editor = createEditor({
-  uploadImage: async (file, info, { signal }) => {
+  upload: async (file, { signal }) => {
     const res = await fetch("/rte/uploads", { method: "POST", body: file, signal, headers: { "content-type": file.type, authorization: `Bearer ${token}` } });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error.code);
-    return body.url;
+    return { url: body.url };
   },
 });
 ```

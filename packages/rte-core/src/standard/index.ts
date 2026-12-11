@@ -40,7 +40,7 @@ export interface StandardOptions extends Omit<EditorOptions, "plugins">, Standar
 
 /** The standard plugins, for hosts that build their own editor but want the usual parts. */
 export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
-  const { uploadImage, maxInlineImageBytes, maxImageFileBytes, onImageRejected, lazyImages, fluidImages, requireAlt } = options;
+  const { upload, uploadImage, maxInlineImageBytes, maxImageFileBytes, onImageRejected, lazyImages, fluidImages, requireAlt } = options;
   const plain = options.mode === "plain";
   if (options.mode) {
     return [
@@ -63,6 +63,7 @@ export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
     word(),
     svg(),
     images({
+      ...(upload ? { upload } : {}),
       ...(uploadImage ? { uploadImage } : {}),
       ...(maxInlineImageBytes !== undefined ? { maxInlineImageBytes } : {}),
       ...(maxImageFileBytes !== undefined ? { maxImageFileBytes } : {}),
@@ -76,7 +77,7 @@ export function standardPlugins(options: StandardPluginOptions = {}): Plugin[] {
 }
 
 export function createEditor(options: StandardOptions): Editor {
-  const { mode: _mode, lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, linking: _linking, plugins: _plugins, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, lazyImages: _l, fluidImages: _fl, requireAlt: _ra, ...editorOptions } = options;
+  const { mode: _mode, lists: _lists, tables: _tables, find: _find, autoformat: _autoformat, footnotes: _footnotes, linking: _linking, plugins: _plugins, upload: _up, uploadImage: _u, maxInlineImageBytes: _m, maxImageFileBytes: _f, onImageRejected: _r, lazyImages: _l, fluidImages: _fl, requireAlt: _ra, ...editorOptions } = options;
   void [_mode, _lists, _tables, _find, _autoformat, _footnotes, _linking, _plugins, _u, _m, _f, _r, _l, _fl, _ra];
   return new Editor({ ...editorOptions, plugins: standardPlugins(options) });
 }
