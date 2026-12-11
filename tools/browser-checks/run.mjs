@@ -3022,6 +3022,27 @@ for (const [name, type] of engines) {
   await t.browser.close();
 }
 
+// --- where an uploaded image goes: dropped on the second paragraph, the person types in the first while the server holds the answer, and the
+// image still lands where it was dropped (the upload server of tools/upload-server, held for 600 ms).
+for (const [name, type] of engines) {
+  const t = await open(type, {}, JSON.stringify({ upload: true, uploadQuery: "?delay=600" }));
+  const { page } = t;
+  await t.reset("<p>first</p><p>second paragraph</p>");
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ"), (c) => c.charCodeAt(0))], "a.png", { type: "image/png" }));
+    const r = document.querySelector("#ed p:nth-child(2)").getBoundingClientRect();
+    document.getElementById("ed").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true, clientX: r.x + 40, clientY: r.y + r.height / 2 }));
+  });
+  await page.waitForTimeout(150);
+  await t.select({ start: "p:nth-child(1)", so: 5, eo: 5 });
+  await page.keyboard.type("Z");
+  await page.waitForTimeout(1200);
+  const out = await t.html();
+  check(`${name} (uploads) an image dropped on the second paragraph stays there when the person types in the first before it arrives`, /^<p>firstZ<\/p><p>[^<]+<img src="\/__uploads\/uploads\/[0-9a-f]{24}\.png" width="1" height="1">[^<]+<\/p>$/.test(out) && out.replace(/<img[^>]*>/, "").endsWith("<p>second paragraph</p>"), out);
+  await t.browser.close();
+}
+
 console.log(`${passes} passed, ${failures} failed`);
 // With RTE_RESULTS set to a file, what ran and how it went, for the compatibility matrix (tools/compat-matrix.mjs). The checks that are not
 // named for an engine (speed and memory, in Chromium) are counted under "other".
