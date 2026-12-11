@@ -15,3 +15,7 @@ autoInstallPeers: false
 overrides:
   undici: ">=7.30.1 <8"
   minimatch: ">=11.0.10 <12"
+
+# Our own packages skip the release-age wait, so we can move to a release of ours the day it is made. Everything else still waits.
+minimumReleaseAgeExclude:
+  - '@rathkit/*'
