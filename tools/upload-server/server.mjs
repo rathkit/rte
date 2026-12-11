@@ -4,13 +4,14 @@
 //
 //   POST /uploads        raw body, `content-type` and `x-file-name` headers  ->  201 {"url","width","height"}
 //   GET  /uploads/<id>   the stored file, with `x-content-type-options: nosniff`
-// Query switches on the POST: ?delay=<ms> waits before answering, ?fail=<status> always fails, ?failOnce=<status> fails the first time
+// Query switches on the POST: ?delay=<ms> waits before answering (one of 100, 120, 200, 300, 400, 500, 600, 800, 1000, 2000, 3000, 5000, 10000), ?fail=<status> always fails, ?failOnce=<status> fails the first time
 // a file name is sent, ?drip=1 reads the body slowly (so a request that is large enough reports progress more than once).
 // Errors are {"error":{"code"}}: too-large (413), unsupported-type (415), bad-request (400), failed (the status asked for).
 // Binds to 127.0.0.1 only; allows cross-origin requests only from http://127.0.0.1:<port>.
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 
+const DELAYS = [100, 120, 200, 300, 400, 500, 600, 800, 1000, 2000, 3000, 5000, 10000];
 const ORIGIN = /^http:\/\/127\.0\.0\.1:\d+$/;
 
 /** The image type and size, from the first bytes of a file: PNG, JPEG, GIF or WebP; anything else is undefined. */
@@ -53,7 +54,8 @@ export function createUploadHandler(options = {}) {
   const post = (req, res, query) => {
     stats.started++;
     const name = String(req.headers["x-file-name"] ?? "");
-    const delay = Math.max(0, Math.min(30000, Number(query.get("delay")) || 0));
+    // Only these waits are offered: the value is chosen from the list, not used as it was sent.
+    const delay = DELAYS.find((d) => d === Number(query.get("delay"))) ?? 0;
     const chunks = [];
     let size = 0;
     let finished = false;
