@@ -8,7 +8,6 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
-import { createUploadHandler } from "../upload-server/server.mjs";
 
 const root = resolve(import.meta.dirname, "../../packages/rte-core");
 const packages = { "/headless/": resolve(import.meta.dirname, "../../packages/rte-headless"), "/element/": resolve(import.meta.dirname, "../../packages/rte-element"), "/ui/": resolve(import.meta.dirname, "../../packages/rte-ui"), "/themes/": resolve(import.meta.dirname, "../../packages/rte-themes"), "/icons/": resolve(import.meta.dirname, "../../packages/rte-icons"), "/frameworks/": resolve(import.meta.dirname, "../framework-checks") };
@@ -17,7 +16,9 @@ const allowedOther = ["dist", "demo", "css"];
 const types = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".map": "application/json" };
 
 // An upload server for the image upload checks, under /__uploads/ (the same address as the page, so there is no cross-origin request). Files are kept in memory.
-const uploads = createUploadHandler({ prefix: "/__uploads" });
+// (Loaded when it is there: the bench container carries this file without the rest of tools/.)
+const makeUploads = await import("../upload-server/server.mjs").then((m) => m.createUploadHandler, () => undefined);
+const uploads = makeUploads?.({ prefix: "/__uploads" });
 const lan = process.argv.includes("--lan");
 const portArg = process.argv.slice(2).find((a) => /^\d+$/.test(a));
 const privateHost = /^(127\.0\.0\.1|localhost|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local):\d+$/i;
@@ -37,7 +38,7 @@ const server = createServer(async (req, res) => {
     });
     return;
   }
-  if (url.pathname.startsWith("/__uploads/") && (lan ? privateHost : /^(127\.0\.0\.1|localhost):\d+$/).test(host)) { await uploads.handle(req, res); return; }
+  if (uploads && url.pathname.startsWith("/__uploads/") && (lan ? privateHost : /^(127\.0\.0\.1|localhost):\d+$/).test(host)) { await uploads.handle(req, res); return; }
   const prefix = Object.keys(packages).find((p) => url.pathname.startsWith(p));
   const isHeadless = prefix !== undefined;
   const base = prefix ? (packages[prefix] ?? root) : root;
