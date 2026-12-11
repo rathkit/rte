@@ -74,10 +74,14 @@ test("with an upload function, pasted data images and files become addresses, si
   assert.equal((out.match(/https:\/\/cdn\.test\//g) ?? []).length, 2);
   assert.ok(!out.includes("data:"));
   assert.ok(most > 1, "uploads ran one after another");
+  // Dropped files are not waited for: the handler returns at once and the image goes in where it was dropped when it arrives.
   const file = await filesToHtml(e, [new FakeFile("p.png", "image/png", bytesOf(900))]);
-  assert.match(file ?? "", /<img src="https:\/\/cdn\.test\/\d\.png">/);
+  assert.equal(file, undefined);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.match(exportHtml(e.document), /<img src="https:\/\/cdn\.test\/\d\.png">/);
   const failed = await filesToHtml(e, [new FakeFile("p.png", "image/png", bytesOf(8))]);
   assert.equal(failed, undefined);
+  await new Promise((r) => setTimeout(r, 40));
   assert.equal(rejected.at(-1)?.reason, "upload-failed");
 });
 

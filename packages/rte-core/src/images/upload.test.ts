@@ -127,6 +127,7 @@ test("uploads started by dropping files can be seen and cancelled too", async ()
   engine.commands.run("image.upload.cancel", { id: uploads()[0]?.id });
   assert.equal(calls[0]?.control.signal.aborted, true);
   assert.equal(await pending, undefined, "nothing is inserted");
+  await tick();
   assert.deepEqual(uploads(), []);
 });
 

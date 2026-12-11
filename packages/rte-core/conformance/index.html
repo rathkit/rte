@@ -18,7 +18,13 @@ window.__rejected = [];
 const common = {
   element: el,
   onImageRejected: (info) => window.__rejected.push(info),
-  ...(cfg.upload ? { upload: async (file) => { window.__uploads.push({ name: file.name, type: file.type, size: file.size }); await new Promise((r) => setTimeout(r, 20)); return { url: `https://cdn.test/${window.__uploads.length}.png` }; } } : {}),
+  // With cfg.uploadQuery the file is really sent, to the upload server the conformance server carries (tools/upload-server), with that query (?delay=600 holds the answer).
+  ...(cfg.uploadQuery !== undefined ? { upload: async (file, { signal }) => {
+    const res = await fetch(`/__uploads/uploads${cfg.uploadQuery}`, { method: "POST", body: file, signal, headers: { "content-type": file.type, "x-file-name": file.name } });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error.code);
+    return body;
+  } } : cfg.upload ? { upload: async (file) => { window.__uploads.push({ name: file.name, type: file.type, size: file.size }); await new Promise((r) => setTimeout(r, 20)); return { url: `https://cdn.test/${window.__uploads.length}.png` }; } } : {}),
   ...(cfg.maxInline ? { maxInlineImageBytes: cfg.maxInline } : {}),
 };
 const editor = cfg.core ? new Editor({ element: el }) : createEditor(common);
