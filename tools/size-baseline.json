@@ -17,7 +17,7 @@
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
-    "@rathkit/rte-core images plugin": 9370,
+    "@rathkit/rte-core images plugin": 9384,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
     "@rathkit/rte-core markdown plugin": 15354,
@@ -35,9 +35,9 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 17448,
-    "@rathkit/rte-ui ui element": 18435,
-    "@rathkit/rte-ui ui with default icons": 17523,
+    "@rathkit/rte-ui ui": 19663,
+    "@rathkit/rte-ui ui element": 20650,
+    "@rathkit/rte-ui ui with default icons": 19738,
     "@rathkit/rte-vue vue": 1195
   },
   "history": [
@@ -873,6 +873,34 @@
       "from": 8392,
       "to": 9370,
       "reason": "images: an uploaded image goes in where the file was dropped or chosen (a small anchor follower and its use, +978 B)"
+    },
+    {
+      "date": "2026-12-11",
+      "entry": "@rathkit/rte-core images plugin",
+      "from": 9370,
+      "to": 9384,
+      "reason": "ui: the Image dialog's Upload tab and drop zone (image-dialog.ts), their words and styles (+2,215 B)"
+    },
+    {
+      "date": "2026-12-11",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 17448,
+      "to": 19663,
+      "reason": "ui: the Image dialog's Upload tab and drop zone (image-dialog.ts), their words and styles (+2,215 B)"
+    },
+    {
+      "date": "2026-12-11",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 17523,
+      "to": 19738,
+      "reason": "ui: the Image dialog's Upload tab and drop zone (image-dialog.ts), their words and styles (+2,215 B)"
+    },
+    {
+      "date": "2026-12-11",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 18435,
+      "to": 20650,
+      "reason": "ui: the Image dialog's Upload tab and drop zone (image-dialog.ts), their words and styles (+2,215 B)"
     }
   ]
 }

@@ -5,7 +5,7 @@ import type { TokenName } from "@rathkit/rte-themes";
 /** The parts the interface is made of. Selectors and `classes` address them by these names (as `data-rte-part`). */
 export type PartName =
   | "root" | "toolbar" | "button" | "select" | "separator" | "icon" | "label" | "content"
-  | "menu-host" | "menu" | "menu-item" | "menu-separator" | "menu-keys" | "swatch" | "tooltip" | "status" | "source" | "shortcuts" | "floating" | "findbar" | "find-line" | "find-row" | "find-label" | "find-field" | "find-count" | "uploads" | "upload" | "upload-name" | "upload-bar" | "upload-note"
+  | "menu-host" | "menu" | "menu-item" | "menu-separator" | "menu-keys" | "swatch" | "tooltip" | "status" | "source" | "shortcuts" | "floating" | "findbar" | "find-line" | "find-row" | "find-label" | "find-field" | "find-count" | "uploads" | "upload" | "tabs" | "tab" | "drop-zone" | "drop-note" | "upload-name" | "upload-bar" | "upload-note"
   | "dialog" | "dialog-title" | "field-row" | "field-label" | "field-check" | "field" | "field-error" | "dialog-error" | "actions" | "action";
 
 /** Words the interface says, by stable id. Each has a default in English; this table is also the way to translate it. */
@@ -15,6 +15,7 @@ export type MessageKey =
   | "status.words" | "status.characters" | "status.selection"
   | "source.label" | "shortcuts.title" | "shortcuts.action" | "shortcuts.keys" | "shortcuts.close" | "shortcuts.leave" | "shortcuts.leaveKeys"
   | "find.find" | "find.replaceWith" | "find.previous" | "find.next" | "find.close" | "find.matchCase" | "find.wholeWord" | "find.replace" | "find.replaceAll" | "find.none" | "find.count" | "find.total"
+  | "imageDialog.tabs" | "imageDialog.tabUpload" | "imageDialog.tabAddress" | "imageDialog.drop" | "imageDialog.dropTouch" | "imageDialog.chosen" | "imageDialog.noFile" | "imageDialog.notImage"
   | "find.foldAccents" | "find.inSelection" | "find.needSelection" | "find.wrapped"
   /**
    * Rename any item: `item.bold`, `item.link`; a select's choice: `item.block=1`; a dialog's field: `item.link.href`; a field's choice:

@@ -96,3 +96,12 @@ test("with a prefix, only that path is the server's", async () => {
   assert.equal(await h.handle({ url: "/uploads", method: "GET", headers: {} }, {}), false);
   assert.equal(await h.handle({ url: "/other", method: "GET", headers: {} }, {}), false);
 });
+
+test("drip reads the body slowly and still stores it whole", async () => {
+  const s = await start();
+  const t = Date.now();
+  const res = await post(s, png(4, 4, 200_000), "?drip=1");
+  assert.equal(res.status, 201);
+  assert.ok(Date.now() - t >= 30, "it took a while");
+  assert.equal(s.store.size, 1);
+});
