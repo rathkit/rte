@@ -2,12 +2,13 @@
 //   node tools/conformance/serve.mjs [port]      (default: a free port, printed on the first line)
 //   node tools/conformance/serve.mjs --lan [port] for a phone on the same network (hand testing, docs/HAND-TESTING.md): listens on every
 //   interface, answers a request whose Host is a private address (10.x, 172.16-31.x, 192.168.x) or a .local name, prints the demo address, and
-//   serves the same read-only files as above, for as long as it runs. It also prints what the demo's event recorder page posts to /__log (a log line each, nothing is saved). Use it on a network you trust.
+//   serves the same read-only files as above (and the in-memory upload server under /__uploads/, tools/upload-server), for as long as it runs. It also prints what the demo's event recorder page posts to /__log (a log line each, nothing is saved). Use it on a network you trust.
 // Only files under packages/rte-core/conformance and packages/rte-core/dist are served, and, under /headless/ /element/, /ui/, /themes/, /icons/ and /frameworks/ (the framework check apps), the dist, demo and css folders of the other packages.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
+import { createUploadHandler } from "../upload-server/server.mjs";
 
 const root = resolve(import.meta.dirname, "../../packages/rte-core");
 const packages = { "/headless/": resolve(import.meta.dirname, "../../packages/rte-headless"), "/element/": resolve(import.meta.dirname, "../../packages/rte-element"), "/ui/": resolve(import.meta.dirname, "../../packages/rte-ui"), "/themes/": resolve(import.meta.dirname, "../../packages/rte-themes"), "/icons/": resolve(import.meta.dirname, "../../packages/rte-icons"), "/frameworks/": resolve(import.meta.dirname, "../framework-checks") };
@@ -15,6 +16,8 @@ const allowed = ["conformance", "dist"];
 const allowedOther = ["dist", "demo", "css"];
 const types = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".map": "application/json" };
 
+// An upload server for the image upload checks, under /__uploads/ (the same address as the page, so there is no cross-origin request). Files are kept in memory.
+const uploads = createUploadHandler({ prefix: "/__uploads" });
 const lan = process.argv.includes("--lan");
 const portArg = process.argv.slice(2).find((a) => /^\d+$/.test(a));
 const privateHost = /^(127\.0\.0\.1|localhost|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local):\d+$/i;
@@ -34,6 +37,7 @@ const server = createServer(async (req, res) => {
     });
     return;
   }
+  if (url.pathname.startsWith("/__uploads/") && (lan ? privateHost : /^(127\.0\.0\.1|localhost):\d+$/).test(host)) { await uploads.handle(req, res); return; }
   const prefix = Object.keys(packages).find((p) => url.pathname.startsWith(p));
   const isHeadless = prefix !== undefined;
   const base = prefix ? (packages[prefix] ?? root) : root;
