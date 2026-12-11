@@ -64,6 +64,7 @@ those keys, so a pack's `messages` can be given as they are. It is read when the
 | `dialog.ok`, `dialog.cancel`, `field.required`, `field.url` | dialog buttons, and a field's problem (`{label}` is the field's name) |
 | `toggle.on`, `toggle.off` | what is announced when a toggle is pressed (`{label}`) |
 | `status.words`, `status.characters`, `status.selection` | the status line (plural: `{count}`; the selection has `{selected}` and `{total}`) |
+| `imageDialog.*` | the Image dialog's tabs, drop zone and notes (`imageDialog.chosen` has `{name}` and `{size}`, `imageDialog.notImage` has `{name}`) |
 | `source.label`, `shortcuts.*`, `find.*` | the HTML source view, the keyboard shortcuts list and the find bar (`find.total` is plural) |
 | `item.<id>` | an interface item: `item.bold`, `item.table-merge`, `item.text-color-red` |
 | `item.<id>=<value>` | a choice in a select: `item.block=1` |

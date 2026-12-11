@@ -104,7 +104,7 @@ Content features: formatting decisions, links and anchors, image upload, code bl
 
 - [x] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0` ([FONTS.md](FONTS.md))
 - [x] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0` ([LINKS.md](LINKS.md))
-- [ ] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0`
+- [x] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0` ([IMAGE-UPLOADS.md](IMAGE-UPLOADS.md); the phone pass is in [HAND-TESTING.md](HAND-TESTING.md))
 - [x] [2.4](https://github.com/rathkit/rte/issues/28) Code blocks: language and highlighting `P0` ([CODE-BLOCKS.md](CODE-BLOCKS.md))
 - [x] [2.5](https://github.com/rathkit/rte/issues/29) Tables: properties and accessibility `P0` ([TABLES.md](TABLES.md); no screen reader run)
 - [x] [2.6](https://github.com/rathkit/rte/issues/30) Block style presets `P0` ([PRESETS.md](PRESETS.md))
