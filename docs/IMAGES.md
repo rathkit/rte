@@ -71,24 +71,7 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
 
 ## Uploading: progress, cancel and retry
 
-`upload(file, { signal, onProgress })` is given a real `File` (a pasted or dropped data image is wrapped as `image.png`, `image.jpg`, and so on) and answers with `{ url, width?, height? }`. The second argument may be used or ignored:
-
-```ts
-images({
-  upload: async (file, { signal, onProgress }) => {
-    const res = await fetch("/rte/uploads", { method: "POST", body: file, headers: { "content-type": file.type }, signal });
-    if (!res.ok) throw new Error((await res.json()).error.code);   // shown as the reason, and the upload can be retried
-    onProgress(1);                                                  // 0 to 1; `fetch` cannot report how far it got, `XMLHttpRequest` can
-    const { url, width, height } = await res.json();
-    return { url, width, height };                                  // the size is optional; with it the page does not jump while the image loads
-  },
-});
-```
-
-- `signal` is aborted when the person cancels. Passing it to `fetch` stops the request. A function that ignores it still works: the editor stops waiting at once and puts nothing in if the answer comes later.
-- `onProgress(fraction)` drives the progress bar. Values are clamped to 0 to 1 and anything that is not a number is ignored, as is anything after the abort. An upload that never calls it stays at 0.
-- `url` goes through the same check as a pasted image address (a script address, or a data address of another type, is refused: nothing is inserted and `onImageRejected` gets `unsupported`). A relative address such as `/uploads/a.png` is accepted. `width` and `height` are written to the image as its size when they are whole numbers from 1 to 10000, and dropped otherwise.
-- The deprecated `uploadImage(file, info, { signal, progress })` returns the address as a string and has no size; it is adapted to `upload` inside the editor.
+The function, what it is given and what it answers with, and what the editor and the host each promise, are in [IMAGE-UPLOADS.md](IMAGE-UPLOADS.md). In short: `upload(file, { signal, onProgress })` is given a real `File` and answers `{ url, width?, height? }`; the address is checked like a pasted one, and a size that is a whole number from 1 to 10000 is written to the image. The deprecated `uploadImage(file, info, { signal, progress })` returns the address as a string; it is adapted to `upload` inside the editor, and goes in 0.5.0.
 
 **The commands.** `image.upload` takes `{ file }` (a `File` from a file input) and starts an upload; it returns `false` for a file that is not an image or is over `maxImageFileBytes` (and calls `onImageRejected`), and the bytes of the file must match its type, as for paste. `image.upload` also takes `alt` (a description) and `decorative` (an empty one), which are put on the image when it arrives. A raster image is sent with `upload`; an SVG, or any image when there is no `upload`, is embedded as paste does. When it is stored the image is inserted where the file was chosen or dropped, as one history step (see below). `image.upload` also takes `at` (`{ path, offset }`); without it, the place is the caret when the command runs. `image.upload.cancel` and `image.upload.retry` take `{ id }`.
 
@@ -122,6 +105,7 @@ With `requireAlt`:
 
 - Both image dialogs get a "Decorative image" box and will not close until there is a description or the box is ticked. The properties dialog's value also has `decorative`.
 - `image.insert` returns `false` with neither a description nor `decorative: true`, and `image.update` returns `false` when it would clear the description without the mark.
+- With an upload function, the toolbar's Upload button opens the Image dialog on its Upload side (a dialog item, `image-upload`) instead of the file chooser, so the description is asked for before the file is sent; the Image dialog's Upload tab asks for it too. `image.upload` itself, called by a host with no `alt` or `decorative`, still inserts the image and reports `image-needs-alt`.
 - Pasted and dropped images still go in, since nothing can ask for a description at that moment. Each one without a description is reported with the warning `image-needs-alt`, so the host can ask. The words the dialogs say are `item.image.alt-needed` and `item.image-properties.alt-needed` (see `docs/LOCALIZATION.md`).
 
 ## Loading and small screens

@@ -36,6 +36,7 @@ Run on 2026-11-12 with Playwright 1.64.1: the 203 audit checks, in a browser-che
 | K12 | Links in the text | pass | Made, changed and removed from the keyboard with the Link and Remove link controls. Inside the editor a link is text to edit; following it is the page's business, not the editor's. |
 | K13 | Table grips (move a row or column; on a touch screen, set a width or height) | pass | The pointer-only grips have keyboard equivalents: Move row up and down and Move column left and right in the Table menu, Column width in the Table menu and Row height in the Cell style menu. The check moves a row and sets a width by keyboard. |
 | K14 | Image resize handle | pass | An image is picked with Shift+Arrow and sized in the Image properties dialog, all by keyboard. |
+| K14a | Image dialog tabs and drop zone | pass | The Upload and By address tabs are one tab stop; the arrow keys, Home and End move between them (and follow the writing direction); the file control is a native input in the tab order; Escape closes the dialog and returns the focus to the Image button; a problem with the file is announced and marks the control invalid. Contrast of the tabs and the note is measured in the light and dark themes, and the touch window (375 pixels) has 44-pixel targets and no sideways scroll. No screen reader run. |
 | K15 | `<rte-editor>` in a form | pass | Tab goes from the field before it through its toolbar and each editor to the reset button. |
 
 ## Focus

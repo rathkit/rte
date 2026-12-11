@@ -78,6 +78,7 @@ To open the demo on a phone, run `node tools/conformance/serve.mjs --lan` (after
 10. Tap each toolbar button once, with a finger (not a stylus or mouse). Expect: each one works on the first tap, none needs a second tap or a long press, and no tooltip stays over the button.
 11. Open the Link and Image dialogs and a menu (text color, table). Expect: each fits the screen in both orientations and the keyboard does not cover its fields (the page scrolls to the focused field).
 12. With the keyboard open, rotate the device, then rotate back. Expect: the caret and the selection are where they were, and typing goes on from there.
+13. Image upload (needs an editor with an upload function; the demo has none, so serve a page that has one, or use the loopback server under `/__uploads/` with a small page of your own). Open the Image dialog. Expect: it opens on the Upload tab, says "Choose a photo" (not "Drop an image here"), and the tabs and the file control are easy to hit with a finger. Tap the file control. Expect: the system chooser offers the camera and the photo library. Choose a photo, type a description, tap OK. Expect: the dialog closes, a row with a progress bar shows, and the image appears where the caret was, even if you tapped somewhere else while it was sent. Turn on airplane mode and try again. Expect: the row says it failed, with a Try again button that works when the network is back.
 
 ## Pasting from other tools
 
