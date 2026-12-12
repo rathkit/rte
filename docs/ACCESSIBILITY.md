@@ -80,10 +80,11 @@ Run on 2026-11-12 with Playwright 1.64.1: the 203 audit checks, in a browser-che
 
 | # | Item | Why |
 | --- | --- | --- |
-| N1 | Screen readers | Item 5.4 ([#18](https://github.com/rathkit/rte/issues/18)), by hand. |
+| N1 | Screen readers | Item 5.4 ([#18](https://github.com/rathkit/rte/issues/18)), by hand: the steps are in [HAND-TESTING.md](HAND-TESTING.md#screen-readers). None has been run. |
 | N2 | Real browser zoom, minimum font size and text-only zoom | A 320 px window is the same layout as 400% zoom in CSS pixels, but the browsers' own zoom and font settings are not driven; the steps are in [HAND-TESTING.md](HAND-TESTING.md#zoom-and-text-size). |
 | N3 | Windows High Contrast and other real system color settings | Only the engines' forced-colors emulation is run. |
 | N4 | Text spacing (1.4.12) | Not part of this item. |
 | N5 | Shift+F10 in Firefox and WebKit | The automated browsers send no context menu event for the key (K7). |
 | N6 | macOS, Windows, and Safari, Chrome and Edge themselves | The checks run the three engines on Linux ([SUPPORT.md](SUPPORT.md#browsers)). |
 | N7 | Hosts' own styles | A host that sets its own tokens or CSS can lower any of the contrasts above; the checks cover the shipped themes. |
+| N8 | Surfaces added after the run of 2026-11-12 | The audit did not drive collapsible sections, the `@` suggestion list, embeds, the upload list, the editing modes, full screen or the upgraded textarea, and the Upload tab was added to K14a afterwards. The keyboard, contrast and size checks of K14a exist; the rest are in the hand-testing script ([HAND-TESTING.md](HAND-TESTING.md#other-surfaces)) with the screen reader steps. |

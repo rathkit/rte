@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rte hand-test page</title>
+<script type="importmap">
+{ "imports": {
+  "@rathkit/rte-core/standard": "/dist/standard/index.js",
+  "@rathkit/rte-core/dom": "/dist/dom/index.js",
+  "@rathkit/rte-core/markdown": "/dist/markdown/index.js",
+  "@rathkit/rte-core/suggest": "/dist/suggest/index.js",
+  "@rathkit/rte-headless": "/headless/dist/index.js",
+  "@rathkit/rte-icons": "/icons/dist/index.js"
+} }
+</script>
+<link rel="stylesheet" href="/ui/css/base.css">
+<link rel="stylesheet" href="/themes/css/light.css">
+<link rel="stylesheet" href="/themes/css/dark.css">
+<link rel="stylesheet" href="/themes/css/auto.css">
+<link rel="stylesheet" href="/themes/css/high-contrast.css">
+<link rel="stylesheet" href="/themes/css/density.css">
+<style>
+  body { margin: 12px; font-family: system-ui, sans-serif; background: #e9edf2; }
+  p.note { font-size: 14px; max-width: 60ch; }
+  code { font-size: 13px; }
+</style>
+<h1 style="font-size:20px">Hand-test page</h1>
+<p class="note">One editor with everything the script in <code>docs/HAND-TESTING.md</code> needs: an upload function (to this server's loopback upload server, <code>/__uploads/</code>), full screen, the selection toolbar and the context menu, <code>@</code> suggestions (try <code>@a</code>), and Markdown paste. Add to the address: <code>?alt=1</code> to require a description for every image, <code>?theme=dark</code> or <code>?theme=high-contrast</code>, <code>?dir=rtl</code>, <code>?fail=503</code> to make every upload fail (for Try again) or <code>?delay=2000</code> to hold each upload for two seconds.</p>
+<div id="root"></div>
+<script type="module">
+import { createEditor } from "@rathkit/rte-core/standard";
+import { markdown } from "@rathkit/rte-core/markdown";
+import { suggest } from "@rathkit/rte-core/suggest";
+import { createStandardUi } from "/ui/dist/standard.js";
+
+const q = new URLSearchParams(location.search);
+const people = ["Ada Lovelace", "Alan Turing", "Anita Borg", "Grace Hopper", "Katherine Johnson", "Margaret Hamilton"].map((name) => ({ label: name, detail: "person", href: `/people/${encodeURIComponent(name.toLowerCase().replace(/ /g, "-"))}` }));
+const mentions = suggest({
+  trigger: "@",
+  label: "People",
+  search: (query) => people.filter((p) => p.label.toLowerCase().includes(query.toLowerCase())),
+  insert: (p) => ({ text: `@${p.label}` }),
+});
+
+// The upload function of docs/IMAGE-UPLOADS.md: a real XMLHttpRequest, so the progress bar and Cancel work.
+const upload = (file, { signal, onProgress }) => new Promise((resolve, reject) => {
+  const query = [q.get("fail") && `fail=${q.get("fail")}`, q.get("delay") && `delay=${q.get("delay")}`].filter(Boolean).join("&");
+  const x = new XMLHttpRequest();
+  x.open("POST", `/__uploads/uploads${query ? `?${query}` : ""}`);
+  x.setRequestHeader("content-type", file.type);
+  x.setRequestHeader("x-file-name", file.name);
+  x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+  x.onload = () => {
+    let body = {};
+    try { body = JSON.parse(x.responseText); } catch { /* not JSON */ }
+    if (x.status < 300) resolve(body); else reject(new Error(body.error?.code ?? `error ${x.status}`));
+  };
+  x.onerror = () => reject(new Error("network"));
+  signal.addEventListener("abort", () => x.abort());
+  x.send(file);
+});
+
+const html = `<h1>Hand-test page</h1><p>Type here. Try <strong>bold</strong>, a <a href="https://rathkit.com">link</a>, and mention someone with @a.</p>
+<h2>A list and a quote</h2><ul><li>One<ul><li>nested</li></ul></li><li>Two</li></ul><blockquote><p>A quotation.</p></blockquote>
+<table><tr><th>Part</th><th>Size</th></tr><tr><td>Core</td><td>17 KB</td></tr></table><pre>const a = 1;</pre><p>Last paragraph.</p>`;
+
+const editor = createEditor({ element: document.createElement("div"), html, upload, requireAlt: q.has("alt"), plugins: [markdown(), mentions] });
+const ui = createStandardUi(editor, {
+  root: document.getElementById("root"),
+  style: { theme: q.get("theme") ?? "light", ...(q.get("dir") ? { dir: q.get("dir") } : {}) },
+  selectionToolbar: true, contextMenu: true, fullscreen: true,
+});
+window.__hand = { editor, ui };
+</script>
