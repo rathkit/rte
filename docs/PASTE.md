@@ -2,7 +2,7 @@
 
 Decided 2026-10-21. It follows the public Free and paid page (`/docs/free-and-paid/` on rathkit.com).
 
-What copy, cut, paste, drag and drop do in each kind of place, and which browser check covers each, is in [CLIPBOARD.md](CLIPBOARD.md).
+What copy, cut, paste, drag and drop do in each kind of place, and which browser check covers each, is in [CLIPBOARD.md](CLIPBOARD.md). The steps for pasting from real applications by hand, on a computer and on a phone, are in [HAND-TESTING.md](HAND-TESTING.md#pasting-from-real-applications).
 
 ## The line
 
