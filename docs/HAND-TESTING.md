@@ -301,6 +301,9 @@ editor sees a paste, so a source on Android has less to keep):
     **nothing** goes into a code block (no message; known, [CLIPBOARD.md](CLIPBOARD.md)).
     In Firefox, and in the oldest Safari, **Record** whether the picture is
     pasted at all: it is not checked there.
+    On Android Chrome, paste a photo with a long press and the system's Paste
+    (it works, tried 2026-12-16); the keyboard's own clipboard panel refuses
+    an image before the page sees it, which is not the editor's to fix.
 11. A file copied in a file manager. **Record** what is pasted: usually the
     file's name, because text beats files ([CLIPBOARD.md](CLIPBOARD.md)).
 12. A very large selection (a long page, or a 5 MB text file). Expect: it is
