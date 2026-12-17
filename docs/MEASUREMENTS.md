@@ -112,6 +112,17 @@ A budget is a ceiling with room under it, so it cannot see a change that makes s
 
 ## Size
 
+**Lazy interface parts (roadmap item 3.11).** The find bar, the dialogs (their builder and the Image dialog's Upload tab), the source view, the shortcuts list, the upload list, and the selection toolbar and context menu are separate files that `createUi` loads with `import()` the first time they are used (the last two as soon as the interface is made, and only when asked for). The size check reports them apart from the first paint, which is what loads with the entry by static imports. Run of 2026-12-17 with the pinned `rathkit-pack` 0.5.0-beta.2 (gzipped; the minified figures come from a bundle with code splitting, `--splitting --outdir --format esm`):
+
+| Entry point | first paint, upper bound | first paint, minified | lazy parts, upper bound / minified |
+| --- | --- | --- | --- |
+| ui, before | 19.2 KB | 11.8 KB | none |
+| ui, after | 8.3 KB | 6.5 KB | 12.2 / 9.7 KB |
+| ui with default icons, after | 8.4 KB | 6.1 KB | 12.2 / 9.7 KB |
+| ui element, after | 9.3 KB | 6.7 KB | 12.2 / 9.7 KB |
+
+The first paint of `ui` shrank by 10.9 KB of the upper bound (57%) and 5.3 KB minified (45%). The budgets state it (`firstPaintKB`, `minFirstPaintGzipKB`, `lazyKB` in the package's `package.json`), and `lazy` lists the files that may not come back into the first paint. The total (first paint plus lazy parts) is larger than before, 16.1 KB minified against 11.8 KB, because each chunk is gzipped alone and shares no text with the others; a page that opens every part fetches that much, a page that opens none fetches 5.3 KB less. The headless `createFormDialog` is not counted (the headless package is a peer of the interface, outside these figures) and moves into the dialogs chunk when an application's bundler splits on `import()`. There is no emoji or special-character data in the repository to load on demand, and the code tokenizer is not part of the standard editor, so those two items of the roadmap text do not apply. The browser check `tools/browser-checks/lazy.mjs` runs with the network switched off and opens each part (the find key, a dialog, the Image dialog, the source view, the shortcuts list, a file sent, the selection toolbar and the context menu), checks that the file is fetched then and not before, that the focus moves in and comes back, and that an interface destroyed while a part is on its way is left clean.
+
 `pnpm check:size` gzips the built JavaScript of each entry point (level 9) and compares it with the budget in the package's `package.json`. It takes two measures. The upper bound gzips each file on its own and adds them up; its budget (`gzipKB`) is the required gate and is what CI checks first. The minified size bundles and minifies the entry with the `rathkit-pack` release that `tools/pack.ref` pins, then gzips the result, which is closer to what a person downloads; the core and core plus view also have a budget for it (`minGzipKB`), and every entry is held to its recorded size. Comments are not in the shipped JavaScript. Date: 2026-12-17, after the changes of roadmap item 3.8 (the entity table and the toolbar items are built on first use, the table paste and the table helpers moved into the tables plugin, the embeds plugin reads the frame itself). The budget for the core is 51 KB and for core plus view 66.5 KB (they were 65 and 67); the room above today's size is about 3% for the core and 5% for core plus view, which is set aside for the very large documents work (roadmap item 3.9).
 
 | Entry point | upper bound | minified | budget (upper bound / minified) |
@@ -129,7 +140,7 @@ A budget is a ceiling with room under it, so it cannot see a change that makes s
 | `@rathkit/rte-core/images` | 9.2 KB | 5.7 KB | 15 KB |
 | `@rathkit/rte-headless` | 9.5 KB | 5.5 KB | 12 KB |
 | `@rathkit/rte-element` | 3.6 KB | 2.5 KB | 4 KB |
-| `@rathkit/rte-ui` (without icons) | 19.2 KB | 11.8 KB | 25 KB |
+| `@rathkit/rte-ui` (without icons; total of first paint and lazy parts, see the table under Size: first paint 8.3 KB, 6.5 KB minified) | 20.5 KB | 16.1 KB | 25 KB |
 | `@rathkit/rte-icons` (all) | 2.3 KB | 2.2 KB | 6 KB |
 | `@rathkit/rte-react`, `-vue`, `-svelte`, `-jquery` | 1.1, 1.2, 0.7, 0.8 KB | 0.7, 0.8, 0.4, 0.6 KB | 2 KB each |
 | `@rathkit/rte-angular` (with and without the forms entry) | 1.6, 1.6 KB | 1.2, 1.1 KB | 2 KB each |
