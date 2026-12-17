@@ -167,6 +167,23 @@ The limits the checks enforce (the speed section fails above them): 10 ms per co
 
 Typing with highlights (`decorations`), run of 2026-12-08 on the same machine, Chromium, 5,000 paragraphs of about 90 characters, p95 of 20 keystrokes including the redraw of the highlights: 5.9 to 6.8 ms with none and 6.3 to 6.8 ms with 200 (three runs). The difference is within the noise; the check's limit is 30 ms.
 
+## Style cost
+
+What the stylesheet costs while typing. One rule of `base.css`, `:is(td, th) > p + p` (a gap between paragraphs in a table cell), looked at each paragraph's previous sibling, so Chromium rechecked every paragraph of the document after each edit. It is now `:is(td, th) > p:not(:first-child)`, which depends on the paragraph alone. `tools/measure-style-cost.mjs` made the figures (`pnpm build`, then `RTE_PLAYWRIGHT=<folder with playwright> node tools/measure-style-cost.mjs`): the interface demo with its toolbar and status line in Chromium, a document of paragraphs of about 90 characters with a few marks and a link, and, in the middle of it, the p95 of 20 keystrokes, each drawn and laid out before the clock stops, in milliseconds. The counts are Chromium's own (`Performance.getMetrics`: `RecalcStyleCount`, `LayoutCount`, `RecalcStyleDuration`) for the same 20 keystrokes and for ten moves of the selection, which is what the toolbar and status line react to.
+
+Run of 2026-12-17 (Linux under WSL2, Intel Core i7-11850H, 16 threads, 31 GB, Chromium 156.0.8078.4, Playwright 1.64.1; other jobs were running on the machine, so single readings are rough):
+
+| Paragraphs | Keystroke, no `base.css` | Keystroke, `base.css` now | Keystroke, with the old `p + p` rule | Style recalculation of 20 keystrokes, now / old rule |
+| --- | --- | --- | --- | --- |
+| 100 | 0.7 | 0.8 | 3.5 | 7 ms / 39 ms |
+| 1,000 | 3.2 | 3.5 | 26.5 | 21 ms / 361 ms |
+| 3,000 | 4.9 | 5.4 | 67.2 | 27 ms / 925 ms |
+| 10,000 | 16.9 | 22.4 | 210.6 | 99 ms / 3,155 ms |
+
+A keystroke is one style recalculation and one layout (22 and 20 to 21 for 20 keystrokes, before and after), and a move of the selection is one of each or fewer (10 to 11 recalculations and 9 to 10 layouts for ten moves, at 1,000 to 10,000 paragraphs): the change did not alter how many passes the browser makes, it made each recalculation cheap. At 10,000 paragraphs the keystroke is still 17 to 22 ms with no stylesheet at all: that is the browser laying out a long page, which the keystroke-cost work (roadmap 3.7) addresses, not the stylesheet. Firefox and WebKit were not affected by the old rule.
+
+Two checks keep it this way. `pnpm check:style` (also run by `pnpm test:tools`) fails on a `+` or `~` combinator or an `:nth-*` test in any rule of the packages' stylesheets that can match the writing area's blocks. The browser check `tools/browser-checks/stylecost.mjs` types in the middle of 3,000 paragraphs in the interface demo and requires the keystroke (p95 of 20) with `base.css` to be within 3 times the same keystroke with it switched off; with the old rule it read 53 ms against 3 to 4 ms. Since a paragraph that follows a list or another block inside a cell now gets the same 0.5em gap as one that follows a paragraph, that case looks slightly different from before; there is no stylesheet size budget, and the rule is 12 bytes longer.
+
 ## Memory
 
 The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. What the first load leaves in the heap after the editor is emptied is measured and compared as a figure of its own. The published figures will be replaced by the next published run.
