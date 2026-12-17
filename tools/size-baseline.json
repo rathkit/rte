@@ -35,9 +35,15 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 19663,
-    "@rathkit/rte-ui ui element": 20650,
-    "@rathkit/rte-ui ui with default icons": 19738,
+    "@rathkit/rte-ui ui": 19841,
+    "@rathkit/rte-ui ui (first paint)": 17892,
+    "@rathkit/rte-ui ui (lazy parts)": 1949,
+    "@rathkit/rte-ui ui element": 20823,
+    "@rathkit/rte-ui ui element (first paint)": 18874,
+    "@rathkit/rte-ui ui element (lazy parts)": 1949,
+    "@rathkit/rte-ui ui with default icons": 19916,
+    "@rathkit/rte-ui ui with default icons (first paint)": 17967,
+    "@rathkit/rte-ui ui with default icons (lazy parts)": 1949,
     "@rathkit/rte-vue vue": 1762
   },
   "history": [
@@ -1461,6 +1467,132 @@
       "from": 1195,
       "to": 1762,
       "reason": "the build keeps comments so the pure-call annotation on RteEditor survives and the entry tree-shakes; the upper bound counts the comments, the minified size is unchanged"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 19663,
+      "to": 19841,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint)",
+      "from": null,
+      "to": 17892,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts)",
+      "from": null,
+      "to": 1949,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 19738,
+      "to": 19916,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint)",
+      "from": null,
+      "to": 17967,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts)",
+      "from": null,
+      "to": 1949,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 20650,
+      "to": 20823,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint)",
+      "from": null,
+      "to": 18874,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts)",
+      "from": null,
+      "to": 1949,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint) (minified)",
+      "from": null,
+      "to": 11351,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts) (minified)",
+      "from": null,
+      "to": 1561,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (minified)",
+      "from": 12103,
+      "to": 12912,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint) (minified)",
+      "from": null,
+      "to": 11167,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts) (minified)",
+      "from": null,
+      "to": 1561,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (minified)",
+      "from": 11924,
+      "to": 12728,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint) (minified)",
+      "from": null,
+      "to": 11673,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts) (minified)",
+      "from": null,
+      "to": 1561,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (minified)",
+      "from": 12434,
+      "to": 13234,
+      "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
     }
   ],
   "minified": {
@@ -1496,9 +1628,15 @@
       "@rathkit/rte-server server": 4742,
       "@rathkit/rte-server server clean": 378,
       "@rathkit/rte-svelte svelte": 418,
-      "@rathkit/rte-ui ui": 12103,
-      "@rathkit/rte-ui ui element": 12434,
-      "@rathkit/rte-ui ui with default icons": 11924,
+      "@rathkit/rte-ui ui": 12912,
+      "@rathkit/rte-ui ui (first paint)": 11351,
+      "@rathkit/rte-ui ui (lazy parts)": 1561,
+      "@rathkit/rte-ui ui element": 13234,
+      "@rathkit/rte-ui ui element (first paint)": 11673,
+      "@rathkit/rte-ui ui element (lazy parts)": 1561,
+      "@rathkit/rte-ui ui with default icons": 12728,
+      "@rathkit/rte-ui ui with default icons (first paint)": 11167,
+      "@rathkit/rte-ui ui with default icons (lazy parts)": 1561,
       "@rathkit/rte-vue vue": 789
     }
   }

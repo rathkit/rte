@@ -69,7 +69,7 @@ export function bundle(pack, entryFile, { minify = true, meta = false, external,
 /**
  * Bundles `entryFile` with code splitting: every `import()` target becomes a chunk of its own, as a page loading the entry would
  * fetch it. Returns the chunks, each with its text and whether it loads with the entry (the entry chunk and what it imports by
- * static import, however deep) or only later; `code` is the text of the first group, the code a page runs before any lazy part.
+ * static import, however deep) or only later; `code` is the text of the first group, the code a page runs before any lazy part, and `entry` the entry chunk alone.
  */
 export function bundleSplit(pack, entryFile, { minify = true, external, cwd } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "rte-split-"));
@@ -89,7 +89,7 @@ export function bundleSplit(pack, entryFile, { minify = true, external, cwd } = 
     };
     visit(entryName);
     const chunks = Object.keys(outputs).map((name) => ({ name: basename(name), code: readFileSync(join(out, basename(name)), "utf8"), first: first.has(name) }));
-    return { chunks, code: chunks.filter((c) => c.first).map((c) => c.code).join("\n") };
+    return { chunks, code: chunks.filter((c) => c.first).map((c) => c.code).join("\n"), entry: chunks.find((c) => basename(entryName) === c.name)?.code ?? "" };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -17,7 +17,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bareImports, bundle, bundleSplit } from "./bundle.mjs";
+import { bareImports, bundle, bundleSplit, lazyFiles } from "./bundle.mjs";
 import { packVersionProblem, parsePackRef } from "./size-baseline.mjs";
 
 /** The built file each export of a package.json points at, by subpath. Only the code: a style sheet or a types-only export is left out. */
@@ -268,7 +268,11 @@ function main() {
             const entry = join(to, "probe-entry.js");
             writeFileSync(entry, `import "./${file}";\n`);
             const external = bareImports(join(dir, file));
-            const { code } = bundle(pack, entry, { external, cwd: to });
+            // Without code splitting the minifier inlines every import(), and the code it loads stays in the bundle; an entry that has
+            // lazy parts is bundled with them cut out. Only the entry chunk is read then: a chunk the entry imports that lazy parts
+            // share is there for them (the entry has no use for it), so its imports are not counted as code left behind.
+            const split = lazyFiles(join(dir, file)).length > 0;
+            const code = split ? bundleSplit(pack, entry, { external, cwd: to }).entry.replace(/import\s*["']\.\/[^"']+["']\s*;?/g, "") : bundle(pack, entry, { external, cwd: to }).code;
             const rest = leftover(code, external);
             problems.push(...leftoverProblems(`${meta.name} ${subpath}`, rest, config.knownImpure?.[`${meta.name} ${subpath}`]));
           }
