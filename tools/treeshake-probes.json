@@ -227,13 +227,9 @@
     }
   },
   "knownImpure": {
-    "@rathkit/rte-react .": {
-      "maxBytes": 60,
-      "reason": "hooks.ts freezes its idle state with Object.freeze at the top level"
-    },
     "@rathkit/rte-vue .": {
-      "maxBytes": 900,
-      "reason": "composables.ts freezes its idle state and defines the component with calls at the top level, the way the framework wants it"
+      "maxBytes": 832,
+      "reason": "editor.ts exports the component as defineComponent({...}), a call at the top level; the build strips the pure-call comment that would let a bundler drop it, and the export is the public API"
     },
     "@rathkit/rte-angular .": {
       "maxBytes": 2250,
@@ -242,10 +238,6 @@
     "@rathkit/rte-angular ./forms": {
       "maxBytes": 2900,
       "reason": "the component is a class whose fields call Angular, which no bundler can drop"
-    },
-    "@rathkit/rte-server .": {
-      "maxBytes": 870,
-      "reason": "addresses.ts fills its table of private ranges in loops at the top level"
     },
     "@rathkit/rte-ui ./element": {
       "maxBytes": 40500,

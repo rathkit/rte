@@ -20,8 +20,13 @@ export interface UploadStorage {
   get(key: string): Promise<StoredFile | undefined>;
 }
 
-const EXTENSIONS: Readonly<Record<string, string>> = { ...RASTER_TYPES, "image/svg+xml": "svg" };
-const TYPES: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(EXTENSIONS).map(([type, ext]) => [ext, type]));
+// The two tables are made on first use, so importing this file runs nothing and a bundler can drop it when nothing is stored.
+let tables: { readonly extensions: Readonly<Record<string, string>>; readonly types: Readonly<Record<string, string>> } | undefined;
+function tablesOf(): NonNullable<typeof tables> {
+  if (tables) return tables;
+  const extensions: Readonly<Record<string, string>> = { ...RASTER_TYPES, "image/svg+xml": "svg" };
+  return (tables = { extensions, types: Object.fromEntries(Object.entries(extensions).map(([type, ext]) => [ext, type])) });
+}
 const KEY = /^[0-9a-f]{32}\.(png|jpg|gif|webp|bmp|svg)$/;
 
 /** True for a key the server could have made: 32 lowercase hex digits, a dot and a known extension. Nothing else names a file. */
@@ -31,13 +36,13 @@ export function isUploadKey(key: string): boolean {
 
 /** A new random key (128 bits) for a file of the media type, or undefined for a type that is not stored. */
 export function newUploadKey(type: string): string | undefined {
-  const ext = EXTENSIONS[type];
+  const ext = tablesOf().extensions[type];
   return ext ? `${randomBytes(16).toString("hex")}.${ext}` : undefined;
 }
 
 /** The media type a key stands for, from its extension. */
 export function uploadKeyType(key: string): string | undefined {
-  return isUploadKey(key) ? TYPES[key.slice(key.lastIndexOf(".") + 1)] : undefined;
+  return isUploadKey(key) ? tablesOf().types[key.slice(key.lastIndexOf(".") + 1)] : undefined;
 }
 
 const checkKey = (key: string): void => {

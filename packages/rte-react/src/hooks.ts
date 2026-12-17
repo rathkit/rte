@@ -4,7 +4,9 @@ import { useMemo, useSyncExternalStore } from "react";
 import { commandStore, selectStore, type ExternalStore, type HeadlessEditor } from "@rathkit/rte-headless";
 import type { CommandState, EditorSnapshot } from "@rathkit/rte-core";
 
-const idle: CommandState = Object.freeze({ enabled: false, active: false, value: undefined }) as CommandState;
+// Made on first use (one frozen object, so the state does not change between renders), so importing this file runs no code.
+let idleState: CommandState | undefined;
+const idle = (): CommandState => (idleState ??= Object.freeze({ enabled: false, active: false, value: undefined }) as CommandState);
 const nothing: ExternalStore<never> = { subscribe: () => () => undefined, getSnapshot: () => undefined as never };
 
 /** Reads an external store (any of `commandStore`, `selectStore`, `snapshotStore`) as React state. */
@@ -14,7 +16,7 @@ export function useStore<T>(store: ExternalStore<T>): T {
 
 /** One command's state: whether it can run, whether it is on, its value. Before the editor exists it is off and disabled. */
 export function useCommand(editor: HeadlessEditor | undefined, name: string): CommandState {
-  const store = useMemo<ExternalStore<CommandState>>(() => (editor ? commandStore(editor, name) : { subscribe: nothing.subscribe, getSnapshot: () => idle }), [editor, name]);
+  const store = useMemo<ExternalStore<CommandState>>(() => (editor ? commandStore(editor, name) : { subscribe: nothing.subscribe, getSnapshot: idle }), [editor, name]);
   return useStore(store);
 }
 
