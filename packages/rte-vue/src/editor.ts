@@ -5,7 +5,8 @@ import { createEditor, type StandardOptions } from "@rathkit/rte-core/standard";
 
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 
-export const RteEditor = defineComponent({
+// The pure-call annotation lets a bundler drop the component when it is not used; this package's build keeps comments so it survives.
+export const RteEditor = /*#__PURE__*/ defineComponent({
   name: "RteEditor",
   props: {
     /** The starting HTML. Later changes are ignored: call `editor.setHtml` to replace the document. */

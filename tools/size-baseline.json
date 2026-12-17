@@ -38,7 +38,7 @@
     "@rathkit/rte-ui ui": 19663,
     "@rathkit/rte-ui ui element": 20650,
     "@rathkit/rte-ui ui with default icons": 19738,
-    "@rathkit/rte-vue vue": 1195
+    "@rathkit/rte-vue vue": 1762
   },
   "history": [
     {
@@ -1454,6 +1454,13 @@
       "from": 2327,
       "to": 2323,
       "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-vue vue",
+      "from": 1195,
+      "to": 1762,
+      "reason": "the build keeps comments so the pure-call annotation on RteEditor survives and the entry tree-shakes; the upper bound counts the comments, the minified size is unchanged"
     }
   ],
   "minified": {

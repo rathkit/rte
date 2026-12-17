@@ -227,10 +227,6 @@
     }
   },
   "knownImpure": {
-    "@rathkit/rte-vue .": {
-      "maxBytes": 832,
-      "reason": "editor.ts exports the component as defineComponent({...}), a call at the top level; the build strips the pure-call comment that would let a bundler drop it, and the export is the public API"
-    },
     "@rathkit/rte-angular .": {
       "maxBytes": 2250,
       "reason": "the component is a class whose fields call Angular, which no bundler can drop"
