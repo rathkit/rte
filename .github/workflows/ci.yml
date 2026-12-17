@@ -50,6 +50,8 @@ jobs:
           RATHKIT_DENYLIST: ${{ secrets.RATHKIT_DENYLIST }}
           RATHKIT_DENYLIST_COMPAT_ALLOW: ${{ secrets.RATHKIT_DENYLIST_COMPAT_ALLOW }}
       - run: pnpm check:graph
+      # No rule in a stylesheet looks at a block's neighbors (+, ~, :nth-*): one such rule made every keystroke restyle the whole document.
+      - run: pnpm check:style
       - run: pnpm check:fixtures
       - run: pnpm test:tools
       - run: pnpm typecheck
