@@ -2,6 +2,11 @@
 // A package opts in with  "rathkit": { "budgets": [{ "name", "entry", "gzipKB", "plugin": true }] }  in its package.json.
 //  - A core entry is measured over every file reachable from it, so what it does not import costs nothing.
 //  - A plugin entry is measured as what it adds to the core: its own files (and nothing else) unless a minifier is given.
+//  - A part an entry loads on first use (`import("./findbar.js")`) is measured too, so it cannot drop out of every budget. An entry
+//    with such parts reports three sizes: the total, the first paint (what loads with the entry, by static imports) and the lazy
+//    parts. The budget may cap them ("firstPaintKB", "lazyKB", and "minFirstPaintGzipKB" for the minified first paint) and names the
+//    files that must stay lazy ("lazy": ["dist/findbar.js"]): one that a static import reaches again fails the check. The minified
+//    figures come from a bundle with code splitting, where each import() target is a chunk of its own.
 // Two measures, both always taken when they can be. The upper bound gzips each built file on its own and sums them, and the budget
 // ("gzipKB") is its required ceiling. With RTE_PACK set to the path of the rathkit-pack binary that tools/pack.ref pins (any other
 // version is refused), each entry is also bundled and minified, which is closer to what a person downloads; that figure is held to
@@ -12,7 +17,7 @@
 //   pnpm check:size --record "why the size grows"      (rewrites the baseline for each measure this run took and appends what changed to its history)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { gz, minified as minifiedBy, reachable } from "./bundle.mjs";
+import { gz, minified as minifiedBy, reachable, splitSizes } from "./bundle.mjs";
 import { baselineProblems, packVersionProblem, parsePackRef, recorded } from "./size-baseline.mjs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -48,13 +53,52 @@ for (const name of readdirSync("packages")) {
     // Upper bound without a minifier: this entry's files, minus the core's when it is a plugin.
     const files = reachable(entry).filter((f) => !b.plugin || !coreFiles.has(f));
     const upper = files.reduce((sum, f) => sum + gz(readFileSync(f)), 0);
+    const loadedWithEntry = new Set(reachable(entry, { dynamic: false }));
+    const lazyOnes = files.filter((f) => !loadedWithEntry.has(f));
+    const hasLazy = lazyOnes.length > 0;
+    const sizeOf = (list) => list.reduce((sum, f) => sum + gz(readFileSync(f)), 0);
+    for (const want of b.lazy ?? []) {
+      const file = resolve(root, want);
+      if (!files.includes(file)) { console.log(`size: ${meta.name} ${b.name}: ${want} is listed as a lazy part but the entry does not reach it at all`); failed = true; }
+      else if (loadedWithEntry.has(file)) { console.log(`size: ${meta.name} ${b.name}: ${want} is listed as a lazy part but a static import loads it with the entry`); failed = true; }
+    }
     measuredBytes[`${meta.name} ${b.name}`] = upper;
+    if (hasLazy) {
+      measuredBytes[`${meta.name} ${b.name} (first paint)`] = sizeOf(files.filter((f) => loadedWithEntry.has(f)));
+      measuredBytes[`${meta.name} ${b.name} (lazy parts)`] = sizeOf(lazyOnes);
+    }
     const overUpper = upper / 1024 > b.gzipKB;
     let line = `size: ${meta.name} ${b.name}: ${(upper / 1024).toFixed(1)} KB gzipped of ${b.gzipKB} KB (upper bound, each file gzipped alone)${overUpper ? " OVER BUDGET" : ""}`;
     if (overUpper) failed = true;
+    if (hasLazy) {
+      const first = measuredBytes[`${meta.name} ${b.name} (first paint)`];
+      const lazy = measuredBytes[`${meta.name} ${b.name} (lazy parts)`];
+      const overFirst = b.firstPaintKB !== undefined && first / 1024 > b.firstPaintKB;
+      const overLazy = b.lazyKB !== undefined && lazy / 1024 > b.lazyKB;
+      line += `; first paint ${(first / 1024).toFixed(1)} KB${b.firstPaintKB !== undefined ? ` of ${b.firstPaintKB} KB` : ""}${overFirst ? " OVER BUDGET" : ""}, lazy parts ${(lazy / 1024).toFixed(1)} KB${b.lazyKB !== undefined ? ` of ${b.lazyKB} KB` : ""}${overLazy ? " OVER BUDGET" : ""}`;
+      if (overFirst || overLazy) failed = true;
+    }
     if (pack) {
       let min;
-      if (b.plugin) {
+      let minFirst;
+      let minLazy;
+      if (hasLazy) {
+        const split = (file) => splitSizes(pack, file);
+        let sizes;
+        if (b.plugin) {
+          const tmp = mkdtempSync(join(tmpdir(), "rte-both-"));
+          const both = join(tmp, "both.mjs");
+          writeFileSync(both, `export * from ${JSON.stringify(core)};\nexport * from ${JSON.stringify(entry)};\n`);
+          try {
+            const a = split(both);
+            const c = split(core);
+            sizes = { first: a.first - c.first, lazy: a.lazy - c.lazy, total: a.total - c.total };
+          } finally { rmSync(tmp, { recursive: true, force: true }); }
+        } else sizes = split(entry);
+        ({ first: minFirst, lazy: minLazy, total: min } = sizes);
+        minifiedBytes[`${meta.name} ${b.name} (first paint)`] = minFirst;
+        minifiedBytes[`${meta.name} ${b.name} (lazy parts)`] = minLazy;
+      } else if (b.plugin) {
         const tmp = mkdtempSync(join(tmpdir(), "rte-both-"));
         const both = join(tmp, "both.mjs");
         writeFileSync(both, `export * from ${JSON.stringify(core)};\nexport * from ${JSON.stringify(entry)};\n`);
@@ -64,6 +108,11 @@ for (const name of readdirSync("packages")) {
       const overMin = b.minGzipKB !== undefined && min / 1024 > b.minGzipKB;
       line += `; minified ${(min / 1024).toFixed(1)} KB${b.minGzipKB !== undefined ? ` of ${b.minGzipKB} KB` : ""}${overMin ? " OVER BUDGET" : ""}`;
       if (overMin) failed = true;
+      if (hasLazy) {
+        const overMinFirst = b.minFirstPaintGzipKB !== undefined && minFirst / 1024 > b.minFirstPaintGzipKB;
+        line += ` (first paint ${(minFirst / 1024).toFixed(1)} KB${b.minFirstPaintGzipKB !== undefined ? ` of ${b.minFirstPaintGzipKB} KB` : ""}${overMinFirst ? " OVER BUDGET" : ""}, lazy parts ${(minLazy / 1024).toFixed(1)} KB)`;
+        if (overMinFirst) failed = true;
+      }
     }
     console.log(line);
   }

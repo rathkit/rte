@@ -10,13 +10,14 @@
 //  - bundling `import "./dist/<entry>.js"` of each export, from a copy of the package with `sideEffects` taken out, must leave nothing
 //    (without that, the probe would prove only the flag);
 //  - each probe in tools/treeshake-probes.json bundles a few names from an entry and says which built files must not be in the result.
+// A probe with "splitting" reads only what loads with the entry, leaving out the parts it loads on first use with import().
 // A probe that is known to fail carries "expectFail" with the reason; it fails the check once it passes, so the note is not left behind.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bareImports, bundle } from "./bundle.mjs";
+import { bareImports, bundle, bundleSplit } from "./bundle.mjs";
 import { packVersionProblem, parsePackRef } from "./size-baseline.mjs";
 
 /** The built file each export of a package.json points at, by subpath. Only the code: a style sheet or a types-only export is left out. */
@@ -280,7 +281,9 @@ function main() {
           const names = probe.names ? `{ ${probe.names.join(", ")} }` : "*";
           writeFileSync(entry, `export ${names} from "./${probe.entry}";\n`);
           const external = bareImports(join(pkg.dir, probe.entry));
-          const { code } = bundle(pack, entry, { external, cwd: to, minify: false });
+          // "splitting": the bundle is cut where the code says import(), and only what loads with the entry is read, so a part that is
+          // meant to load on first use fails the probe when something imports it statically again.
+          const { code } = (probe.splitting ? bundleSplit : bundle)(pack, entry, { external, cwd: to, minify: false });
           const found = probeProblems(probe, code, builtFiles(to));
           if (probe.expectFail) {
             if (found.length === 0) problems.push(`${probe.name}: passes now, so remove its "expectFail" (${probe.expectFail})`);
