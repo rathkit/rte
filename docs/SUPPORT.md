@@ -109,6 +109,8 @@ The example in each package's README, except `@rathkit/rte-server`'s (a Node pro
 
 What is a limit of the platform, not the editor: Android strips formatting when anything is copied, before the editor sees a paste (so the formatted-paste step cannot be checked from Android sources that have no formatting to keep); and the heading list is the browser's own `<select>`, which Firefox for Android closes after two taps outside it and Chrome after one. Chrome on Android also will not open a page on a local network until "Nearby devices" is allowed, which only matters for hand testing.
 
+A second pass was run by hand on 2026-12-16 on a Pixel 11 Pro XL in Chrome, from `/ui/demo/` and `/ui/demo/hand-test.html` (the image upload flow: the Upload tab and the system chooser, the progress row, a delay, a failure with Try again, and a cancel; full screen; dictation; pasting text, and a photo with the system's Paste). No step failed. Two things were found that are the platform's, not the editor's: Google Photos could not prepare a photo that was not stored on the phone ("Preparing your selected media", then unavailable) before any file reached the page, and the keyboard's clipboard panel refuses a photo ("Chrome does not support image pasting here"); a long press with Paste works ([CLIPBOARD.md](CLIPBOARD.md#known-gaps)).
+
 Not run: iOS Safari and iPadOS (no device) and a tablet with a keyboard. The fixes were confirmed by hand in Chrome (the image handle and table grips also in Firefox).
 
 ## Server rendering

@@ -16,7 +16,7 @@ is for. The results go to the issues named in each section and to
 
 | Area | Run by hand | Not run | Issue |
 | --- | --- | --- | --- |
-| Android phone | The "Phone and tablet" steps 0 to 12 on 2026-11-10, a Pixel 10 XL Pro, Chrome 156 and Firefox 159 ([SUPPORT.md](SUPPORT.md#touch-and-phones)) | Step 13 (image upload), steps 14 to 19, TalkBack | [#83](https://github.com/rathkit/rte/issues/83) |
+| Android phone | The "Phone and tablet" steps 0 to 12 on 2026-11-10, a Pixel 10 XL Pro, Chrome 156 and Firefox 159 ([SUPPORT.md](SUPPORT.md#touch-and-phones)) The second pass on 2026-12-16, a Pixel 11 Pro XL in Chrome: steps 0 to 6 and 8 to 13 (image upload, with a delay, a failure and a cancel), 14, 15, 17 and 19, pasting text and a photo, and full screen: no failure was reported. Steps 7, 16 and 18, and the answers for the steps marked Record (14 and 17), were not written down | TalkBack, Firefox on this phone, an Android tablet | [#83](https://github.com/rathkit/rte/issues/83) |
 | iPhone, iPad | Nothing | All of it, with Safari and with the keyboard attached to an iPad | [#83](https://github.com/rathkit/rte/issues/83) |
 | Screen readers | Nothing | Every pairing below | [#18](https://github.com/rathkit/rte/issues/18) |
 | Input methods | Autocorrect on one Android phone | A real input method on macOS, Windows, iOS and Android | [#17](https://github.com/rathkit/rte/issues/17) |
