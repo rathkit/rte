@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exportHtml } from "./export.ts";
-import { importBlocks, importHtml, importText, safeUrl } from "./import.ts";
+import { importBlocks, importHtml, importText } from "./import.ts";
+import { safeUrl } from "./url.ts";
 import type { Doc } from "./model.ts";
 import { defaultPaste } from "./paste.ts";
 

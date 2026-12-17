@@ -16,6 +16,12 @@ import type { ExportOptions } from "./export.ts";
 import { PLUGIN_API_VERSION, satisfiesApi, type CopyFormatter, type FileHandler, type Normalizer, type PasteTransform, type Plugin, type PluginHost } from "./plugin.ts";
 import { ops } from "./ops.ts";
 
+/** Takes one item out of a list, if it is in it. What taking a plugin away does to each list it added to. */
+const dropFrom = <T>(list: T[], item: T): void => {
+  const i = list.indexOf(item);
+  if (i !== -1) list.splice(i, 1);
+};
+
 export interface EditorSnapshot {
   /** Goes up on every change to the document, selection, read-only or focus state. */
   readonly version: number;
@@ -448,7 +454,7 @@ export class Engine {
       textTrigger: (given: TextTrigger) => {
         const trigger = safe("a text trigger", given, () => undefined);
         this.textTriggers.push(trigger);
-        undo.push(() => { const i = this.textTriggers.indexOf(trigger); if (i !== -1) this.textTriggers.splice(i, 1); });
+        undo.push(() => dropFrom(this.textTriggers, trigger));
       },
       importOptions: (options) => {
         if (options.sanitizeSvg) {
@@ -481,7 +487,7 @@ export class Engine {
       normalize: (given: Normalizer) => {
         const normalizer = safe("a normalizer", given, (doc, selection) => ({ doc, selection }));
         this.normalizers.push(normalizer);
-        undo.push(() => { const i = this.normalizers.indexOf(normalizer); if (i !== -1) this.normalizers.splice(i, 1); });
+        undo.push(() => dropFrom(this.normalizers, normalizer));
       },
       pasteTransform: (given: PasteTransform) => {
         const transform: PasteTransform = (blocks) => {
@@ -489,7 +495,7 @@ export class Engine {
           try { const out = given(blocks); return out instanceof Promise ? out.catch(failed) : out; } catch (error) { return failed(error); }
         };
         this.pasteTransforms.push(transform);
-        undo.push(() => { const i = this.pasteTransforms.indexOf(transform); if (i !== -1) this.pasteTransforms.splice(i, 1); });
+        undo.push(() => dropFrom(this.pasteTransforms, transform));
       },
       ui: (slot, item) => { undo.push(this.ui.add(slot, item)); },
       fileHandler: (given: FileHandler) => {
@@ -497,17 +503,17 @@ export class Engine {
           try { return await given(files); } catch (error) { this.report({ code: "plugin-failed", plugin: plugin.id, message: `${plugin.id} failed in a file handler and was skipped: ${describeError(error)}`, error }); return undefined; }
         };
         this.fileHandlers.push(handler);
-        undo.push(() => { const i = this.fileHandlers.indexOf(handler); if (i !== -1) this.fileHandlers.splice(i, 1); });
+        undo.push(() => dropFrom(this.fileHandlers, handler));
       },
       copyFormat: (given: CopyFormatter) => {
         const formatter = safe("a copy formatter", given, () => undefined);
         this.copyFormatters.push(formatter);
-        undo.push(() => { const i = this.copyFormatters.indexOf(formatter); if (i !== -1) this.copyFormatters.splice(i, 1); });
+        undo.push(() => dropFrom(this.copyFormatters, formatter));
       },
       pasteHandler: (given: PasteHandler) => {
         const handler = safe("a paste handler", given, () => undefined);
         this.pasteHandlers.push(handler);
-        undo.push(() => { const i = this.pasteHandlers.indexOf(handler); if (i !== -1) this.pasteHandlers.splice(i, 1); });
+        undo.push(() => dropFrom(this.pasteHandlers, handler));
       },
     };
     const remove = (): void => {

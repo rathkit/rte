@@ -2,7 +2,8 @@
 // work for bracket and emphasis matching is bounded, and nothing here uses a pattern that can backtrack.
 // Raw HTML is never interpreted; it stays text. Links and images go through the same address checks as pasted HTML.
 import { decodeEntities } from "../html/entities.ts";
-import { checkImageSrc, safeUrl } from "../import.ts";
+import { checkImageSrc } from "../import.ts";
+import { safeUrl } from "../url.ts";
 import { normalizeInline, type Inline, type ListItem, type Mark } from "../model.ts";
 
 export interface MarkdownOptions {

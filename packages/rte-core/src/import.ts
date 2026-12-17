@@ -1,16 +1,16 @@
 // HTML and plain text in, document model out. This is the one pipeline for load, set-content, paste and drop:
 // it parses without a DOM, applies the allow-lists, then builds the model, so nothing unsafe is ever created.
 import { httpsAddress } from "./embed.ts";
+import { INVISIBLE, safeUrl } from "./url.ts";
 import { decodeEntities } from "./html/entities.ts";
 import { parseHtml, type HElement, type HNode } from "./html/parse.ts";
 import { CONTENT_PROFILES, DATA_IMAGE_SIGNATURES, DEFAULT_LINK_SCHEMES, DROPPED_ELEMENTS, GROUPING_ELEMENTS, IMAGE_SCHEMES } from "./policy.ts";
 import { parseLine, SIDES, withSides, type Line, type Side } from "./cellborder.ts";
 import {
-  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Embed, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
+  ANCHOR_ID, COLOR_VALUE, COLUMN_WIDTH, DEFAULT_MARKER, LINK_REL, MAX_INDENT, NOTE_ID, ROW_HEIGHT, inlineText, normalizeInline, type Align, type ImageAlign, type CellBorder, type Direction, type Block, type Doc, type Embed, type Inline, type ItemChild, type List, type ListItem, type Mark, type MarkType, type Paragraph,
   type TableCell,
 } from "./model.ts";
 import { asChildren, fixup } from "./path.ts";
-import { DEFAULT_MARKER } from "./model.ts";
 
 /** Handed to a recognizer so it can read content without knowing how the importer works inside. */
 export interface ImportContext {
@@ -148,22 +148,6 @@ export function parseStyle(style: string | undefined): Map<string, string> {
   return out;
 }
 
-const INVISIBLE = /[\u0000-\u0020\u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g;
-
-/** Returns the address when its scheme is allowed, otherwise undefined. Obfuscation with spaces, tabs or entities does not help. */
-export function safeUrl(raw: string | undefined, schemes: ReadonlySet<string>): string | undefined {
-  if (raw === undefined) return undefined;
-  // Browsers ignore control characters and spaces anywhere inside the scheme, so the check ignores them too.
-  // The check is of the address as it is returned: trimmed, which also takes Unicode spaces off.
-  const value = raw.trim();
-  const probe = value.replace(INVISIBLE, "");
-  // A backslash means a local or network path, which would leak the copier's folder names.
-  if (probe === "" || probe.includes("\\")) return undefined;
-  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(probe);
-  if (scheme && !schemes.has((scheme[1] as string).toLowerCase())) return undefined;
-  return value;
-}
-
 // A host name at the start of an address, with an optional port, followed by a path, query, fragment or nothing.
 const HOST_START = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63})(?::\d{1,5})?(?:[/?#]|$)/i;
 // Names that end like a file (`page.html`, `notes.pdf`) are more likely a relative file than a site.
@@ -286,10 +270,12 @@ class Sink {
 const withoutBold = (content: Inline[]): Inline[] =>
   normalizeInline(content.map((node): Inline => (node.type === "text" ? { ...node, marks: node.marks.filter((m) => m.type !== "bold") } : node)));
 
-const levelOf = (value: string | undefined): number | undefined => {
+/** The whole number an attribute starts with, when it is from `min` to `max`. */
+const intIn = (value: string | undefined, min: number, max: number): number | undefined => {
   const n = value === undefined ? NaN : Number.parseInt(value, 10);
-  return Number.isFinite(n) && n >= 1 && n <= 12 ? n : undefined;
+  return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 };
+const levelOf = (value: string | undefined): number | undefined => intIn(value, 1, 12);
 
 const anchorOf = (raw: string | undefined, settings: Settings): string | undefined => (settings.ids && raw !== undefined && ANCHOR_ID.test(raw) ? raw : undefined);
 
@@ -343,6 +329,15 @@ function indentOf(el: HElement, settings: Settings): number | undefined {
 function dirOf(el: HElement): Direction | undefined {
   const value = (el.attrs.dir ?? "").toLowerCase();
   return value === "ltr" || value === "rtl" ? value : undefined;
+}
+
+/** What a paragraph and a heading take from their element: the class, anchor, alignment, direction and indent, those it has. */
+function blockAttrs(el: HElement, settings: Settings): { class?: string; id?: string; align?: Align; dir?: Direction; indent?: number } {
+  const align = alignOf(el, settings);
+  const dir = dirOf(el);
+  const indent = indentOf(el, settings);
+  const id = anchorOf(el.attrs.id, settings);
+  return { ...classOf(el, settings), ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) };
 }
 
 interface MarkChange {
@@ -445,8 +440,13 @@ function inlineOf(nodes: readonly HNode[], ctx: Ctx, settings: Settings): Inline
   const inner = new Sink({ ...settings, keepEmpty: false });
   convertNodes(nodes, inner, ctx, settings);
   inner.flush();
+  return joinedWithBreaks(inner.blocks);
+}
+
+/** The content of the paragraphs and headings among these blocks, one after the other with a line break between. */
+function joinedWithBreaks(blocks: readonly Out[]): Inline[] {
   const content: Inline[] = [];
-  for (const block of inner.blocks) if (block.type === "p" || block.type === "h") content.push(...(content.length > 0 ? [{ type: "br" } as Inline] : []), ...block.content);
+  for (const block of blocks) if (block.type === "p" || block.type === "h") content.push(...(content.length > 0 ? [{ type: "br" } as Inline] : []), ...block.content);
   return normalizeInline(content);
 }
 
@@ -526,12 +526,8 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
     case "img": {
       const src = safeImageSrc(el.attrs.src, settings);
       if (!src) return;
-      const size = (value: string | undefined): number | undefined => {
-        const n = value === undefined ? NaN : Number.parseInt(value, 10);
-        return Number.isFinite(n) && n > 0 && n < 100000 ? n : undefined;
-      };
-      const width = size(el.attrs.width);
-      const height = size(el.attrs.height);
+      const width = intIn(el.attrs.width, 1, 99999);
+      const height = intIn(el.attrs.height, 1, 99999);
       const align = imageAlignOf(el, settings);
       const caption = (el.attrs["data-caption"] ?? "").trim();
       sink.push({
@@ -580,24 +576,16 @@ function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings):
     case "p": {
       sink.flush();
       convertNodes(el.children, sink, ctx, settings);
-      const align = alignOf(el, settings);
-      const dir = dirOf(el);
-      const indent = indentOf(el, settings);
-      const cls = classOf(el, settings);
-      const id = anchorOf(el.attrs.id, settings);
-      sink.flush((content) => ({ type: "p", content, ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const attrs = blockAttrs(el, settings);
+      sink.flush((content) => ({ type: "p", content, ...attrs }), true);
       return;
     }
     case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": {
       sink.flush();
       convertNodes(el.children, sink, ctx, settings);
       const level = Number(tag[1]) as 1 | 2 | 3 | 4 | 5 | 6;
-      const align = alignOf(el, settings);
-      const dir = dirOf(el);
-      const indent = indentOf(el, settings);
-      const cls = classOf(el, settings);
-      const id = anchorOf(el.attrs.id, settings);
-      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...cls, ...(id ? { id } : {}), ...(align ? { align } : {}), ...(dir ? { dir } : {}), ...(indent ? { indent } : {}) }), true);
+      const attrs = blockAttrs(el, settings);
+      sink.flush((content) => ({ type: "h", level, content: withoutBold(content), ...attrs }), true);
       return;
     }
     case "ul": case "ol":
@@ -802,12 +790,8 @@ function convertDefinitionList(el: HElement, ctx: Ctx, settings: Settings): Out[
       convertNodes(node.children, inner, ctx, settings);
       inner.flush();
       flat.push(...inner.blocks);
-      const content: Inline[] = [];
-      for (const block of inner.blocks) {
-        if (block.type === "p" || block.type === "h") content.push(...(content.length > 0 ? [{ type: "br" } as Inline] : []), ...block.content);
-        else plain = false;
-      }
-      entries.push({ kind: node.tag === "dt" ? "term" : "detail", content: normalizeInline(content) });
+      if (inner.blocks.some((block) => block.type !== "p" && block.type !== "h")) plain = false;
+      entries.push({ kind: node.tag === "dt" ? "term" : "detail", content: joinedWithBreaks(inner.blocks) });
     }
   };
   visit(el.children);
