@@ -1,7 +1,7 @@
 // The styled interface: a toolbar and dialogs, built from the editor's interface items on the headless layer. Every element carries a
 // stable data-rte-part so themes and utility classes can address it; the look comes from tokens (see @rathkit/rte-themes).
-import type { Field, FieldChoice, UiItem } from "@rathkit/rte-core";
-import { createAnnouncer, createFormDialog, createMenu, createToolbar, createTooltip, type FormDialog, type Menu } from "@rathkit/rte-headless";
+import type { UiItem } from "@rathkit/rte-core";
+import { createAnnouncer, createMenu, createToolbar, createTooltip, type Menu } from "@rathkit/rte-headless";
 import type { FindInfo } from "@rathkit/rte-core/find";
 import type { FindBar } from "./findbar.ts";
 import { createFloating, type Floating } from "./floating.ts";
@@ -9,7 +9,7 @@ import { setIcon } from "./icon.ts";
 import { createShortcuts } from "./shortcuts.ts";
 import { createSourceView } from "./source.ts";
 import { createUploadList, type UploadList } from "./uploads.ts";
-import { enhanceImageDialog, type ImageDialogHooks } from "./image-dialog.ts";
+import type { Dialogs } from "./dialogs.ts";
 import { keyOf, text, UI_ITEMS } from "./messages.ts";
 import type { MessageKey, PartName, StyleProvider, Ui, UiEditor, UiOptions } from "./types.ts";
 
@@ -141,9 +141,6 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
 
   // ---- look: theme attributes, tokens, classes, icons, words --------------------------------------------------
   const iconSpans = new Map<HTMLElement, string>();
-  // `words`: each field's label and choice, with its key and its English words, so a change of language reaches an open dialog too.
-  // `opened`: the values the dialog was filled with this time, to tell a refusal from a submit that changed nothing.
-  const dialogs = new Map<string, { dialog: FormDialog; element: HTMLDialogElement; form: HTMLFormElement; title: HTMLElement; ok: HTMLElement; cancel: HTMLElement; from: { opener: HTMLElement }; words: [HTMLElement, MessageKey, string][]; opened: (values: unknown) => void; image?: ImageDialogHooks }>();
 
   function applyStyle(given: StyleProvider): void {
     const previous = style;
@@ -454,128 +451,30 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   };
 
   // ---- dialogs -------------------------------------------------------------------------------------------------
-  function syncDialogs(): void {
-    for (const [id, d] of dialogs) {
-      const item = toolbar.items.find((i) => i.id === id) ?? menuItems.get(id);
-      if (!item || item.kind !== "dialog") continue;
-      d.title.textContent = labelOf(item);
-      d.ok.textContent = message("dialog.ok");
-      d.cancel.textContent = message("dialog.cancel");
-      for (const [el, key, english] of d.words) el.textContent = message(key, english);
-    }
-  }
-
+  // The code that builds the dialogs loads the first time one is opened; a second press while it is on its way changes nothing.
+  let dialogs: Dialogs | undefined;
+  let dialogsLoading: Promise<void> | undefined;
+  const syncDialogs = (): void => dialogs?.sync();
   function openDialog(item: Extract<UiItem, { kind: "dialog" }>, opener: HTMLElement): void {
     // A dialog that would change the document does not open when its command is unavailable (a read-only editor, say).
     if (!editor.commands.state(item.command).enabled) return;
-    let entry = dialogs.get(item.id);
-    if (!entry) {
-      const element = part(document.createElement("dialog"), "dialog");
-      const titleId = `rte-dialog-title-${++counter}`;
-      element.setAttribute("aria-labelledby", titleId);
-      element.setAttribute("data-rte-dialog", item.id);
-      const form = document.createElement("form");
-      form.noValidate = true;
-      const title = part(document.createElement("h2"), "dialog-title");
-      title.id = titleId;
-      form.appendChild(title);
-      const words: [HTMLElement, MessageKey, string][] = [];
-      // The toolbar's Upload button, when a description is required, is this same dialog on its upload side: it says its fields in the Image dialog's words.
-      const kid = item.id === "image-upload" ? "image" : item.id;
-      for (const field of item.fields) {
-        const inputId = `rte-field-${++counter}`;
-        const label = part(document.createElement("label"), "field-label");
-        label.htmlFor = inputId;
-        words.push([label, keyOf.field(kid, field.name), field.label]);
-        // A choice is a list to pick from, a textarea several lines; everything else is an input (they all read the same way: by name, with a value).
-        const tag = field.type === "choice" ? "select" : field.type === "textarea" ? "textarea" : "input";
-        const input = part(document.createElement(tag), "field") as HTMLInputElement;
-        input.id = inputId;
-        input.name = field.name;
-        if (field.type === "choice") {
-          for (const choice of field.choices ?? []) {
-            const option = document.createElement("option");
-            option.value = choice.value;
-            words.push([option, keyOf.choice(kid, field.name, choice.value), choice.label]);
-            input.appendChild(option);
-          }
-        } else if (tag === "input") {
-          input.type = field.type === "checkbox" ? "checkbox" : "text";
-          if (field.type === "url") input.inputMode = "url";
-          input.autocomplete = "off";
-        }
-        if (field.required) input.required = true;
-        const error = part(document.createElement("span"), "field-error");
-        error.setAttribute("data-rte-error", field.name);
-        // Each field sits in a row of its own, so a field with nothing to offer can be hidden with its label. A checkbox has its label after it.
-        const row = part(document.createElement("div"), field.type === "checkbox" ? "field-check" : "field-row");
-        row.setAttribute("data-rte-field", field.name);
-        if (field.type === "checkbox") row.append(input, label, error);
-        else row.append(label, input, error);
-        form.append(row);
-      }
-      // A problem with the whole form (the command refused the values) is said here.
-      const formError = part(document.createElement("p"), "dialog-error");
-      formError.setAttribute("data-rte-error", "");
-      formError.setAttribute("role", "alert");
-      const actions = part(document.createElement("div"), "actions");
-      const ok = part(document.createElement("button"), "action");
-      ok.type = "submit";
-      ok.setAttribute("data-primary", "");
-      const cancel = part(document.createElement("button"), "action");
-      cancel.type = "button";
-      actions.append(cancel, ok);
-      form.append(formError, actions);
-      element.appendChild(form);
-      root.appendChild(element);
-      // The Image dialog gets an Upload tab and a drop zone when the editor can upload (the toolbar has the Upload image item).
-      const image = item.id === "image-upload" || (item.id === "image" && toolbar.items.some((i) => i.id === "image-upload"))
-        ? enhanceImageDialog({ itemId: item.id, form, dialog: element, part, message, words, editor, id: () => ++counter }) : undefined;
-      // Focus goes back to whatever opened the dialog this time, so the opener is read when the dialog closes.
-      const from = { opener };
-      // The fields as the person sees them, so a problem names the field in the interface's language.
-      const fields = (): Field[] => item.fields.map((f) => ({ ...f, label: message(keyOf.field(kid, f.name), f.label) }));
-      let opened: unknown;
-      const dialog = createFormDialog({
-        dialog: element, form, editor, get opener() { return from.opener; }, fields,
-        messages: () => ({ required: message("field.required", "", { label: "{label}" }), url: message("field.url", "", { label: "{label}" }), failed: message("dialog.failed"), choose: message("field.choose") }),
-        schemes: () => editor.engine?.importOptions.linkSchemes,
-        announce: (m) => announcer.announce(m),
-        validate: (values) => {
-          const own = image?.check();
-          if (own) return own;
-          const problem = item.validate?.(values, editor.snapshot);
-          return problem && { message: message((problem.key ?? "") as MessageKey, problem.message), ...(problem.field ? { field: problem.field } : {}) };
-        },
-        onSubmit: (values) => {
-          const started = image?.submit(values);
-          if (started !== undefined) return started;
-          if (editor.commands.run(item.command, values)) return;
-          // The command changed nothing: fine when nothing was changed in the dialog either; otherwise it refused, and the dialog says so.
-          const before = opened !== null && typeof opened === "object" ? (opened as Record<string, unknown>) : {};
-          return Object.entries(values).every(([k, v]) => (typeof v === "boolean" ? (before[k] === true) === v : String(before[k] ?? "") === v));
-        },
+    if (dialogs) { dialogs.open(item, opener); return; }
+    if (pendingDialogs.has(item.id)) return;
+    pendingDialogs.add(item.id);
+    dialogsLoading ??= import("./dialogs.ts").then(({ createDialogs }) => {
+      if (destroyed) return;
+      dialogs = createDialogs({
+        editor, root, part: (el, name) => part(el, name), message: (key, fallback, values) => message(key, fallback, values), announce: (m) => announcer.announce(m),
+        speak, nextId: () => ++counter, itemById: (id) => toolbar.items.find((i) => i.id === id) ?? menuItems.get(id), labelOf, hasItem: (id) => toolbar.items.some((i) => i.id === id),
       });
-      cancel.addEventListener("click", () => dialog.close("cancel"));
-      entry = { dialog, element, form, title, ok, cancel, from, words, opened: (v) => { opened = v; }, ...(image ? { image } : {}) };
-      dialogs.set(item.id, entry);
-      speak(element);
-      syncDialogs();
-    }
-    // Fill the dialog with what the command says is there now: the address of the link under the caret, say. A text value fills a
-    // single-field dialog; an object fills the fields it names. A list of choices from the document comes from the command it names.
-    const current = editor.commands.state(item.command).value;
-    const values = current !== null && typeof current === "object" ? (current as Record<string, unknown>) : item.fields.length === 1 && item.fields[0] ? { [item.fields[0].name]: current } : {};
-    const choices: Record<string, readonly FieldChoice[]> = {};
-    for (const f of item.fields) {
-      const list = f.choicesFrom ? editor.commands.state(f.choicesFrom).value : undefined;
-      if (f.choicesFrom) choices[f.name] = Array.isArray(list) ? (list as FieldChoice[]) : [];
-    }
-    entry.opened(values);
-    entry.image?.reset();
-    entry.from.opener = opener;
-    entry.dialog.open(values, choices);
+    }, () => { dialogsLoading = undefined; });
+    void dialogsLoading.then(() => {
+      pendingDialogs.delete(item.id);
+      // Not if the interface was taken apart on the way, or the dialog is not wanted any more (the command is unavailable now).
+      if (dialogs && !destroyed) dialogs.open(item, opener);
+    });
   }
+  const pendingDialogs = new Set<string>();
 
   // ---- go ---------------------------------------------------------------------------------------------------
   drawn = toolbar.items.map((i) => i.id).join("\u0000");
@@ -621,7 +520,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       statusEl.remove();
       stopRedraw();
       toolbarEl.removeEventListener("click", onToolbarClick);
-      for (const d of dialogs.values()) { d.dialog.destroy(); d.element.remove(); }
+      dialogs?.destroy();
       announcer.destroy();
       toolbar.destroy();
       toolbarEl.remove();
