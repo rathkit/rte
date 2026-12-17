@@ -47,7 +47,7 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 | --- | --- |
 | `command(def)` | Add a named command with its state. |
 | `keybinding(binding)` | Bind a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it. |
-| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`). One plugin per kind. The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
+| `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`, `cell`). One plugin per kind. The `cell` behavior sees a paste before the selection is removed (`pasteOver`, a table pasted into a table) and plain text pasted into a cell (`pasteText`). The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
 | `textTrigger(fn)` | See typed text before it is inserted and take it over (a list shortcut). |
 | `importOptions({ sanitizeSvg, recognizers, blockClass })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin). Recognizers return data, not importer internals. |
 | `exportOptions({ lazyImages, fluidImages })` | Ask for how HTML is written everywhere (`getHtml`, copy). The images plugin uses it; the answer is in `engine.exportOptions`. |
@@ -60,7 +60,7 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 
 A plugin names the plugin API versions it supports (`api: ">=1 <2"`), and a mismatch fails when it is added. Removing a plugin takes
 everything it added away. A plugin file should contain only `import type` lines from the core (`mentions.sample.ts` is checked for that).
-The lists, tables, find, word, SVG, images and presets plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host.
+The lists, tables, find, word, SVG, images and presets plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host. The exception is a short list of helpers only the bundled plugins use (the table grid, base64, the cell border sides, the embed style): they are not in `ops`, so an editor that has no plugin carries none of them.
 
 ## The part that draws on the page (`view`)
 

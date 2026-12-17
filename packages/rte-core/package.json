@@ -183,7 +183,7 @@
       {
         "name": "tables plugin",
         "entry": "dist/tables/index.js",
-        "gzipKB": 15,
+        "gzipKB": 18,
         "plugin": true
       },
       {

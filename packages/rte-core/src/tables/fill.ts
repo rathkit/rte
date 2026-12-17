@@ -1,8 +1,10 @@
 // Pasting a table into a table: the pasted cells go into the cells of the table, cell by cell, starting at the selected cell, as pasting
 // copied spreadsheet cells into a spreadsheet does. The table grows to take what does not fit. A single pasted cell fills every selected cell.
-import type { Block, Doc, Table, TableCell } from "./model.ts";
-import { caret, containerPaths, fixup, mapBlockList, type EditResult, type Selection } from "./path.ts";
-import { extent, fromGrid, inRow, meets, selectedCells, toGrid, type Grid, type Placed } from "./tablegrid.ts";
+// This is the tables plugin's: the editor itself, with no plugin, inserts a pasted table as a table.
+import type { ContainerBehavior } from "../behaviors.ts";
+import type { Block, Doc, Table, TableCell } from "../model.ts";
+import { caret, containerPaths, fixup, mapBlockList, type EditResult, type Selection } from "../path.ts";
+import { extent, fromGrid, inRow, meets, selectedCells, toGrid, type Grid, type Placed } from "../tablegrid.ts";
 
 const blank = (): TableCell => ({ header: false, colspan: 1, rowspan: 1, blocks: [{ type: "p", content: [] }] });
 
@@ -73,3 +75,18 @@ export function tableFromText(text: string): Table | undefined {
   });
   return { type: "table", rows };
 }
+
+/**
+ * What the plugin gives the editor for a paste with the selection in a table: one table pasted fills the cells (see `insertBlocks` in
+ * edit.ts), and plain text with tabs is read as cells (see `paste` in the view).
+ */
+export const cellBehavior: ContainerBehavior = {
+  pasteOver(doc, sel, blocks) {
+    const only = blocks.length === 1 ? blocks[0] : undefined;
+    return only?.type === "table" ? fillTable(doc, sel, only) : undefined;
+  },
+  pasteText(text) {
+    const table = tableFromText(text);
+    return table ? [table] : undefined;
+  },
+};

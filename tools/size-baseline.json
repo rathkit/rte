@@ -9,23 +9,23 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 53050,
-    "@rathkit/rte-core core + browser view": 67810,
+    "@rathkit/rte-core core": 50439,
+    "@rathkit/rte-core core + browser view": 64604,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
-    "@rathkit/rte-core embeds plugin": 3933,
+    "@rathkit/rte-core embeds plugin": 3943,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
     "@rathkit/rte-core images plugin": 9384,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
-    "@rathkit/rte-core markdown plugin": 15354,
+    "@rathkit/rte-core markdown plugin": 15359,
     "@rathkit/rte-core modes plugin": 1796,
     "@rathkit/rte-core presets plugin": 2558,
     "@rathkit/rte-core suggest plugin": 3640,
     "@rathkit/rte-core svg plugin": 3867,
-    "@rathkit/rte-core tables plugin": 14694,
+    "@rathkit/rte-core tables plugin": 17600,
     "@rathkit/rte-core word plugin": 1918,
     "@rathkit/rte-element element": 3661,
     "@rathkit/rte-headless headless": 9696,
@@ -1139,6 +1139,181 @@
       "from": null,
       "to": 789,
       "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core",
+      "from": 53050,
+      "to": 50439,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 67810,
+      "to": 64604,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core tables plugin",
+      "from": 14694,
+      "to": 17600,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core markdown plugin",
+      "from": 15354,
+      "to": 15359,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core embeds plugin",
+      "from": 3933,
+      "to": 3943,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core (minified)",
+      "from": 32984,
+      "to": 31635,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core + browser view (minified)",
+      "from": 41813,
+      "to": 40107,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core lists plugin (minified)",
+      "from": 5542,
+      "to": 5517,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core tables plugin (minified)",
+      "from": 9489,
+      "to": 10813,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core autoformat plugin (minified)",
+      "from": 1059,
+      "to": 1068,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core footnotes plugin (minified)",
+      "from": 2138,
+      "to": 2129,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core markdown plugin (minified)",
+      "from": 9303,
+      "to": 9329,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core decorations plugin (minified)",
+      "from": 3656,
+      "to": 3597,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core modes plugin (minified)",
+      "from": 945,
+      "to": 940,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core embeds plugin (minified)",
+      "from": 1878,
+      "to": 1867,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core suggest plugin (minified)",
+      "from": 2368,
+      "to": 2371,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core find plugin (minified)",
+      "from": 2262,
+      "to": 2220,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core word plugin (minified)",
+      "from": 1066,
+      "to": 1063,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core svg plugin (minified)",
+      "from": 2618,
+      "to": 2613,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core images plugin (minified)",
+      "from": 5822,
+      "to": 5821,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core code plugin (minified)",
+      "from": 2957,
+      "to": 2937,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core details plugin (minified)",
+      "from": 2156,
+      "to": 2147,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core presets plugin (minified)",
+      "from": 1337,
+      "to": 1326,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core fonts plugin (minified)",
+      "from": 1045,
+      "to": 1033,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core linking plugin (minified)",
+      "from": 2341,
+      "to": 2327,
+      "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
     }
   ],
   "minified": {
@@ -1146,26 +1321,26 @@
     "sizes": {
       "@rathkit/rte-angular angular": 1162,
       "@rathkit/rte-angular angular forms": 1202,
-      "@rathkit/rte-core autoformat plugin": 1059,
-      "@rathkit/rte-core code plugin": 2957,
-      "@rathkit/rte-core core": 32984,
-      "@rathkit/rte-core core + browser view": 41813,
-      "@rathkit/rte-core decorations plugin": 3656,
-      "@rathkit/rte-core details plugin": 2156,
-      "@rathkit/rte-core embeds plugin": 1878,
-      "@rathkit/rte-core find plugin": 2262,
-      "@rathkit/rte-core fonts plugin": 1045,
-      "@rathkit/rte-core footnotes plugin": 2138,
-      "@rathkit/rte-core images plugin": 5822,
-      "@rathkit/rte-core linking plugin": 2341,
-      "@rathkit/rte-core lists plugin": 5542,
-      "@rathkit/rte-core markdown plugin": 9303,
-      "@rathkit/rte-core modes plugin": 945,
-      "@rathkit/rte-core presets plugin": 1337,
-      "@rathkit/rte-core suggest plugin": 2368,
-      "@rathkit/rte-core svg plugin": 2618,
-      "@rathkit/rte-core tables plugin": 9489,
-      "@rathkit/rte-core word plugin": 1066,
+      "@rathkit/rte-core autoformat plugin": 1068,
+      "@rathkit/rte-core code plugin": 2937,
+      "@rathkit/rte-core core": 31635,
+      "@rathkit/rte-core core + browser view": 40107,
+      "@rathkit/rte-core decorations plugin": 3597,
+      "@rathkit/rte-core details plugin": 2147,
+      "@rathkit/rte-core embeds plugin": 1867,
+      "@rathkit/rte-core find plugin": 2220,
+      "@rathkit/rte-core fonts plugin": 1033,
+      "@rathkit/rte-core footnotes plugin": 2129,
+      "@rathkit/rte-core images plugin": 5821,
+      "@rathkit/rte-core linking plugin": 2327,
+      "@rathkit/rte-core lists plugin": 5517,
+      "@rathkit/rte-core markdown plugin": 9329,
+      "@rathkit/rte-core modes plugin": 940,
+      "@rathkit/rte-core presets plugin": 1326,
+      "@rathkit/rte-core suggest plugin": 2371,
+      "@rathkit/rte-core svg plugin": 2613,
+      "@rathkit/rte-core tables plugin": 10813,
+      "@rathkit/rte-core word plugin": 1063,
       "@rathkit/rte-element element": 2610,
       "@rathkit/rte-headless headless": 5672,
       "@rathkit/rte-icons all icons": 2258,

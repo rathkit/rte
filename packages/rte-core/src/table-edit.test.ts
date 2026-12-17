@@ -71,11 +71,12 @@ test("a table inside a cell is protected the same way", () => {
 
 import { insertBlocks } from "./edit.ts";
 import { importBlocks } from "./import.ts";
+import { cellBehavior } from "./tables/fill.ts";
 
 const grid3 = `<table><tbody><tr><td>a1</td><td>a2</td><td>a3</td></tr><tr><td>b1</td><td>b2</td><td>b3</td></tr><tr><td>c1</td><td>c2</td><td>c3</td></tr></tbody></table>`;
 const paste = (html: string, sel: { path: Path; offset: number }, focus = sel) => {
   const d = importHtml(grid3);
-  return insertBlocks(d, { anchor: sel, focus }, importBlocks(html));
+  return insertBlocks(d, { anchor: sel, focus }, importBlocks(html), { cell: cellBehavior });
 };
 const rows = (d: ReturnType<typeof importHtml>) => exportHtml(d).replace(/<\/?tbody>|<table>|<\/table>/g, "").replace(/<\/tr>/g, "|").replace(/<\/?t[dr]>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -101,6 +102,19 @@ test("one pasted cell fills every selected cell; a table pasted outside a table 
 
 test("pasted cells keep the header and size of the cells they land in, and bring their look", () => {
   const d = importHtml(`<table><tbody><tr><th>h1</th><th>h2</th></tr><tr><td>a</td><td>b</td></tr></tbody></table>`);
-  const result = insertBlocks(d, caret(at([0, 0, 0, 0], 0)), importBlocks(`<table><tbody><tr><td style="background-color: yellow">X</td><td>Y</td></tr></tbody></table>`));
+  const result = insertBlocks(d, caret(at([0, 0, 0, 0], 0)), importBlocks(`<table><tbody><tr><td style="background-color: yellow">X</td><td>Y</td></tr></tbody></table>`), { cell: cellBehavior });
   assert.equal(exportHtml(result.doc), `<table><tbody><tr><th scope="col" style="background-color: yellow;">X</th><th scope="col">Y</th></tr><tr><td>a</td><td>b</td></tr></tbody></table>`);
+});
+
+test("without the tables plugin a table pasted into a table is not poured into the cells", () => {
+  const result = insertBlocks(importHtml(grid3), caret(at([0, 1, 1, 0], 0)), importBlocks("<table><tbody><tr><td>X</td><td>Y</td></tr></tbody></table>"));
+  const tables = exportHtml(result.doc).match(/<table>/g) ?? [];
+  assert.equal(tables.length, 2, "the pasted table is a table inside the cell, as the editor does with a block it has no rule for");
+  assert.match(exportHtml(result.doc), /<p>b2<\/p>/, "the cell keeps its own text");
+});
+
+test("the cell behavior reads plain text with tabs as cells, and anything else not at all", () => {
+  const table = cellBehavior.pasteText?.("x\ty\nz\tw");
+  assert.equal(exportHtml({ blocks: [...(table ?? [])] }), "<table><tbody><tr><td>x</td><td>y</td></tr><tr><td>z</td><td>w</td></tr></tbody></table>");
+  assert.equal(cellBehavior.pasteText?.("no tabs here"), undefined);
 });

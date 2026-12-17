@@ -60,8 +60,7 @@
         "dist/tablegrid.js",
         "dist/tablefill.js",
         "dist/base64.js"
-      ],
-      "expectFail": "the engine hands every plugin the whole ops table, which reaches tablegrid, tablefill and base64; the table-paste work removes them from it"
+      ]
     },
     {
       "name": "lists plugin without the browser view",

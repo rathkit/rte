@@ -1,6 +1,7 @@
 // What embeds need on the page: Load on the card swaps in the frame (or, with `live`, every card does at once), and Escape on a card
 // gives the focus back to the editor. The frame is built here from the checked address only, with the attributes the export writes.
 import type { Unsubscribe } from "../commands.ts";
+import { embedStyle } from "../embed.ts";
 import type { ViewHost } from "../plugin.ts";
 import type { EmbedsOptions } from "./plugin.ts";
 import { approveEmbed } from "./providers.ts";
@@ -22,7 +23,7 @@ export function embedsView(options: EmbedsOptions): (host: ViewHost) => Unsubscr
       frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       frame.setAttribute("allow", "");
       frame.setAttribute("allowfullscreen", "");
-      frame.style.cssText = host.ops.embedStyle((card.style.aspectRatio.replace(" / ", ":") as "16:9" | "4:3" | "1:1" | "") || "16:9");
+      frame.style.cssText = embedStyle((card.style.aspectRatio.replace(" / ", ":") as "16:9" | "4:3" | "1:1" | "") || "16:9");
       card.querySelectorAll(":scope > :not(figcaption)").forEach((n) => n.remove());
       card.prepend(frame);
       card.style.cssText = "margin: 1em 0;";

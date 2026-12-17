@@ -3,6 +3,7 @@
 import type { Plugin } from "../plugin.ts";
 import type { UiItem } from "../ui.ts";
 import { tableCommands, tableKeys } from "./commands.ts";
+import { cellBehavior } from "./fill.ts";
 
 export interface TablesOptions {
   /** Tab and Shift+Tab move between cells. Off: the browser keeps Tab for moving focus. Default on. */
@@ -21,6 +22,8 @@ export function tables(options: TablesOptions = {}): Plugin {
     api: "1",
     setup(host) {
       for (const command of tableCommands()) host.command(command);
+      // Pasting: a table pasted into a table fills its cells, and plain text with tabs pasted into a table is cells.
+      host.behavior("cell", cellBehavior);
       host.ui("toolbar.main", {
         kind: "menu", id: "table", label: "Table", icon: "table", group: "insert", order: 1,
         items: [
