@@ -35,15 +35,15 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 21017,
-    "@rathkit/rte-ui ui (first paint)": 12114,
-    "@rathkit/rte-ui ui (lazy parts)": 8903,
-    "@rathkit/rte-ui ui element": 21999,
-    "@rathkit/rte-ui ui element (first paint)": 13096,
-    "@rathkit/rte-ui ui element (lazy parts)": 8903,
-    "@rathkit/rte-ui ui with default icons": 21092,
-    "@rathkit/rte-ui ui with default icons (first paint)": 12189,
-    "@rathkit/rte-ui ui with default icons (lazy parts)": 8903,
+    "@rathkit/rte-ui ui": 21030,
+    "@rathkit/rte-ui ui (first paint)": 8549,
+    "@rathkit/rte-ui ui (lazy parts)": 12481,
+    "@rathkit/rte-ui ui element": 22012,
+    "@rathkit/rte-ui ui element (first paint)": 9531,
+    "@rathkit/rte-ui ui element (lazy parts)": 12481,
+    "@rathkit/rte-ui ui with default icons": 21105,
+    "@rathkit/rte-ui ui with default icons (first paint)": 8624,
+    "@rathkit/rte-ui ui with default icons (lazy parts)": 12481,
     "@rathkit/rte-vue vue": 1762
   },
   "history": [
@@ -1859,6 +1859,132 @@
       "from": 14815,
       "to": 15912,
       "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 21017,
+      "to": 21030,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint)",
+      "from": 12114,
+      "to": 8549,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts)",
+      "from": 8903,
+      "to": 12481,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 21092,
+      "to": 21105,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint)",
+      "from": 12189,
+      "to": 8624,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts)",
+      "from": 8903,
+      "to": 12481,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 21999,
+      "to": 22012,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint)",
+      "from": 13096,
+      "to": 9531,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts)",
+      "from": 8903,
+      "to": 12481,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint) (minified)",
+      "from": 8584,
+      "to": 6629,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts) (minified)",
+      "from": 7148,
+      "to": 9895,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (minified)",
+      "from": 15732,
+      "to": 16524,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint) (minified)",
+      "from": 8241,
+      "to": 6297,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts) (minified)",
+      "from": 7148,
+      "to": 9895,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (minified)",
+      "from": 15389,
+      "to": 16192,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint) (minified)",
+      "from": 8764,
+      "to": 6815,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts) (minified)",
+      "from": 7148,
+      "to": 9895,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (minified)",
+      "from": 15912,
+      "to": 16710,
+      "reason": "lazy interface parts: the selection toolbar and the context menu are fetched only when asked for"
     }
   ],
   "minified": {
@@ -1894,15 +2020,15 @@
       "@rathkit/rte-server server": 4742,
       "@rathkit/rte-server server clean": 378,
       "@rathkit/rte-svelte svelte": 418,
-      "@rathkit/rte-ui ui": 15732,
-      "@rathkit/rte-ui ui (first paint)": 8584,
-      "@rathkit/rte-ui ui (lazy parts)": 7148,
-      "@rathkit/rte-ui ui element": 15912,
-      "@rathkit/rte-ui ui element (first paint)": 8764,
-      "@rathkit/rte-ui ui element (lazy parts)": 7148,
-      "@rathkit/rte-ui ui with default icons": 15389,
-      "@rathkit/rte-ui ui with default icons (first paint)": 8241,
-      "@rathkit/rte-ui ui with default icons (lazy parts)": 7148,
+      "@rathkit/rte-ui ui": 16524,
+      "@rathkit/rte-ui ui (first paint)": 6629,
+      "@rathkit/rte-ui ui (lazy parts)": 9895,
+      "@rathkit/rte-ui ui element": 16710,
+      "@rathkit/rte-ui ui element (first paint)": 6815,
+      "@rathkit/rte-ui ui element (lazy parts)": 9895,
+      "@rathkit/rte-ui ui with default icons": 16192,
+      "@rathkit/rte-ui ui with default icons (first paint)": 6297,
+      "@rathkit/rte-ui ui with default icons (lazy parts)": 9895,
       "@rathkit/rte-vue vue": 789
     }
   }

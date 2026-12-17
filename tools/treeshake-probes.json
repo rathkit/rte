@@ -228,7 +228,8 @@
         "dist/image-dialog.js",
         "dist/source.js",
         "dist/shortcuts.js",
-        "dist/uploads.js"
+        "dist/uploads.js",
+        "dist/floating.js"
       ]
     }
   ],
