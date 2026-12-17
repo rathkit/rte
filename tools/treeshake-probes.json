@@ -216,22 +216,6 @@
     }
   },
   "knownImpure": {
-    "@rathkit/rte-core ./dom": {
-      "maxBytes": 40,
-      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
-    },
-    "@rathkit/rte-core ./standard": {
-      "maxBytes": 40,
-      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
-    },
-    "@rathkit/rte-core ./upgrade": {
-      "maxBytes": 40,
-      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
-    },
-    "@rathkit/rte-core ./code": {
-      "maxBytes": 1520,
-      "reason": "code/tokenize.ts builds its grammars with calls (words()) at the top level"
-    },
     "@rathkit/rte-icons .": {
       "maxBytes": 14300,
       "reason": "the icon table is built with Object.freeze at the top level, so the whole table stays"
