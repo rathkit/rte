@@ -40,6 +40,8 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
     let current = doc;
     const found = ops.noteIds(current);
     const lists = current.blocks.flatMap((block, b) => (ops.isNotes(block) ? [b] : []));
+    // Looked up once per block and per note below, so these are sets and maps, not lists to search: with thousands of notes a search is quadratic.
+    const isList = new Set(lists);
     if (found.length === 0 && lists.length === 0) return { doc, selection: sel };
 
     // A reference repeated (pasted while the original is still there) becomes a reference to a copy of the note.
@@ -49,7 +51,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
       const seen = new Set<string>();
       const fresh = (): string => { for (let n = used.size + 1; ; n++) if (!used.has(`n${n}`)) { used.add(`n${n}`); return `n${n}`; } };
       for (const path of ops.containerPaths(current)) {
-        if (lists.includes(path[0] as number)) continue;
+        if (isList.has(path[0] as number)) continue;
         const content = ops.getContent(current, path);
         if (!content.some((n) => n.type === "note" && seen.has(n.id))) { for (const n of content) if (n.type === "note") seen.add(n.id); continue; }
         current = ops.setContent(current, path, content.map((n): Inline => {
@@ -71,7 +73,8 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
     const leading: number[] = [];
     let last: string | undefined;
     let flat = 0;
-    const order = ids.filter((id, i) => ids.indexOf(id) === i);
+    const order = [...new Set(ids)];
+    const place = new Map(order.map((id, i) => [id, i]));
     for (const b of lists) {
       (current.blocks[b] as Notes).items.forEach((item) => {
         const id = item.id;
@@ -79,14 +82,14 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
           const joined = lead ? join(lead, item) : { item, add: 0, childAdd: 0 };
           groups.set(id, joined.item === item ? item : { ...joined.item, id });
           last = id;
-          for (const n of leading) moved.set(n, { index: order.indexOf(id), add: moved.get(n)?.add ?? 0, childAdd: 0 });
-          moved.set(flat, { index: order.indexOf(id), add: joined.add, childAdd: joined.childAdd });
+          for (const n of leading) moved.set(n, { index: place.get(id) ?? -1, add: moved.get(n)?.add ?? 0, childAdd: 0 });
+          moved.set(flat, { index: place.get(id) ?? -1, add: joined.add, childAdd: joined.childAdd });
           lead = undefined;
           leading.length = 0;
         } else if (last !== undefined) {
           const { item: next, add, childAdd } = join(groups.get(last) as ListItem, item);
           groups.set(last, next);
-          moved.set(flat, { index: order.indexOf(last), add, childAdd });
+          moved.set(flat, { index: place.get(last) ?? -1, add, childAdd });
         } else {
           const joined = lead ? join(lead, item) : { item, add: 0, childAdd: 0 };
           lead = joined.item;
@@ -102,7 +105,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
       for (const n of leading) moved.set(n, { index: 0, add: moved.get(n)?.add ?? 0, childAdd: 0 });
     }
 
-    for (const [id, item] of groups) if (!order.includes(id)) keep(id, item);
+    for (const [id, item] of groups) if (!place.has(id)) keep(id, item);
     const wanted = order.map((id): ListItem => {
       const have = groups.get(id);
       if (have) return have.id === id ? have : { ...have, id };
@@ -121,7 +124,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
     const newIndex = new Map<number, number>();
     current.blocks.forEach((b, i) => {
       if (i === first) { if (block) { newIndex.set(i, blocks.length); blocks.push(block); } }
-      else if (!lists.includes(i)) { newIndex.set(i, blocks.length); blocks.push(b); }
+      else if (!isList.has(i)) { newIndex.set(i, blocks.length); blocks.push(b); }
     });
     const at = first === undefined && block ? blocks.length : (newIndex.get(first as number) ?? 0);
     if (first === undefined && block) blocks.push(block);
@@ -134,7 +137,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
     const next: Doc = ops.containerPaths(bare).length > 0 ? bare : ops.fixup(bare);
     const map = (pos: Pos): Pos => {
       const [b, i, ...rest] = pos.path as [number, number, ...number[]];
-      if (lists.includes(b)) {
+      if (isList.has(b)) {
         const to = moved.get((flatStart.get(b) as number) + i);
         if (!to || to.index < 0 || !block) return ops.clampPos(next, { path: [Math.min(at, next.blocks.length - 1)], offset: 0 });
         const [k, ...deeper] = rest;
