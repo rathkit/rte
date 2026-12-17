@@ -184,7 +184,7 @@
   [data-rte-part="content"] table { border-collapse: collapse; margin: 0 0 0.75em; }
   [data-rte-part="content"] :is(td, th) { padding: var(--rte-space-1) var(--rte-space-2); border: var(--rte-border-width) solid var(--rte-border); vertical-align: top; min-width: 2em; }
   [data-rte-part="content"] :is(td, th) > p { margin: 0; }
-  [data-rte-part="content"] :is(td, th) > p + p { margin-top: 0.5em; }
+  [data-rte-part="content"] :is(td, th) > p:not(:first-child) { margin-top: 0.5em; }
   [data-rte-part="content"] th { background: var(--rte-surface); text-align: start; }
   /* Cells a selection runs across (the view marks them): a tint and an outline, so it is not color alone. */
   [data-rte-part="content"] [data-rte-cell-selected] { background: var(--rte-selection-bg); outline: 2px solid var(--rte-accent); outline-offset: -2px; }
