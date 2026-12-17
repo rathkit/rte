@@ -16,7 +16,7 @@
     "@rathkit/rte-core embeds plugin": 4082,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
-    "@rathkit/rte-core footnotes plugin": 3911,
+    "@rathkit/rte-core footnotes plugin": 4156,
     "@rathkit/rte-core images plugin": 9384,
     "@rathkit/rte-core linking plugin": 4399,
     "@rathkit/rte-core lists plugin": 9604,
@@ -1719,6 +1719,20 @@
       "from": 13234,
       "to": 14815,
       "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core footnotes plugin",
+      "from": 3911,
+      "to": 4156,
+      "reason": "footnotes reconciler remembers the last sound blocks, so a keystroke does not read the whole document"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core footnotes plugin (minified)",
+      "from": 2127,
+      "to": 2303,
+      "reason": "footnotes reconciler remembers the last sound blocks, so a keystroke does not read the whole document"
     }
   ],
   "minified": {
@@ -1735,7 +1749,7 @@
       "@rathkit/rte-core embeds plugin": 1971,
       "@rathkit/rte-core find plugin": 2220,
       "@rathkit/rte-core fonts plugin": 1033,
-      "@rathkit/rte-core footnotes plugin": 2127,
+      "@rathkit/rte-core footnotes plugin": 2303,
       "@rathkit/rte-core images plugin": 5820,
       "@rathkit/rte-core linking plugin": 2323,
       "@rathkit/rte-core lists plugin": 5518,

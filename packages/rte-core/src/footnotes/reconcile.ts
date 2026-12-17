@@ -22,6 +22,23 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
   };
   const paragraph: Inline = { type: "br", paragraph: true };
 
+  // The blocks of the last document that needed nothing put right. Typing changes one block and none of the references or notes, so most
+  // edits are settled by comparing with these, without going through the whole document (with thousands of notes that is a cost per keystroke).
+  let sound: readonly Block[] | undefined;
+  const same = (value: readonly string[], other: readonly string[]): boolean => value.length === other.length && value.every((id, i) => id === other[i]);
+  /** Whether each block is the one it was, or holds the same references; a notes list, the same notes by id (an item without an id is joined to the one before it, so none may lack one). */
+  const holdsTheSame = (now: readonly Block[], before: readonly Block[]): boolean => {
+    if (now.length !== before.length) return false;
+    for (let i = 0; i < now.length; i++) {
+      const a = now[i] as Block, b = before[i] as Block;
+      if (a === b) continue;
+      if (ops.isNotes(a) || ops.isNotes(b)) {
+        if (!ops.isNotes(a) || !ops.isNotes(b) || a.items.length !== b.items.length || !a.items.every((item, k) => item.id !== undefined && item.id === b.items[k]?.id)) return false;
+      } else if (!same(ops.noteIds({ blocks: [a] }), ops.noteIds({ blocks: [b] }))) return false;
+    }
+    return true;
+  };
+
   /** Another paragraph of the same note. Text after children becomes a paragraph child, so the order of the note is kept. */
   const join = (a: ListItem, b: ListItem): { item: ListItem; add: number; childAdd: number } => {
     if (a.children.length > 0 && b.content.length > 0) {
@@ -37,12 +54,17 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
   };
 
   return (doc, sel) => {
+    if (sound && holdsTheSame(doc.blocks, sound)) {
+      sound = doc.blocks;
+      return { doc, selection: sel };
+    }
+    sound = undefined;
     let current = doc;
     const found = ops.noteIds(current);
     const lists = current.blocks.flatMap((block, b) => (ops.isNotes(block) ? [b] : []));
     // Looked up once per block and per note below, so these are sets and maps, not lists to search: with thousands of notes a search is quadratic.
     const isList = new Set(lists);
-    if (found.length === 0 && lists.length === 0) return { doc, selection: sel };
+    if (found.length === 0 && lists.length === 0) { sound = doc.blocks; return { doc, selection: sel }; }
 
     // A reference repeated (pasted while the original is still there) becomes a reference to a copy of the note.
     const copies = new Map<string, string>();
@@ -117,7 +139,7 @@ export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditRe
 
     const first = lists[0];
     const only = first !== undefined ? (current.blocks[first] as Notes) : undefined;
-    if (lists.length === 1 && only && only.items.length === wanted.length && only.items.every((item, i) => item === wanted[i]) && current === doc) return { doc, selection: sel };
+    if (lists.length === 1 && only && only.items.length === wanted.length && only.items.every((item, i) => item === wanted[i]) && current === doc) { sound = doc.blocks; return { doc, selection: sel }; }
 
     const block: Notes | undefined = wanted.length > 0 ? { ...(only ?? { type: "ol" as const }), type: "ol", notes: true, items: wanted } : undefined;
     const blocks: Block[] = [];
