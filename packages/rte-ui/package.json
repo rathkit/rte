@@ -96,19 +96,19 @@
       {
         "name": "ui",
         "entry": "dist/index.js",
-        "lazy": ["dist/findbar.js"],
+        "lazy": ["dist/findbar.js", "dist/dialogs.js", "dist/image-dialog.js"],
         "gzipKB": 25
       },
       {
         "name": "ui with default icons",
         "entry": "dist/standard.js",
-        "lazy": ["dist/findbar.js"],
+        "lazy": ["dist/findbar.js", "dist/dialogs.js", "dist/image-dialog.js"],
         "gzipKB": 30
       },
       {
         "name": "ui element",
         "entry": "dist/element.js",
-        "lazy": ["dist/findbar.js"],
+        "lazy": ["dist/findbar.js", "dist/dialogs.js", "dist/image-dialog.js"],
         "gzipKB": 30
       }
     ]

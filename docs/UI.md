@@ -75,6 +75,8 @@ when a toggle is pressed. Controls keep their name from `aria-label`, so an icon
 
 ## Dialogs
 
+The code that builds the dialogs (`dialogs.js`, and the Image dialog's Upload tab, `image-dialog.js`) is loaded the first time a dialog is opened, with `import()`: the dialog appears a moment after the button or menu entry is pressed (one module fetch, then it opens as before, with the focus inside and back on the opener when it closes). Pressing again while it loads changes nothing, and an interface destroyed in the meantime opens nothing.
+
 Every dialog an interface item asks for (`kind: "dialog"`: the link, anchor and image dialogs, the list and table ones, and any a
 plugin adds) is drawn the same way and behaves the same way, because all of them are built on one headless contract,
 `createFormDialog` (see [HEADLESS.md](HEADLESS.md#dialogs)):

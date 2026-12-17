@@ -218,12 +218,14 @@
       ]
     },
     {
-      "name": "the interface without the find bar",
+      "name": "the interface without its lazy parts",
       "package": "@rathkit/rte-ui",
       "entry": "dist/index.js",
       "splitting": true,
       "forbid": [
-        "dist/findbar.js"
+        "dist/findbar.js",
+        "dist/dialogs.js",
+        "dist/image-dialog.js"
       ]
     }
   ],

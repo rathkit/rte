@@ -35,15 +35,15 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 19841,
-    "@rathkit/rte-ui ui (first paint)": 17892,
-    "@rathkit/rte-ui ui (lazy parts)": 1949,
-    "@rathkit/rte-ui ui element": 20823,
-    "@rathkit/rte-ui ui element (first paint)": 18874,
-    "@rathkit/rte-ui ui element (lazy parts)": 1949,
-    "@rathkit/rte-ui ui with default icons": 19916,
-    "@rathkit/rte-ui ui with default icons (first paint)": 17967,
-    "@rathkit/rte-ui ui with default icons (lazy parts)": 1949,
+    "@rathkit/rte-ui ui": 20672,
+    "@rathkit/rte-ui ui (first paint)": 14629,
+    "@rathkit/rte-ui ui (lazy parts)": 6043,
+    "@rathkit/rte-ui ui element": 21654,
+    "@rathkit/rte-ui ui element (first paint)": 15611,
+    "@rathkit/rte-ui ui element (lazy parts)": 6043,
+    "@rathkit/rte-ui ui with default icons": 20747,
+    "@rathkit/rte-ui ui with default icons (first paint)": 14704,
+    "@rathkit/rte-ui ui with default icons (lazy parts)": 6043,
     "@rathkit/rte-vue vue": 1762
   },
   "history": [
@@ -1593,6 +1593,132 @@
       "from": 12434,
       "to": 13234,
       "reason": "lazy interface parts: the find bar loads on first use (first paint and lazy parts are new entries; the minified total is the sum of the chunks, each gzipped alone)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 19841,
+      "to": 20672,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint)",
+      "from": 17892,
+      "to": 14629,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts)",
+      "from": 1949,
+      "to": 6043,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 19916,
+      "to": 20747,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint)",
+      "from": 17967,
+      "to": 14704,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts)",
+      "from": 1949,
+      "to": 6043,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 20823,
+      "to": 21654,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint)",
+      "from": 18874,
+      "to": 15611,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts)",
+      "from": 1949,
+      "to": 6043,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint) (minified)",
+      "from": 11351,
+      "to": 9760,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts) (minified)",
+      "from": 1561,
+      "to": 4871,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (minified)",
+      "from": 12912,
+      "to": 14631,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint) (minified)",
+      "from": 11167,
+      "to": 9426,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts) (minified)",
+      "from": 1561,
+      "to": 4871,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (minified)",
+      "from": 12728,
+      "to": 14297,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint) (minified)",
+      "from": 11673,
+      "to": 9944,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts) (minified)",
+      "from": 1561,
+      "to": 4871,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (minified)",
+      "from": 13234,
+      "to": 14815,
+      "reason": "lazy interface parts: the dialogs (their builder and the Image dialog's Upload tab) load on first use"
     }
   ],
   "minified": {
@@ -1628,15 +1754,15 @@
       "@rathkit/rte-server server": 4742,
       "@rathkit/rte-server server clean": 378,
       "@rathkit/rte-svelte svelte": 418,
-      "@rathkit/rte-ui ui": 12912,
-      "@rathkit/rte-ui ui (first paint)": 11351,
-      "@rathkit/rte-ui ui (lazy parts)": 1561,
-      "@rathkit/rte-ui ui element": 13234,
-      "@rathkit/rte-ui ui element (first paint)": 11673,
-      "@rathkit/rte-ui ui element (lazy parts)": 1561,
-      "@rathkit/rte-ui ui with default icons": 12728,
-      "@rathkit/rte-ui ui with default icons (first paint)": 11167,
-      "@rathkit/rte-ui ui with default icons (lazy parts)": 1561,
+      "@rathkit/rte-ui ui": 14631,
+      "@rathkit/rte-ui ui (first paint)": 9760,
+      "@rathkit/rte-ui ui (lazy parts)": 4871,
+      "@rathkit/rte-ui ui element": 14815,
+      "@rathkit/rte-ui ui element (first paint)": 9944,
+      "@rathkit/rte-ui ui element (lazy parts)": 4871,
+      "@rathkit/rte-ui ui with default icons": 14297,
+      "@rathkit/rte-ui ui with default icons (first paint)": 9426,
+      "@rathkit/rte-ui ui with default icons (lazy parts)": 4871,
       "@rathkit/rte-vue vue": 789
     }
   }
