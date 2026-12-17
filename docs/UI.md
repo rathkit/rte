@@ -146,6 +146,8 @@ framework wrappers give you the editor: pass it to `createUi` or `createToolbar`
 
 ## Selection toolbar and context menu
 
+The code for them (`floating.js`) is fetched only when one of the two is asked for, and then as soon as the interface is made (they listen for the selection and the right button from the start), not with the interface itself; so they appear a moment after creation, and an interface without them never fetches it. Calling `setStyle` before it arrives is fine: it is drawn in the style current when it arrives.
+
 Both are off unless asked for: `createUi(editor, { root, selectionToolbar: true, contextMenu: true })`. They are made from interface items like the main toolbar, so they have the same names, icons, keys, dialogs and disabled and pressed states, and the same keyboard behavior from the headless layer.
 
 The **selection toolbar** (`data-rte-part="floating"`, `role="toolbar"`) shows over selected text, or under it when there is no room above, and follows the page when it scrolls. It reads the `toolbar.floating` slot; when that slot is empty it is given bold, italic, underline, strike, code, link, unlink and clear formatting, copied from the main toolbar. It waits until the pointer is released, so it does not flicker while a selection is dragged; it stays away after a touch, where the browser draws its own handles and menu; and it hides when the caret is collapsed or the focus leaves the editor. Alt+F10 moves the focus into it (the arrow keys then move between controls), and Escape puts the focus back in the editor and hides it until the selection changes. A control's tip is dismissed by the first Escape, so closing the bar can take two.

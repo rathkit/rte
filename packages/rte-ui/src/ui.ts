@@ -4,7 +4,7 @@ import type { UiItem } from "@rathkit/rte-core";
 import { createAnnouncer, createMenu, createToolbar, createTooltip, type Menu } from "@rathkit/rte-headless";
 import type { FindInfo } from "@rathkit/rte-core/find";
 import type { FindBar } from "./findbar.ts";
-import { createFloating, type Floating } from "./floating.ts";
+import type { Floating } from "./floating.ts";
 import { setIcon } from "./icon.ts";
 import type { Shortcuts } from "./shortcuts.ts";
 import type { SourceView } from "./source.ts";
@@ -205,7 +205,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     // A different language changes words, plural forms and the way numbers are written, so everything with words is written again.
     const language = previous.locale !== next.locale || previous.dir !== next.dir;
     if (language || !sameEntries(previous.icons, next.icons) || !sameEntries(previous.messages, next.messages) || previous.parts !== next.parts) {
-      draw(); findBar?.refresh(); uploadList.get()?.refresh(); shortcuts.get()?.refresh(); sourceView?.get()?.refresh(); floating?.refresh();
+      draw(); findBar?.refresh(); uploadList.get()?.refresh(); shortcuts.get()?.refresh(); sourceView?.get()?.refresh(); floating?.get()?.refresh();
       if (statusEl.isConnected) showStatus();
     }
     syncDialogs();
@@ -217,7 +217,19 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
 
   // ---- the toolbar ---------------------------------------------------------------------------------------------
   let unbind: (() => void) | undefined;
-  let floating: Floating | undefined;
+  // The selection toolbar and the context menu, only when asked for. Their code is fetched as soon as the interface is made (they
+  // listen for the selection and the right button from the start), but not with it, so an interface without them never fetches it.
+  const floating = options.selectionToolbar || options.contextMenu
+    ? lazyPart<Floating>(() => import("./floating.ts").then(({ createFloating }) => () => {
+      const made = createFloating({
+        editor, root, selectionToolbar: options.selectionToolbar === true, contextMenu: options.contextMenu === true,
+        part: (el, name) => part(el, name as PartName), message: (key, fallback) => message(key as MessageKey, fallback), icon: (name) => iconFor(name),
+        openDialog,
+      });
+      speakAll();
+      return made;
+    }))
+    : undefined;
 
   function labelOf(item: UiItem): string {
     return message(keyOf.item(item.id), toolbar.state(item.id)?.label ?? item.id);
@@ -516,13 +528,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   drawn = toolbar.items.map((i) => i.id).join("\u0000");
   applyStyle(options.style ?? {});
   // Made after the first look is applied, so the icons it draws are the ones the style gave.
-  floating = options.selectionToolbar || options.contextMenu
-    ? createFloating({
-      editor, root, selectionToolbar: options.selectionToolbar === true, contextMenu: options.contextMenu === true,
-      part: (el, name) => part(el, name as PartName), message: (key, fallback) => message(key as MessageKey, fallback), icon: (name) => iconFor(name),
-      openDialog,
-    })
-    : undefined;
+  floating?.ensure();
   speakAll();
   if (stopStatus) showStatus();
 
