@@ -112,3 +112,4 @@ How long a large paste takes is not given here; measured figures are only in [ME
 - **Dragging out deleted the text in Firefox** when the drop landed where nothing takes a drop; this is fixed and checked, but it was
   seen only in the Firefox build that Playwright runs and has not been confirmed by hand.
 - **Clipboard formats on phones** are as [SUPPORT.md](SUPPORT.md) says: Android strips formatting before the editor sees a paste.
+- **A photo on Android is pasted with the system's own Paste, not the keyboard's clipboard panel.** Tried by hand on 2026-12-16 on a Pixel, in Chrome: the keyboard's clipboard panel refuses an image ("Chrome does not support image pasting here") before the page sees a paste, so the editor cannot take it; a long press in the editor and Paste from the system menu works. Images in pasted web page HTML come in with their remote addresses and are drawn as dashed boxes while remote images are not loaded ([IMAGES.md](IMAGES.md)).
