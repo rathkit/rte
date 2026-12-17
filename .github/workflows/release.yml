@@ -57,6 +57,19 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # The minifier for the minified size check, at the release and checksum tools/pack.ref pins (a run: step, not an action, as for cosign in release.yml).
+      - name: Install the pinned minifier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(awk '$1=="tag" {print $2}' tools/pack.ref)
+          sum=$(awk '$1=="sha256" && $2=="linux-x64-gnu" {print $3}' tools/pack.ref)
+          asset="rathkit-pack-${tag#v}-linux-x64-gnu.tar.gz"
+          gh release download "$tag" --repo rathkit/pack --pattern "$asset" --dir "$RUNNER_TEMP"
+          echo "$sum  $RUNNER_TEMP/$asset" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/rkp"
+          tar -xzf "$RUNNER_TEMP/$asset" --strip-components=1 -C "$RUNNER_TEMP/rkp"
+          echo "RTE_PACK=$RUNNER_TEMP/rkp/rkp" >> "$GITHUB_ENV"
       - run: pnpm check:size
       - run: pnpm check:exports
       # Against the release before this tag: a removed name or entry point fails unless tools/api-breaks.txt lists it.

@@ -1,0 +1,5 @@
+tag v0.5.0-beta.2
+version 0.5.0-beta.2
+sha256 linux-x64-gnu c89fceb2ccdee42ae198f38fc86d3dc66a931fdf8dcd88454cc0ea11749be0d7
+sha256 macos-arm64 dc231e00f3187fd3f43f1d8dae91d8ee11f752de0bf63ecfb5c5bf63e4fe97ea
+sha256 macos-x64 3b1df04cd7dd600c3e9c47987458a59f4d91ebe55ad2a1243408ad7e27c693f4
