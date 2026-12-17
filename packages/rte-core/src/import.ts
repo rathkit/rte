@@ -12,6 +12,13 @@ import {
 } from "./model.ts";
 import { asChildren, fixup } from "./path.ts";
 
+/** The attributes of an `iframe` that `embedFrame` is asked about, as the markup gave them (an empty string when absent). */
+export interface EmbedFrame {
+  readonly src: string;
+  readonly title: string;
+  readonly style: string;
+}
+
 /** Handed to a recognizer so it can read content without knowing how the importer works inside. */
 export interface ImportContext {
   /** Converts nodes to inline content the way the importer would, joining separate paragraphs with line breaks. */
@@ -52,10 +59,11 @@ export interface ImportOptions {
   /** Recognizers for markup from particular sources, tried in order. */
   readonly recognizers?: readonly ImportRecognizer[];
   /**
-   * Which `iframe` addresses become embeds (the embeds plugin sets it): asked with the address as the markup gave it, it answers the
-   * address of the player to keep, or undefined to drop the frame. Without it every `iframe` is dropped.
+   * Which `iframe` markup becomes an embed (the embeds plugin sets it): asked with the frame's `src`, `title` and `style` as the
+   * markup gave them, it answers the embed to make, or undefined to drop the frame. Without it every `iframe` is dropped. Whatever it
+   * answers, the core keeps the embed only if its address is plain `https`.
    */
-  readonly embedSrc?: ((src: string) => string | undefined) | undefined;
+  readonly embedFrame?: ((frame: EmbedFrame) => Embed | undefined) | undefined;
   /**
    * Which class names a block, or a span of text, keeps (the presets plugin sets it): asked with the tag (`p`, `h1` to `h6`, `ul`, `ol`, `table`, `span`)
    * and each name in its `class`, in order; the first it accepts is kept. Without it no class is kept.
@@ -110,7 +118,7 @@ interface Settings {
   readonly recognizers: readonly ImportRecognizer[];
   readonly cls: ImportOptions["blockClass"];
   readonly font: ImportOptions["fontValue"];
-  readonly embed: ImportOptions["embedSrc"];
+  readonly embed: ImportOptions["embedFrame"];
 }
 
 const DROP = DROPPED_ELEMENTS;
@@ -459,12 +467,11 @@ const noteId = (raw: string | undefined, strip: boolean): string | undefined => 
 };
 const hasClass = (el: HElement, name: string): boolean => (el.attrs.class ?? "").split(/\s+/).includes(name);
 
-/** The frame as an embed, if the plugin approves its address. The title is the frame's own, else the name of its host. */
+/** The frame as an embed, if the plugin makes one of it and its address is plain https. */
 function embedOf(el: HElement, settings: Settings): Embed | undefined {
-  const src = httpsAddress(settings.embed?.(el.attrs.src ?? ""));
-  if (!src) return undefined;
-  const ratio = /^width: 100%; aspect-ratio: (16 \/ 9|4 \/ 3|1 \/ 1); border: 0;$/.exec((el.attrs.style ?? "").trim())?.[1]?.replace(" / ", ":") as Embed["ratio"];
-  return { type: "embed", src, title: (el.attrs.title ?? "").trim().slice(0, 200) || new URL(src).hostname, ...(ratio && ratio !== "16:9" ? { ratio } : {}) };
+  const made = settings.embed?.({ src: el.attrs.src ?? "", title: el.attrs.title ?? "", style: el.attrs.style ?? "" });
+  const src = httpsAddress(made?.src);
+  return made && src ? { ...made, src } : undefined;
 }
 
 function convertElement(el: HElement, sink: Sink, ctx: Ctx, settings: Settings): void {
@@ -1058,7 +1065,7 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
     recognizers: options.recognizers ?? [],
     cls: options.blockClass,
     font: options.fontValue,
-    embed: options.embedSrc,
+    embed: options.embedFrame,
   };
   const maxInput = options.maxInputLength ?? CONTENT_PROFILES.standard.maxInputLength;
   if (html.length > maxInput) {

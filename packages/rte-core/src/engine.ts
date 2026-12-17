@@ -470,13 +470,13 @@ export class Engine {
         this.importOptions.recognizers = [...this.importOptions.recognizers, ...added];
         if (options.blockClass) this.importOptions.blockClass = safe("the block class list", options.blockClass, () => false);
         if (options.fontValue) this.importOptions.fontValue = safe("the font list", options.fontValue, () => undefined);
-        if (options.embedSrc) this.importOptions.embedSrc = safe("the embed providers", options.embedSrc, () => undefined);
+        if (options.embedFrame) this.importOptions.embedFrame = safe("the embed providers", options.embedFrame, () => undefined);
         // Taking the plugin away takes away what it added and nothing else.
         undo.push(() => {
           if (options.sanitizeSvg) delete this.importOptions.sanitizeSvg;
           if (options.blockClass) delete this.importOptions.blockClass;
           if (options.fontValue) delete this.importOptions.fontValue;
-          if (options.embedSrc) delete this.importOptions.embedSrc;
+          if (options.embedFrame) delete this.importOptions.embedFrame;
           this.importOptions.recognizers = this.importOptions.recognizers.filter((r) => !added.includes(r));
         });
       },

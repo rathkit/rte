@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createEngine } from "./core.ts";
 import { embedStyle, httpsAddress } from "./embed.ts";
+import { embedsEngine } from "./embeds/plugin.ts";
 import { exportHtml } from "./export.ts";
-import { importBlocks, importHtml } from "./import.ts";
+import { importBlocks, importHtml, type ImportOptions } from "./import.ts";
 import { exportMarkdown } from "./markdown/export.ts";
 import type { Doc, Embed } from "./model.ts";
 
-const approve = (src: string): string | undefined => (/^https:\/\/player\.example\.test\//.test(src) ? src : undefined);
-const read = (html: string, embedSrc: ((src: string) => string | undefined) | undefined = approve): Doc => importHtml(html, { embedSrc });
+// The embeds plugin with one provider sets the import option, as it does in an editor; the options a test gives instead are used as given.
+const withProvider = (): ImportOptions => {
+  const engine = createEngine({ platform: "other", onWarning: () => undefined });
+  engine.use(embedsEngine({ providers: [{ name: "Demo", hosts: ["player.example.test"] }] }));
+  return engine.importOptions;
+};
+const read = (html: string, options: ImportOptions = withProvider()): Doc => importHtml(html, options);
 const embed: Embed = { type: "embed", src: "https://player.example.test/v/1", title: "A talk" };
 const shape = '<figure class="rte-embed"><iframe src="https://player.example.test/v/1" title="A talk" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="" allowfullscreen style="width: 100%; aspect-ratio: 16 / 9; border: 0;"></iframe></figure>';
 
@@ -39,7 +46,7 @@ test("what is written is read back as the same embed, with its shape and caption
 test("without a list of providers every iframe is dropped, on every path", () => {
   assert.deepEqual(importBlocks(shape), []);
   assert.deepEqual(importBlocks('<iframe src="https://player.example.test/v/1"></iframe>'), []);
-  assert.deepEqual(read(shape, () => undefined).blocks, [{ type: "p", content: [] }]);
+  assert.deepEqual(read(shape, { embedFrame: () => undefined }).blocks, [{ type: "p", content: [] }]);
 });
 
 test("a foreign frame from an approved provider is read, one from another host is not", () => {
@@ -51,8 +58,10 @@ test("a foreign frame from an approved provider is read, one from another host i
 });
 
 test("the plugin's answer is checked again: an address that is not https never becomes an embed", () => {
-  assert.ok(!read('<iframe src="x"></iframe>', () => "javascript:alert(1)").blocks.some((b) => b.type === "embed"));
-  assert.ok(!read('<iframe src="x"></iframe>', () => "https://user@player.example.test/").blocks.some((b) => b.type === "embed"));
+  const answer = (src: string): ImportOptions => ({ embedFrame: () => ({ type: "embed", src, title: "T" }) });
+  assert.ok(!read('<iframe src="x"></iframe>', answer("javascript:alert(1)")).blocks.some((b) => b.type === "embed"));
+  assert.ok(!read('<iframe src="x"></iframe>', answer("https://user@player.example.test/")).blocks.some((b) => b.type === "embed"));
+  assert.deepEqual(read('<iframe src="x"></iframe>', answer("HTTPS://Player.Example.Test/v")).blocks[0], { type: "embed", src: "https://player.example.test/v", title: "T" });
 });
 
 test("hostile frame markup becomes nothing but, at most, the fixed shape", () => {

@@ -128,7 +128,7 @@ Arbitrary `iframe` markup; scripts; social-post widgets that run their own scrip
 
 ## Where the build differs from the plan above
 
-- **`embedSrc`, not `embedHosts`.** The import option is a function (`embedSrc(src)` answers the player's address to keep, or undefined) rather than a list of hosts, so the provider's rewriting and its host check run in one place.
+- **`embedFrame`, not `embedHosts`.** The import option is a function (`embedFrame({ src, title, style })` answers the embed to make, or undefined) rather than a list of hosts, so the provider's rewriting and its host check, and the reading of the title and the shape, run in one place, in the plugin. The core still keeps an embed only if its address is plain https.
 - **Backspace and Delete remove at once.** The plan said they select the block first. A rule has no selected state in the model, so an embed behaves as a rule does: removed in one step, and Undo brings it back.
 - **Escape** on the card (its Load button) returns the focus to the editor. Once a frame has the focus its own keys are the provider's, and the page cannot see them.
 - **Paste** goes in as a link first and becomes an embed at the next change, so the two steps are separate history entries. It works for an address that came from any source, Markdown included, but only into an empty paragraph. Reading a Markdown *file* back does not turn an address line into an embed.
