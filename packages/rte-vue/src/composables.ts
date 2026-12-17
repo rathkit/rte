@@ -3,7 +3,9 @@ import { onScopeDispose, shallowRef, unref, watch, type MaybeRef, type Ref } fro
 import { commandStore, selectStore, type ExternalStore, type HeadlessEditor } from "@rathkit/rte-headless";
 import type { CommandState, EditorSnapshot } from "@rathkit/rte-core";
 
-const idle: CommandState = Object.freeze({ enabled: false, active: false, value: undefined }) as CommandState;
+// Made on first use (one frozen object), so importing this file runs no code.
+let idleState: CommandState | undefined;
+const idle = (): CommandState => (idleState ??= Object.freeze({ enabled: false, active: false, value: undefined }) as CommandState);
 
 /** Follows a store with a ref. The editor may be given as a ref that fills in later; the ref follows whichever editor is current. */
 export function useStore<T, E extends HeadlessEditor | undefined>(editor: MaybeRef<E>, make: (editor: HeadlessEditor) => ExternalStore<T>, empty: T): Readonly<Ref<T>> {
@@ -22,7 +24,7 @@ export function useStore<T, E extends HeadlessEditor | undefined>(editor: MaybeR
 
 /** One command's state: whether it can run, whether it is on, its value. Off and disabled until the editor exists. */
 export function useCommand(editor: MaybeRef<HeadlessEditor | undefined>, name: string): Readonly<Ref<CommandState>> {
-  return useStore(editor, (e) => commandStore(e, name), idle);
+  return useStore(editor, (e) => commandStore(e, name), idle());
 }
 
 /** One value worked out from the editor state. The ref changes, and anything reading it re-runs, only when that value changes. */
