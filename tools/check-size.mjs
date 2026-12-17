@@ -12,47 +12,14 @@
 //   pnpm check:size --record "why the size grows"      (rewrites the baseline for each measure this run took and appends what changed to its history)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { gz, minified as minifiedBy, reachable } from "./bundle.mjs";
 import { baselineProblems, packVersionProblem, parsePackRef, recorded } from "./size-baseline.mjs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
-import { gzipSync } from "node:zlib";
+import { join, resolve } from "node:path";
 
 const pack = process.env.RTE_PACK;
+const minified = (file) => minifiedBy(pack, file);
 const packRef = parsePackRef(readFileSync(new URL("./pack.ref", import.meta.url), "utf8"));
-const gz = (data) => gzipSync(data, { level: 9 }).length;
-const IMPORT = /(?:import|export)\s[^;]*?from\s*["'](\.[^"']+)["']|import\s*["'](\.[^"']+)["']/g;
-
-function reachable(entry) {
-  const seen = new Set();
-  const visit = (file) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    for (const m of readFileSync(file, "utf8").matchAll(IMPORT)) visit(resolve(dirname(file), m[1] ?? m[2]));
-  };
-  visit(entry);
-  return [...seen];
-}
-
-const BARE = /(?:import|export)\s[^;]*?from\s*["']([^."'/][^"']*)["']|import\s*["']([^."'/][^"']*)["']/g;
-
-/** Packages a built entry imports by name (its peers). They are left out of its size: the app already has them. */
-function externalsOf(entryFile) {
-  const names = new Set();
-  for (const file of reachable(entryFile)) for (const m of readFileSync(file, "utf8").matchAll(BARE)) names.add(m[1] ?? m[2]);
-  return [...names].flatMap((n) => ["--external", n]);
-}
-
-function minified(entryFile) {
-  const dir = mkdtempSync(join(tmpdir(), "rte-size-"));
-  try {
-    const out = join(dir, "out.mjs");
-    execFileSync(pack, ["bundle", entryFile, "--outfile", out, "--minify", ...externalsOf(entryFile)], { stdio: ["ignore", "ignore", "pipe"] });
-    return gz(readFileSync(out));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
 const baselineFile = new URL("./size-baseline.json", import.meta.url);
 const baseline = JSON.parse(readFileSync(baselineFile, "utf8"));
 const recordIndex = process.argv.indexOf("--record");

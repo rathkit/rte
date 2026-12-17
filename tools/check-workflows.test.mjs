@@ -139,3 +139,9 @@ test("the size check runs with the minifier tools/pack.ref pins, downloaded at i
     assert.match(t, /echo "RTE_PACK=\$RUNNER_TEMP\/rkp\/rkp" >> "\$GITHUB_ENV"/, f);
   }
 });
+
+test("the tree-shaking check runs right after the size check, in CI and release, with the same pinned minifier", () => {
+  for (const f of ["ci.yml", "release.yml"]) {
+    assert.match(text(f), /- run: pnpm check:size\n(?:\s+#[^\n]*\n)*\s+- run: pnpm check:treeshake\n/, `${f} runs check:treeshake right after check:size`);
+  }
+});

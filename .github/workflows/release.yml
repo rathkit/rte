@@ -71,6 +71,8 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$asset" --strip-components=1 -C "$RUNNER_TEMP/rkp"
           echo "RTE_PACK=$RUNNER_TEMP/rkp/rkp" >> "$GITHUB_ENV"
       - run: pnpm check:size
+      # What makes the built packages tree-shakable: nothing runs at import, the probes in tools/treeshake-probes.json, and (with the minifier above) bundles that stay empty.
+      - run: pnpm check:treeshake
       - run: pnpm check:exports
       # Against the release before this tag: a removed name or entry point fails unless tools/api-breaks.txt lists it.
       - run: pnpm check:api

@@ -242,8 +242,8 @@ const SYMBOLS: readonly (readonly [string, string])[] = [
   ["Check mark", "✓"], ["Non-breaking space", "\u00a0"],
 ];
 
-/** Where the editor's own commands appear in a toolbar. Items name commands; they hold no markup. */
-export const coreItems: readonly (readonly [UiSlot, UiItem])[] = [
+/** Where the editor's own commands appear in a toolbar. Items name commands; they hold no markup. A function, so a bundle that never makes an engine carries none of it. */
+export const coreItems = (): readonly (readonly [UiSlot, UiItem])[] => [
   ["toolbar.main", { kind: "button", id: "undo", command: "history.undo", icon: "undo", group: "history", order: 1 }],
   ["toolbar.main", { kind: "button", id: "redo", command: "history.redo", icon: "redo", group: "history", order: 2 }],
   ["toolbar.main", {

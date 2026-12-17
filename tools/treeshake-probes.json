@@ -1,0 +1,265 @@
+{
+  "about": "What tools/check-treeshake.mjs holds the built packages to besides its general checks. unbudgeted: exports of @rathkit/rte-core that have no size budget, with the reason. probes: names bundled from an entry (all its exports when names is left out) and the built files the bundle must not carry (forbid) or may only carry (only); expectFail names a probe that is known to fail and why. allowedReads: page globals a file may read when it loads, with the reason. knownImpure: entries whose import alone leaves code after bundling, with the reason and the most they may leave; the list may only shrink.",
+  "unbudgeted": {
+    "./embeds/providers": "the list of embed providers, a data file the embeds entry budget already includes when it is used",
+    "./standard": "the standard editor, measured as @rathkit/rte-ui standard with the view",
+    "./upgrade": "the upgrade helper for stored documents, loaded on demand and not part of any editor"
+  },
+  "probes": [
+    {
+      "name": "exportHtml alone",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/index.js",
+      "names": [
+        "exportHtml"
+      ],
+      "forbid": [
+        "dist/import.js",
+        "dist/html/parse.js",
+        "dist/engine.js",
+        "dist/edit.js"
+      ]
+    },
+    {
+      "name": "import, export and policy without the engine",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/index.js",
+      "names": [
+        "importHtml",
+        "exportHtml",
+        "contentPolicy"
+      ],
+      "forbid": [
+        "dist/engine.js",
+        "dist/commands-core.js",
+        "dist/keymap.js",
+        "dist/edit.js",
+        "dist/tablefill.js",
+        "dist/tablegrid.js"
+      ]
+    },
+    {
+      "name": "normalizeInline alone",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/index.js",
+      "names": [
+        "normalizeInline"
+      ],
+      "only": [
+        "dist/model.js"
+      ]
+    },
+    {
+      "name": "Engine without the table helpers",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/index.js",
+      "names": [
+        "Engine"
+      ],
+      "forbid": [
+        "dist/tablegrid.js",
+        "dist/tablefill.js",
+        "dist/base64.js"
+      ],
+      "expectFail": "the engine hands every plugin the whole ops table, which reaches tablegrid, tablefill and base64; the table-paste work removes them from it"
+    },
+    {
+      "name": "lists plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/lists/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "tables plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/tables/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "autoformat plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/autoformat/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "footnotes plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/footnotes/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "markdown plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/markdown/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "word plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/word/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "svg plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/svg/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "images plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/images/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "code plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/code/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "embeds plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/embeds/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "details plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/details/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "presets plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/presets/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "fonts plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/fonts/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "linking plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/linking/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "decorations plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/decorations/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "modes plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/modes/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "suggest plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/suggest/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
+      "name": "find plugin without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/find/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    }
+  ],
+  "allowedReads": {
+    "@rathkit/rte-element .": {
+      "HTMLElement": "base.ts extends globalThis.HTMLElement when there is one and a plain class when there is not, so the module imports on a server"
+    },
+    "@rathkit/rte-ui ./element": {
+      "HTMLElement": "element.ts extends globalThis.HTMLElement when there is one and a plain class when there is not, so the module imports on a server"
+    }
+  },
+  "knownImpure": {
+    "@rathkit/rte-core ./dom": {
+      "maxBytes": 40,
+      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
+    },
+    "@rathkit/rte-core ./standard": {
+      "maxBytes": 40,
+      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
+    },
+    "@rathkit/rte-core ./upgrade": {
+      "maxBytes": 40,
+      "reason": "render.ts reads \"GestureEvent\" in globalThis at load for LONG_BLOCK, which the bundler cannot prove has no effect"
+    },
+    "@rathkit/rte-core ./code": {
+      "maxBytes": 1520,
+      "reason": "code/tokenize.ts builds its grammars with calls (words()) at the top level"
+    },
+    "@rathkit/rte-icons .": {
+      "maxBytes": 14300,
+      "reason": "the icon table is built with Object.freeze at the top level, so the whole table stays"
+    },
+    "@rathkit/rte-react .": {
+      "maxBytes": 60,
+      "reason": "hooks.ts freezes its idle state with Object.freeze at the top level"
+    },
+    "@rathkit/rte-vue .": {
+      "maxBytes": 900,
+      "reason": "composables.ts freezes its idle state and defines the component with calls at the top level, the way the framework wants it"
+    },
+    "@rathkit/rte-angular .": {
+      "maxBytes": 2250,
+      "reason": "the component is a class whose fields call Angular, which no bundler can drop"
+    },
+    "@rathkit/rte-angular ./forms": {
+      "maxBytes": 2900,
+      "reason": "the component is a class whose fields call Angular, which no bundler can drop"
+    },
+    "@rathkit/rte-server .": {
+      "maxBytes": 870,
+      "reason": "addresses.ts fills its table of private ranges in loops at the top level"
+    },
+    "@rathkit/rte-ui ./element": {
+      "maxBytes": 40500,
+      "reason": "element.ts defines a class that extends a global and builds its template cache at load; the define entry is separate, but this one keeps the class"
+    }
+  }
+}
