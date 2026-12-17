@@ -5,6 +5,8 @@
 
 const SIZES = [1000, 10000];
 const SAMPLES = 20;
+// Shared runners are slower and noisier; the allowance in milliseconds is doubled there, as the speed budgets are (RTE_SPEED_SCALE).
+const SCALE = Number(process.env.RTE_SPEED_SCALE ?? 1);
 
 const paragraphs = (n) => Array.from({ length: n }, (_, i) => `<p>Paragraph ${i} has <strong>bold words</strong>, some <em>emphasis</em> and a <a href="https://example.com/${i}">link</a> in about ninety characters.</p>`).join("");
 
@@ -46,7 +48,7 @@ export async function typingChecks({ engines, open, check }) {
     const bare = await figure(SIZES[1], false);
     const listened = await figure(SIZES[1], true);
     console.log(`typing ${name}: ${SIZES[1]} paragraphs, keystroke p95 ${bare.toFixed(1)} ms bare, ${listened.toFixed(1)} ms with a change listener`);
-    check(`${name} typing: a change listener adds at most 2 times and 10 ms to a keystroke in ${SIZES[1]} paragraphs`, listened <= Math.max(2 * bare, bare + 10), { bare: +bare.toFixed(2), listened: +listened.toFixed(2) });
+    check(`${name} typing: a change listener adds at most 2 times and ${10 * SCALE} ms to a keystroke in ${SIZES[1]} paragraphs`, listened <= Math.max(2 * bare, bare + 10 * SCALE), { bare: +bare.toFixed(2), listened: +listened.toFixed(2) });
     check(`${name} no page errors (typing)`, errors.length === 0, errors);
     await browser.close();
   }
