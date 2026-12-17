@@ -167,12 +167,14 @@
       {
         "name": "core",
         "entry": "dist/index.js",
-        "gzipKB": 65
+        "gzipKB": 51,
+        "minGzipKB": 32
       },
       {
         "name": "core + browser view",
         "entry": "dist/dom/index.js",
-        "gzipKB": 67
+        "gzipKB": 66.5,
+        "minGzipKB": 41.5
       },
       {
         "name": "lists plugin",

@@ -112,29 +112,29 @@ A budget is a ceiling with room under it, so it cannot see a change that makes s
 
 ## Size
 
-`pnpm check:size` gzips the built JavaScript of each entry point (level 9) and compares it with the budget in the package's `package.json`. Without a minifier it gzips each file on its own and adds them up, which is an upper bound; that is what CI checks and what is quoted here. Comments are not in the shipped JavaScript. Date: 2026-10-24. The budget for the core has been 65 KB since 2026-11-12 (see above); the budget for core plus view was raised to 67 KB on 2026-12-10, by the owner's decision, to make room for embeds, with a smaller core to follow.
+`pnpm check:size` gzips the built JavaScript of each entry point (level 9) and compares it with the budget in the package's `package.json`. It takes two measures. The upper bound gzips each file on its own and adds them up; its budget (`gzipKB`) is the required gate and is what CI checks first. The minified size bundles and minifies the entry with the `rathkit-pack` release that `tools/pack.ref` pins, then gzips the result, which is closer to what a person downloads; the core and core plus view also have a budget for it (`minGzipKB`), and every entry is held to its recorded size. Comments are not in the shipped JavaScript. Date: 2026-12-17, after the changes of roadmap item 3.8 (the entity table and the toolbar items are built on first use, the table paste and the table helpers moved into the tables plugin, the embeds plugin reads the frame itself). The budget for the core is 51 KB and for core plus view 66.5 KB (they were 65 and 67); the room above today's size is about 3% for the core and 5% for core plus view, which is set aside for the very large documents work (roadmap item 3.9).
 
-| Entry point | gzipped | budget |
-| --- | --- | --- |
-| `@rathkit/rte-core` (document model, import and export, commands, plugin host) | 43.8 KB | 60 KB |
-| `@rathkit/rte-core/dom` (core + browser view) | 54.0 KB | 60 KB |
-| `@rathkit/rte-core/lists` | 9.1 KB | 15 KB |
-| `@rathkit/rte-core/tables` | 12.8 KB | 15 KB |
-| `@rathkit/rte-core/autoformat` | 1.7 KB | 15 KB |
-| `@rathkit/rte-core/markdown` | 14.7 KB | 15 KB |
-| `@rathkit/rte-core/footnotes` | 3.8 KB | 15 KB |
-| `@rathkit/rte-core/find` | 2.4 KB | 15 KB |
-| `@rathkit/rte-core/word` | 1.9 KB | 15 KB |
-| `@rathkit/rte-core/svg` | 3.7 KB | 15 KB |
-| `@rathkit/rte-core/images` | 5.6 KB | 15 KB |
-| `@rathkit/rte-headless` | 7.4 KB | 12 KB |
-| `@rathkit/rte-element` | 2.8 KB | 4 KB |
-| `@rathkit/rte-ui` (without icons) | 9.7 KB | 25 KB |
-| `@rathkit/rte-icons` (all) | 2.1 KB | 6 KB |
-| `@rathkit/rte-react`, `-vue`, `-svelte`, `-jquery` | 1.0, 1.1, 0.6, 0.7 KB | 2 KB each |
-| `@rathkit/rte-angular` (with and without the forms entry) | 1.4, 1.5 KB | 2 KB each |
+| Entry point | upper bound | minified | budget (upper bound / minified) |
+| --- | --- | --- | --- |
+| `@rathkit/rte-core` (document model, import and export, commands, plugin host) | 49.2 KB | 30.8 KB | 51 KB / 32 KB |
+| `@rathkit/rte-core/dom` (core + browser view) | 63.0 KB | 39.1 KB | 66.5 KB / 41.5 KB |
+| `@rathkit/rte-core/lists` | 9.4 KB | 5.4 KB | 15 KB |
+| `@rathkit/rte-core/tables` (with the table grid and the table paste) | 17.2 KB | 10.6 KB | 18 KB |
+| `@rathkit/rte-core/autoformat` | 1.9 KB | 1.0 KB | 15 KB |
+| `@rathkit/rte-core/markdown` | 15.0 KB | 9.1 KB | 15 KB |
+| `@rathkit/rte-core/footnotes` | 3.8 KB | 2.1 KB | 15 KB |
+| `@rathkit/rte-core/find` | 3.8 KB | 2.2 KB | 15 KB |
+| `@rathkit/rte-core/word` | 1.9 KB | 1.0 KB | 15 KB |
+| `@rathkit/rte-core/svg` | 3.8 KB | 2.5 KB | 15 KB |
+| `@rathkit/rte-core/images` | 9.2 KB | 5.7 KB | 15 KB |
+| `@rathkit/rte-headless` | 9.5 KB | 5.5 KB | 12 KB |
+| `@rathkit/rte-element` | 3.6 KB | 2.5 KB | 4 KB |
+| `@rathkit/rte-ui` (without icons) | 19.2 KB | 11.8 KB | 25 KB |
+| `@rathkit/rte-icons` (all) | 2.3 KB | 2.2 KB | 6 KB |
+| `@rathkit/rte-react`, `-vue`, `-svelte`, `-jquery` | 1.1, 1.2, 0.7, 0.8 KB | 0.7, 0.8, 0.4, 0.6 KB | 2 KB each |
+| `@rathkit/rte-angular` (with and without the forms entry) | 1.6, 1.6 KB | 1.2, 1.1 KB | 2 KB each |
 
-The stylesheet is separate (`@rathkit/rte-ui/base.css`). A bundler that removes unused code will ship less than the sum, because plugins and icons are separate entry points. Minified figures are not published yet: the minifier used for them is not released.
+The stylesheet is separate (`@rathkit/rte-ui/base.css`). A bundler that removes unused code will ship less than the sum, because plugins and icons are separate entry points. The minified figures use `rathkit-pack` (release v0.5.0-beta.2, pinned in `tools/pack.ref`).
 
 ## Speed (the browser checks)
 
