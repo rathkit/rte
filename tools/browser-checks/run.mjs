@@ -1943,11 +1943,15 @@ for (const [name, type] of engines) {
   check(`${name} (ui) Escape closes it and throws the changes away`, await page.evaluate((q) => window.__one.editor.getHtml() === "<h2>Title</h2><p>Some <strong>bold</strong> text</p>" && document.querySelector(q).hidden, src), await page.evaluate(() => window.__one.editor.getHtml()));
   // Find and replace.
   const bar = '#root [data-rte-part="findbar"]';
-  const barText = () => page.evaluate((b) => ({ hidden: document.querySelector(b).hidden, count: document.querySelector(b + " [data-rte-part=find-count]").textContent, active: document.activeElement?.name ?? document.activeElement?.tagName }), bar);
+  // The bar's code loads the first time a search opens, so before that there is no bar at all (it counts as hidden), and after the key
+  // or button the page waits for it to arrive.
+  const barText = () => page.evaluate((b) => { const el = document.querySelector(b); return { hidden: !el || el.hidden, count: el?.querySelector("[data-rte-part=find-count]")?.textContent ?? "", active: document.activeElement?.name ?? document.activeElement?.tagName }; }, bar);
+  const barOpen = () => page.waitForSelector(bar + ":not([hidden])", { timeout: 5000 }).catch(() => undefined);
   await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<p>one two three Two</p>"); e.focus(); });
   await page.waitForTimeout(80);
   check(`${name} (ui) the find bar starts hidden`, (await barText()).hidden === true, await barText());
   await page.keyboard.press("ControlOrMeta+f");
+  await barOpen();
   await page.waitForTimeout(100);
   check(`${name} (ui) the find key opens it with focus in the search box`, (await barText()).hidden === false && (await barText()).active === "find", await barText());
   await page.keyboard.type("two");
@@ -1982,6 +1986,7 @@ for (const [name, type] of engines) {
   check(`${name} (ui) Escape closes the bar and returns to the editor`, (await barText()).hidden === true && (await page.evaluate(() => document.querySelector("#root [data-rte-part=content]").contains(document.activeElement))), await barText());
   if (hasHighlights) check(`${name} (ui) and the highlights are gone`, await page.evaluate(() => !CSS.highlights.has("rte-find")), "cleared");
   await page.click('#root [data-rte-item="find"]');
+  await barOpen();
   await page.waitForTimeout(80);
   check(`${name} (ui) the toolbar button opens it too, and shows as on`, (await barText()).hidden === false && (await page.getAttribute('#root [data-rte-item="find"]', "aria-pressed")) === "true", await barText());
   await page.click('#root [data-rte-item="find"]');
@@ -1991,6 +1996,7 @@ for (const [name, type] of engines) {
   const barButton = (label) => `#root [data-rte-part=findbar] button[aria-label="${label}"]`;
   await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<p>Caf\u00e9 cafe cafe cafe</p>"); e.focus(); });
   await page.keyboard.press("ControlOrMeta+f");
+  await barOpen();
   await page.waitForTimeout(100);
   await page.keyboard.type("cafe");
   await page.waitForTimeout(80);

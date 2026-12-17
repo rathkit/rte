@@ -12,6 +12,8 @@ export interface FindBarOptions {
   readonly message: (key: string, fallback?: string, values?: Record<string, string | number>) => string;
   readonly icon: (name: string) => string | (() => Node) | undefined;
   readonly announce: (message: string) => void;
+  /** Puts the bar in the page. Called before the first draw, so the focus a bar that was asked for takes lands on an attached input. */
+  readonly mount?: (element: HTMLElement) => void;
 }
 
 export interface FindBar {
@@ -176,6 +178,7 @@ export function createFindBar(options: FindBarOptions): FindBar {
 
   const stop = editor.commands.subscribe("find.set", render);
   // The count follows the document under an open search; the command's state moves with it.
+  options.mount?.(bar);
   render();
   return {
     element: bar,
