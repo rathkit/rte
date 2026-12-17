@@ -2,7 +2,8 @@
 // stable data-rte-part so themes and utility classes can address it; the look comes from tokens (see @rathkit/rte-themes).
 import type { Field, FieldChoice, UiItem } from "@rathkit/rte-core";
 import { createAnnouncer, createFormDialog, createMenu, createToolbar, createTooltip, type FormDialog, type Menu } from "@rathkit/rte-headless";
-import { createFindBar, type FindBar } from "./findbar.ts";
+import type { FindInfo } from "@rathkit/rte-core/find";
+import type { FindBar } from "./findbar.ts";
 import { createFloating, type Floating } from "./floating.ts";
 import { setIcon } from "./icon.ts";
 import { createShortcuts } from "./shortcuts.ts";
@@ -67,11 +68,26 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       ? message("status.selection", "", { selected: counts.selection.words, total: words, count: words })
       : `${message("status.words", "", { count: words })} · ${message("status.characters", "", { count: characters })}`;
   };
-  // Find and replace, when the editor has it: a bar between the toolbar and the writing area.
-  const findBar: FindBar | undefined = editor.commands.list().some((c) => c.name === "find.set")
-    ? createFindBar({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), icon: (name) => iconFor(name), announce: (m) => announcer.announce(m) })
-    : undefined;
-  if (findBar) root.insertBefore(findBar.element, contentEl);
+  // Find and replace, when the editor has it: a bar between the toolbar and the writing area. Its code loads the first time a search
+  // is opened (the key, the button), so an editor that is never searched never fetches it. The bar is drawn as soon as it arrives and
+  // takes the focus then, as if it had been there all along.
+  let findBar: FindBar | undefined;
+  let findLoading = false;
+  let destroyed = false;
+  const loadFindBar = (): void => {
+    if (findBar || findLoading || destroyed || !(editor.commands.state("find.set").value as FindInfo | undefined)?.open) return;
+    findLoading = true;
+    import("./findbar.ts").then(({ createFindBar }) => {
+      // The interface may have been taken apart while the part was on its way: nothing is attached then.
+      if (destroyed) return;
+      findBar = createFindBar({
+        editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), icon: (name) => iconFor(name), announce: (m) => announcer.announce(m),
+        mount: (el) => root.insertBefore(el, uploadList?.element ?? contentEl),
+      });
+    }, () => undefined).finally(() => { findLoading = false; });
+  };
+  const stopFindWatch = editor.commands.list().some((c) => c.name === "find.set") ? editor.commands.subscribe("find.set", loadFindBar) : undefined;
+  loadFindBar();
   // Image uploads in progress, when the editor can upload: a list between the toolbar and the writing area, empty until a file is sent.
   const uploadList: UploadList | undefined = editor.commands.list().some((c) => c.name === "image.upload")
     ? createUploadList({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), announce: (m) => announcer.announce(m) })
@@ -589,6 +605,8 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       tooltip.destroy();
       tipEl.remove();
       stopStatus?.();
+      destroyed = true;
+      stopFindWatch?.();
       findBar?.destroy();
       uploadList?.destroy();
       floating?.destroy();

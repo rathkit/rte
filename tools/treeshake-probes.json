@@ -216,6 +216,15 @@
       "forbid": [
         "dist/defaults.js"
       ]
+    },
+    {
+      "name": "the interface without the find bar",
+      "package": "@rathkit/rte-ui",
+      "entry": "dist/index.js",
+      "splitting": true,
+      "forbid": [
+        "dist/findbar.js"
+      ]
     }
   ],
   "allowedReads": {

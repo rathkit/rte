@@ -291,6 +291,7 @@ export async function accessibilityAudit({ engines, open, check, onePixelPng }) 
     await setHtml("__one", "<p>alpha beta alpha</p>");
     await caret("__one", "p", 0);
     await key("ControlOrMeta+f", 120);
+    await page.waitForSelector("#root [data-rte-part=findbar]:not([hidden])", { timeout: 5000 }).catch(() => undefined);
     const inFind = (await active()).part === "find-field";
     await page.keyboard.type("alpha");
     await page.waitForTimeout(100);
@@ -387,6 +388,7 @@ export async function accessibilityAudit({ engines, open, check, onePixelPng }) 
 
     // --- focus order: down the page, toolbar, find bar, writing area, then the next editor
     await page.evaluate(() => { window.__one.editor.setHtml("<p>x</p>"); document.querySelector("#root [data-rte-item=find]").click(); });
+    await page.waitForSelector("#root [data-rte-part=find-field]", { timeout: 5000 }).catch(() => undefined);
     await page.waitForTimeout(100);
     await page.evaluate(() => document.querySelector("#root [data-rte-part=find-field]").focus());
     await key("Shift+Tab");
@@ -435,6 +437,7 @@ export async function accessibilityAudit({ engines, open, check, onePixelPng }) 
       pieces += await scan("selected cells");
       await page.evaluate(() => { const n = window.__a11y.firstText(document.querySelector("#second p")); window.__two.editor.selectDom(n, 0, n, 4); });
       await key("ControlOrMeta+f", 100);
+      await page.waitForSelector("#second [data-rte-part=find-field]", { timeout: 5000 }).catch(() => undefined);
       await page.keyboard.type("cell");
       await page.waitForTimeout(400);
       pieces += await scan("find bar");
@@ -689,6 +692,7 @@ export async function accessibilityAudit({ engines, open, check, onePixelPng }) 
       await key("Escape");
     }
     await page.evaluate(() => document.querySelector("#second [data-rte-item=find]").click());
+    await page.waitForSelector("#second [data-rte-part=find-field]", { timeout: 5000 }).catch(() => undefined);
     await page.waitForTimeout(100);
     await look("find bar", "#second [data-rte-part=findbar] *");
     await key("Escape");
