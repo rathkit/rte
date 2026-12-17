@@ -9,7 +9,8 @@
 //   url:          an address that is let through has no scheme, or an allowed one, however it is disguised.
 // Time is checked by the runner (fuzz.mjs), not here.
 import { exportHtml } from "../../packages/rte-core/src/export.ts";
-import { importBlocks, importHtml, safeUrl } from "../../packages/rte-core/src/import.ts";
+import { importBlocks, importHtml } from "../../packages/rte-core/src/import.ts";
+import { safeUrl } from "../../packages/rte-core/src/url.ts";
 import { defaultPaste } from "../../packages/rte-core/src/paste.ts";
 import { CONTENT_PROFILES } from "../../packages/rte-core/src/policy.ts";
 import { parseMarkdown } from "../../packages/rte-core/src/markdown/parse.ts";
