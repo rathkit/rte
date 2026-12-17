@@ -18,7 +18,8 @@ const STYLE_ATTRIBUTES = ["theme", "scheme", "density"] as const;
 const ElementBase = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 export class RteUiElement extends ElementBase {
-  static observedAttributes = [...STYLE_ATTRIBUTES, "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow", "fullscreen"];
+  // Written out, not spread from STYLE_ATTRIBUTES: a static field with a spread is code a bundler must keep, which kept the whole interface.
+  static observedAttributes = ["theme", "scheme", "density", "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow", "fullscreen"];
 
   private current: Ui | undefined;
   private extra: StyleProvider = {};

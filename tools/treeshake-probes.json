@@ -238,10 +238,6 @@
     "@rathkit/rte-angular ./forms": {
       "maxBytes": 2900,
       "reason": "the component is a class whose fields call Angular, which no bundler can drop"
-    },
-    "@rathkit/rte-ui ./element": {
-      "maxBytes": 40500,
-      "reason": "element.ts defines a class that extends a global and builds its template cache at load; the define entry is separate, but this one keeps the class"
     }
   }
 }
