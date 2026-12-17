@@ -6,9 +6,9 @@ import type { FindInfo } from "@rathkit/rte-core/find";
 import type { FindBar } from "./findbar.ts";
 import { createFloating, type Floating } from "./floating.ts";
 import { setIcon } from "./icon.ts";
-import { createShortcuts } from "./shortcuts.ts";
-import { createSourceView } from "./source.ts";
-import { createUploadList, type UploadList } from "./uploads.ts";
+import type { Shortcuts } from "./shortcuts.ts";
+import type { SourceView } from "./source.ts";
+import type { UploadList } from "./uploads.ts";
 import type { Dialogs } from "./dialogs.ts";
 import { keyOf, text, UI_ITEMS } from "./messages.ts";
 import type { MessageKey, PartName, StyleProvider, Ui, UiEditor, UiOptions } from "./types.ts";
@@ -74,6 +74,31 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   let findBar: FindBar | undefined;
   let findLoading = false;
   let destroyed = false;
+  /**
+   * A part whose code loads the first time it is needed. `load` fetches the module and returns what makes the part; the part is
+   * made only if the interface is still there when the module arrives. `use` runs something on it (making it first), and does
+   * nothing while the module is on its way, so a second press does not act twice.
+   */
+  const lazyPart = <T extends { destroy(): void }>(load: () => Promise<() => T>) => {
+    let made: T | undefined;
+    let loading = false;
+    const make = (): Promise<T | undefined> => {
+      if (made) return Promise.resolve(made);
+      if (loading) return Promise.resolve(undefined);
+      loading = true;
+      return load().then((factory) => { if (!destroyed) made = factory(); return made; }, () => undefined).finally(() => { loading = false; });
+    };
+    return {
+      get: (): T | undefined => made,
+      use(run: (part: T) => void): void {
+        if (made) run(made);
+        else void make().then((part) => { if (part && !destroyed) run(part); });
+      },
+      /** Makes the part now, without running anything on it. */
+      ensure(): void { void make(); },
+      destroy(): void { made?.destroy(); made = undefined; },
+    };
+  };
   const loadFindBar = (): void => {
     if (findBar || findLoading || destroyed || !(editor.commands.state("find.set").value as FindInfo | undefined)?.open) return;
     findLoading = true;
@@ -82,17 +107,24 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       if (destroyed) return;
       findBar = createFindBar({
         editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), icon: (name) => iconFor(name), announce: (m) => announcer.announce(m),
-        mount: (el) => root.insertBefore(el, uploadList?.element ?? contentEl),
+        mount: (el) => { root.insertBefore(el, uploadList.get()?.element ?? contentEl); speak(el); },
       });
     }, () => undefined).finally(() => { findLoading = false; });
   };
   const stopFindWatch = editor.commands.list().some((c) => c.name === "find.set") ? editor.commands.subscribe("find.set", loadFindBar) : undefined;
   loadFindBar();
-  // Image uploads in progress, when the editor can upload: a list between the toolbar and the writing area, empty until a file is sent.
-  const uploadList: UploadList | undefined = editor.commands.list().some((c) => c.name === "image.upload")
-    ? createUploadList({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), announce: (m) => announcer.announce(m) })
-    : undefined;
-  if (uploadList) root.insertBefore(uploadList.element, contentEl);
+  // Image uploads in progress, when the editor can upload: a list between the toolbar and the writing area, made when the first file is
+  // sent (the list is empty, and hidden, until then), so an editor that never uploads does not fetch its code.
+  const uploadList = lazyPart<UploadList>(() => import("./uploads.ts").then(({ createUploadList }) => () => {
+    const list = createUploadList({ editor, part: (el, name) => part(el, name as PartName), message: (key, fallback, values) => message(key as MessageKey, fallback, values), announce: (m) => announcer.announce(m) });
+    root.insertBefore(list.element, contentEl);
+    speak(list.element);
+    return list;
+  }));
+  const hasUploads = editor.commands.list().some((c) => c.name === "image.upload");
+  const watchUploads = (): void => { if (((editor.commands.state("image.upload").value as { readonly uploads?: readonly unknown[] } | undefined)?.uploads?.length ?? 0) > 0) uploadList.ensure(); };
+  const stopUploadWatch = hasUploads ? editor.commands.subscribe("image.upload", watchUploads) : undefined;
+  if (hasUploads) watchUploads();
   const stopStatus = editor.counts && options.status !== false ? editor.subscribe(() => { statusTimer ??= setTimeout(showStatus, 150); }) : undefined;
   if (stopStatus) root.appendChild(statusEl);
   const announcer = createAnnouncer(root);
@@ -136,8 +168,12 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   const config = options.toolbar ?? {};
   const toolbar = createToolbar(editor, { slot, ...(config.layout !== undefined ? { layout: config.layout } : {}), ...(config.visible ? { visible: config.visible } : {}) });
   if (config.sticky) toolbarEl.setAttribute("data-rte-sticky", "");
-  const shortcuts = createShortcuts({ editor, root, part: (el, name) => part(el, name as PartName), message: (key, fallback) => message(key as MessageKey, fallback) });
-  const sourceView = editor.getHtml ? createSourceView({ editor, content: contentEl, toolbar: toolbarEl, part: (el, name) => part(el, name as PartName), message: (key) => message(key as MessageKey), announce: (m) => announcer.announce(m) }) : undefined;
+  const shortcuts = lazyPart<Shortcuts>(() => import("./shortcuts.ts").then(({ createShortcuts }) => () => {
+    const made = createShortcuts({ editor, root, part: (el, name) => part(el, name as PartName), message: (key, fallback) => message(key as MessageKey, fallback) });
+    speak(root.lastElementChild as Element);
+    return made;
+  }));
+  const sourceView = editor.getHtml ? lazyPart<SourceView>(() => import("./source.ts").then(({ createSourceView }) => () => createSourceView({ editor, content: contentEl, toolbar: toolbarEl, part: (el, name) => part(el, name as PartName), message: (key) => message(key as MessageKey), announce: (m) => announcer.announce(m) }))) : undefined;
 
   // ---- look: theme attributes, tokens, classes, icons, words --------------------------------------------------
   const iconSpans = new Map<HTMLElement, string>();
@@ -169,7 +205,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     // A different language changes words, plural forms and the way numbers are written, so everything with words is written again.
     const language = previous.locale !== next.locale || previous.dir !== next.dir;
     if (language || !sameEntries(previous.icons, next.icons) || !sameEntries(previous.messages, next.messages) || previous.parts !== next.parts) {
-      draw(); findBar?.refresh(); uploadList?.refresh(); shortcuts.refresh(); sourceView?.refresh(); floating?.refresh();
+      draw(); findBar?.refresh(); uploadList.get()?.refresh(); shortcuts.get()?.refresh(); sourceView?.get()?.refresh(); floating?.refresh();
       if (statusEl.isConnected) showStatus();
     }
     syncDialogs();
@@ -355,7 +391,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
     }
     toolbarEl.replaceChildren(...controls);
     // A menu opens itself (the headless menu listens on its own button), so only dialogs are opened from here.
-    unbind = toolbar.bind(toolbarEl, { onOpen: (item, opener) => { if (item.kind === "dialog") openDialog(item, opener); else if (item.kind === "panel" && item.name === "source") sourceView?.toggle(opener); else if (item.kind === "panel" && item.name === "shortcuts") shortcuts.open(opener); else if (item.kind === "panel" && item.name === "fullscreen") setFullscreen(!filling); } });
+    unbind = toolbar.bind(toolbarEl, { onOpen: (item, opener) => { if (item.kind === "dialog") openDialog(item, opener); else if (item.kind === "panel" && item.name === "source") sourceView?.use((view) => view.toggle(opener)); else if (item.kind === "panel" && item.name === "shortcuts") shortcuts.use((list) => list.open(opener)); else if (item.kind === "panel" && item.name === "fullscreen") setFullscreen(!filling); } });
     // Our click listener goes after the headless layer's, so by the time it runs the command has run and the state is the new one.
     toolbarEl.removeEventListener("click", onToolbarClick);
     toolbarEl.addEventListener("click", onToolbarClick);
@@ -507,7 +543,8 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       destroyed = true;
       stopFindWatch?.();
       findBar?.destroy();
-      uploadList?.destroy();
+      stopUploadWatch?.();
+      uploadList.destroy();
       floating?.destroy();
       sourceView?.destroy();
       removeSourceItem?.();

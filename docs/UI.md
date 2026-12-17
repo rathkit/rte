@@ -182,6 +182,8 @@ A status line (`data-rte-part="status"`) under the writing area shows the words 
 
 ## HTML source
 
+The view's code (`source.js`) loads the first time the button is pressed: the text box opens a moment later, with the focus in it, and a second press while it loads does nothing. The same goes for the keyboard shortcuts list (`shortcuts.js`, on its button) and the list of uploads (`uploads.js`, made when the first image is sent; it is not in the page before, and the picture's own upload is not held up by it).
+
 When the editor can give its HTML, a toolbar button (`source`) swaps the writing area for a text box with the document's HTML, one block to a line. Closing it with the button applies what was typed through `document.setHtml`, so it is read like anything pasted (what is not allowed is dropped) and is one undo step. Escape closes it and throws the changes away. While it is open the other buttons do nothing.
 
 ## Full screen and print
