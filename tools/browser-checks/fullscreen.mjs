@@ -40,6 +40,8 @@ export async function fullscreenChecks({ engines, open, check }) {
     await page.evaluate(() => window.__fs.ui.setFullscreen(true));
     ok("it can be asked for from code", (await state()).full);
     await page.evaluate(() => { window.__fs.editor.commands.run("find.open"); });
+    // The find bar's code loads on first use: Escape is pressed once the bar is there to take it.
+    await page.waitForSelector("#fs [data-rte-part=findbar]:not([hidden])", { timeout: 5000 }).catch(() => undefined);
     await page.waitForTimeout(80);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(80);
