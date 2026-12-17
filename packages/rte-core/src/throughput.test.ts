@@ -77,7 +77,8 @@ for (const [shape, make] of Object.entries(shapes)) {
 
   test(`${shape}: writing HTML and Markdown, and reading Markdown, take time in step with the size`, () => {
     const settled = (size: number): Doc => { const { engine, doc } = engineFor(importHtml(make(size))); engine.setDocument(doc); return engine.document; };
-    grows(`exportHtml of ${shape}`, (size) => { const doc = settled(size); return () => exportHtml(doc); });
+    // Each run writes blocks it has not written before (exportHtml remembers a block it has written), so the whole cost is timed.
+    grows(`exportHtml of ${shape}`, (size) => { const doc = settled(size); return () => exportHtml({ ...doc, blocks: doc.blocks.map((block) => ({ ...block })) }); });
     grows(`exportMarkdown of ${shape}`, (size) => { const doc = settled(size); return () => exportMarkdown(doc); });
     grows(`parseMarkdown of ${shape}`, (size) => { const text = exportMarkdown(settled(size)); return () => parseMarkdown(text); });
   });
