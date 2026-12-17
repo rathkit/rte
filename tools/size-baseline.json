@@ -9,11 +9,11 @@
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
-    "@rathkit/rte-core core": 50439,
-    "@rathkit/rte-core core + browser view": 64604,
+    "@rathkit/rte-core core": 50342,
+    "@rathkit/rte-core core + browser view": 64507,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
-    "@rathkit/rte-core embeds plugin": 3943,
+    "@rathkit/rte-core embeds plugin": 4082,
     "@rathkit/rte-core find plugin": 3937,
     "@rathkit/rte-core fonts plugin": 1966,
     "@rathkit/rte-core footnotes plugin": 3911,
@@ -1314,6 +1314,146 @@
       "from": 2341,
       "to": 2327,
       "reason": "tables paste moves into the tables plugin: tablegrid, tablefill and the helpers it needs leave the core and the toolkit and count in the tables plugin (its budget is 18 KB now); embeds view takes embedStyle directly"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core",
+      "from": 50439,
+      "to": 50342,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 64604,
+      "to": 64507,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core embeds plugin",
+      "from": 3943,
+      "to": 4082,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core (minified)",
+      "from": 31635,
+      "to": 31577,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core + browser view (minified)",
+      "from": 40107,
+      "to": 40037,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core lists plugin (minified)",
+      "from": 5517,
+      "to": 5518,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core tables plugin (minified)",
+      "from": 10813,
+      "to": 10811,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core autoformat plugin (minified)",
+      "from": 1068,
+      "to": 1067,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core footnotes plugin (minified)",
+      "from": 2129,
+      "to": 2127,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core markdown plugin (minified)",
+      "from": 9329,
+      "to": 9327,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core decorations plugin (minified)",
+      "from": 3597,
+      "to": 3591,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core embeds plugin (minified)",
+      "from": 1867,
+      "to": 1971,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core suggest plugin (minified)",
+      "from": 2371,
+      "to": 2366,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core word plugin (minified)",
+      "from": 1063,
+      "to": 1062,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core svg plugin (minified)",
+      "from": 2613,
+      "to": 2610,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core images plugin (minified)",
+      "from": 5821,
+      "to": 5820,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core code plugin (minified)",
+      "from": 2937,
+      "to": 2936,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core details plugin (minified)",
+      "from": 2147,
+      "to": 2145,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core presets plugin (minified)",
+      "from": 1326,
+      "to": 1327,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core linking plugin (minified)",
+      "from": 2327,
+      "to": 2323,
+      "reason": "embeds: the plugin reads the frame's title and shape itself, so the importer carries less and the plugin a little more"
     }
   ],
   "minified": {
@@ -1321,26 +1461,26 @@
     "sizes": {
       "@rathkit/rte-angular angular": 1162,
       "@rathkit/rte-angular angular forms": 1202,
-      "@rathkit/rte-core autoformat plugin": 1068,
-      "@rathkit/rte-core code plugin": 2937,
-      "@rathkit/rte-core core": 31635,
-      "@rathkit/rte-core core + browser view": 40107,
-      "@rathkit/rte-core decorations plugin": 3597,
-      "@rathkit/rte-core details plugin": 2147,
-      "@rathkit/rte-core embeds plugin": 1867,
+      "@rathkit/rte-core autoformat plugin": 1067,
+      "@rathkit/rte-core code plugin": 2936,
+      "@rathkit/rte-core core": 31577,
+      "@rathkit/rte-core core + browser view": 40037,
+      "@rathkit/rte-core decorations plugin": 3591,
+      "@rathkit/rte-core details plugin": 2145,
+      "@rathkit/rte-core embeds plugin": 1971,
       "@rathkit/rte-core find plugin": 2220,
       "@rathkit/rte-core fonts plugin": 1033,
-      "@rathkit/rte-core footnotes plugin": 2129,
-      "@rathkit/rte-core images plugin": 5821,
-      "@rathkit/rte-core linking plugin": 2327,
-      "@rathkit/rte-core lists plugin": 5517,
-      "@rathkit/rte-core markdown plugin": 9329,
+      "@rathkit/rte-core footnotes plugin": 2127,
+      "@rathkit/rte-core images plugin": 5820,
+      "@rathkit/rte-core linking plugin": 2323,
+      "@rathkit/rte-core lists plugin": 5518,
+      "@rathkit/rte-core markdown plugin": 9327,
       "@rathkit/rte-core modes plugin": 940,
-      "@rathkit/rte-core presets plugin": 1326,
-      "@rathkit/rte-core suggest plugin": 2371,
-      "@rathkit/rte-core svg plugin": 2613,
-      "@rathkit/rte-core tables plugin": 10813,
-      "@rathkit/rte-core word plugin": 1063,
+      "@rathkit/rte-core presets plugin": 1327,
+      "@rathkit/rte-core suggest plugin": 2366,
+      "@rathkit/rte-core svg plugin": 2610,
+      "@rathkit/rte-core tables plugin": 10811,
+      "@rathkit/rte-core word plugin": 1062,
       "@rathkit/rte-element element": 2610,
       "@rathkit/rte-headless headless": 5672,
       "@rathkit/rte-icons all icons": 2258,
