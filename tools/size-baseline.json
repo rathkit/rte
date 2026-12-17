@@ -1,5 +1,5 @@
 {
-  "about": "The sizes (bytes, gzipped, each file on its own) that tools/check-size.mjs holds every entry point to, plus the margin. A change that grows an entry beyond the margin fails until the increase is recorded with  pnpm check:size --record \"why\"  in the same commit; the history below says what grew, when and why. The ceiling for each entry is its budget in its package.json.",
+  "about": "The sizes (bytes, gzipped, each file on its own; and, under minified, bundled and minified by the rathkit-pack that tools/pack.ref pins) that tools/check-size.mjs holds every entry point to, plus the margin. A change that grows an entry beyond the margin fails until the increase is recorded with  pnpm check:size --record \"why\"  in the same commit; the history below says what grew, when and why. The ceiling for each entry is its budget in its package.json.",
   "margin": {
     "percent": 1,
     "bytes": 128
@@ -901,6 +901,283 @@
       "from": 18435,
       "to": 20650,
       "reason": "ui: the Image dialog's Upload tab and drop zone (image-dialog.ts), their words and styles (+2,215 B)"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-angular angular (minified)",
+      "from": null,
+      "to": 1162,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-angular angular forms (minified)",
+      "from": null,
+      "to": 1202,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core (minified)",
+      "from": null,
+      "to": 32984,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core core + browser view (minified)",
+      "from": null,
+      "to": 41813,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core lists plugin (minified)",
+      "from": null,
+      "to": 5542,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core tables plugin (minified)",
+      "from": null,
+      "to": 9489,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core autoformat plugin (minified)",
+      "from": null,
+      "to": 1059,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core footnotes plugin (minified)",
+      "from": null,
+      "to": 2138,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core markdown plugin (minified)",
+      "from": null,
+      "to": 9303,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core decorations plugin (minified)",
+      "from": null,
+      "to": 3656,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core modes plugin (minified)",
+      "from": null,
+      "to": 945,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core embeds plugin (minified)",
+      "from": null,
+      "to": 1878,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core suggest plugin (minified)",
+      "from": null,
+      "to": 2368,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core find plugin (minified)",
+      "from": null,
+      "to": 2262,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core word plugin (minified)",
+      "from": null,
+      "to": 1066,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core svg plugin (minified)",
+      "from": null,
+      "to": 2618,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core images plugin (minified)",
+      "from": null,
+      "to": 5822,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core code plugin (minified)",
+      "from": null,
+      "to": 2957,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core details plugin (minified)",
+      "from": null,
+      "to": 2156,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core presets plugin (minified)",
+      "from": null,
+      "to": 1337,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core fonts plugin (minified)",
+      "from": null,
+      "to": 1045,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-core linking plugin (minified)",
+      "from": null,
+      "to": 2341,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-element element (minified)",
+      "from": null,
+      "to": 2610,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-headless headless (minified)",
+      "from": null,
+      "to": 5672,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-icons all icons (minified)",
+      "from": null,
+      "to": 2258,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-jquery jquery (minified)",
+      "from": null,
+      "to": 591,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-react react (minified)",
+      "from": null,
+      "to": 741,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-server server (minified)",
+      "from": null,
+      "to": 4742,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-server server clean (minified)",
+      "from": null,
+      "to": 378,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-svelte svelte (minified)",
+      "from": null,
+      "to": 418,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (minified)",
+      "from": null,
+      "to": 12103,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (minified)",
+      "from": null,
+      "to": 11924,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (minified)",
+      "from": null,
+      "to": 12434,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-vue vue (minified)",
+      "from": null,
+      "to": 789,
+      "reason": "add the minified sizes, measured with rathkit-pack 0.5.0-beta.2"
     }
-  ]
+  ],
+  "minified": {
+    "pack": "0.5.0-beta.2",
+    "sizes": {
+      "@rathkit/rte-angular angular": 1162,
+      "@rathkit/rte-angular angular forms": 1202,
+      "@rathkit/rte-core autoformat plugin": 1059,
+      "@rathkit/rte-core code plugin": 2957,
+      "@rathkit/rte-core core": 32984,
+      "@rathkit/rte-core core + browser view": 41813,
+      "@rathkit/rte-core decorations plugin": 3656,
+      "@rathkit/rte-core details plugin": 2156,
+      "@rathkit/rte-core embeds plugin": 1878,
+      "@rathkit/rte-core find plugin": 2262,
+      "@rathkit/rte-core fonts plugin": 1045,
+      "@rathkit/rte-core footnotes plugin": 2138,
+      "@rathkit/rte-core images plugin": 5822,
+      "@rathkit/rte-core linking plugin": 2341,
+      "@rathkit/rte-core lists plugin": 5542,
+      "@rathkit/rte-core markdown plugin": 9303,
+      "@rathkit/rte-core modes plugin": 945,
+      "@rathkit/rte-core presets plugin": 1337,
+      "@rathkit/rte-core suggest plugin": 2368,
+      "@rathkit/rte-core svg plugin": 2618,
+      "@rathkit/rte-core tables plugin": 9489,
+      "@rathkit/rte-core word plugin": 1066,
+      "@rathkit/rte-element element": 2610,
+      "@rathkit/rte-headless headless": 5672,
+      "@rathkit/rte-icons all icons": 2258,
+      "@rathkit/rte-jquery jquery": 591,
+      "@rathkit/rte-react react": 741,
+      "@rathkit/rte-server server": 4742,
+      "@rathkit/rte-server server clean": 378,
+      "@rathkit/rte-svelte svelte": 418,
+      "@rathkit/rte-ui ui": 12103,
+      "@rathkit/rte-ui ui element": 12434,
+      "@rathkit/rte-ui ui with default icons": 11924,
+      "@rathkit/rte-vue vue": 789
+    }
+  }
 }

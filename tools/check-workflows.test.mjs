@@ -124,3 +124,18 @@ test("the benchmark gate runs the benchmark repository's container at the commit
   assert.match(ci, /tools\/bench\.ref/);
   assert.match(ci, /rte-bench\/container\/run\.sh gate --rte \. --base base --limits tools\/bench/);
 });
+
+test("the size check runs with the minifier tools/pack.ref pins, downloaded at its tag and verified against its checksum, in CI and release", () => {
+  const ref = readFileSync(new URL("./pack.ref", import.meta.url), "utf8");
+  assert.match(ref, /^tag v\d+\.\d+\.\d+\S*$/m);
+  assert.match(ref, /^version \d+\.\d+\.\d+\S*$/m);
+  assert.match(ref, /^sha256 linux-x64-gnu [0-9a-f]{64}$/m, "the checksum of the tarball CI downloads");
+  for (const f of ["ci.yml", "release.yml"]) {
+    const t = text(f);
+    const install = t.indexOf("Install the pinned minifier");
+    assert.ok(install > 0 && install < t.indexOf("pnpm check:size"), `${f} installs the minifier before the size check`);
+    assert.match(t, /gh release download "\$tag" --repo rathkit\/pack/, f);
+    assert.match(t, /sha256sum --check --strict/, f);
+    assert.match(t, /echo "RTE_PACK=\$RUNNER_TEMP\/rkp\/rkp" >> "\$GITHUB_ENV"/, f);
+  }
+});
