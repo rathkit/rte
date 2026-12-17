@@ -3,7 +3,7 @@
 import { embedStyle, httpsAddress } from "./embed.ts";
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { lineCss, SIDES } from "./cellborder.ts";
-import { noteIds } from "./notes.ts";
+import { idsOf, isNotes } from "./notes.ts";
 import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
 const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "fontFamily", "fontSize", "class"] as const;
@@ -184,13 +184,27 @@ export function exportBlock(block: Block): string {
   }
 }
 
+/** What each block was last written as, for each setting of the two image options (four maps, made when first needed): a block is never changed once made, so an edit writes only the blocks it made. */
+let written: WeakMap<Block, string>[] | undefined;
+
+/** A block as HTML. One with no note reference in it (its text does not depend on the notes' numbers) and that is not the notes list is remembered. */
+function exportCached(block: Block): string {
+  const map = ((written ??= [])[(imageOptions.lazyImages ? 1 : 0) + (imageOptions.fluidImages ? 2 : 0)] ??= new WeakMap());
+  const known = map.get(block);
+  if (known !== undefined) return known;
+  const html = exportBlock(block);
+  if (!isNotes(block) && idsOf(block).length === 0) map.set(block, html);
+  return html;
+}
+
 export function exportHtml(doc: Doc, separator = "", options: ExportOptions = {}): string {
   const outer = numbers;
   const outerOptions = imageOptions;
   const places = new Map<string, number>();
-  noteIds(doc).forEach((id, i) => { if (!places.has(id)) places.set(id, i); });
+  let seen = 0;
+  for (const block of doc.blocks) for (const id of idsOf(block)) { if (!places.has(id)) places.set(id, seen); seen++; }
   numbers = places;
   imageOptions = options;
   const [first] = doc.blocks;
-  try { return options.inline && doc.blocks.length === 1 && first?.type === "p" ? exportInline(first.content) : doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }
+  try { return options.inline && doc.blocks.length === 1 && first?.type === "p" ? exportInline(first.content) : doc.blocks.map(exportCached).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }
 }

@@ -22,7 +22,7 @@ const found = new WeakMap<Block, readonly string[]>();
 const NONE: readonly string[] = [];
 
 /** The ids of the references in a block, in order. A notes list holds none. */
-function idsOf(block: Block): readonly string[] {
+export function idsOf(block: Block): readonly string[] {
   if (isNotes(block)) return NONE;
   let ids = found.get(block);
   if (!ids) {
