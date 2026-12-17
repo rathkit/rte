@@ -35,15 +35,15 @@
     "@rathkit/rte-server server": 7415,
     "@rathkit/rte-server server clean": 437,
     "@rathkit/rte-svelte svelte": 694,
-    "@rathkit/rte-ui ui": 20672,
-    "@rathkit/rte-ui ui (first paint)": 14629,
-    "@rathkit/rte-ui ui (lazy parts)": 6043,
-    "@rathkit/rte-ui ui element": 21654,
-    "@rathkit/rte-ui ui element (first paint)": 15611,
-    "@rathkit/rte-ui ui element (lazy parts)": 6043,
-    "@rathkit/rte-ui ui with default icons": 20747,
-    "@rathkit/rte-ui ui with default icons (first paint)": 14704,
-    "@rathkit/rte-ui ui with default icons (lazy parts)": 6043,
+    "@rathkit/rte-ui ui": 21017,
+    "@rathkit/rte-ui ui (first paint)": 12114,
+    "@rathkit/rte-ui ui (lazy parts)": 8903,
+    "@rathkit/rte-ui ui element": 21999,
+    "@rathkit/rte-ui ui element (first paint)": 13096,
+    "@rathkit/rte-ui ui element (lazy parts)": 8903,
+    "@rathkit/rte-ui ui with default icons": 21092,
+    "@rathkit/rte-ui ui with default icons (first paint)": 12189,
+    "@rathkit/rte-ui ui with default icons (lazy parts)": 8903,
     "@rathkit/rte-vue vue": 1762
   },
   "history": [
@@ -1733,6 +1733,132 @@
       "from": 2127,
       "to": 2303,
       "reason": "footnotes reconciler remembers the last sound blocks, so a keystroke does not read the whole document"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui",
+      "from": 20672,
+      "to": 21017,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint)",
+      "from": 14629,
+      "to": 12114,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts)",
+      "from": 6043,
+      "to": 8903,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons",
+      "from": 20747,
+      "to": 21092,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint)",
+      "from": 14704,
+      "to": 12189,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts)",
+      "from": 6043,
+      "to": 8903,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element",
+      "from": 21654,
+      "to": 21999,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint)",
+      "from": 15611,
+      "to": 13096,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts)",
+      "from": 6043,
+      "to": 8903,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (first paint) (minified)",
+      "from": 9760,
+      "to": 8584,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (lazy parts) (minified)",
+      "from": 4871,
+      "to": 7148,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui (minified)",
+      "from": 14631,
+      "to": 15732,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (first paint) (minified)",
+      "from": 9426,
+      "to": 8241,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (lazy parts) (minified)",
+      "from": 4871,
+      "to": 7148,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui with default icons (minified)",
+      "from": 14297,
+      "to": 15389,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (first paint) (minified)",
+      "from": 9944,
+      "to": 8764,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (lazy parts) (minified)",
+      "from": 4871,
+      "to": 7148,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
+    },
+    {
+      "date": "2026-12-17",
+      "entry": "@rathkit/rte-ui ui element (minified)",
+      "from": 14815,
+      "to": 15912,
+      "reason": "lazy interface parts: the source view, the shortcuts list and the upload list load on first use"
     }
   ],
   "minified": {
@@ -1768,15 +1894,15 @@
       "@rathkit/rte-server server": 4742,
       "@rathkit/rte-server server clean": 378,
       "@rathkit/rte-svelte svelte": 418,
-      "@rathkit/rte-ui ui": 14631,
-      "@rathkit/rte-ui ui (first paint)": 9760,
-      "@rathkit/rte-ui ui (lazy parts)": 4871,
-      "@rathkit/rte-ui ui element": 14815,
-      "@rathkit/rte-ui ui element (first paint)": 9944,
-      "@rathkit/rte-ui ui element (lazy parts)": 4871,
-      "@rathkit/rte-ui ui with default icons": 14297,
-      "@rathkit/rte-ui ui with default icons (first paint)": 9426,
-      "@rathkit/rte-ui ui with default icons (lazy parts)": 4871,
+      "@rathkit/rte-ui ui": 15732,
+      "@rathkit/rte-ui ui (first paint)": 8584,
+      "@rathkit/rte-ui ui (lazy parts)": 7148,
+      "@rathkit/rte-ui ui element": 15912,
+      "@rathkit/rte-ui ui element (first paint)": 8764,
+      "@rathkit/rte-ui ui element (lazy parts)": 7148,
+      "@rathkit/rte-ui ui with default icons": 15389,
+      "@rathkit/rte-ui ui with default icons (first paint)": 8241,
+      "@rathkit/rte-ui ui with default icons (lazy parts)": 7148,
       "@rathkit/rte-vue vue": 789
     }
   }

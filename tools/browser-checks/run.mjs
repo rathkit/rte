@@ -1924,7 +1924,7 @@ for (const [name, type] of engines) {
   const src = '#root [data-rte-part="source"]';
   await page.evaluate(() => { const e = window.__one.editor; e.setHtml("<h2>Title</h2><p>Some <strong>bold</strong> text</p>"); e.focus(); });
   await page.waitForTimeout(60);
-  check(`${name} (ui) the source button is named and starts off`, await page.evaluate(() => { const b = document.querySelector('#root [data-rte-item="source"]'); return b.getAttribute("aria-label") === "HTML source" && !!b.querySelector("svg") && document.querySelector('#root [data-rte-part="source"]').hidden; }), "button");
+  check(`${name} (ui) the source button is named and starts off`, await page.evaluate(() => { const b = document.querySelector('#root [data-rte-item="source"]'); return b.getAttribute("aria-label") === "HTML source" && !!b.querySelector("svg") && !document.querySelector('#root [data-rte-part="source"]') || document.querySelector('#root [data-rte-part="source"]').hidden; }), "button");
   await page.click('#root [data-rte-item="source"]');
   await page.waitForTimeout(80);
   check(`${name} (ui) it shows the HTML, a block to a line, in place of the writing area`, await page.evaluate((q) => { const a = document.querySelector(q); return !a.hidden && a.value === "<h2>Title</h2>\n<p>Some <strong>bold</strong> text</p>" && getComputedStyle(document.getElementById("root").querySelector("[data-rte-part=content] > :first-child")).display === "none" && document.activeElement === a && document.querySelector('#root [data-rte-item="source"]').getAttribute("aria-pressed") === "true"; }, src), await page.evaluate((q) => document.querySelector(q).value, src));
@@ -2999,11 +2999,12 @@ for (const [name, type] of engines) {
   });
   const png = { name: "cat.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64") };
   const list = "#uploads-root [data-rte-part=uploads]";
-  const rows = () => page.evaluate((l) => ({ hidden: document.querySelector(l).hidden, rows: [...document.querySelectorAll(l + " [data-rte-part=upload]")].map((r) => ({ name: r.querySelector("[data-rte-part=upload-name]").textContent, note: r.querySelector("[data-rte-part=upload-note]").textContent, value: r.querySelector("progress").value, barHidden: r.querySelector("progress").hidden, retryHidden: [...r.querySelectorAll("button")].find((b) => /again/i.test(b.textContent)).hidden })) }), list);
+  const rows = () => page.evaluate((l) => ({ hidden: document.querySelector(l)?.hidden ?? true, rows: [...document.querySelectorAll(l + " [data-rte-part=upload]")].map((r) => ({ name: r.querySelector("[data-rte-part=upload-name]").textContent, note: r.querySelector("[data-rte-part=upload-note]").textContent, value: r.querySelector("progress").value, barHidden: r.querySelector("progress").hidden, retryHidden: [...r.querySelectorAll("button")].find((b) => /again/i.test(b.textContent)).hidden })) }), list);
   check(`${name} (uploads) the list starts hidden and the toolbar has an Upload image button`, (await rows()).hidden === true && (await page.locator('#uploads-root [data-rte-item="image-upload"]').count()) === 1, await rows());
   const chooser = page.waitForEvent("filechooser");
   await page.click('#uploads-root [data-rte-item="image-upload"]');
   await (await chooser).setFiles(png);
+  await page.waitForSelector(list + " [data-rte-part=upload]", { timeout: 5000 }).catch(() => undefined);
   await page.waitForTimeout(150);
   let now = await rows();
   check(`${name} (uploads) choosing a file starts an upload and shows it with an empty bar`, !now.hidden && now.rows.length === 1 && now.rows[0].name === "cat.png" && now.rows[0].value === 0 && now.rows[0].note === "Sending…", now);

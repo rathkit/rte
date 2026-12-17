@@ -225,7 +225,10 @@
       "forbid": [
         "dist/findbar.js",
         "dist/dialogs.js",
-        "dist/image-dialog.js"
+        "dist/image-dialog.js",
+        "dist/source.js",
+        "dist/shortcuts.js",
+        "dist/uploads.js"
       ]
     }
   ],
