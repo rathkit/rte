@@ -1,6 +1,7 @@
 // Embeds: a page or a video from an approved provider, shown in a frame. The core reads, draws (as a card), writes and removes the
 // embed block; this adds the providers, the command and its dialog, pasting an address, and the repair that keeps only approved
 // embeds at the top level. Closed by default: with no providers nothing is an embed, on any path.
+import type { EmbedFrame } from "../import.ts";
 import type { Block, Doc, Embed, Inline } from "../model.ts";
 import type { EditResult, Selection } from "../path.ts";
 import type { Plugin } from "../plugin.ts";
@@ -35,7 +36,16 @@ export function embedsEngine(options: EmbedsOptions = {}): Plugin {
     setup(host) {
       const { ops } = host;
       const { editor } = host;
-      host.importOptions({ embedSrc: approve });
+      // A frame in markup is an embed when a provider approves its address: the title is the frame's own, else the name of its host, and
+      // the shape is read back only in exactly the form the export writes.
+      host.importOptions({
+        embedFrame: (frame: EmbedFrame): Embed | undefined => {
+          const src = approve(frame.src);
+          if (!src) return undefined;
+          const ratio = /^width: 100%; aspect-ratio: (16 \/ 9|4 \/ 3|1 \/ 1); border: 0;$/.exec(frame.style.trim())?.[1]?.replace(" / ", ":") as Embed["ratio"];
+          return { type: "embed", src, title: frame.title.trim().slice(0, 200) || new URL(src).hostname, ...(ratio && ratio !== "16:9" ? { ratio } : {}) };
+        },
+      });
 
       /** The block as a new top-level block after the one holding the caret (in place of an empty paragraph, or of the one it replaces), with a paragraph after it. */
       const insert = (doc: Doc, selection: Selection, embed: Embed, replacing = false): EditResult => {
