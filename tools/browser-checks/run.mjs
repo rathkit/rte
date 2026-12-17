@@ -23,6 +23,7 @@ import { uploadChecks } from "./uploads.mjs";
 import { styleCostChecks } from "./stylecost.mjs";
 import { loadLinearityChecks } from "./loadlinear.mjs";
 import { typingChecks } from "./typing.mjs";
+import { lazyChecks } from "./lazy.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2549,6 +2550,7 @@ await loadLinearityChecks({ engines, open, check });
 await typingChecks({ engines, open, check });
 await embedChecks({ engines, open, check });
 await uploadChecks({ engines, open, check });
+await lazyChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 
