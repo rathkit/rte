@@ -7,6 +7,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
   const engine = new Engine(options);
   for (const command of coreCommands()) engine.commands.register(command);
   for (const key of coreKeys) engine.keymap.add(key);
-  for (const [slot, item] of coreItems) engine.ui.add(slot, item);
+  for (const [slot, item] of coreItems()) engine.ui.add(slot, item);
   return engine;
 }
