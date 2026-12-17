@@ -1,10 +1,10 @@
-// Hooks that let a plugin decide how editing works inside the containers it owns (list items, definition entries), and react to
+// Hooks that let a plugin decide how editing works inside the containers it owns (list items, definition entries, table cells), and react to
 // typed text. EXPERIMENTAL, like the rest of the plugin API. The editor works without any of them: see the defaults in edit.ts.
 import type { Block, Doc, Inline, Mark } from "./model.ts";
 import type { EditResult, Pos, Selection } from "./path.ts";
 
 /** The kinds of container a plugin can own. Paragraphs, headings and code blocks belong to the editor itself. */
-export type ContainerKind = "li" | "dt" | "dd";
+export type ContainerKind = "li" | "dt" | "dd" | "cell";
 
 export interface ContainerBehavior {
   /**
@@ -17,6 +17,16 @@ export interface ContainerBehavior {
   backspaceAtStart?(doc: Doc, pos: Pos): EditResult | undefined;
   /** Several blocks pasted into a container of this kind, with the text before and after the caret. Undefined: use the default. */
   insertBlocks?(doc: Doc, pos: Pos, blocks: readonly Block[], before: Inline[], after: Inline[]): EditResult | undefined;
+  /**
+   * Blocks pasted anywhere, before the selection is removed, so a plugin that owns a kind of container can see a selection that
+   * spans several of them (a range of table cells). Asked of the `cell` behavior only. Undefined: the paste goes on as usual.
+   */
+  pasteOver?(doc: Doc, sel: Selection, blocks: readonly Block[]): EditResult | undefined;
+  /**
+   * Plain text pasted (with no HTML) while the selection is in a container of this kind, which the plugin may read as blocks instead
+   * (text with tabs as table cells). Asked of the `cell` behavior only. Undefined: the text is pasted as it is.
+   */
+  pasteText?(text: string): readonly Block[] | undefined;
 }
 
 export type Behaviors = Partial<Record<ContainerKind, ContainerBehavior>>;

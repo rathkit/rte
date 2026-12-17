@@ -5,7 +5,6 @@ import {
 } from "./model.ts";
 import type { Behaviors, ContainerKind } from "./behaviors.ts";
 import { setBlockType } from "./blocks.ts";
-import { fillTable } from "./tablefill.ts";
 import {
   asChildren, blockContainers, caret, cellChain, clampPos, comparePath, containerPaths, fixup, getBlock, getContent, hasContainer, inBlockList, isCollapsed, kindAt, mapBlockList, mapListOf, pathKey, removeEntry, rulePaths, sameCells, setContent,
   type EditResult, type Path, type Pos, type Selection,
@@ -536,12 +535,9 @@ const textBlock = (block: Block): block is Extract<Block, { type: "p" | "h" }> =
  */
 export function insertBlocks(doc: Doc, sel: Selection, blocks: readonly Block[], behaviors?: Behaviors): EditResult {
   if (blocks.length === 0) return { doc, selection: sel };
-  // A table pasted into a table fills its cells.
-  const pasted = blocks.length === 1 ? blocks[0] : undefined;
-  if (pasted?.type === "table") {
-    const filled = fillTable(doc, sel, pasted);
-    if (filled) return filled;
-  }
+  // The plugin that owns table cells may take a paste over the cells (a table pasted into a table fills them).
+  const over = behaviors?.cell?.pasteOver?.(doc, sel, blocks);
+  if (over) return over;
   const cleared = deleteSelection(doc, sel);
   const pos = cleared.selection.anchor;
   const d = cleared.doc;

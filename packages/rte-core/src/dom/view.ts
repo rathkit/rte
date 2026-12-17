@@ -16,7 +16,6 @@ import { importBlocks, importHtml } from "../import.ts";
 import { inlineLength, type Block, type Doc, type MarkType } from "../model.ts";
 import { pasteBlocks, type ClipboardData, type PasteHandler } from "../paste.ts";
 import { cellChain, containerPaths, getBlock, getContent, pathKey, sameCells, setContent, type Pos, type Selection } from "../path.ts";
-import { tableFromText } from "../tablefill.ts";
 import { imageSelection } from "../imageselect.ts";
 import { missingFeatures } from "./support.ts";
 import { createHighlights } from "./highlight.ts";
@@ -450,11 +449,8 @@ export class Editor {
     let blocks = pasteBlocks(data, this.engine.pasteHandlers, this.engine.importOptions);
     if (blocks.length === 0) return;
     const inTable = cellChain(doc, focus.path).length > 0;
-    // Plain text with tabs, pasted into a table, is cells.
-    if (!data.html?.trim() && data.text) {
-      const table = inTable ? tableFromText(data.text) : undefined;
-      if (table) blocks = [table];
-    }
+    // Plain text with tabs, pasted into a table, is cells (when the tables plugin is there to read it so).
+    if (inTable && !data.html?.trim() && data.text) blocks = this.engine.behaviors.cell?.pasteText?.(data.text) ?? blocks;
     // One copied cell pastes as text, except over a range of cells, which it fills (the paste pipeline has taken the cell's table away).
     if (inTable && blocks.length === 1 && blocks[0]?.type !== "table" && data.html && !sameCells(cellChain(doc, anchor.path), cellChain(doc, focus.path))) {
       const options = this.engine.importOptions;

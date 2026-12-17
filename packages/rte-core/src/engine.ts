@@ -448,6 +448,8 @@ export class Engine {
           ...(behavior.split ? { split: safe(`the ${kind} split behavior`, behavior.split.bind(behavior), () => undefined) } : {}),
           ...(behavior.backspaceAtStart ? { backspaceAtStart: safe(`the ${kind} backspace behavior`, behavior.backspaceAtStart.bind(behavior), () => undefined) } : {}),
           ...(behavior.insertBlocks ? { insertBlocks: safe(`the ${kind} paste behavior`, behavior.insertBlocks.bind(behavior), () => undefined) } : {}),
+          ...(behavior.pasteOver ? { pasteOver: safe(`the ${kind} paste-over behavior`, behavior.pasteOver.bind(behavior), () => undefined) } : {}),
+          ...(behavior.pasteText ? { pasteText: safe(`the ${kind} paste-text behavior`, behavior.pasteText.bind(behavior), () => undefined) } : {}),
         };
         undo.push(() => { delete this.behaviors[kind]; });
       },
