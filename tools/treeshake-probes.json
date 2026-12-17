@@ -205,6 +205,17 @@
       "forbid": [
         "dist/dom/"
       ]
+    },
+    {
+      "name": "one icon without the table of defaults",
+      "package": "@rathkit/rte-icons",
+      "entry": "dist/index.js",
+      "names": [
+        "undo"
+      ],
+      "forbid": [
+        "dist/defaults.js"
+      ]
     }
   ],
   "allowedReads": {
@@ -216,10 +227,6 @@
     }
   },
   "knownImpure": {
-    "@rathkit/rte-icons .": {
-      "maxBytes": 14300,
-      "reason": "the icon table is built with Object.freeze at the top level, so the whole table stays"
-    },
     "@rathkit/rte-react .": {
       "maxBytes": 60,
       "reason": "hooks.ts freezes its idle state with Object.freeze at the top level"
