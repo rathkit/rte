@@ -229,11 +229,11 @@
   "knownImpure": {
     "@rathkit/rte-angular .": {
       "maxBytes": 2250,
-      "reason": "the component is a class whose fields call Angular, which no bundler can drop"
+      "reason": "the component is a class with static fields that call Angular; marking those calls pure did not let the minifier drop the class, so only wrapping the class in a pure function would, which changes how the public class is declared"
     },
     "@rathkit/rte-angular ./forms": {
       "maxBytes": 2900,
-      "reason": "the component is a class whose fields call Angular, which no bundler can drop"
+      "reason": "the component is a class with static fields that call Angular; marking those calls pure did not let the minifier drop the class, so only wrapping the class in a pure function would, which changes how the public class is declared"
     }
   }
 }
