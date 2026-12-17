@@ -64,14 +64,14 @@ export interface ExportOptions {
 /** The options of the document being written; the functions below read it, as they do the note numbers. */
 let imageOptions: ExportOptions = {};
 
-/** The ids of the references, in order, while a whole document is being written: they give each reference its number. */
-let numbers: readonly string[] = [];
+/** Where each reference's id first comes among the references, while a whole document is being written: that gives the reference its number. (A map, so a document with thousands of notes is not searched once per note.) */
+let numbers: ReadonlyMap<string, number> = new Map();
 
 export function exportInline(content: readonly Inline[]): string {
   let out = "";
   content.forEach((node, i) => {
     if (node.type === "br") out += "<br>";
-    else if (node.type === "note") out += `<sup data-note="${node.id}"><a href="#fn-${node.id}" id="fnref-${node.id}" role="doc-noteref">${numbers.indexOf(node.id) + 1 || ""}</a></sup>`;
+    else if (node.type === "note") out += `<sup data-note="${node.id}"><a href="#fn-${node.id}" id="fnref-${node.id}" role="doc-noteref">${(numbers.get(node.id) ?? -1) + 1 || ""}</a></sup>`;
     else if (node.type === "image") out += exportImage(node, true);
     else {
       const sorted = [...node.marks].sort((a, b) => MARK_ORDER.indexOf(a.type) - MARK_ORDER.indexOf(b.type));
@@ -187,7 +187,9 @@ export function exportBlock(block: Block): string {
 export function exportHtml(doc: Doc, separator = "", options: ExportOptions = {}): string {
   const outer = numbers;
   const outerOptions = imageOptions;
-  numbers = noteIds(doc);
+  const places = new Map<string, number>();
+  noteIds(doc).forEach((id, i) => { if (!places.has(id)) places.set(id, i); });
+  numbers = places;
   imageOptions = options;
   const [first] = doc.blocks;
   try { return options.inline && doc.blocks.length === 1 && first?.type === "p" ? exportInline(first.content) : doc.blocks.map(exportBlock).join(separator); } finally { numbers = outer; imageOptions = outerOptions; }

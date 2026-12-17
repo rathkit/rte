@@ -215,6 +215,7 @@ function refDef(line: string): { label: string; dest: string } | undefined {
 function collectRefs(lines: readonly string[]): { refs: Refs; keys: Map<string, string> } {
   const refs = new Map<string, { dest: string }>();
   const keys = new Map<string, string>();
+  const taken = new Set<string>();
   const fence = new FenceState();
   let inParagraph = false;
   for (const raw of lines) {
@@ -231,7 +232,7 @@ function collectRefs(lines: readonly string[]): { refs: Refs; keys: Map<string, 
     const note = inParagraph || quotedLine(raw) ? undefined : noteDef(line);
     if (note) {
       const key = refLabel(note.label);
-      if (!keys.has(key)) keys.set(key, noteIdFor(note.label, keys));
+      if (!keys.has(key)) keys.set(key, noteIdFor(note.label, taken));
       inParagraph = false;
       continue;
     }
@@ -250,13 +251,12 @@ function noteDef(line: string): { label: string; rest: string } | undefined {
   return m && NOTE_LABEL.test(m[1] as string) ? { label: m[1] as string, rest: m[2] as string } : undefined;
 }
 
-/** An id for a label that the model accepts and no other label has. */
-function noteIdFor(label: string, taken: ReadonlyMap<string, string>): string {
+/** An id for a label that the model accepts and no other label has; it is added to `used`, the ids given so far (a set, not a search of them all: a document can have thousands). */
+function noteIdFor(label: string, used: Set<string>): string {
   const base = label.replace(/[^\w-]/g, "").slice(0, 32);
-  const used = new Set(taken.values());
   for (let n = 0; ; n++) {
-    const id = base !== "" && n === 0 ? base : `n${taken.size + n + 1}`;
-    if (NOTE_ID.test(id) && !used.has(id)) return id;
+    const id = base !== "" && n === 0 ? base : `n${used.size + n + 1}`;
+    if (NOTE_ID.test(id) && !used.has(id)) return used.add(id) && id;
   }
 }
 
