@@ -1,7 +1,7 @@
 // Setting and removing links on a selection.
 import { inlineLength, normalizeInline, type Doc, type Inline, type Mark } from "./model.ts";
 import { insertText, marksAt, sliceInline } from "./edit.ts";
-import { safeUrl } from "./import.ts";
+import { safeUrl } from "./url.ts";
 import { comparePath, getContent, isCollapsed, pathKey, selectedContainers, setContent, type EditResult, type Path, type Selection } from "./path.ts";
 
 const DEFAULT_SCHEMES = new Set(["http", "https", "mailto", "tel"]);

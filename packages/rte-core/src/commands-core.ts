@@ -70,15 +70,18 @@ function colorCommand(name: string, label: string, type: "color" | "background")
 interface LinkArg { readonly href: string; readonly newTab?: boolean; readonly title?: string; readonly rel?: string; readonly text?: string }
 /** What `link.set` reports: the link at the selection (`href` is "" when there is none) and the words it shows (see `linkTextAt`). */
 type LinkValue = { readonly [K in keyof LinkArg]-?: K extends "newTab" ? boolean : string };
-// A new object only when something in it changes.
-let lastLink: LinkValue | undefined;
-function linkValue(s: EditorSnapshot): LinkValue {
-  const m = linkMarkAt(s.doc, s.selection);
-  const next: LinkValue = { href: m?.href ?? "", newTab: m?.newTab === true, title: m?.title ?? "", rel: m?.rel ?? "", text: linkTextAt(s.doc, s.selection) ?? "" };
-  return lastLink && (Object.keys(next) as (keyof LinkValue)[]).every((k) => lastLink?.[k] === next[k]) ? lastLink : (lastLink = next);
+// A new object only when something in it changes. The last one is kept per set of commands (so per engine), not for the module.
+function linkReader(): (s: EditorSnapshot) => LinkValue {
+  let last: LinkValue | undefined;
+  return (s) => {
+    const m = linkMarkAt(s.doc, s.selection);
+    const next: LinkValue = { href: m?.href ?? "", newTab: m?.newTab === true, title: m?.title ?? "", rel: m?.rel ?? "", text: linkTextAt(s.doc, s.selection) ?? "" };
+    return last && (Object.keys(next) as (keyof LinkValue)[]).every((k) => last?.[k] === next[k]) ? last : (last = next);
+  };
 }
 
 export function coreCommands(): readonly Def[] {
+  const linkValue = linkReader();
   return [
     def<void, never>({ name: "history.undo", label: "Undo", mutates: false, run: (ctx) => ctx.undo(), state: (s) => ({ enabled: s.canUndo }) }),
     def<void, never>({ name: "history.redo", label: "Redo", mutates: false, run: (ctx) => ctx.redo(), state: (s) => ({ enabled: s.canRedo }) }),
