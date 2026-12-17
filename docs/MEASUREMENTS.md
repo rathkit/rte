@@ -184,6 +184,34 @@ A keystroke is one style recalculation and one layout (22 and 20 to 21 for 20 ke
 
 Two checks keep it this way. `pnpm check:style` (also run by `pnpm test:tools`) fails on a `+` or `~` combinator or an `:nth-*` test in any rule of the packages' stylesheets that can match the writing area's blocks. The browser check `tools/browser-checks/stylecost.mjs` types in the middle of 3,000 paragraphs in the interface demo and requires the keystroke (p95 of 20) with `base.css` to be within 3 times the same keystroke with it switched off; with the old rule it read 53 ms against 3 to 4 ms. Since a paragraph that follows a list or another block inside a cell now gets the same 0.5em gap as one that follows a paragraph, that case looks slightly different from before; there is no stylesheet size budget, and the rule is 12 bytes longer.
 
+## Load and import throughput
+
+Loading, importing and writing a document take time in step with its size: doubling the document costs about twice as much, not four times. Two checks hold it there.
+
+`packages/rte-core/src/throughput.test.ts` (in `pnpm test`) times, in Node, `importHtml`, `Engine.setDocument` with the standard plugins, `exportHtml`, `exportMarkdown` and `parseMarkdown` at 2,500, 5,000, 10,000 and 20,000 blocks (the best of 5 runs) for four shapes (paragraphs with marks and links, a nested list, a table of 3 cells a row, and one footnote reference in each paragraph), and fails if a doubling costs 3 times as much or more. Run of 2026-12-17 (Linux under WSL2, Intel Core i7-11850H, Node 26; other jobs were running on the machine), in milliseconds at 2,500 and 20,000 blocks (eight times the size; linear is 8):
+
+| | paragraphs | nested list | table | footnotes |
+| --- | --- | --- | --- | --- |
+| `importHtml` | 17.8 / 127.9 | 21.4 / 170.5 | 27.4 / 210.7 | 6.1 / 54.9 |
+| `setDocument` | 0.8 / 1.9 | 0.3 / 0.2 | 0.3 / 0.3 | 2.1 / 14.4 |
+| `exportHtml` | 9.0 / 68.2 | 6.4 / 53.7 | 5.4 / 40.0 | 3.6 / 32.1 |
+| `exportMarkdown` | 15.1 / 122.0 | 14.4 / 130.6 | 11.8 / 90.1 | 8.7 / 63.6 |
+| `parseMarkdown` | 12.6 / 117.4 | 18.4 / 140.8 | 9.1 / 85.2 | 11.2 / 101.7 |
+
+Only the footnotes shape was quadratic: a reference was looked up by scanning the list of every reference, in the reconciler (`setDocument`), in HTML export and, for each definition, in the Markdown reader. Before the fix, with 20,000 notes, `setDocument` took 0.7 to 0.9 s, `exportHtml` 0.7 s and `parseMarkdown` 9.4 s (2,500 notes: 4 to 8 ms for the first two, 128 ms for the last), and a keystroke with 4,000 notes took 40 ms in the engine (it takes 0.05 ms now, because the reconciler returns at once when an edit changes no reference or note). A document with no notes was never affected.
+
+The browser check `tools/browser-checks/loadlinear.mjs` loads documents of 1,000, 5,000, 10,000 and 20,000 paragraphs with `setHtml`, forces the layout, and holds each step up in size to 3 times as much per doubling (12.8 times for the 5 times from 1,000 to 5,000), best of 3, for paragraphs and for paragraphs with a note each; the editor's own part (`setHtml`) and the whole with layout are held separately. Run of 2026-12-17, same machine, Chromium 156, Firefox 157 and WebKit 27.2 (Playwright 1.64.1), milliseconds at 1,000 / 5,000 / 10,000 / 20,000 paragraphs, with layout:
+
+| | paragraphs | footnotes |
+| --- | --- | --- |
+| Chromium | 26 / 117 / 194 / 429 | 17 / 88 / 169 / 314 (before the fix: 24 / 194 / 669 / 1,266) |
+| Firefox | 34 / 159 / 314 / 685 | 36 / 149 / 342 / 673 |
+| WebKit | 68 / 283 / 538 / 1,187 | 80 / 423 / 1,164 / 3,498 |
+
+WebKit's layout of a list of thousands of notes grows faster than the size (3.5 seconds at 20,000 notes; `setHtml` itself is 413 ms there and linear), which is the browser's own work and is not held to the rule; the check says so when it runs. A document with thousands of notes is not what the editor is for, and ordinary documents (a few notes) are not affected.
+
+`setHtml` stays synchronous. It is one task that grows in step with the size (about 20 ms per 1,000 paragraphs in Chromium, 430 ms at 20,000 including layout), so a document of tens of thousands of paragraphs blocks the page for about a second while it loads; a version that yields to the browser between parts would change what a call to `setHtml` means (the document would not be there when it returns), which is an API change that has not been made. Very large documents are covered by the roadmap's 3.9.
+
 ## Memory
 
 The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. What the first load leaves in the heap after the editor is emptied is measured and compared as a figure of its own. The published figures will be replaced by the next published run.
