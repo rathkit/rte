@@ -24,7 +24,7 @@ const html = `<h1>Title</h1><p>Some <strong>bold</strong> and <em>italic</em> te
 const type = (el, inputType, data) => el.dispatchEvent(new InputEvent("beforeinput", { inputType, data, bubbles: true, cancelable: true }));
 const key = (el, k, extra = {}) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
 
-function use(editor) {
+function use(editor, source = html) {
   const p = editor.element.querySelector("p");
   editor.focus();
   editor.selectDom(p.firstChild, 1, p.firstChild, 4);
@@ -37,14 +37,14 @@ function use(editor) {
   editor.redo();
   editor.selectAll();
   key(editor.element, "b", { ctrlKey: true });
-  editor.setHtml(html);
+  editor.setHtml(source);
 }
 
-function core() {
+function core(source = html) {
   const holder = document.body.appendChild(document.createElement("div"));
   const surface = holder.appendChild(document.createElement("div"));
-  const editor = createEditor({ element: surface, html, plugins: [markdown()], uploadImage: async () => "https://cdn.test/a.png" });
-  use(editor);
+  const editor = createEditor({ element: surface, html: source, plugins: [markdown()], uploadImage: async () => "https://cdn.test/a.png" });
+  use(editor, source);
   editor.destroy();
   holder.remove();
   return editor;
@@ -86,6 +86,9 @@ async function element() {
   return editor;
 }
 
+// A long document: more blocks than the editor draws flat, so it is drawn in groups (and the groups go with it).
+const long = () => core(`${html}${"<p>Filler paragraph with some words in it.</p>".repeat(600)}`);
+
 const kept = [];
 function leaky() {
   // Four deliberate leaks: a listener on window, an interval, an observer on the body, and an element left on the page.
@@ -103,7 +106,7 @@ elementsReady = (async () => {
 
 window.__leak = {
   async cycle(kind, n) {
-    const run = { core, ui, element, leaky }[kind];
+    const run = { core, long, ui, element, leaky }[kind];
     for (let i = 0; i < n; i++) await run();
   },
   /** Makes `n` editors, destroys them, and keeps only weak references, so a test can collect and count the survivors. */

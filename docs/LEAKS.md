@@ -21,6 +21,7 @@ Chromium also gets two checks the other engines cannot give, because only it can
 | Kind | What each cycle does | Cycles (full run) |
 | --- | --- | --- |
 | core | The standard editor with every plugin (lists, tables, find, autoformat, footnotes, word, SVG, images, and Markdown), loaded with a table, an image, a note and nested lists; then typing, Enter, pasting text and HTML, undo, redo, select all and a shortcut; then `destroy()` | 3,000 |
+| long | The core editor with 600 more paragraphs, a document that is drawn in groups (`data-rte-group`); the same use, then `destroy()` | 300 |
 | ui | The same, with the standard interface, the selection toolbar and the context menu; a right click, the find shortcut, the toolbar shortcut, hover and focus on every button, an announcement; then `destroy()` of the interface and the editor | 400 each in three engines |
 | element | `<rte-ui>` around `<rte-editor>`, added to the page, used, and removed | 400 |
 | wrappers | Each of React (in StrictMode), Vue, Svelte, Angular (run-time compiled and ahead-of-time) and jQuery mounts and unmounts an editor through its own framework | 100 (Angular: 30) |
@@ -49,6 +50,7 @@ The checks above make and destroy many editors. The soak test (`tools/soak`) kee
 ```sh
 RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh                 # one minute, as CI runs it
 RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh --minutes 480 --window 60   # eight hours
+RTE_PLAYWRIGHT=$PWD/tools/browser-checks/node_modules tools/soak/run.sh --filler 3000               # 3,000 paragraphs, drawn in groups; CI runs this too
 ```
 
 Each window is printed as a line of JSON, so a long run can be plotted. Every action in a round must change the document (a round stops with an error if one does nothing), so the load is what is described. Measured on 2026-11-28 on a Linux desk (WSL2, Chromium from `tools/browser-checks`), four minutes in 30-second windows: 10,495 rounds (about 320,000 timed actions), the heap 4.1 MB in the first window and 4.2 to 4.4 MB after, 177 KB more in the last third than the first; the 95th percentile of an action 1.2 to 1.3 ms throughout. The eight-hour run has not been made yet.

@@ -18,9 +18,11 @@
 import { createEditor } from "@rathkit/rte-core/standard";
 import { createStandardUi } from "/ui/dist/standard.js";
 
+// ?filler=N: how many filler paragraphs follow (60 by default; more than 200 blocks is drawn in groups, so a long run can ask for that).
+const filler = Number(new URLSearchParams(location.search).get("filler") ?? 60);
 const html = `<h1>Soak</h1><p>Some <strong>bold</strong> and <em>italic</em> text with a <a href="https://example.com">link</a>.</p>
 <ul><li>one<ul><li>nested</li></ul></li><li>two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>
-${"<p>Filler paragraph with words to find and replace in a longer document.</p>".repeat(60)}`;
+${"<p>Filler paragraph with words to find and replace in a longer document.</p>".repeat(filler)}`;
 const surface = document.createElement("div");
 const root = document.body.appendChild(document.createElement("div"));
 const editor = createEditor({ element: surface, html });

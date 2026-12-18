@@ -11,8 +11,8 @@ const quick = process.argv.includes("--quick");
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
 const { chromium, firefox, webkit } = require("playwright");
 const engines = [["chromium", chromium], ["firefox", firefox], ["webkit", webkit]];
-// [kind, warm-up cycles, measured cycles]. "Thousands" for the core; the interface and the elements are heavier, so hundreds.
-const plan = [["core", 40, quick ? 300 : 3000], ["ui", 20, quick ? 60 : 400], ["element", 20, quick ? 60 : 400]];
+// [kind, warm-up cycles, measured cycles]. "Thousands" for the core; the interface and the elements are heavier, so hundreds, and so is a long document (600 blocks, drawn in groups).
+const plan = [["core", 40, quick ? 300 : 3000], ["long", 10, quick ? 40 : 300], ["ui", 20, quick ? 60 : 400], ["element", 20, quick ? 60 : 400]];
 
 let failures = 0;
 let passes = 0;
