@@ -2763,7 +2763,8 @@ for (const [name, type] of engines) {
     const time = (fn) => { const s = performance.now(); fn(); el.getBoundingClientRect(); return performance.now() - s; };
     const p95 = (xs) => xs.slice().sort((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1];
     const input = (inputType, data) => () => el.dispatchEvent(new InputEvent("beforeinput", { inputType, data, bubbles: true, cancelable: true }));
-    const at = (k, offset) => window.__conf.select({ start: `p:nth-child(${k})`, so: offset, eo: offset });
+    // Block k (from 1) by its place in the model: a long document is drawn in groups, so the page's own order of children says nothing.
+    const at = (k, offset) => { const pos = { path: [k - 1], offset }; const r = ed.rangeFor(pos, pos); ed.selectDom(r.startContainer, r.startOffset, r.startContainer, r.startOffset); };
     // The first call pays for compiling the code; the median of the next five is what a page that is already running sees.
     const out = { setCold: time(() => ed.setHtml(html)) };
     out.set = Array.from({ length: 5 }, () => time(() => ed.setHtml(html))).sort((a, b) => a - b)[2];
@@ -2974,7 +2975,9 @@ for (const [name, type] of engines) {
   });
   const withDoc = await heap();
   await t.page.evaluate(() => {
-    window.__conf.select({ start: "p:nth-child(2500)", so: 3, eo: 3 });
+    const pos = { path: [2499], offset: 3 };
+    const r = window.__editor.rangeFor(pos, pos);
+    window.__editor.selectDom(r.startContainer, r.startOffset, r.startContainer, r.startOffset);
     const el = document.getElementById("ed");
     for (let i = 0; i < 100; i++) el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertLineBreak", bubbles: true, cancelable: true }));
   });

@@ -41,13 +41,25 @@ function placeholder(): HTMLElement {
 /** An edit that changes no more blocks than this draws each into the element it had. */
 const IN_PLACE = 8;
 
-/** Above this many top-level blocks, blocks that are off screen skip layout and paint until they are needed. */
-const LARGE_DOCUMENT = 200;
 /**
- * WebKit looks after every such block at each frame, which costs more at each keystroke than skipping a short one saves (430 ms
- * against 43 ms at 10,000 paragraphs), so there only long blocks are marked. Only WebKit has gesture events.
+ * Above this many top-level blocks they are drawn in groups, each group an element of its own that the browser skips layout and paint
+ * for while it is off screen (below it the blocks are the root's own children). One element to look after for every GROUP blocks, not
+ * one for each, is what keeps scrolling and an edit cheap in a very long document; they stay searchable and selectable.
  */
-const longBlock = (): number => ("GestureEvent" in globalThis ? 200 : 0);
+const LARGE_DOCUMENT = 200;
+/** Blocks in a group when a document is drawn. An edit leaves the others' groups as they are, so a group may grow to twice this (then it is split) or empty (then it goes). */
+const GROUP = 100;
+
+/** Whether an element is one of the groups the top-level blocks of a long document are drawn in. */
+export const isGroup = (node: Node | null): node is HTMLElement => node instanceof HTMLElement && node.hasAttribute("data-rte-group");
+
+function newGroup(): HTMLElement {
+  const group = document.createElement("div");
+  group.setAttribute("data-rte-group", "");
+  group.style.contentVisibility = "auto";
+  group.style.setProperty("contain-intrinsic-block-size", "auto 250em");
+  return group;
+}
 
 /**
  * The words the writing area says to assistive technology, by stable id, in English: the name of a footnote list, of a task's checkbox,
@@ -346,8 +358,20 @@ const onScreen = (cache: RenderCache | undefined, el: Node): boolean => !!cache?
 /** The cache of each root that was drawn into, for the functions that look for a block's element (created when the first drawing is made). */
 let caches: WeakMap<Node, RenderCache> | undefined;
 
+/** The first or last block of the root, through its groups. */
+const edge = (root: HTMLElement, first: boolean): Element | null => {
+  const top = first ? root.firstElementChild : root.lastElementChild;
+  return isGroup(top) ? (first ? top.firstElementChild : top.lastElementChild) : top;
+};
+
 /** Whether the root still starts and ends with the elements that were drawn first and last (counting its children would walk them all). */
-const intact = (root: HTMLElement, els: readonly HTMLElement[]): boolean => root.firstElementChild === (els[0] ?? null) && root.lastElementChild === (els[els.length - 1] ?? null);
+const intact = (root: HTMLElement, els: readonly HTMLElement[]): boolean => edge(root, true) === (els[0] ?? null) && edge(root, false) === (els[els.length - 1] ?? null);
+
+/** Whether a block's element is in the root, directly or in one of its groups. */
+const placed = (root: HTMLElement, el: Node): boolean => el.parentNode === root || (isGroup(el.parentNode) && el.parentNode.parentNode === root);
+
+/** The top-level elements as they are on the page now, through the groups. */
+const blocksOf = (root: HTMLElement): HTMLElement[] => [...root.children].flatMap((child) => (isGroup(child) ? [...child.children] : [child])) as HTMLElement[];
 
 /** The top-level elements of `root` as the last drawing left them, when nothing else has changed the root since. */
 const drawnList = (root: HTMLElement): HTMLElement[] | undefined => {
@@ -359,16 +383,14 @@ const drawnList = (root: HTMLElement): HTMLElement[] | undefined => {
 /** The element of the top-level block at `index`. */
 const blockElement = (root: HTMLElement, index: number): Element | undefined => {
   const el = drawnList(root)?.[index];
-  return el?.parentNode === root ? el : root.children[index];
+  return el && placed(root, el) ? el : blocksOf(root)[index];
 };
 
 /** The index of a top-level element among the root's children. */
 const blockIndex = (root: HTMLElement, el: Element): number => {
   const at = drawnList(root)?.indexOf(el as HTMLElement) ?? -1;
   if (at >= 0) return at;
-  let index = 0;
-  for (let sibling = el.previousElementSibling; sibling; sibling = sibling.previousElementSibling) index++;
-  return index;
+  return blocksOf(root).indexOf(el as HTMLElement);
 };
 
 /** An edit that changes more blocks than this is drawn as a whole. */
@@ -389,7 +411,8 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
   const last = cache.last;
   let lo = 0, hi = blocks.length, oldHi = 0;
   // The stretch that changed, when what was drawn is what the last drawing left; otherwise the whole document.
-  const key = `${remote}${blocks.length > LARGE_DOCUMENT}`;
+  const grouped = blocks.length > LARGE_DOCUMENT;
+  const key = `${remote}${grouped}`;
   const windowed = !!last && last.key === key && !cache.stale && cache.dirty.size === 0 && intact(root, last.els);
   if (windowed) {
     const old = last.blocks;
@@ -404,14 +427,9 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
   for (let b = lo; b < hi; b++) {
     const block = blocks[b] as Block;
     const hit = cache.drawn.get(block);
-    if (hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === remote) { wanted.push(hit); continue; }
+    if (hit && placed(root, hit) && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === remote) { wanted.push(hit); continue; }
     let el = renderBlock(block, [b], options, cache);
     el.setAttribute("data-rte-remote", remote);
-    if (blocks.length > LARGE_DOCUMENT && (el.textContent as string).length >= longBlock()) {
-      // Off-screen blocks skip layout and paint, which is most of the cost of a long document. They stay searchable and selectable.
-      el.style.contentVisibility = "auto";
-      el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
-    }
     // An edit that changes a few blocks draws each into the element of the block it replaces (one drawn by the editor, of the same kind,
     // whose block is not in the document now): the new attributes and children are moved into it. The browser then lays out that block,
     // not every block after a new element. A load or a paste, which changes many, draws new elements.
@@ -433,13 +451,48 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
   cache.stale = false;
   let numbered = true;
   if (small) {
-    // Only the stretch between: take away what is no longer wanted, then walk both lists together, putting in only what is new or has moved.
+    // Only the stretch between: take away what is no longer wanted, then put each wanted element after the one before it (in its group, if
+    // there are groups), moving only what is not there already. A group that was left empty goes, and one that grew too large is split.
     const keep = new Set<Node>(wanted);
-    for (let i = lo; i < oldHi; i++) if (!keep.has(oldEls[i] as HTMLElement)) root.removeChild(oldEls[i] as HTMLElement);
-    let cursor: ChildNode | null = lo > 0 ? (oldEls[lo - 1] as HTMLElement).nextSibling : root.firstChild;
-    for (const el of wanted) {
-      if (cursor === el) cursor = cursor.nextSibling;
-      else root.insertBefore(el, cursor);
+    const touched = new Set<Node>();
+    for (let i = lo; i < oldHi; i++) {
+      const gone = oldEls[i] as HTMLElement;
+      if (keep.has(gone)) continue;
+      touched.add(gone.parentNode as Node);
+      gone.remove();
+    }
+    let before: Node | undefined = lo > 0 ? oldEls[lo - 1] : undefined;
+    if (grouped && wanted.length > 2 * GROUP) {
+      // A long stretch (a paste, a load) goes into groups of its own after the group it starts in, which keeps what was after it there.
+      const home = (before ? before.parentNode : root.firstChild) as HTMLElement;
+      const rest = [...home.childNodes].slice(before ? [...home.childNodes].indexOf(before as ChildNode) + 1 : 0).filter((node) => !keep.has(node));
+      let at = home;
+      for (let i = 0; i < wanted.length; i += GROUP) {
+        const group = newGroup();
+        group.append(...wanted.slice(i, i + GROUP));
+        at.after(group);
+        at = group;
+      }
+      if (rest.length > 0) {
+        const group = newGroup();
+        group.append(...rest);
+        at.after(group);
+      }
+      touched.add(home);
+    } else for (const el of wanted) {
+      const into = (before ? before.parentNode : grouped ? root.firstChild : root) as Node;
+      const next = before ? before.nextSibling : into.firstChild;
+      if (next !== el) into.insertBefore(el, next);
+      touched.add(into);
+      before = el;
+    }
+    if (grouped) for (const group of touched) {
+      if (!group.firstChild) (group as HTMLElement).remove();
+      if (group.childNodes.length > 2 * GROUP) for (let g = group as HTMLElement; g.childNodes.length > GROUP; g = g.nextSibling as HTMLElement) {
+        const rest = newGroup();
+        rest.append(...[...g.childNodes].slice(GROUP));
+        g.after(rest);
+      }
     }
     // Numbers only move when a reference came or went.
     const was = (last as NonNullable<typeof last>).blocks;
@@ -448,8 +501,17 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
     cache.last = { blocks, els: oldEls, key };
   } else {
     // Bring the root's children into line with `wanted`, moving as little as possible: first drop what is no longer
-    // wanted, then walk both lists together, inserting only what is new or has moved.
-    reconcile(root, wanted);
+    // wanted, then walk both lists together, inserting only what is new or has moved. In groups, each group is made to hold its share.
+    if (grouped) {
+      const groups = [...root.children].filter(isGroup);
+      const shares: HTMLElement[] = [];
+      for (let i = 0; i * GROUP < wanted.length; i++) {
+        const group = groups[i] ?? newGroup();
+        reconcile(group, wanted.slice(i * GROUP, (i + 1) * GROUP));
+        shares.push(group);
+      }
+      reconcile(root, shares);
+    } else reconcile(root, wanted);
     cache.last = { blocks, els: wanted, key };
   }
   (caches ??= new WeakMap()).set(root, cache);
@@ -491,10 +553,16 @@ const containerOf = (root: HTMLElement, node: Node): HTMLElement | null => {
 
 const parsePath = (key: string): Path => (key === "" ? [] : key.split(".").map(Number));
 
-/** The element directly under the root that holds `node`, and its index among the root's children. */
-function topLevel(root: HTMLElement, node: Node): { el: HTMLElement; index: number } | null {
+/** The top-level block that holds `node`: the child of the root or of one of its groups. Null if there is none (the node is the root, or outside it). */
+export function blockOf(root: HTMLElement, node: Node): Node | null {
   let el: Node | null = node;
-  while (el && el.parentNode !== root) el = el.parentNode;
+  while (el && el.parentNode !== root && !isGroup(el.parentNode)) el = el.parentNode;
+  return el;
+}
+
+/** The top-level element that holds `node`, and its index among the root's blocks. */
+function topLevel(root: HTMLElement, node: Node): { el: HTMLElement; index: number } | null {
+  const el = blockOf(root, node);
   if (!(el instanceof HTMLElement)) return null;
   return { el, index: blockIndex(root, el) };
 }

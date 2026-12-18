@@ -39,7 +39,10 @@ export class CellMarks {
     const next: HTMLElement[] = [];
     // A table at the top level is the one case drawn with a plain row-and-cell structure to look cells up in.
     if (found && found.count > 1 && found.where.table.length === 1) {
-      const table = this.root.children[found.where.table[0] as number];
+      // The table is the outermost one around the place the selection starts, found from the page (a top-level block is not always a child of the root).
+      const at = this.host.domFromPos(sel.anchor) as { node: Node } | null;
+      let table = (at?.node instanceof Element ? at.node : at?.node.parentElement)?.closest("table");
+      for (let up = table?.parentElement?.closest("table"); up; up = table?.parentElement?.closest("table")) table = up;
       const rows = table?.querySelectorAll(":scope > tbody > tr");
       for (const p of found.grid.cells) {
         const e = { top: p.row, left: p.col, bottom: p.row + p.cell.rowspan - 1, right: p.col + p.cell.colspan - 1 };

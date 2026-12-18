@@ -21,10 +21,11 @@ export async function styleCostChecks({ engines, open, check }) {
     // One keystroke in the middle of the document, as the browser would send it, drawn and laid out before the clock stops.
     const keystrokes = (count) => page.evaluate(([n, mid]) => {
       const el = window.__one.editor.element;
+      const blocks = [...el.querySelectorAll(":scope > *, :scope > [data-rte-group] > *")].filter((n) => !n.hasAttribute("data-rte-group"));
       const sel = getSelection();
       const times = [];
       for (let i = 0; i < n; i++) {
-        sel.setBaseAndExtent(el.children[mid].firstChild, 3, el.children[mid].firstChild, 3);
+        sel.setBaseAndExtent(blocks[mid].firstChild, 3, blocks[mid].firstChild, 3);
         el.getBoundingClientRect();
         const start = performance.now();
         el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true }));
@@ -53,9 +54,10 @@ export async function styleCostChecks({ engines, open, check }) {
     const perToolbar = await delta(() => page.evaluate((mid) => {
       const { editor } = window.__one;
       const el = editor.element;
+      const blocks = [...el.querySelectorAll(":scope > *, :scope > [data-rte-group] > *")].filter((n) => !n.hasAttribute("data-rte-group"));
       const sel = getSelection();
       for (let i = 0; i < 10; i++) {
-        sel.setBaseAndExtent(el.children[mid + i].firstChild, 2, el.children[mid + i].firstChild, 8);
+        sel.setBaseAndExtent(blocks[mid + i].firstChild, 2, blocks[mid + i].firstChild, 8);
         document.dispatchEvent(new Event("selectionchange"));
         el.getBoundingClientRect();
       }

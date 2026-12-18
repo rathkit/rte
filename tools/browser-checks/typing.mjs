@@ -18,11 +18,13 @@ export function installTyping() {
     editor.focus();
     const off = listen ? editor.on("change", () => {}) : undefined;
     const el = document.getElementById("ed");
-    const mid = Math.floor(el.children.length / 2);
+    // The blocks, through the groups a long document is drawn in.
+    const blocks = [...el.querySelectorAll(":scope > *, :scope > [data-rte-group] > *")].filter((n) => !n.hasAttribute("data-rte-group"));
+    const mid = Math.floor(blocks.length / 2);
     const sel = getSelection();
     const times = [];
     for (let i = 0; i < count; i++) {
-      sel.setBaseAndExtent(el.children[mid].firstChild, 3, el.children[mid].firstChild, 3);
+      sel.setBaseAndExtent(blocks[mid].firstChild, 3, blocks[mid].firstChild, 3);
       el.getBoundingClientRect();
       const start = performance.now();
       el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true }));
@@ -81,7 +83,7 @@ export async function typingStructureChecks({ engines, open, check }) {
  * change made to the page directly (the text of one paragraph; a copy of a paragraph put in after it, once, and three copies), which is the
  * least the browser can do for it. The difference is the editor's own cost; at 10,000 paragraphs it may be at most 2 times that at 1,000
  * paragraphs, or 2 ms more (5 ms for Enter and paste, in Chromium only). (The browser's own cost is not held to this: laying out a page of 10,000 blocks takes it about 3 ms for
- * a change inside one block, and 6 ms when blocks come or go, until long documents are laid out in groups, issue 47. Both are printed.)
+ * a change inside one block, and 6 ms when blocks come or go, until long documents were laid out in groups, issue 47. Both are printed.)
  */
 export async function typingScalingChecks({ engines, open, check }) {
   const variants = ["typing", "Enter", "paste"];
@@ -93,11 +95,13 @@ export async function typingScalingChecks({ engines, open, check }) {
         editor.setHtml(html);
         editor.focus();
         const el = document.getElementById("ed");
-        const mid = Math.floor(el.children.length / 2);
+        // The blocks, through the groups a long document is drawn in.
+        const blocks = () => [...el.querySelectorAll(":scope > *, :scope > [data-rte-group] > *")].filter((n) => !n.hasAttribute("data-rte-group"));
+        const mid = Math.floor(blocks().length / 2);
         const sel = getSelection();
         const times = [];
         for (let i = 0; i < count; i++) {
-          const block = el.children[mid];
+          const block = blocks()[mid];
           sel.setBaseAndExtent(block.firstChild, 3, block.firstChild, 3);
           el.getBoundingClientRect();
           const copies = [];
