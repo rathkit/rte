@@ -41,6 +41,7 @@ editor down. Warnings are for developers; show a user-facing message with your o
 | `late-options` | `options` was set on `<rte-editor>` after it was connected | Nothing; they have no effect |
 | `listener-failed` | Your `change`, `focus`, `blur` or `selection` listener, a `subscribe` listener or a `select` callback threw | The listener was skipped; the others still ran |
 | `unsupported-browser` | The browser lacks a platform feature the editor needs (it is below the support window in [SUPPORT.md](SUPPORT.md)); the message names what is missing | Nothing; the editor starts, but how it behaves is not promised. `missingFeatures()` from `@rathkit/rte-core/dom` asks the same question before an editor is made |
+| `large-document` | The document has more than 50,000 top-level blocks, the size the editor is held to (loading and scrolling stay within budget at 50,000 paragraphs, see [MEASUREMENTS.md](MEASUREMENTS.md)). Made once each time a document grows past it, not on every edit | Nothing; the editor carries on, and loading and editing slow down in step with the size |
 
 ## What throws
 

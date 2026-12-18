@@ -135,7 +135,7 @@ Speed and size met: typing cost independent of document size, very large documen
 
 - [x] [3.7](https://github.com/rathkit/rte/issues/45) Keystroke cost independent of document size `P0`
 - [ ] [3.8](https://github.com/rathkit/rte/issues/46) Shrink the core `P0`
-- [ ] [3.9](https://github.com/rathkit/rte/issues/47) Very large documents `P1`
+- [x] [3.9](https://github.com/rathkit/rte/issues/47) Very large documents `P1`
 - [x] [3.10](https://github.com/rathkit/rte/issues/48) Load and import throughput `P1`
 - [ ] [3.11](https://github.com/rathkit/rte/issues/49) Lazy loading of interface parts `P1`
 - [x] [3.12](https://github.com/rathkit/rte/issues/50) Style cost `P2`
