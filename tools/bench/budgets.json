@@ -166,6 +166,26 @@
    "max": 35,
    "unit": "ms"
   },
+  "p50000.load": {
+   "stat": "p95",
+   "max": 1600,
+   "unit": "ms"
+  },
+  "p50000.typeMiddle": {
+   "stat": "p95",
+   "max": 40,
+   "unit": "ms"
+  },
+  "p50000.enter": {
+   "stat": "p95",
+   "max": 550,
+   "unit": "ms"
+  },
+  "p50000.scrollStep": {
+   "stat": "p95",
+   "max": 1500,
+   "unit": "ms"
+  },
   "p1000@4x.load": {
    "stat": "p95",
    "max": 200,
