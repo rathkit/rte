@@ -1,3 +1,117 @@
+## 0.6.0-beta.0 (2026-12-18)
+
+Published to the `next` dist-tag only. There is no 0.5.0 release: its work is in this one. Image upload, a faster keystroke in long documents, much less to load before the first paint, and documents of up to 50,000 blocks.
+
+**What could break an upgrade from 0.4.0-beta.3**
+
+- The embeds option `embedSrc` is now `embedFrame`: the plugin builds the embed from the frame's markup (#144).
+- Pasting a table into a table is the tables plugin's now, and the table helpers are no longer on `host.ops`. Without the tables plugin, a pasted table is nested in the cell (#143). The tables plugin's budget is 18 KB (was 15).
+- A new warning code, `large-document`, is reported once each time a document passes 50,000 blocks. A host that switches over every warning code with no default branch needs the new case.
+- Above 200 blocks the editor draws blocks inside groups of about 100 (`data-rte-group`), so host CSS such as `.editor > p` does not match in a long document. Margins do not collapse across a group edge. Select all in such a document is shown with `::highlight(rte-selection)` (in the interface stylesheet); a page without that stylesheet shows no highlight for it.
+- The find bar, dialogs, source view, shortcuts, upload list, selection toolbar and context menu are loaded when first used, so the first use of each is asynchronous (a key typed right after Ctrl+F goes to the document until the find bar has loaded).
+- The core budget for core plus the browser view is now 66.5 KB (was 67 KB measured with a different method; it is now also held to 41.5 KB minified).
+
+### Features
+
+- **core:** report a document past 50,000 blocks, and record the very large documents figures ([#47](https://github.com/rathkit/rte/issues/47))
+- ⚠️  **embeds:** the embeds plugin builds the embed from the frame's markup ([#144](https://github.com/rathkit/rte/pull/144))
+- **images:** an upload function that returns the address and the size ([#129](https://github.com/rathkit/rte/pull/129))
+- ⚠️  **tables:** pasting a table into a table is the tables plugin's, and the table helpers leave the toolkit ([#143](https://github.com/rathkit/rte/pull/143))
+- **ui:** an Upload tab and a drop zone in the Image dialog ([#132](https://github.com/rathkit/rte/pull/132))
+
+### Fixes
+
+- **images:** put an uploaded image where it was dropped or chosen, not where the caret is when it arrives ([#131](https://github.com/rathkit/rte/pull/131))
+
+### Speed
+
+- **core:** build the entity table on first use ([#140](https://github.com/rathkit/rte/pull/140))
+- **core:** build the code grammars and read the gesture check on first use ([#146](https://github.com/rathkit/rte/pull/146))
+- **core:** look up notes by map, not by scanning, when loading and writing ([#155](https://github.com/rathkit/rte/pull/155))
+- **core:** settle a keystroke without going through every footnote ([#157](https://github.com/rathkit/rte/pull/157))
+- **core:** write the HTML of a block once, so a change listener does not export the whole document on each keystroke ([#161](https://github.com/rathkit/rte/pull/161))
+- **core:** draw a changed block into the element it had, so the browser lays out that block and not the whole page ([#163](https://github.com/rathkit/rte/pull/163))
+- **core:** draw only the stretch of blocks an edit changed, and find a block's element without walking the page ([#164](https://github.com/rathkit/rte/pull/164))
+- **core:** count each block once however many edits follow, and select all from the document ([#165](https://github.com/rathkit/rte/pull/165))
+- **core:** draw a long document in groups of blocks the browser can skip ([7368f1a](https://github.com/rathkit/rte/commit/7368f1a))
+- **core:** show select all in a grouped document as a highlight ([#172](https://github.com/rathkit/rte/pull/172))
+- **frameworks:** build the server tables and the idle state on first use ([#148](https://github.com/rathkit/rte/pull/148))
+- **icons:** import the icons by name so one icon does not carry the table ([#147](https://github.com/rathkit/rte/pull/147))
+- **tools:** measure lazy parts and the first paint in the size and tree-shake checks ([#151](https://github.com/rathkit/rte/pull/151))
+- **ui:** write out the element's observed attributes so the element entry tree-shakes ([#149](https://github.com/rathkit/rte/pull/149))
+- **ui:** stop a cell rule from restyling the whole document on each keystroke ([#152](https://github.com/rathkit/rte/pull/152))
+- **ui:** load the find bar on first use ([#153](https://github.com/rathkit/rte/pull/153))
+- **ui:** load the dialogs on first use ([#156](https://github.com/rathkit/rte/pull/156))
+- **ui:** load the source view, shortcuts and upload list on first use ([#158](https://github.com/rathkit/rte/pull/158))
+- **ui:** fetch the selection toolbar and context menu only when asked for ([#160](https://github.com/rathkit/rte/pull/160))
+- **vue:** keep the pure-call annotation so the component entry tree-shakes ([3f319b7](https://github.com/rathkit/rte/commit/3f319b7))
+
+### Internal changes
+
+- **core:** share the small repeats in the engine and the importer ([#141](https://github.com/rathkit/rte/pull/141))
+
+### Documentation
+
+- **clipboard:** a photo on Android is pasted with the system's Paste ([#135](https://github.com/rathkit/rte/pull/135))
+- **hand-testing:** bring the device, screen reader and paste steps up to date ([#134](https://github.com/rathkit/rte/pull/134))
+- **images:** the host contract for image uploads, and close 2.3 ([#133](https://github.com/rathkit/rte/pull/133))
+- **perf:** measure the style cost of typing, before and after the cell rule ([#154](https://github.com/rathkit/rte/pull/154))
+- **perf:** measure the cost of a keystroke as the document grows, before and after the incremental redraw ([#166](https://github.com/rathkit/rte/pull/166), [#45](https://github.com/rathkit/rte/issues/45))
+- **plugins:** give the embeds plugin its measured size ([de4d7e2](https://github.com/rathkit/rte/commit/de4d7e2))
+- **roadmap:** 4.16 architecture page is on the site ([#127](https://github.com/rathkit/rte/pull/127), [#97](https://github.com/rathkit/rte/issues/97))
+- **support:** record the Android pass of 2026-12-16 ([#136](https://github.com/rathkit/rte/pull/136))
+
+### Build
+
+- let our own packages skip the release-age wait ([#128](https://github.com/rathkit/rte/pull/128))
+- **bench:** hold the budgets to both runs of the change ([#137](https://github.com/rathkit/rte/pull/137))
+- **bench:** hold a 50,000-paragraph document to load, scroll and typing budgets ([2b17500](https://github.com/rathkit/rte/commit/2b17500))
+- **size:** pin the minifier and gate the minified size ([#139](https://github.com/rathkit/rte/pull/139))
+
+### Chores
+
+- **size:** set the budgets after shrinking the core ([#145](https://github.com/rathkit/rte/pull/145), [#46](https://github.com/rathkit/rte/issues/46))
+
+### Tests
+
+- check that the built packages tree-shake ([#142](https://github.com/rathkit/rte/pull/142))
+- **browser:** hold the load of a long document to linear growth ([#159](https://github.com/rathkit/rte/pull/159))
+- **browser:** hold find, select all, print, undo, tables, footnotes and speed to a 50,000-paragraph document ([bd4cb30](https://github.com/rathkit/rte/commit/bd4cb30))
+- **tools:** a loopback upload server for the image upload checks ([#130](https://github.com/rathkit/rte/pull/130))
+- **ui:** open every lazy interface part with the network off and state the first-paint budget ([#162](https://github.com/rathkit/rte/pull/162))
+
+### ⚠️  Breaking Changes
+
+- **embeds:** the embeds plugin builds the embed from the frame's markup  ([#144](https://github.com/rathkit/rte/pull/144))
+  ImportOptions.embedSrc is now embedFrame and returns an Embed instead of an address. A plugin that called host.importOptions({ embedSrc }) must build the embed itself.
+  Signed-off-by: Steven Rathbauer <gh.rathpc@gmail.com>"
+  M	docs/EMBEDS.md
+  M	packages/rte-core/src/embed.test.ts
+  M	packages/rte-core/src/embeds/plugin.ts
+  M	packages/rte-core/src/engine.ts
+  M	packages/rte-core/src/import.ts
+  M	packages/rte-core/src/plugin.ts
+  M	tools/size-baseline.json
+- **tables:** pasting a table into a table is the tables plugin's, and the table helpers leave the toolkit  ([#143](https://github.com/rathkit/rte/pull/143))
+  without the tables plugin, a table pasted into a table is inserted as a table in the cell instead of filling cells, and plain text with tabs pasted into a cell stays text. host.ops no longer has toGrid, fromGrid, inRow, extent, meets, selectedRect, selectedCells, locateCell, sameLine, SIDES, sidesOf, withSides, encodeBase64, decodeBase64 or embedStyle. ContainerKind has a new member, cell.
+  Signed-off-by: Steven Rathbauer <gh.rathpc@gmail.com>"
+  M	docs/PLUGINS.md
+  M	docs/TABLES.md
+  M	packages/rte-core/package.json
+  M	packages/rte-core/src/behaviors.ts
+  M	packages/rte-core/src/dom/view.ts
+  M	packages/rte-core/src/edit.ts
+  M	packages/rte-core/src/embeds/view.ts
+  M	packages/rte-core/src/engine.ts
+  M	packages/rte-core/src/ops.ts
+  M	packages/rte-core/src/plugin.ts
+  M	packages/rte-core/src/plugins-use-host.test.ts
+  M	packages/rte-core/src/table-edit.test.ts
+  R083	packages/rte-core/src/tablefill.ts	packages/rte-core/src/tables/fill.ts
+  M	packages/rte-core/src/tables/plugin.ts
+  M	tools/size-baseline.json
+  M	tools/treeshake-probes.json
+
 ## 0.4.0-beta.3 (2026-12-10)
 
 Published to the `next` dist-tag only. The new embeds plugin (`@rathkit/rte-core/embeds`) is off until a host adds it with a list of providers.
