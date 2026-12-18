@@ -21,6 +21,9 @@ import { missingFeatures } from "./support.ts";
 import { createHighlights } from "./highlight.ts";
 import { blockOf, containerAt, createRenderCache, domFromPos, isGroup, posFromDom, renderDoc } from "./render.ts";
 
+/** The most top-level blocks the editor is held to: a document of this many paragraphs loads and scrolls within the budgets. Past it `large-document` is reported. */
+const SUPPORTED_BLOCKS = 50000;
+
 /** Input types the browser may ask for that are commands here: the command, and what it is given ("data" is the event's text). */
 const INPUT_COMMANDS: Readonly<Record<string, readonly [string, unknown?]>> = {
   formatSubscript: ["format.subscript"], formatSuperscript: ["format.superscript"],
@@ -483,9 +486,15 @@ export class Editor {
     this.cleanups.push(() => target.removeEventListener(type, handler));
   }
 
+  /** Whether the document is past the size the editor is held to, so the warning is made once each time it grows past it. */
+  private tooLong = false;
+
   private draw(): void {
     renderDoc(this.engine.document, this.element, { loadRemoteImages: this.loadRemoteImages, ...(this.messages ? { messages: this.messages } : {}) }, this.renderCache);
     const blocks = this.engine.document.blocks;
+    const over = blocks.length > SUPPORTED_BLOCKS;
+    if (over && !this.tooLong) this.engine.report({ code: "large-document", message: `The document has ${blocks.length} blocks; the editor is held to ${SUPPORTED_BLOCKS} (docs/MEASUREMENTS.md, "Very large documents"). It carries on, but loading and editing slow down in step with the size.` });
+    this.tooLong = over;
     this.element.toggleAttribute("data-rte-empty", blocks.length === 1 && blocks[0]?.type === "p" && blocks[0].content.length === 0);
     // Changes drawing just made are not disturbances; throw their records away.
     this.observer.takeRecords();

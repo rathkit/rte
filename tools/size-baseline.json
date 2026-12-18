@@ -10,7 +10,7 @@
     "@rathkit/rte-core autoformat plugin": 1923,
     "@rathkit/rte-core code plugin": 4827,
     "@rathkit/rte-core core": 50342,
-    "@rathkit/rte-core core + browser view": 65620,
+    "@rathkit/rte-core core + browser view": 66438,
     "@rathkit/rte-core decorations plugin": 6404,
     "@rathkit/rte-core details plugin": 3688,
     "@rathkit/rte-core embeds plugin": 4082,
@@ -1999,6 +1999,20 @@
       "from": 40037,
       "to": 40788,
       "reason": "keystroke cost: the drawing passes over the blocks an edit left alone, and the blocks look each other up in a list kept from the last drawing"
+    },
+    {
+      "date": "2026-12-18",
+      "entry": "@rathkit/rte-core core + browser view",
+      "from": 65620,
+      "to": 66438,
+      "reason": "very large documents (3.9): the blocks are drawn in groups, the lookups, the observer and the position mapping read through them, the large-document warning is made; the per-block marking and the WebKit rule are gone"
+    },
+    {
+      "date": "2026-12-18",
+      "entry": "@rathkit/rte-core core + browser view (minified)",
+      "from": 40788,
+      "to": 41246,
+      "reason": "very large documents (3.9): the blocks are drawn in groups, the lookups, the observer and the position mapping read through them, the large-document warning is made; the per-block marking and the WebKit rule are gone"
     }
   ],
   "minified": {
@@ -2009,7 +2023,7 @@
       "@rathkit/rte-core autoformat plugin": 1067,
       "@rathkit/rte-core code plugin": 2936,
       "@rathkit/rte-core core": 31577,
-      "@rathkit/rte-core core + browser view": 40788,
+      "@rathkit/rte-core core + browser view": 41246,
       "@rathkit/rte-core decorations plugin": 3591,
       "@rathkit/rte-core details plugin": 2145,
       "@rathkit/rte-core embeds plugin": 1971,

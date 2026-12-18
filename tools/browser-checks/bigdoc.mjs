@@ -8,8 +8,6 @@ const SIZE = 50000;
 const SCALE = Number(process.env.RTE_SPEED_SCALE ?? 1);
 const SAMPLES = 20;
 
-const para = (i) => `<p>Paragraph ${i} has <strong>bold words</strong>, some <em>emphasis</em> and a <a href="https://example.com/${i}">link</a> in about ninety characters.</p>`;
-
 export async function bigDocumentChecks({ engines, open, check }) {
   for (const [name, type] of engines) {
     const { browser, page, errors } = await open(type, {}, "", true);
@@ -22,12 +20,13 @@ export async function bigDocumentChecks({ engines, open, check }) {
       window.__at = (k, offset) => { const pos = { path: [k], offset }; const r = editor.rangeFor(pos, pos); editor.selectDom(r.startContainer, r.startOffset, r.startContainer, r.startOffset); };
       window.__input = (inputType, data) => el.dispatchEvent(new InputEvent("beforeinput", { inputType, data, bubbles: true, cancelable: true }));
     });
-    const plain = Array.from({ length: SIZE }, (_, i) => `<p>Paragraph ${i} of the long document</p>`).join("");
-    const load = (html) => page.evaluate((h) => window.__load(h), html);
+    // The document is made inside the page: seven megabytes of markup are not sent through the driver each time.
+    await page.evaluate((n) => { window.__plain = Array.from({ length: n }, (_, i) => `<p>Paragraph ${i} of the long document</p>`).join(""); }, SIZE);
+    const load = (html) => (html === undefined ? page.evaluate(() => window.__load(window.__plain)) : page.evaluate((h) => window.__load(h), html));
 
     // --- find: the find plugin finds the last paragraph, selects it and the page shows the selection there; the browser's own find-in-page
     // (window.find, which the browser's find bar runs) finds text inside groups that are skipped while off screen.
-    await load(plain);
+    await load();
     const found = await page.evaluate((n) => {
       const editor = window.__demo.editor;
       editor.commands.run("find.set", { query: `Paragraph ${n - 1} ` });
@@ -44,7 +43,7 @@ export async function bigDocumentChecks({ engines, open, check }) {
     check(`${name} 50,000 paragraphs: the browser's find-in-page finds a paragraph near the end`, inPage.ok && inPage.text === `Paragraph ${SIZE - 5} of`, inPage);
 
     // --- select all: from the start of the first block to the end of the last, in the model and on the page
-    await load(plain);
+    await load();
     const all = await page.evaluate((n) => {
       const editor = window.__demo.editor;
       const t0 = performance.now();
@@ -120,6 +119,46 @@ export async function bigDocumentChecks({ engines, open, check }) {
     }, SIZE);
     check(`${name} 50,000 paragraphs: footnote references in groups far apart are numbered 1, 2, 3, also after an Enter above them`, notes.first === "1,2,3" && notes.afterEnter === "1,2,3" && notes.lists === 1, notes);
 
+    // --- copy and drag across the edge of a group carry the blocks as saved HTML, with no group in it (a document of a thousand blocks is in groups)
+    const carried = await page.evaluate(() => {
+      const editor = window.__demo.editor;
+      window.__load(Array.from({ length: 1000 }, (_, i) => `<p>P${i}</p>`).join(""));
+      const blocks = window.__blocks();
+      editor.selectDom(blocks[98].firstChild, 1, blocks[101].firstChild, 2);
+      document.dispatchEvent(new Event("selectionchange"));
+      const copied = new DataTransfer();
+      document.getElementById("ed").dispatchEvent(new ClipboardEvent("copy", { clipboardData: copied, bubbles: true, cancelable: true }));
+      const dragged = new DataTransfer();
+      blocks[99].dispatchEvent(new DragEvent("dragstart", { dataTransfer: dragged, bubbles: true, cancelable: true }));
+      return { copied: copied.getData("text/html"), dragged: dragged.getData("text/html"), groupsInPage: document.querySelectorAll("#ed [data-rte-group]").length };
+    });
+    const wanted = "<p>98</p><p>P99</p><p>P100</p><p>P1</p>";
+    // (Firefox does not let a script-made clipboard event carry data, so there only the drag is read.)
+    check(`${name} a long document: copy and drag from one group into the next carry the blocks as saved HTML, with no group in it`, carried.groupsInPage > 1 && carried.dragged === wanted && (carried.copied === wanted || (name === "firefox" && carried.copied === "")), carried);
+
+    // --- past the size the editor is held to (50,000 top-level blocks) it says so, once each time a document grows past it
+    const warned = await page.evaluate(async (n) => {
+      const { Editor } = await import("/dist/dom/index.js");
+      const seen = [];
+      const element = document.createElement("div");
+      document.body.appendChild(element);
+      const editor = new Editor({ element, onWarning: (w) => seen.push(w) });
+      const doc = (count) => Array.from({ length: count }, (_, i) => `<p>${i}</p>`).join("");
+      editor.setHtml(doc(n));
+      const atLimit = seen.length;
+      editor.setHtml(doc(n + 1));
+      const over = seen.length;
+      editor.setHtml(doc(n + 2));
+      const stillOver = seen.length;
+      editor.setHtml(doc(10));
+      editor.setHtml(doc(n + 1));
+      const message = seen[0]?.message ?? "";
+      editor.destroy();
+      element.remove();
+      return { atLimit, over, stillOver, again: seen.length, codes: [...new Set(seen.map((w) => w.code))].join(), message: message.slice(0, 60) };
+    }, SIZE);
+    check(`${name} 50,000 paragraphs are not warned about, 50,001 are, once, and again when a document grows past the size a second time`, warned.atLimit === 0 && warned.over === 1 && warned.stillOver === 1 && warned.again === 2 && warned.codes === "large-document", warned);
+
     check(`${name} no page errors (50,000 paragraphs)`, errors.length === 0, errors);
     await browser.close();
   }
@@ -132,9 +171,8 @@ export async function bigDocumentSpeedChecks({ engines, open, check }) {
     await page.evaluate(() => {
       const el = document.getElementById("ed");
       const editor = window.__demo.editor;
-      window.__speed = (html, kind, count) => {
-        editor.setHtml(html);
-        editor.focus();
+      window.__speed = (kind, count, fresh) => {
+        if (fresh) { editor.setHtml(window.__doc); editor.focus(); }
         const times = [];
         for (let i = 0; i < count; i++) {
           const mid = Math.floor(editor.doc.blocks.length / 2);
@@ -153,15 +191,16 @@ export async function bigDocumentSpeedChecks({ engines, open, check }) {
         return times.sort((a, b) => a - b);
       };
     });
-    const html = Array.from({ length: SIZE }, (_, i) => para(i)).join("");
+    // The document is made inside the page and loaded once for each kind of edit (Enter and paste are undone after each, typing leaves the blocks as they are).
+    await page.evaluate((n) => { window.__doc = Array.from({ length: n }, (_, i) => `<p>Paragraph ${i} has <strong>bold words</strong>, some <em>emphasis</em> and a <a href="https://example.com/${i}">link</a> in about ninety characters.</p>`).join(""); }, SIZE);
     // Before grouping, at this size, p95 in Chromium / Firefox / WebKit: typing 24 / 30 / 37 ms, Enter 39 (88 at worst) / 61 / 98 ms, paste 41 ms in Chromium;
     // after it: typing 2 / 8 / 5, Enter 15 / 20 / 25, paste 20 / 26 / 20.
     const limits = { typing: 20, Enter: 35, paste: 35 };
     for (const kind of ["typing", "Enter", "paste"]) {
-      await page.evaluate(([h, k]) => window.__speed(h, k, 3), [html, kind]);
+      await page.evaluate((k) => window.__speed(k, 3, true), kind);
       let best = Infinity;
       for (let run = 0; run < 3; run++) {
-        const times = await page.evaluate(([h, k, c]) => window.__speed(h, k, c), [html, kind, SAMPLES]);
+        const times = await page.evaluate(([k, c]) => window.__speed(k, c, false), [kind, SAMPLES]);
         best = Math.min(best, times[Math.ceil(times.length * 0.95) - 1]);
       }
       console.log(`speed ${name} ${SIZE} paragraphs ${kind}: p95 ${best.toFixed(1)} ms`);
@@ -170,7 +209,7 @@ export async function bigDocumentSpeedChecks({ engines, open, check }) {
 
     // One wheel step (2,000 px) to the second frame after it, from the driver's side, which has a floor of about 50 ms of its own.
     // Chromium and WebKit are held to a limit; Firefox's step is printed (it scrolls by its own smooth animation, which this waits for).
-    await page.evaluate((h) => { window.__demo.editor.setHtml(h); window.scrollTo(0, 0); }, html);
+    await page.evaluate(() => { window.__demo.editor.setHtml(window.__doc); window.scrollTo(0, 0); });
     await page.mouse.move(400, 300);
     const frames = () => page.evaluate("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
     await frames();

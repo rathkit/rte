@@ -5,6 +5,7 @@
 export const WARNING_CODES = [
   "plugin-failed", "plugin-rejected", "plugin-message", "key-conflict", "content-too-long", "content-unreadable",
   "copy-failed", "upload-failed", "image-needs-alt", "bad-option", "missing-label", "late-options", "listener-failed", "unsupported-browser",
+  "large-document",
 ] as const;
 
 /** One of the codes in `WARNING_CODES`. */
