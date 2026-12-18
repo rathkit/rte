@@ -22,7 +22,7 @@ import { embedChecks } from "./embeds.mjs";
 import { uploadChecks } from "./uploads.mjs";
 import { styleCostChecks } from "./stylecost.mjs";
 import { loadLinearityChecks } from "./loadlinear.mjs";
-import { typingChecks, typingScalingChecks, typingStructureChecks } from "./typing.mjs";
+import { selectAllChecks, typingChecks, typingScalingChecks, typingStructureChecks } from "./typing.mjs";
 import { lazyChecks } from "./lazy.mjs";
 
 const base = process.argv[2];
@@ -2550,6 +2550,7 @@ await loadLinearityChecks({ engines, open, check });
 await typingChecks({ engines, open, check });
 await typingStructureChecks({ engines, open, check });
 await typingScalingChecks({ engines, open, check });
+await selectAllChecks({ engines, open, check });
 await embedChecks({ engines, open, check });
 await uploadChecks({ engines, open, check });
 await lazyChecks({ engines, open, check });
