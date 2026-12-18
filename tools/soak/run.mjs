@@ -2,7 +2,8 @@
 // types, presses Enter, formats, pastes, finds and replaces, edits a table and undoes back to the start (packages/rte-ui/demo/soak.html),
 // so the document stays the same and memory has no reason to grow. The heap (after a forced collection) and the time of every action
 // are sampled once a window; the test requires that the last window is no worse than the first.
-//   RTE_PLAYWRIGHT=<node_modules> tools/soak/run.sh [--minutes 1] [--window 10]
+//   RTE_PLAYWRIGHT=<node_modules> tools/soak/run.sh [--minutes 1] [--window 10] [--filler 60]
+// --filler is the number of paragraphs after the first few blocks; 3000 makes a document that is drawn in groups.
 // CI runs one minute; a long local run is --minutes 480. Every sample is printed as a line of JSON, so a long run can be plotted.
 import { createRequire } from "node:module";
 import { flat } from "./judge.mjs";
@@ -20,7 +21,7 @@ await context.route("**/*", (route) => (/^(http:\/\/127\.0\.0\.1|data:|blob:|abo
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-await page.goto(new URL("/ui/demo/soak.html", base).href);
+await page.goto(new URL(`/ui/demo/soak.html?filler=${arg("filler", 60)}`, base).href);
 await page.waitForFunction("window.__soakReady===true");
 const client = await context.newCDPSession(page);
 await client.send("HeapProfiler.enable");
