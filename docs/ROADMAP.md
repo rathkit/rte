@@ -133,7 +133,7 @@ Interface and modes: toolbar configuration, consistent dialogs, the suggestion p
 
 Speed and size met: typing cost independent of document size, very large documents, load throughput, a smaller core, lazy interface parts.
 
-- [ ] [3.7](https://github.com/rathkit/rte/issues/45) Keystroke cost independent of document size `P0`
+- [x] [3.7](https://github.com/rathkit/rte/issues/45) Keystroke cost independent of document size `P0`
 - [ ] [3.8](https://github.com/rathkit/rte/issues/46) Shrink the core `P0`
 - [ ] [3.9](https://github.com/rathkit/rte/issues/47) Very large documents `P1`
 - [x] [3.10](https://github.com/rathkit/rte/issues/48) Load and import throughput `P1`

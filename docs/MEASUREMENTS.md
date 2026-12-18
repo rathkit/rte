@@ -223,6 +223,27 @@ WebKit's layout of a list of thousands of notes grows faster than the size (3.5 
 
 `setHtml` stays synchronous. It is one task that grows in step with the size (about 20 ms per 1,000 paragraphs in Chromium, 430 ms at 20,000 including layout), so a document of tens of thousands of paragraphs blocks the page for about a second while it loads; a version that yields to the browser between parts would change what a call to `setHtml` means (the document would not be there when it returns), which is an API change that has not been made. Very large documents are covered by the roadmap's 3.9.
 
+## Keystroke cost
+
+A keystroke used to cost in step with the document: typing in the middle took 1.1 ms at 1,000 paragraphs and 11 ms at 10,000, a listener on `change` (every framework wrapper has one) added 3 to 90 ms, and Enter, join and paste cost as much again. The editor now draws only the blocks an edit changed, into the elements they already have, and writes the HTML of a block once. `tools/measure-keystroke-cost.mjs` made the figures (`pnpm build`, then `RTE_PLAYWRIGHT=<folder with playwright> node tools/measure-keystroke-cost.mjs`): the headless demo in Chromium, documents of paragraphs of about 90 characters with a few marks and a link, and, in the middle of it, the p95 of 20 operations, each drawn and laid out before the clock stops, in milliseconds, the best of 3 runs. The last column is the floor: the same character put into the paragraph's text directly, with no editor in the way.
+
+Run of 2026-12-18 (Linux under WSL2, Intel Core i7-11850H, 16 threads, 31 GB, Chromium 156.0.8078.4, Playwright 1.64.1; other jobs were running on the machine, so single readings are rough; the two runs on each side agreed within 10%). Before is the state of 2026-12-17 (`424e34d`), after is this change:
+
+| Paragraphs | Type, before / after | Type with a `change` listener, before / after | Enter, before / after | The browser alone |
+| --- | --- | --- | --- | --- |
+| 1,000 | 1.0 / 0.5 | 4.0 / 0.8 | 1.0 / 0.6 | 0.3 |
+| 5,000 | 4.6 / 1.8 | 19.0 / 3.5 | 5.8 / 2.3 | 1.4 |
+| 10,000 | 11.0 / 3.9 | 41.6 / 10.0 | 13.3 / 5.3 | 2.9 |
+| 20,000 | 25.6 / 8.7 | 92.5 / 21.5 | 26.8 / 13.2 | 6.3 |
+
+What is left at 10,000 paragraphs is the browser's own work: laying out a root with 10,000 children takes Chromium about 3 ms for a change inside one block, and 6 ms when a block comes or goes (Enter, join, paste), with no editor involved; and the listener's share, joining and comparing the 1 MB of HTML the listener is given (about 2.5 ms in Node), which stays because `change` stays synchronous. The editor's own part of a keystroke is 0.2 to 0.9 ms at every size. The rest of the browser's part goes away only when long documents are laid out in groups (roadmap 3.9).
+
+The local benchmark (`pnpm bench:quick`, the harness at the commit in `tools/bench.ref`, median of 4 runs on each side, milliseconds, median of the operation) at 10,000 paragraphs, before / after: type in the middle 11.4 / 3.8, at the top 10.9 / 3.5, Enter 12.2 / 5.4, join 12.4 / 7.3, paste of text 12.9 / 6.2, paste of HTML 15.7 / 10.4, undo 10.2 / 5.0, redo 10.4 / 3.5, undo with a long history 10.0 / 5.0; at 5,000 paragraphs the type in the middle is 4.7 / 2.0, at 1,000 it is 1.1 / 0.5. The budget for typing at 10,000 paragraphs (24 ms) was met before and is left as it is; tightening it is not done here.
+
+Three checks keep it this way (`tools/browser-checks/typing.mjs`, and a Node test). A listener on `change` may add at most 2 times and 10 ms to a keystroke at 10,000 paragraphs (before: 42 to 122 ms in the three engines; after: 7 to 11 ms). Typing keeps every top-level element, leaves the other blocks' text alone and makes no change to the root's list of children. What the editor adds to the browser's own cost of the same change at 10,000 paragraphs may be at most 2 times that at 1,000, or 2 ms more (5 ms for Enter and paste, held in Chromium only because Firefox and WebKit still add 4 to 8 ms for a change in the number of blocks, which is printed); before, typing added 6 to 8 ms in the three engines, Enter 8.7 and paste 11 ms in Chromium. The count shown in the status line takes the blocks an edit did not touch from a per-block memory (`stats.test.ts`), and select all no longer asks the page for every container.
+
+Not done, and why: the code view's scan of every container on each change (the plugin is opt-in and outside the standard editor); real phones; WebKit's layout of many short blocks, which stays linear until 3.9.
+
 ## Memory
 
 The document figures published above were made with the harness's earlier method, which measured the first load of a size once; that reading could land on either of two values about 1 MB apart for one build. Since 2026-11-30 the harness measures later loads of the same document (the method is in rte-bench's README), which reads lower and is not comparable with the published figures. What the first load leaves in the heap after the editor is emptied is measured and compared as a figure of its own. The published figures will be replaced by the next published run.
