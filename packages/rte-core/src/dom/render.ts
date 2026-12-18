@@ -37,6 +37,9 @@ function placeholder(): HTMLElement {
   return br;
 }
 
+/** An edit that changes no more blocks than this draws each into the element it had. */
+const IN_PLACE = 8;
+
 /** Above this many top-level blocks, blocks that are off screen skip layout and paint until they are needed. */
 const LARGE_DOCUMENT = 200;
 /**
@@ -343,25 +346,45 @@ const onScreen = (cache: RenderCache | undefined, el: Node): boolean => !!cache?
 export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = { loadRemoteImages: false }, cache: RenderCache = createRenderCache()): void {
   cache.claimed.clear();
   cache.root = root;
-  const wanted: HTMLElement[] = doc.blocks.map((block, b) => {
+  const wanted: (HTMLElement | undefined)[] = doc.blocks.map((block) => {
     const hit = cache.drawn.get(block);
-    if (hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages)) return hit;
-    const el = renderBlock(block, [b], options, cache);
+    return hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages) ? hit : undefined;
+  });
+  // An edit changes a few blocks: each takes the element of the block it replaces. The element each has now is read before anything is
+  // changed (looking one up in the live list is slow once the page has changed). A load or a paste, which changes many, draws new elements.
+  const changed: number[] = [];
+  wanted.forEach((hit, b) => { if (!hit && changed.length <= IN_PLACE) changed.push(b); });
+  const before = new Map<number, Element | undefined>();
+  if (changed.length <= IN_PLACE) for (const b of changed) before.set(b, root.children[b]);
+  doc.blocks.forEach((block, b) => {
+    if (wanted[b]) return;
+    let el = renderBlock(block, [b], options, cache);
     el.setAttribute("data-rte-remote", String(options.loadRemoteImages));
     if (doc.blocks.length > LARGE_DOCUMENT && (el.textContent as string).length >= longBlock()) {
       // Off-screen blocks skip layout and paint, which is most of the cost of a long document. They stay searchable and selectable.
       el.style.contentVisibility = "auto";
       el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
     }
+    // The element of the block it replaces (one drawn by the editor, of the same kind, whose block is not in the document now): the new
+    // attributes and children are moved into it. The browser then lays out that block, not every block after a new element.
+    const old = before.get(b);
+    const was = old instanceof HTMLElement ? cache.shows.get(old) : undefined;
+    if (old instanceof HTMLElement && old !== el && was && block.type !== "table" && old.tagName === el.tagName && !cache.claimed.has(old) && !cache.dirty.has(old) && !doc.blocks.includes(was)) {
+      for (const name of old.getAttributeNames()) if (!el.hasAttribute(name)) old.removeAttribute(name);
+      for (const { name, value } of el.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
+      old.replaceChildren(...el.childNodes);
+      el = old;
+    }
+    cache.claimed.add(el);
     cache.drawn.set(block, el);
     cache.shows.set(el, block);
-    return el;
+    wanted[b] = el;
   });
   cache.dirty.clear();
   cache.claimed.clear();
   // Bring the root's children into line with `wanted`, moving as little as possible: first drop what is no longer
   // wanted, then walk both lists together, inserting only what is new or has moved.
-  reconcile(root, wanted);
+  reconcile(root, wanted as HTMLElement[]);
   // A reference shows its place among the references, which an edit far above it can change, so every one is numbered again.
   root.querySelectorAll("sup[data-rte-note]").forEach((mark, i) => {
     const n = String(i + 1);

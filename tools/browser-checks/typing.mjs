@@ -34,6 +34,47 @@ export function installTyping() {
   };
 }
 
+/**
+ * What a keystroke leaves alone, not timed: typing in one block keeps that block's element, keeps every other element and every other
+ * block's text, and makes no change to the root's list of children (the browser has then no reason to lay every block out again).
+ */
+export async function typingStructureChecks({ engines, open, check }) {
+  const html = Array.from({ length: 200 }, (_, i) => (i % 5 === 1 ? `<h2>Heading ${i}</h2>` : i % 5 === 3 ? `<ul><li>item ${i}</li><li>more ${i}</li></ul>` : `<p>Paragraph ${i} has <strong>bold words</strong> and a <a href="https://example.com/${i}">link</a>.</p>`)).join("");
+  for (const [name, type] of engines) {
+    const { browser, page, errors } = await open(type, {}, "", true);
+    for (const mid of [100, 101, 103]) {
+      const seen = await page.evaluate(([h, mid]) => {
+        const editor = window.__demo.editor;
+        editor.setHtml(h);
+        editor.focus();
+        const el = document.getElementById("ed");
+        const before = [...el.children];
+        const texts = before.map((c) => c.textContent);
+        const leaves = before.map((c) => c.querySelector("li")?.firstChild ?? c.firstChild);
+        const records = [];
+        const watch = new MutationObserver((r) => records.push(...r));
+        watch.observe(el, { childList: true });
+        const target = before[mid].querySelector("li") ?? before[mid];
+        getSelection().setBaseAndExtent(target.firstChild, 3, target.firstChild, 3);
+        for (let i = 0; i < 5; i++) el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true }));
+        records.push(...watch.takeRecords());
+        watch.disconnect();
+        const after = [...el.children];
+        return {
+          tag: before[mid].tagName,
+          sameElements: after.length === before.length && after.every((c, i) => c === before[i]),
+          changedChildList: records.length,
+          othersKeepText: after.every((c, i) => i === mid || (c.textContent === texts[i] && (c.querySelector("li")?.firstChild ?? c.firstChild) === leaves[i])),
+          typed: after[mid].textContent.includes("xxxxx"),
+        };
+      }, [html, mid]);
+      check(`${name} typing in block ${mid} (${seen.tag}) keeps every element, leaves the other blocks alone and does not change the root's children`, seen.typed && seen.sameElements && seen.changedChildList === 0 && seen.othersKeepText, seen);
+    }
+    check(`${name} no page errors (typing structure)`, errors.length === 0, errors);
+    await browser.close();
+  }
+}
+
 export async function typingChecks({ engines, open, check }) {
   for (const [name, type] of engines) {
     const { browser, page, errors } = await open(type, {}, "", true);
