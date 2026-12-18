@@ -19,7 +19,7 @@ import { cellChain, containerPaths, getBlock, getContent, pathKey, sameCells, se
 import { imageSelection } from "../imageselect.ts";
 import { missingFeatures } from "./support.ts";
 import { createHighlights } from "./highlight.ts";
-import { containerAt, createRenderCache, domFromPos, posFromDom, renderDoc } from "./render.ts";
+import { blockOf, containerAt, createRenderCache, domFromPos, isGroup, posFromDom, renderDoc } from "./render.ts";
 
 /** Input types the browser may ask for that are commands here: the command, and what it is given ("data" is the event's text). */
 const INPUT_COMMANDS: Readonly<Record<string, readonly [string, unknown?]>> = {
@@ -138,13 +138,13 @@ export class Editor {
     this.observer = new MutationObserver((records) => {
       for (const record of records) {
         let node: Node | null = record.target;
-        // Something changed the root's own children: what was drawn there can no longer be taken as it was left.
-        if (node === this.element && record.type === "childList") this.renderCache.stale = true;
+        // Something changed the root's own children, or a group's: what was drawn there can no longer be taken as it was left.
+        if ((node === this.element || isGroup(node)) && record.type === "childList") this.renderCache.stale = true;
         // Inside a table the cells around the change are marked too, so only they are drawn again, not the whole table.
         for (let up: Node | null = node; up && up !== this.element; up = up.parentNode) {
           if (up instanceof HTMLElement && (up.tagName === "TD" || up.tagName === "TH")) this.renderCache.dirty.add(up);
         }
-        while (node && node.parentNode !== this.element) node = node.parentNode;
+        node = node && blockOf(this.element, node);
         if (node) this.renderCache.dirty.add(node);
       }
     });

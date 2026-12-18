@@ -148,6 +148,9 @@
   [data-rte-part="content"] > [data-rte-empty] > :first-child::before { content: var(--rte-placeholder, none); color: var(--rte-fg-muted); pointer-events: none; }
   [data-rte-part="content"] > :first-child > :first-child { margin-top: 0; }
   [data-rte-part="content"] > :first-child > :last-child { margin-bottom: 0; }
+  /* A long document is drawn in groups of blocks (data-rte-group). Margins do not run together across the edge of a group, so the first block of each takes no top margin of its own, as the first block of the document does. */
+  [data-rte-part="content"] [data-rte-group] > :first-child { margin-top: 0; }
+  [data-rte-part="content"] > :first-child > [data-rte-group]:last-child > :last-child { margin-bottom: 0; }
   [data-rte-part="content"] p { margin: 0 0 0.75em; }
   [data-rte-part="content"] :is(h1, h2, h3, h4, h5, h6) { margin: 1.1em 0 0.4em; font-family: var(--rte-font-heading); line-height: 1.25; font-weight: 700; }
   [data-rte-part="content"] h1 { font-size: 1.9em; }

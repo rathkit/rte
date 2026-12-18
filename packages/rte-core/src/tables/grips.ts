@@ -52,12 +52,14 @@ export class TableGrips {
   private find(): { cell: HTMLElement; table: HTMLElement; path: readonly number[] } | undefined {
     if (!this.engine.snapshot.focused) return undefined;
     const path = this.engine.selection.focus.path;
-    const top = this.root.children[path[0] as number];
-    if (!(top instanceof HTMLElement) || top.tagName !== "TABLE") return undefined;
     const at = this.host.domFromPos(this.engine.selection.focus) as { node: Node; offset: number } | null;
     const from = at ? (at.node instanceof Element ? at.node : at.node.parentElement) : null;
     const cell = from?.closest("td, th");
-    return cell instanceof HTMLElement && cell.closest("table") === top ? { cell, table: top, path } : undefined;
+    const table = cell?.closest("table");
+    // A table at the top level is a child of the root or of one of its groups.
+    const above = table?.parentElement;
+    const top = above === this.root || (above?.hasAttribute("data-rte-group") && above.parentElement === this.root);
+    return cell instanceof HTMLElement && table && top ? { cell, table, path } : undefined;
   }
 
   update(): void {
