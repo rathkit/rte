@@ -156,9 +156,12 @@ export async function largeDocumentChecks({ engines, open, check }) {
       ed.setHtml(Array.from({ length: 3000 }, (_, i) => `<p>P${i}</p>`).join(""));
       ed.focus();
       ed.selectAll();
+      const model = JSON.stringify([ed.selection.anchor, ed.selection.focus]);
+      // A key that moves the page's selection has the editor's written to it first (the page shows a select all of groups as a highlight).
+      document.getElementById("ed").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true, cancelable: true }));
       const sel = getSelection();
       const blocks = window.__blocks();
-      return { model: JSON.stringify([ed.selection.anchor, ed.selection.focus]), startsInFirst: blocks[0].contains(sel.anchorNode), endsInLast: blocks.at(-1).contains(sel.focusNode), last: ed.selection.focus.path[0] };
+      return { model, startsInFirst: blocks[0].contains(sel.anchorNode), endsInLast: blocks.at(-1).contains(sel.focusNode), last: ed.selection.focus.path[0] };
     });
     check(`${name} select all runs from the first block to the last through the groups`, all.startsInFirst && all.endsInLast && all.last === 2999, all);
 

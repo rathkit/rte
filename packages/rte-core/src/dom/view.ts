@@ -128,7 +128,7 @@ export class Editor {
     this.engine = createEngine({
       readOnly: (options.readOnly ?? false) || (options.disabled ?? false),
       // Before the engine reads the selection, bring it up to date from the page; asked to focus, focus the page.
-      beforeAccess: () => this.readSelection(),
+      beforeAccess: () => { if (!this.shown) this.readSelection(); },
       focus: () => this.element.focus(),
       ...(options.content ? { content: options.content } : {}),
       ...(options.onWarning ? { onWarning: options.onWarning } : {}),
@@ -181,6 +181,7 @@ export class Editor {
     // the page reported) is written to the page.
     let wasFocused = this.engine.snapshot.focused;
     this.cleanups.push(this.engine.onTransaction((snapshot, _previous, change) => {
+      if (this.shown && (change.docChanged || change.selectionChanged)) this.dropShown();
       if (change.docChanged) this.draw();
       else if (change.selectionChanged && !this.reading) this.writeSelection();
       const focusMoved = snapshot.focused !== wasFocused;
@@ -220,10 +221,15 @@ export class Editor {
     this.listen(this.element, "drop", (e) => this.onDrop(e as DragEvent));
     this.listen(this.element, "compositionstart", () => { this.composing = true; });
     this.listen(this.element, "compositionend", () => { this.composing = false; this.reconcileFromDom(); });
-    this.listen(document, "selectionchange", () => this.readSelection());
+    this.listen(document, "selectionchange", () => {
+      // A report of the selection the page had when the highlight went up (some engines report an earlier change late) is not the user's.
+      if (this.shown && this.pageSelection().every((v, i) => v === this.shownAt[i])) return;
+      this.dropShown();
+      this.readSelection();
+    });
     // Chromium reports a click's `selectionchange` before the caret has landed and not again, so the place a click ends up is read when
     // the pointer is released (the focus is in by then, so the read is allowed).
-    this.listen(this.element, "pointerup", () => this.readSelection());
+    this.listen(this.element, "pointerup", () => { this.dropShown(); this.readSelection(); });
     // Touching anything but a picture ends a held selection, so a tap beside the picture puts the caret there.
     this.listen(this.element, "pointerdown", (e) => { if (!((e as Event).target instanceof HTMLImageElement)) this.held = null; });
     // A triple click selects a block; Chrome and Safari run its end on to the start of the next one, Firefox does not. (A pointer event's
@@ -415,7 +421,41 @@ export class Editor {
   selectAll(): void {
     // From the document, not from the page: the containers are known without looking at every element.
     const doc = this.engine.document;
-    this.setSelection({ anchor: startOf(doc), focus: endOf(doc) });
+    const sel = { anchor: startOf(doc), focus: endOf(doc) };
+    // In a document drawn in groups the browser would lay out every group to show a selection that runs through all of them (a second or
+    // two at 50,000 blocks). The model has the selection at once and the page shows it as a highlight, which costs nothing for what is
+    // off screen; the page's own selection is written when something needs it (see `flushShown`).
+    const grouped = this.element.firstElementChild?.hasAttribute("data-rte-group") && this.element.contains(document.activeElement) && (globalThis as { CSS?: { highlights?: unknown } }).CSS?.highlights;
+    if (!grouped) { this.setSelection(sel); return; }
+    this.reading = true;
+    try { this.setSelection(sel); } finally { this.reading = false; }
+    this.highlights.set("rte-selection", [{ from: sel.anchor, to: sel.focus }]);
+    this.shown = true;
+    this.shownAt = this.pageSelection();
+  }
+
+  /** The page's selection as the points it names (nodes and offsets), to tell whether it has moved. */
+  private pageSelection(): readonly unknown[] {
+    const s = document.getSelection();
+    return s ? [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset] : [];
+  }
+  private shownAt: readonly unknown[] = [];
+
+  /** Set while a select all of a very long document is shown as a highlight and not yet written to the page. */
+  private shown = false;
+
+  /** The page's selection is going to be used (a key that moves it, an action that reads it): write the one the editor holds. */
+  private flushShown(): void {
+    if (!this.shown) return;
+    this.dropShown();
+    this.writeSelection();
+  }
+
+  /** The highlight is over: the selection changed, or the page's own selection took over. */
+  private dropShown(): void {
+    if (!this.shown) return;
+    this.shown = false;
+    this.highlights.set("rte-selection", []);
   }
 
   // ---- commands -------------------------------------------------------------------------------------------
@@ -516,6 +556,7 @@ export class Editor {
   private held: Selection | null = null;
 
   private readSelection(force = false): void {
+    this.flushShown();
     if (!force && !this.element.contains(document.activeElement)) return;
     const domSel = document.getSelection();
     if (!domSel || domSel.rangeCount === 0 || !domSel.anchorNode || !domSel.focusNode) return;
@@ -755,7 +796,7 @@ export class Editor {
 
   /** Copy and cut write the model's own HTML and text, not the page's markup. */
   private onCopy(event: ClipboardEvent, cut: boolean): void {
-    this.readSelection();
+    if (!this.shown) this.readSelection();
     if (isCollapsed(this.engine.selection) || !event.clipboardData) return;
     event.preventDefault();
     for (const [type, value] of Object.entries(this.copyFormats())) event.clipboardData.setData(type, value);
@@ -830,6 +871,7 @@ export class Editor {
   /** Keys go through the key map: a chord bound to a command runs it, and the event is stopped if the command changed something. */
   private onKeyDown(event: KeyboardEvent): void {
     if (this.composing || event.isComposing) return;
+    if (this.shown && /^(Arrow|Home$|End$|Page)/.test(event.key)) this.flushShown();
     if (this.engine.handleKey(event)) { event.preventDefault(); return; }
     this.keyAtDocumentEdge(event);
   }

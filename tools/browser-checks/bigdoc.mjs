@@ -42,20 +42,29 @@ export async function bigDocumentChecks({ engines, open, check }) {
     }, SIZE);
     check(`${name} 50,000 paragraphs: the browser's find-in-page finds a paragraph near the end`, inPage.ok && inPage.text === `Paragraph ${SIZE - 5} of`, inPage);
 
-    // --- select all: from the start of the first block to the end of the last, in the model and on the page
+    // --- select all: from the start of the first block to the end of the last, in the model; the page shows it as a highlight (a selection
+    // across every group would have the browser lay out all of them, a second or two), and writes its own selection when a key moves it
     await load();
-    const all = await page.evaluate((n) => {
+    const all = await page.evaluate(async (n) => {
       const editor = window.__demo.editor;
+      const el = document.getElementById("ed");
       const t0 = performance.now();
       editor.selectAll();
       const took = performance.now() - t0;
+      el.getBoundingClientRect();
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      const shown = performance.now() - t0;
+      const { anchor, focus } = editor.selection;
+      const highlighted = CSS.highlights?.has("rte-selection") ?? false;
+      // An arrow key has the page's selection written first, so the browser moves from the whole document.
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true, cancelable: true }));
       const blocks = window.__blocks();
       const sel = getSelection();
-      const { anchor, focus } = editor.selection;
-      return { anchor: anchor.path.join() + ":" + anchor.offset, focus: focus.path.join() + ":" + focus.offset, startsInFirst: blocks[0].contains(sel.anchorNode), endsInLast: blocks.at(-1).contains(sel.focusNode), took: Math.round(took), n };
+      return { anchor: anchor.path.join() + ":" + anchor.offset, focus: focus.path.join() + ":" + focus.offset, highlighted, stillHighlighted: CSS.highlights?.has("rte-selection") ?? false, startsInFirst: blocks[0].contains(sel.anchorNode), endsInLast: blocks.at(-1).contains(sel.focusNode), took: Math.round(took), shown: Math.round(shown), n };
     }, SIZE);
-    check(`${name} 50,000 paragraphs: select all runs from the start of the first paragraph to the end of the last`, all.anchor === "0:0" && all.focus === `${SIZE - 1}:${`Paragraph ${SIZE - 1} of the long document`.length}` && all.startsInFirst && all.endsInLast, all);
-    console.log(`select all ${name}: ${all.took} ms in the call at ${SIZE} paragraphs`);
+    check(`${name} 50,000 paragraphs: select all runs from the start of the first paragraph to the end of the last`, all.anchor === "0:0" && all.focus === `${SIZE - 1}:${`Paragraph ${SIZE - 1} of the long document`.length}` && all.startsInFirst && all.endsInLast && all.highlighted && !all.stillHighlighted, all);
+    check(`${name} 50,000 paragraphs: select all is on the page within ${400 * SCALE} ms`, all.shown <= 400 * SCALE, all.shown);
+    console.log(`select all ${name}: ${all.took} ms in the call, ${all.shown} ms until it is shown, at ${SIZE} paragraphs`);
 
     // --- undo and redo of an Enter in the middle, and of typing: the document and the page come back, block for block
     const history = await page.evaluate((n) => {
@@ -114,7 +123,7 @@ export async function bigDocumentChecks({ engines, open, check }) {
       window.__at(5, 3);
       window.__input("insertParagraph");
       const afterEnter = numbers();
-      window.__demo.editor.undo();
+      editor.undo();
       return { first, afterEnter, blocks: window.__blocks().length, lists: document.querySelectorAll("#ed [data-rte-notes]").length };
     }, SIZE);
     check(`${name} 50,000 paragraphs: footnote references in groups far apart are numbered 1, 2, 3, also after an Enter above them`, notes.first === "1,2,3" && notes.afterEnter === "1,2,3" && notes.lists === 1, notes);
