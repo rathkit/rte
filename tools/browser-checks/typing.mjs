@@ -170,3 +170,29 @@ export async function typingChecks({ engines, open, check }) {
     await browser.close();
   }
 }
+
+/**
+ * Select all in a long document (20,000 paragraphs, and a list and a table at the end): it takes the ends from the document, so it costs less than
+ * asking the page for every container (which it did, 0.3 seconds here, 1.5 seconds at 50,000 paragraphs), and it still selects from the start of the first to the end of the last.
+ */
+export async function selectAllChecks({ engines, open, check }) {
+  for (const [name, type] of engines) {
+    const { browser, page, errors } = await open(type, {}, "", true);
+    const r = await page.evaluate((html) => {
+      const editor = window.__demo.editor;
+      editor.setHtml(html);
+      editor.focus();
+      const el = document.getElementById("ed");
+      const time = (run) => { const times = []; for (let i = 0; i < 5; i++) { const s = performance.now(); run(); times.push(performance.now() - s); } return Math.min(...times); };
+      const asking = time(() => el.querySelectorAll("[data-rte]").length);
+      const selecting = time(() => editor.selectAll());
+      const sel = editor.selection;
+      return { asking, selecting, from: sel.anchor, to: sel.focus, last: editor.doc.blocks.length };
+    }, paragraphs(20000) + "<ul><li>one</li><li>two words</li></ul><table><tbody><tr><td>cell a</td><td>cell b</td></tr></tbody></table>");
+    check(`${name} select all in 20000 paragraphs costs less than asking the page for every container`, r.selecting < r.asking / 2, { asking: +r.asking.toFixed(1), selecting: +r.selecting.toFixed(1) });
+    check(`${name} select all runs from the start of the first container to the end of the last`, r.from.path.join(".") === "0" && r.from.offset === 0 && r.to.path.join(".") === `${r.last - 1}.0.1.0` && r.to.offset === 6, r);
+    console.log(`select all ${name}: ${r.selecting.toFixed(1)} ms, asking the page for every container ${r.asking.toFixed(1)} ms`);
+    check(`${name} no page errors (select all)`, errors.length === 0, errors);
+    await browser.close();
+  }
+}

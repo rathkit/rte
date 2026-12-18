@@ -33,3 +33,17 @@ test("counting a long run of spaces takes linear time", () => {
   assert.deepEqual(countText(`${" ".repeat(300_000)}x`), { words: 1, characters: 1 });
   assert.ok(Date.now() - started < 2000);
 });
+
+test("counting after an edit counts only the blocks the edit made, and gives what counting afresh gives", () => {
+  const html = Array.from({ length: 20000 }, (_, i) => `<p>Paragraph ${i} has <strong>bold words</strong>, some <em>emphasis</em> and a <a href="https://example.com/${i}">link</a>.</p>`).join("") + "<ul><li>one two<ul><li>three</li></ul></li></ul><table><tr><td>a b</td><td>c</td></tr></table>";
+  const fresh = (doc: ReturnType<typeof importHtml>) => countDocument({ ...doc, blocks: doc.blocks.map((block) => ({ ...block })) });
+  const doc = importHtml(html);
+  const time = (run: () => unknown): number => { const start = performance.now(); run(); return performance.now() - start; };
+  // Counted afresh, every block is a new object, so none is remembered.
+  const cold = Math.min(...[1, 2, 3].map(() => time(() => fresh(doc))));
+  assert.deepEqual(countDocument(doc), fresh(doc));
+  const edited = { ...doc, blocks: doc.blocks.map((block, i) => (i === 10000 ? importHtml("<p>changed words here</p>").blocks[0] as typeof block : block)) };
+  const warm = Math.min(...[1, 2, 3].map(() => time(() => countDocument(edited))));
+  assert.deepEqual(countDocument(edited), fresh(edited));
+  assert.ok(warm * 4 <= cold, `counting after an edit took ${warm.toFixed(1)} ms, afresh ${cold.toFixed(1)} ms`);
+});

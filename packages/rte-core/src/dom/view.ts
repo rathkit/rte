@@ -4,7 +4,7 @@
 import { createEngine } from "../core.ts";
 import {
   caret, clampPos, deleteBackward, deleteForward, deleteSelection, deleteToEdge, deleteWord, extractSelection, insertBlocks, insertLineBreak,
-  endAtBlockEnd, insertText, isCollapsed, moveSelection, selectedText, splitBlock, transposeChars, type EditResult,
+  endAtBlockEnd, endOf, insertText, isCollapsed, moveSelection, selectedText, splitBlock, startOf, transposeChars, type EditResult,
 } from "../edit.ts";
 import type { Engine } from "../engine.ts";
 import type { Plugin, ViewChange, ViewHost } from "../plugin.ts";
@@ -410,14 +410,9 @@ export class Editor {
   }
 
   selectAll(): void {
-    const paths = this.element.querySelectorAll("[data-rte]");
-    const first = paths[0];
-    const last = paths[paths.length - 1];
-    if (!first || !last) return;
-    const a = posFromDom(this.element, first, 0);
-    const lastKids = last.childNodes.length;
-    const f = posFromDom(this.element, last, lastKids);
-    if (a && f) this.setSelection({ anchor: a, focus: f });
+    // From the document, not from the page: the containers are known without looking at every element.
+    const doc = this.engine.document;
+    this.setSelection({ anchor: startOf(doc), focus: endOf(doc) });
   }
 
   // ---- commands -------------------------------------------------------------------------------------------
