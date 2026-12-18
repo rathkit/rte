@@ -4,6 +4,7 @@
 import { lineCss, SIDES } from "../cellborder.ts";
 import { embedShape, httpsAddress } from "../embed.ts";
 import { headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type Mark, type TableCell } from "../model.ts";
+import { idsOf } from "../notes.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
 
 const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "DETAILS", "PRE", "HR", "LI"]);
@@ -329,6 +330,10 @@ export interface RenderCache {
   root?: Node;
   /** Table elements already used in the drawing in progress, so one element is never put in two places. */
   readonly claimed: Set<Node>;
+  /** What the last drawing was: the document's blocks and the top-level elements drawn for them, in order, and how they were drawn (the remote images setting, and whether the document is long). */
+  last?: { readonly blocks: readonly Block[]; readonly els: HTMLElement[]; readonly key: string };
+  /** Something other than the editor changed the root's own children since the last drawing: the whole root is looked at again. */
+  stale?: boolean;
 }
 export const createRenderCache = (): RenderCache => ({ drawn: new WeakMap(), dirty: new Set(), cells: new WeakMap(), rows: new WeakMap(), shows: new WeakMap(), claimed: new Set() });
 
@@ -338,38 +343,81 @@ export const createRenderCache = (): RenderCache => ({ drawn: new WeakMap(), dir
  */
 const onScreen = (cache: RenderCache | undefined, el: Node): boolean => !!cache?.root?.contains(el);
 
+/** The cache of each root that was drawn into, for the functions that look for a block's element (created when the first drawing is made). */
+let caches: WeakMap<Node, RenderCache> | undefined;
+
+/** Whether the root still starts and ends with the elements that were drawn first and last (counting its children would walk them all). */
+const intact = (root: HTMLElement, els: readonly HTMLElement[]): boolean => root.firstElementChild === (els[0] ?? null) && root.lastElementChild === (els[els.length - 1] ?? null);
+
+/** The top-level elements of `root` as the last drawing left them, when nothing else has changed the root since. */
+const drawnList = (root: HTMLElement): HTMLElement[] | undefined => {
+  const cache = caches?.get(root);
+  const els = cache?.last?.els;
+  return els && !cache?.stale && intact(root, els) ? els : undefined;
+};
+
+/** The element of the top-level block at `index`. */
+const blockElement = (root: HTMLElement, index: number): Element | undefined => {
+  const el = drawnList(root)?.[index];
+  return el?.parentNode === root ? el : root.children[index];
+};
+
+/** The index of a top-level element among the root's children. */
+const blockIndex = (root: HTMLElement, el: Element): number => {
+  const at = drawnList(root)?.indexOf(el as HTMLElement) ?? -1;
+  if (at >= 0) return at;
+  let index = 0;
+  for (let sibling = el.previousElementSibling; sibling; sibling = sibling.previousElementSibling) index++;
+  return index;
+};
+
+/** An edit that changes more blocks than this is drawn as a whole. */
+const WINDOW = 5000;
+
 /**
  * Draws the document into `root`. Blocks that are the same objects as last time, and are untouched, are kept as
  * they are; only changed, new or disturbed blocks are drawn. Edits keep untouched blocks as the same objects, so
- * the cost of an edit is the blocks it changed, wherever they sit and however many blocks follow them.
+ * the cost of an edit is the blocks it changed, wherever they sit and however many blocks follow them: the blocks
+ * that are the same objects at the start and at the end of the list are passed over without a look, and only the
+ * stretch between is drawn and put in place.
  */
 export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = { loadRemoteImages: false }, cache: RenderCache = createRenderCache()): void {
   cache.claimed.clear();
   cache.root = root;
-  const wanted: (HTMLElement | undefined)[] = doc.blocks.map((block) => {
+  const remote = String(options.loadRemoteImages);
+  const blocks = doc.blocks;
+  const last = cache.last;
+  let lo = 0, hi = blocks.length, oldHi = 0;
+  // The stretch that changed, when what was drawn is what the last drawing left; otherwise the whole document.
+  const key = `${remote}${blocks.length > LARGE_DOCUMENT}`;
+  const windowed = !!last && last.key === key && !cache.stale && cache.dirty.size === 0 && intact(root, last.els);
+  if (windowed) {
+    const old = last.blocks;
+    while (lo < old.length && lo < blocks.length && old[lo] === blocks[lo]) lo++;
+    oldHi = old.length;
+    while (oldHi > lo && hi > lo && old[oldHi - 1] === blocks[hi - 1]) { oldHi--; hi--; }
+  }
+  const small = windowed && hi - lo <= WINDOW;
+  const oldEls = small ? (last as NonNullable<typeof last>).els : [...root.children] as HTMLElement[];
+  if (!small) { lo = 0; hi = blocks.length; oldHi = oldEls.length; }
+  const wanted: HTMLElement[] = [];
+  for (let b = lo; b < hi; b++) {
+    const block = blocks[b] as Block;
     const hit = cache.drawn.get(block);
-    return hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === String(options.loadRemoteImages) ? hit : undefined;
-  });
-  // An edit changes a few blocks: each takes the element of the block it replaces. The element each has now is read before anything is
-  // changed (looking one up in the live list is slow once the page has changed). A load or a paste, which changes many, draws new elements.
-  const changed: number[] = [];
-  wanted.forEach((hit, b) => { if (!hit && changed.length <= IN_PLACE) changed.push(b); });
-  const before = new Map<number, Element | undefined>();
-  if (changed.length <= IN_PLACE) for (const b of changed) before.set(b, root.children[b]);
-  doc.blocks.forEach((block, b) => {
-    if (wanted[b]) return;
+    if (hit && hit.parentNode === root && cache.shows.get(hit) === block && !cache.dirty.has(hit) && hit.getAttribute("data-rte-remote") === remote) { wanted.push(hit); continue; }
     let el = renderBlock(block, [b], options, cache);
-    el.setAttribute("data-rte-remote", String(options.loadRemoteImages));
-    if (doc.blocks.length > LARGE_DOCUMENT && (el.textContent as string).length >= longBlock()) {
+    el.setAttribute("data-rte-remote", remote);
+    if (blocks.length > LARGE_DOCUMENT && (el.textContent as string).length >= longBlock()) {
       // Off-screen blocks skip layout and paint, which is most of the cost of a long document. They stay searchable and selectable.
       el.style.contentVisibility = "auto";
       el.style.setProperty("contain-intrinsic-block-size", "auto 1.5em");
     }
-    // The element of the block it replaces (one drawn by the editor, of the same kind, whose block is not in the document now): the new
-    // attributes and children are moved into it. The browser then lays out that block, not every block after a new element.
-    const old = before.get(b);
-    const was = old instanceof HTMLElement ? cache.shows.get(old) : undefined;
-    if (old instanceof HTMLElement && old !== el && was && block.type !== "table" && old.tagName === el.tagName && !cache.claimed.has(old) && !cache.dirty.has(old) && !doc.blocks.includes(was)) {
+    // An edit that changes a few blocks draws each into the element of the block it replaces (one drawn by the editor, of the same kind,
+    // whose block is not in the document now): the new attributes and children are moved into it. The browser then lays out that block,
+    // not every block after a new element. A load or a paste, which changes many, draws new elements.
+    const old = hi - lo <= IN_PLACE && b < oldHi ? oldEls[b] : undefined;
+    const was = old && cache.shows.get(old);
+    if (old && old !== el && was && block.type !== "table" && old.tagName === el.tagName && !cache.claimed.has(old) && !cache.dirty.has(old) && !blocks.includes(was) && !wanted.includes(old)) {
       for (const name of old.getAttributeNames()) if (!el.hasAttribute(name)) old.removeAttribute(name);
       for (const { name, value } of el.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
       old.replaceChildren(...el.childNodes);
@@ -378,15 +426,35 @@ export function renderDoc(doc: Doc, root: HTMLElement, options: RenderOptions = 
     cache.claimed.add(el);
     cache.drawn.set(block, el);
     cache.shows.set(el, block);
-    wanted[b] = el;
-  });
+    wanted.push(el);
+  }
   cache.dirty.clear();
   cache.claimed.clear();
-  // Bring the root's children into line with `wanted`, moving as little as possible: first drop what is no longer
-  // wanted, then walk both lists together, inserting only what is new or has moved.
-  reconcile(root, wanted as HTMLElement[]);
+  cache.stale = false;
+  let numbered = true;
+  if (small) {
+    // Only the stretch between: take away what is no longer wanted, then walk both lists together, putting in only what is new or has moved.
+    const keep = new Set<Node>(wanted);
+    for (let i = lo; i < oldHi; i++) if (!keep.has(oldEls[i] as HTMLElement)) root.removeChild(oldEls[i] as HTMLElement);
+    let cursor: ChildNode | null = lo > 0 ? (oldEls[lo - 1] as HTMLElement).nextSibling : root.firstChild;
+    for (const el of wanted) {
+      if (cursor === el) cursor = cursor.nextSibling;
+      else root.insertBefore(el, cursor);
+    }
+    // Numbers only move when a reference came or went.
+    const was = (last as NonNullable<typeof last>).blocks;
+    numbered = blocks.slice(lo, hi).some((block) => idsOf(block).length > 0) || was.slice(lo, oldHi).some((block) => idsOf(block).length > 0);
+    oldEls.splice(lo, oldHi - lo, ...wanted);
+    cache.last = { blocks, els: oldEls, key };
+  } else {
+    // Bring the root's children into line with `wanted`, moving as little as possible: first drop what is no longer
+    // wanted, then walk both lists together, inserting only what is new or has moved.
+    reconcile(root, wanted);
+    cache.last = { blocks, els: wanted, key };
+  }
+  (caches ??= new WeakMap()).set(root, cache);
   // A reference shows its place among the references, which an edit far above it can change, so every one is numbered again.
-  root.querySelectorAll("sup[data-rte-note]").forEach((mark, i) => {
+  if (numbered) root.querySelectorAll("sup[data-rte-note]").forEach((mark, i) => {
     const n = String(i + 1);
     if (mark.textContent !== n) { mark.textContent = n; mark.setAttribute("aria-label", say(options, "content.footnote").replaceAll("{n}", n)); }
   });
@@ -428,14 +496,12 @@ function topLevel(root: HTMLElement, node: Node): { el: HTMLElement; index: numb
   let el: Node | null = node;
   while (el && el.parentNode !== root) el = el.parentNode;
   if (!(el instanceof HTMLElement)) return null;
-  let index = 0;
-  for (let sibling = el.previousElementSibling; sibling; sibling = sibling.previousElementSibling) index++;
-  return { el, index };
+  return { el, index: blockIndex(root, el) };
 }
 
 /** The container element at a path, found by following the path from its top-level block. */
 export function containerAt(root: HTMLElement, path: Path): HTMLElement | null {
-  const top = root.children[path[0] as number];
+  const top = blockElement(root, path[0] as number);
   if (!(top instanceof HTMLElement)) return null;
   const relative = pathKey(path.slice(1));
   if (relative === "") return top.hasAttribute("data-rte") ? top : null;
