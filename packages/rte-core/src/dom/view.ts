@@ -138,6 +138,8 @@ export class Editor {
     this.observer = new MutationObserver((records) => {
       for (const record of records) {
         let node: Node | null = record.target;
+        // Something changed the root's own children: what was drawn there can no longer be taken as it was left.
+        if (node === this.element && record.type === "childList") this.renderCache.stale = true;
         // Inside a table the cells around the change are marked too, so only they are drawn again, not the whole table.
         for (let up: Node | null = node; up && up !== this.element; up = up.parentNode) {
           if (up instanceof HTMLElement && (up.tagName === "TD" || up.tagName === "TH")) this.renderCache.dirty.add(up);

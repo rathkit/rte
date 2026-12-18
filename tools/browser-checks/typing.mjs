@@ -75,6 +75,82 @@ export async function typingStructureChecks({ engines, open, check }) {
   }
 }
 
+/**
+ * What the editor adds to a change that the browser has to lay out anyway, as the document grows: 1,000 and 10,000 paragraphs. A keystroke in
+ * the middle, an Enter and a paste of three paragraphs are each timed (drawn and laid out, 95th percentile of 20, best of 3), and so is the same
+ * change made to the page directly (the text of one paragraph; a copy of a paragraph put in after it, once, and three copies), which is the
+ * least the browser can do for it. The difference is the editor's own cost; at 10,000 paragraphs it may be at most 2 times that at 1,000
+ * paragraphs, or 2 ms more (5 ms for Enter and paste, in Chromium only). (The browser's own cost is not held to this: laying out a page of 10,000 blocks takes it about 3 ms for
+ * a change inside one block, and 6 ms when blocks come or go, until long documents are laid out in groups, issue 47. Both are printed.)
+ */
+export async function typingScalingChecks({ engines, open, check }) {
+  const variants = ["typing", "Enter", "paste"];
+  for (const [name, type] of engines) {
+    const { browser, page, errors } = await open(type, {}, "", true);
+    await page.evaluate(() => {
+      window.__scale = (html, kind, floor, count) => {
+        const editor = window.__demo.editor;
+        editor.setHtml(html);
+        editor.focus();
+        const el = document.getElementById("ed");
+        const mid = Math.floor(el.children.length / 2);
+        const sel = getSelection();
+        const times = [];
+        for (let i = 0; i < count; i++) {
+          const block = el.children[mid];
+          sel.setBaseAndExtent(block.firstChild, 3, block.firstChild, 3);
+          el.getBoundingClientRect();
+          const copies = [];
+          const start = performance.now();
+          if (floor) {
+            // The same change to the page, and the caret put where the change leaves it (which the browser has to lay the page out for).
+            if (kind === "typing") { block.firstChild.data = block.firstChild.data + "x"; sel.setBaseAndExtent(block.firstChild, 4, block.firstChild, 4); }
+            else {
+              for (let k = 0; k < (kind === "Enter" ? 1 : 3); k++) { const c = block.cloneNode(true); (copies.at(-1) ?? block).after(c); copies.push(c); }
+              sel.setBaseAndExtent(copies.at(-1).firstChild, 0, copies.at(-1).firstChild, 0);
+            }
+          } else if (kind === "typing") el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true }));
+          else if (kind === "Enter") el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertParagraph", bubbles: true, cancelable: true }));
+          else editor.paste({ text: "one\n\ntwo\n\nthree" });
+          el.getBoundingClientRect();
+          times.push(performance.now() - start);
+          for (const c of copies) c.remove();
+          if (!floor && kind !== "typing") editor.undo();
+        }
+        return times.sort((a, b) => a - b);
+      };
+    });
+    const figure = async (n, kind, floor) => {
+      const html = paragraphs(n);
+      await page.evaluate(([h, k, f]) => window.__scale(h, k, f, 5), [html, kind, floor]);
+      let best = Infinity;
+      for (let run = 0; run < 3; run++) {
+        const times = await page.evaluate(([h, k, f, c]) => window.__scale(h, k, f, c), [html, kind, floor, SAMPLES]);
+        best = Math.min(best, times[Math.ceil(times.length * 0.95) - 1]);
+      }
+      return best;
+    };
+    for (const kind of variants) {
+      const own = {};
+      const line = [];
+      for (const n of SIZES) {
+        const withEditor = await figure(n, kind, false);
+        const floor = await figure(n, kind, true);
+        own[n] = Math.max(0, withEditor - floor);
+        line.push(`${n}: ${withEditor.toFixed(1)} ms, the browser alone ${floor.toFixed(1)} ms`);
+      }
+      console.log(`scaling ${name} ${kind}: ${line.join("; ")}`);
+      // A change that brings blocks in or takes them out (Enter, paste) costs the browser more at every block that follows, in ways that
+      // differ by engine (Firefox and WebKit add 4 to 8 ms at 10,000 paragraphs): it is held to a wider allowance in Chromium, and printed in the others.
+      const allowance = (kind === "typing" ? 2 : 5) * SCALE;
+      if (kind !== "typing" && name !== "chromium") continue;
+      check(`${name} ${kind}: what the editor adds to the browser's own cost at ${SIZES[1]} paragraphs is at most 2 times that at ${SIZES[0]}, or ${allowance} ms more`, own[SIZES[1]] <= Math.max(2 * own[SIZES[0]], own[SIZES[0]] + allowance), { added: Object.fromEntries(Object.entries(own).map(([k, v]) => [k, +v.toFixed(2)])) });
+    }
+    check(`${name} no page errors (typing scaling)`, errors.length === 0, errors);
+    await browser.close();
+  }
+}
+
 export async function typingChecks({ engines, open, check }) {
   for (const [name, type] of engines) {
     const { browser, page, errors } = await open(type, {}, "", true);
