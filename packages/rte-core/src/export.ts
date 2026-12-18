@@ -71,7 +71,7 @@ export function exportInline(content: readonly Inline[]): string {
   let out = "";
   content.forEach((node, i) => {
     if (node.type === "br") out += "<br>";
-    else if (node.type === "note") out += `<sup data-note="${node.id}"><a href="#fn-${node.id}" id="fnref-${node.id}" role="doc-noteref">${(numbers.get(node.id) ?? -1) + 1 || ""}</a></sup>`;
+    else if (node.type === "note") out += `<sup data-note="${escapeAttribute(node.id)}"><a href="#fn-${escapeAttribute(node.id)}" id="fnref-${escapeAttribute(node.id)}" role="doc-noteref">${(numbers.get(node.id) ?? -1) + 1 || ""}</a></sup>`;
     else if (node.type === "image") out += exportImage(node, true);
     else {
       const sorted = [...node.marks].sort((a, b) => MARK_ORDER.indexOf(a.type) - MARK_ORDER.indexOf(b.type));
@@ -119,7 +119,7 @@ function exportList(list: List, depth: number): string {
     return list.notes ? inner : `<li${noMarker ? ' style="list-style-type: none;"' : ""}>${inner}</li>`;
   });
   // A note is an item with an address and a link back to its reference.
-  if (list.notes) return `<section class="footnotes" role="doc-endnotes"><ol>${list.items.map((item, i) => `<li id="fn-${item.id}" data-note="${item.id}">${items[i]} <a href="#fnref-${item.id}" role="doc-backlink">\u21A9\uFE0E</a></li>`).join("")}</ol></section>`;
+  if (list.notes) return `<section class="footnotes" role="doc-endnotes"><ol>${list.items.map((item, i) => `<li id="fn-${escapeAttribute(item.id ?? "")}" data-note="${escapeAttribute(item.id ?? "")}">${items[i]} <a href="#fnref-${escapeAttribute(item.id ?? "")}" role="doc-backlink">\u21A9\uFE0E</a></li>`).join("")}</ol></section>`;
   return `<${list.type}${classAttr(list)}${start}${style}>${items.join("")}</${list.type}>`;
 }
 
