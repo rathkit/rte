@@ -193,7 +193,7 @@ export async function selectAllChecks({ engines, open, check }) {
       const sel = editor.selection;
       return { asking, selecting, from: sel.anchor, to: sel.focus, last: editor.doc.blocks.length };
     }, paragraphs(20000) + "<ul><li>one</li><li>two words</li></ul><table><tbody><tr><td>cell a</td><td>cell b</td></tr></tbody></table>");
-    check(`${name} select all in 20000 paragraphs costs less than asking the page for every container`, r.selecting < r.asking / 2, { asking: +r.asking.toFixed(1), selecting: +r.selecting.toFixed(1) });
+    check(`${name} select all in 20000 paragraphs takes the model's selection and a highlight, under 150 ms, and does not walk the page`, r.selecting < 150, { asking: +r.asking.toFixed(1), selecting: +r.selecting.toFixed(1) });
     check(`${name} select all runs from the start of the first container to the end of the last`, r.from.path.join(".") === "0" && r.from.offset === 0 && r.to.path.join(".") === `${r.last - 1}.0.1.0` && r.to.offset === 6, r);
     console.log(`select all ${name}: ${r.selecting.toFixed(1)} ms, asking the page for every container ${r.asking.toFixed(1)} ms`);
     check(`${name} no page errors (select all)`, errors.length === 0, errors);

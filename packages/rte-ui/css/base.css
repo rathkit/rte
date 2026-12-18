@@ -307,6 +307,8 @@
   /* Matches painted by the page's highlight registry (nothing in the document changes). Dark text on a strong tint reads on any theme.
      The match being looked at is 3:1 darker than the others, so it is told apart by more than its hue; the text keeps 4.5:1 on both. */
   ::highlight(rte-find) { background-color: #fff0b3; color: #14181f; }
+  /* A select all of a very long document is shown with this, not the browser's own selection, which would lay out every group at once. */
+  ::highlight(rte-selection) { background-color: Highlight; color: HighlightText; }
   ::highlight(rte-find-current) { background-color: #d96a00; color: #14181f; }
 
   /* ---- full screen: over the page, the writing area taking what the toolbar leaves ---- */
