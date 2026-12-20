@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rathkit RTE playground</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="light.css">
+    <link rel="stylesheet" href="dark.css">
+    <link rel="stylesheet" href="auto.css">
+    <link rel="stylesheet" href="high-contrast.css">
+    <link rel="stylesheet" href="density.css">
+    <link rel="stylesheet" href="playground.css">
+  </head>
+  <body>
+    <header>
+      <h1>Rathkit RTE playground</h1>
+      <p>Change the options, and the editor changes. The link keeps the configuration. Everything here runs from one script, with no network.</p>
+    </header>
+    <main>
+      <section id="options" aria-label="Options">
+        <fieldset>
+          <legend>Editor</legend>
+          <label><input type="checkbox" data-opt="readonly"> readonly</label>
+          <label><input type="checkbox" data-opt="disabled"> disabled</label>
+          <label><input type="checkbox" data-opt="required"> required</label>
+          <label>label <input type="text" data-opt="label"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Interface</legend>
+          <label>theme
+            <select data-opt="theme"><option>light</option><option>dark</option><option>auto</option><option>high-contrast</option></select>
+          </label>
+          <label>density
+            <select data-opt="density"><option value="">default</option><option>compact</option><option>comfortable</option></select>
+          </label>
+          <label><input type="checkbox" data-opt="sticky"> sticky</label>
+          <label><input type="checkbox" data-opt="overflow"> overflow</label>
+          <label><input type="checkbox" data-opt="selectionToolbar"> selection-toolbar</label>
+          <label><input type="checkbox" data-opt="contextMenu"> context-menu</label>
+          <label><input type="checkbox" data-opt="status"> status bar</label>
+        </fieldset>
+        <fieldset id="items">
+          <legend>Toolbar items</legend>
+          <p id="items-note">Loading.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Starting content (HTML)</legend>
+          <textarea data-opt="content" rows="5" spellcheck="false"></textarea>
+        </fieldset>
+      </section>
+      <section id="stage-box" aria-label="Editor">
+        <div id="stage"></div>
+        <h2>The HTML</h2>
+        <output id="html"></output>
+        <h2>Share</h2>
+        <p><button id="share" type="button">Update the link</button> <input id="link" type="text" readonly aria-label="Link to this configuration"></p>
+        <p id="share-note" role="status"></p>
+      </section>
+    </main>
+    <script src="standalone.js" integrity="__SRI__"></script>
+    <script src="playground.js"></script>
+  </body>
+</html>
