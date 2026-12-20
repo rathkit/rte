@@ -152,7 +152,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 - [ ] [4.6](https://github.com/rathkit/rte/issues/56) Starter templates and examples `P1`
 - [x] [4.7](https://github.com/rathkit/rte/issues/57) Reference server package (rte-server) `P0` *(published at `0.6.0-beta.0` with provenance; contract and sample in [SERVER.md](SERVER.md))*
 - [ ] [4.8](https://github.com/rathkit/rte/issues/58) Interactive playground `P2`
-- [ ] [4.9](https://github.com/rathkit/rte/issues/59) One-package install `P2`
+- [x] [4.9](https://github.com/rathkit/rte/issues/59) One-package install `P2` *(decided 2026-12-20, maintainer: no meta-package; the packages stay separate, so a page installs only what it uses, and the starters show the sets for each stack)*
 - [x] [4.10](https://github.com/rathkit/rte/issues/60) Contribution guide for plugins `P2` *([CONTRIBUTING.md](../CONTRIBUTING.md#writing-a-plugin))*
 - [x] [4.11](https://github.com/rathkit/rte/issues/61) Decide how product-specific mappings are offered *(maintainer)* `P0`
 
