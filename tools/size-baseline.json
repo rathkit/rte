@@ -5,6 +5,7 @@
     "bytes": 128
   },
   "sizes": {
+    "@rathkit/compat-tiptap compat-tiptap": 4459,
     "@rathkit/compat-trix compat-trix": 2617,
     "@rathkit/compat-summernote compat-summernote": 3873,
     "@rathkit/compat-quill compat-quill": 7256,
@@ -2024,6 +2025,7 @@
   "minified": {
     "pack": "0.5.0-beta.2",
     "sizes": {
+    "@rathkit/compat-tiptap compat-tiptap": 3828,
     "@rathkit/compat-trix compat-trix": 2243,
     "@rathkit/compat-summernote compat-summernote": 3384,
     "@rathkit/compat-quill compat-quill": 6002,

@@ -27,6 +27,8 @@ value deltaFromHtml
 value htmlFromDelta
 # @rathkit/compat-summernote
 value compat
+# @rathkit/compat-tiptap
+value compat
 # @rathkit/compat-trix
 value compat
 # @rathkit/rte-angular
