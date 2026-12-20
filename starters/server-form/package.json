@@ -1,0 +1,23 @@
+{
+  "name": "rte-starter-server-form",
+  "private": true,
+  "description": "The editor in a form a server renders (the shape of a Rails, Django or Laravel page): a plain Node server, and the editor's script built with Vite.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build && node server.mjs",
+    "build": "vite build",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-element": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-icons": "next",
+    "@rathkit/rte-server": "next",
+    "@rathkit/rte-themes": "next",
+    "@rathkit/rte-ui": "next"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

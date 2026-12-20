@@ -8,8 +8,8 @@ const dir = join(root, "starters");
 const names = readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 const read = (...p) => readFileSync(join(dir, ...p), "utf8");
 
-test("the starters are the ten stacks the roadmap names that are not a server-rendered form", () => {
-  assert.deepEqual(names, ["angular", "astro", "jquery", "next", "nuxt", "react", "svelte", "sveltekit", "vanilla", "vue"]);
+test("the starters are the stacks the roadmap names: ten frameworks and a server-rendered form", () => {
+  assert.deepEqual(names, ["angular", "astro", "jquery", "next", "nuxt", "react", "server-form", "svelte", "sveltekit", "vanilla", "vue"]);
 });
 
 test("each starter is a project of its own: README, lockfile, the supply-chain rules, exact versions, the editor at next", () => {
@@ -46,7 +46,7 @@ test("the index lists every starter, and CI runs every one", () => {
 test("a starter's page shows its own output, which the smoke check reads", () => {
   for (const name of names) {
     const files = [];
-    const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.name === "node_modules") continue; if (e.isDirectory()) walk(join(d, e.name)); else if (/\.(html|jsx|vue|svelte|astro|ts|js)$/.test(e.name)) files.push(readFileSync(join(d, e.name), "utf8")); } };
+    const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.name === "node_modules") continue; if (e.isDirectory()) walk(join(d, e.name)); else if (/\.(html|jsx|vue|svelte|astro|ts|js|mjs)$/.test(e.name)) files.push(readFileSync(join(d, e.name), "utf8")); } };
     walk(join(dir, name));
     assert.ok(files.some((f) => /<output id="html"/.test(f)), `${name} has <output id="html">`);
     assert.ok(files.some((f) => /Start here/.test(f)), `${name} starts with "Start here"`);
