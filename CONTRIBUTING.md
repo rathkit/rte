@@ -92,6 +92,94 @@ If your change makes a package larger or a command slower and that is the price 
 
 Use pnpm, not npm. See the README for the Node and pnpm versions.
 
+## Writing a plugin
+
+A plugin adds commands, keys and behavior to the editor, and is a separate entry point of `@rathkit/rte-core` (`@rathkit/rte-core/<name>`) so
+that a page that does not use it does not pay for it. [docs/PLUGINS.md](docs/PLUGINS.md) lists what a plugin can do (`PluginHost`) and the rules a
+plugin file follows. Read it first; this section is the path from an idea to a pull request.
+
+### Propose it
+
+Open an issue before you write code. Say what the plugin does, who needs it, what it adds to the size of a page that uses it, and why it is
+not a recipe for the host (a plugin in your own page, written the way the sample below is, needs no pull request at all). We take plugins that
+many pages need and that keep to the rules here; a niche feature is better as a package of its own.
+
+### A sample plugin
+
+A plugin is a value with an `id`, the plugin API versions it supports, and a `setup` function that is handed the host. This one adds a command that
+upper-cases the selected text, and a key for it. It imports types only: everything else comes from the host.
+
+```ts
+// sample plugin
+import type { Plugin } from "@rathkit/rte-core";
+
+export const shout: Plugin = {
+  id: "example.shout",
+  api: ">=1 <2",
+  setup(host) {
+    host.command<void, never>({
+      name: "example.shout",
+      label: "Shout",
+      run: (ctx) =>
+        ctx.apply("shout", (doc, selection) => {
+          const text = host.ops.selectedText(doc, selection);
+          return text === "" ? { doc, selection } : host.ops.insertText(doc, selection, text.toUpperCase());
+        }),
+      state: (snapshot) => ({ enabled: host.ops.selectedText(snapshot.doc, snapshot.selection) !== "" }),
+    });
+    host.keybinding({ key: "Mod-Shift-u", command: "example.shout" });
+  },
+};
+```
+
+Test it with the engine, which has no browser, so a test runs in milliseconds on Node's own runner:
+
+```ts
+// sample plugin test
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createEngine, exportHtml, importHtml } from "@rathkit/rte-core";
+import { shout } from "./shout.ts";
+
+test("shout upper-cases the selection, and only when there is one", () => {
+  const engine = createEngine({ doc: importHtml("<p>quiet words</p>"), platform: "other", onWarning: () => undefined });
+  const remove = engine.use(shout);
+  assert.equal(engine.commands.state("example.shout").enabled, false);
+  engine.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 5 } });
+  assert.equal(engine.commands.run("example.shout"), true);
+  assert.equal(exportHtml(engine.document), "<p>QUIET words</p>");
+  remove();
+  assert.equal(engine.commands.has("example.shout"), false);
+});
+```
+
+These two blocks are run by `packages/rte-core/src/contributing-plugin.test.ts`, so the guide stays true.
+
+### What a plugin pull request has
+
+- **A folder** `packages/rte-core/src/<name>/` with `index.ts` (the entry point), `plugin.ts` (the engine part), and, if it draws on the page, `view.ts`. The plugin file
+  imports types from the core only; `plugins-use-host.test.ts` fails when a bundled plugin takes anything the toolkit (`host.ops`) does not offer.
+- **The entry in `packages/rte-core/package.json`**: the `exports` entry, the name in `rathkit.plugins`, and a budget (`"plugin": true`, 15 KB unless the
+  issue agreed more). Add the entry to `tools/check-packages.mjs` and a probe to `tools/treeshake-probes.json` that forbids `dist/dom/`.
+- **Tests** that fail before and pass after: the engine part on Node (as above), and a browser check in `tools/browser-checks` if it draws on the page or reads keys.
+- **Size**: `pnpm build && pnpm check:size --record "new plugin"`. Zero runtime dependencies, as everywhere. `pnpm check:treeshake` must pass.
+- **The public surface**: `node tools/check-exports.mjs --update` and commit the new list; every exported name has a doc comment. `pnpm check:api` shows the names added.
+- **Docs**: a page in `docs/` (the commands, the keys, the options, the limits) and a row in the command list in [docs/COMMANDS.md](docs/COMMANDS.md).
+- **Accessibility**: every command has a name a person can read (`label`), a keyboard way to reach it, and works with the screen reader announcements in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+
+### The review checklist
+
+A reviewer asks, in this order:
+
+1. Is it needed by many pages, and is the issue agreed?
+2. Does it import only types from the core, and name the plugin API it supports?
+3. Does everything it adds go away when the plugin is removed (`remove()`)?
+4. Does it keep to the content policy: nothing that runs or loads is written, and what it reads goes through the importer?
+5. Is it inside its size budget, and does a page without it pay nothing?
+6. Does it work with the keyboard alone, with a screen reader, and in right-to-left text?
+7. Do the tests fail without the change, and does the browser check run in all three engines?
+8. Are the docs and the exports list updated, with no name that another entry point already uses?
+
 ## Pull requests
 
 - One change per pull request, small enough to review in one sitting.
