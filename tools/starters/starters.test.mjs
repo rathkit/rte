@@ -30,7 +30,7 @@ test("each starter is a project of its own: README, lockfile, the supply-chain r
     assert.match(workspace, /^minimumReleaseAgeExclude:\n\s+- "@rathkit\/\*"$/m, name);
     // The lockfile is the one for this package.json: every dependency is in it with the same specifier.
     const lock = read(name, "pnpm-lock.yaml");
-    for (const [dep, spec] of Object.entries(deps)) assert.match(lock, new RegExp(`^\\s+'?${dep.replace(/[/@.-]/g, "\\$&")}'?:\\n\\s+specifier: ${spec}$`, "m"), `${name}: ${dep} ${spec} is in the lockfile`);
+    for (const [dep, spec] of Object.entries(deps)) assert.match(lock, new RegExp(`^\\s+'?${dep.replace(/[.*+?^${}()|[\]\\/@-]/g, "\\$&")}'?:\\n\\s+specifier: ${spec}$`, "m"), `${name}: ${dep} ${spec} is in the lockfile`);
     assert.match(read(name, "README.md"), /pnpm install/, name);
   }
 });
