@@ -134,7 +134,7 @@ Use the same profile as the page. Uploads and link checks have a reference serve
 - [ ] The profile on the page and on the server is the same one.
 - [ ] A form still submits under the same field name, and the page that reads the value still works.
 - [ ] Reset, required and a disabled field behave as before.
-- [ ] Keyboard use and a screen reader work ([ACCESSIBILITY.md](ACCESSIBILITY.md)); the editor is a native element, so no extra work for focus.
+- [ ] Keyboard use and a screen reader work ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
 - [ ] You pinned the version: the editor is a beta and the plugin API is not frozen ([SUPPORT.md](SUPPORT.md)).
 
 Go back is cheap: `handle.destroy({ revert: true })` puts the starting textarea back, and the stored HTML is still HTML.
