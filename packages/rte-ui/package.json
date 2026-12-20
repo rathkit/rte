@@ -92,6 +92,9 @@
     "test": "node -e \"process.exit(0)\""
   },
   "rathkit": {
+    "standalone": {
+      "gzipKB": 100
+    },
     "budgets": [
       {
         "name": "ui",
