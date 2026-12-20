@@ -92,7 +92,7 @@ export function exportInline(content: readonly Inline[]): string {
 /** The style of a paragraph or heading: its alignment and how far it is indented (from the right for a right-to-left block). */
 const blockStyle = (block: { readonly align?: string | undefined; readonly indent?: number | undefined; readonly dir?: string | undefined }): string => {
   const parts = [...(block.align ? [`text-align: ${block.align}`] : []), ...(block.indent ? [`margin-${block.dir === "rtl" ? "right" : "left"}: ${block.indent * 2}em`] : [])];
-  return parts.length > 0 ? ` style="${parts.join("; ")};"` : "";
+  return parts.length > 0 ? ` style="${escapeAttribute(parts.join("; "))};"` : "";
 };
 const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${dir}"` : "");
 /** A block's named style (the presets plugin). */
