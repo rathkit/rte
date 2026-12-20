@@ -6,6 +6,14 @@ This is for the time in between. It is not a promise to behave like the other ed
 
 The packages' source is under `packages/compat-*`. The names of other products appear only there; everywhere else (this page, the changelog, a package list) only the package name is used.
 
+## The packages
+
+`@rathkit/compat-core` holds the table format and the code every package shares. A package for each of these editors is built on it, in this repository:
+
+`compat-quill`, `compat-tiptap`, `compat-lexical`, `compat-slate`, `compat-plate`, `compat-tinymce`, `compat-draftjs`, `compat-ckeditor`, `compat-trix`, `compat-editorjs`, `compat-prosemirror`, `compat-froala`, `compat-toastui`, `compat-jodit` and `compat-summernote`.
+
+Each package's own README says which documentation version its table was written against, what carries over, and where the documentation read had gaps.
+
 ## How a package works
 
 Each package holds one table, written against one version of the other editor's documentation (named in the package). Every setting, method and event that documentation lists has a row with a name, a fit and a note:
@@ -22,9 +30,9 @@ A test in each package fails when the table and the list of documented names dif
 ## Using one
 
 ```js
-import { editor as other } from "@rathkit/compat-<name>";
+import { compat } from "@rathkit/compat-<name>";
 
-const instance = other.mount(document.querySelector("#editor"), { /* the settings you already have */ });
+const instance = compat.mount(document.querySelector("#editor"), { /* the settings you already have */ });
 instance.on("an-event-you-already-use", (...args) => { /* ... */ });
 ```
 
@@ -42,4 +50,4 @@ Behavior that depends on the other editor's own internals cannot: its document m
 
 ## Adding a package
 
-See `packages/compat-core` for the table format, and any existing package for the layout. A new package needs its name approved by the owner (the word check reads the approved names from a secret), a table for the whole documented surface, and the documented-names list the test compares it with.
+See `packages/compat-core` for the table format, and any existing package for the layout. A new package needs its name approved by the owner (the word check reads the approved names from a secret), a table for the whole documented surface, and the documented-names list the test compares it with (`src/documented.ts`). A table is written from that list: the rows with code are written by hand, and `classify` gives every other name a row from a short list of rules.

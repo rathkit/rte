@@ -102,3 +102,16 @@ test("a method named by a path of several parts sits on nested objects", () => {
   assert.equal(instance.a.d(), 2);
   assert.equal(instance.a.b.c(), "");
 });
+
+test("the HTML scanner reads tags, text, nesting and attributes without patterns that backtrack", async () => {
+  const { scanHtml, blocksOf, attrOf, textFromHtml } = await import("./index.ts");
+  assert.deepEqual(scanHtml("a<b>c</b>1 < 2 <").map((p) => ("text" in p ? p.text : `${p.close ? "/" : ""}${p.tag}`)), ["a", "b", "c", "/b", "1 < 2 <"]);
+  const blocks = blocksOf('<div><ul><li>a<ul><li>b</li></ul></li></ul><p class="x">t</p><hr><img src="u" alt="A"></div>', ["ul", "p", "hr", "img"]);
+  assert.deepEqual(blocks.map((b) => [b.tag, b.inner]), [["ul", "<li>a<ul><li>b</li></ul></li>"], ["p", "t"], ["hr", ""], ["img", ""]]);
+  assert.equal(attrOf(' src="u" alt="A b"', "alt"), "A b");
+  assert.equal(attrOf(' data-src="u"', "src"), undefined);
+  assert.equal(textFromHtml("<p>a &lt;b&gt;</p>"), "a <b>");
+  assert.equal(blocksOf("<p>open", ["p"])[0]?.inner, "open");
+  const long = "<".repeat(50000);
+  assert.equal(scanHtml(long).length, 1);
+});

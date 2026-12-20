@@ -1,0 +1,15 @@
+// The names the Tiptap documentation lists (v3-era pages, read 2026-12-19): the editor options (including the callback options), the editor's methods and
+// properties, the events, and the built-in and extension commands (called as commands.name). The table in index.ts has a row for each, and a test fails when
+// the two differ. The options an extension takes (for example the link or heading extension's) belong to the extension objects in `extensions`, not to the
+// editor's settings, so they are covered by the row for `extensions`.
+export const documented = {
+  version: "v3",
+  options: "element schemaSpec content extensions editable coreExtensionOptions textDirection autofocus enableInputRules enablePasteRules injectCSS injectNonce enableExtensionDispatchTransaction editorProps parseOptions onBeforeCreate onCreate onUpdate onSelectionUpdate onTransaction onFocus onBlur onDestroy onPaste onDrop onDelete onContentError",
+  methods: "can chain destroy getHTML getJSON getText getAttributes isActive mount unmount registerPlugin unregisterPlugin setOptions setEditable isEditable isEmpty isFocused isDestroyed isCapturingTransaction setTextDirection unsetTextDirection " +
+    "commands.clearContent commands.insertContent commands.insertContentAt commands.setContent commands.clearNodes commands.createParagraphNear commands.deleteNode commands.extendMarkRange commands.exitCode commands.insertDefaultBlock commands.joinBackward commands.joinForward commands.lift commands.liftEmptyBlock commands.newlineInCode commands.resetAttributes commands.setMark commands.setNode commands.splitBlock commands.toggleMark commands.toggleNode commands.toggleWrap commands.undoInputRule commands.unsetAllMarks commands.unsetMark commands.updateAttributes " +
+    "commands.liftListItem commands.sinkListItem commands.splitListItem commands.toggleList commands.wrapInList " +
+    "commands.blur commands.deleteRange commands.deleteSelection commands.enter commands.focus commands.keyboardShortcut commands.scrollIntoView commands.selectAll commands.selectNodeBackward commands.selectNodeForward commands.selectParentNode commands.setNodeSelection commands.setTextSelection " +
+    "commands.setParagraph commands.setBold commands.toggleBold commands.unsetBold commands.setItalic commands.toggleItalic commands.unsetItalic commands.setStrike commands.toggleStrike commands.unsetStrike commands.setCode commands.toggleCode commands.unsetCode commands.setUnderline commands.toggleUnderline commands.unsetUnderline " +
+    "commands.setLink commands.toggleLink commands.unsetLink commands.setHeading commands.toggleHeading commands.setBlockquote commands.toggleBlockquote commands.unsetBlockquote commands.toggleBulletList commands.toggleOrderedList commands.setCodeBlock commands.toggleCodeBlock commands.setHorizontalRule commands.setHardBreak commands.setTextAlign commands.unsetTextAlign commands.toggleTextAlign commands.undo commands.redo",
+  events: "beforeCreate create update selectionUpdate transaction focus blur destroy paste drop delete contentError",
+};

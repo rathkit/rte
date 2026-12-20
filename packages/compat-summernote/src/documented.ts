@@ -1,0 +1,8 @@
+// The names the Summernote 0.9.0 documentation lists (https://summernote.org/deep-dive/, read 2026-12-19): the initialization options, the methods called as
+// the plugin's own `summernote('name', ...)`, and the callbacks. The table in index.ts has a row for each, and a test fails when the two differ.
+export const documented = {
+  version: "0.9.0",
+  options: "toolbar popover popover.image popover.link popover.table popover.air blockquoteBreakingLevel styleTags fontNames fontNamesIgnoreCheck addDefaultFonts fontSizeUnits lineHeights placeholder inheritPlaceholder dialogsInBody dialogsFade disableDragAndDrop shortcuts tabDisable codeviewFilter codeviewIframeFilter codeviewFilterRegex codeviewIframeWhitelistSrc spellCheck disableGrammar height minHeight maxHeight focus tabsize lang callbacks buttons modules icons",
+  methods: "destroy code focus disable enable isEmpty reset undo redo createRange saveRange restoreRange editor.getLastRange editor.setLastRange codeview.toggle fullscreen.toggle fullscreen.isFullscreen backColor foreColor bold italic underline strikethrough superscript subscript fontName fontSize fontSizeUnit removeFormat formatH1 formatH2 formatH3 formatH4 formatH5 formatH6 formatPara indent outdent insertOrderedList insertUnorderedList insertParagraph justifyLeft justifyRight justifyCenter justifyFull lineHeight createLink unlink insertImage insertNode insertText pasteHTML editor.insertHorizontalRule",
+  events: "onBeforeCommand onChange onChangeCodeview onDialogShown onEnter onFocus onBlur onBlurCodeview onImageLinkInsert onImageUpload onImageUploadError onInit onKeyup onKeydown onMouseDown onMouseUp onPaste onScroll",
+};
