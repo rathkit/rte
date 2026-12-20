@@ -34,6 +34,19 @@ jobs:
           RTE_PROPERTY_SEED=$seed RTE_PROPERTY_RUNS=2000 node --test src/property.test.ts
       - name: Fuzz for ten minutes
         run: node tools/fuzz/fuzz.mjs --seconds 600 --seed "$GITHUB_RUN_ID"
+      # The minifier the script-tag file of rte-ui is made with, at the release and checksum tools/pack.ref pins (a run: step, not an action, as in ci.yml).
+      - name: Install the pinned minifier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(awk '$1=="tag" {print $2}' tools/pack.ref)
+          sum=$(awk '$1=="sha256" && $2=="linux-x64-gnu" {print $3}' tools/pack.ref)
+          asset="rathkit-pack-${tag#v}-linux-x64-gnu.tar.gz"
+          gh release download "$tag" --repo rathkit/pack --pattern "$asset" --dir "$RUNNER_TEMP"
+          echo "$sum  $RUNNER_TEMP/$asset" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/rkp"
+          tar -xzf "$RUNNER_TEMP/$asset" --strip-components=1 -C "$RUNNER_TEMP/rkp"
+          echo "RTE_PACK=$RUNNER_TEMP/rkp/rkp" >> "$GITHUB_ENV"
       # Two builds from the committed source in fresh folders, with different time zones and locales; fails if a tarball differs (docs/VERIFY.md).
       - name: The packages build the same twice
         if: always()

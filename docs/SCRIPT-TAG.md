@@ -59,7 +59,7 @@ tool refuses a result that has an `import`, an `export`, an `import()` or a sour
 
 | | gzipped |
 | --- | --- |
-| `dist/standalone.js` | 95.8 KB, budget 100 KB (`rathkit.standalone` in `packages/rte-ui/package.json`, checked by `pnpm check:standalone`) |
+| `dist/standalone.js` | 95.8 KB, budget 100 KB (the `standalone` entry of `rathkit.budgets` in `packages/rte-ui/package.json`, checked by `pnpm check:size` and `pnpm check:standalone`) |
 
 It carries every standard plugin and the interface, and a bundle cannot drop what is in it. A page that cares about size should install the
 packages and let its bundler take only what it uses: the core alone is 32 KB minified and gzipped ([MEASUREMENTS.md](MEASUREMENTS.md)).

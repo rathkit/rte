@@ -5,7 +5,7 @@
 // npm CDN serves it.
 //   RTE_PACK=<the pinned rkp> node tools/build-standalone.mjs      (pnpm build first)
 //   node tools/build-standalone.mjs --check                        the file is there, its record matches it, and it is inside its size budget
-// The budget is `rathkit.standalone.gzipKB` in packages/rte-ui/package.json.
+// The budget is the `standalone` entry of `rathkit.budgets` in packages/rte-ui/package.json (tools/check-size.mjs prints it too).
 // Without RTE_PACK it is skipped with a note; in CI (CI is set) a missing RTE_PACK fails, so a release cannot go out without the file.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -70,8 +70,8 @@ export function verifyStandalone(repo = root) {
   const now = hashes(bytes);
   const problems = scriptProblems(bytes.toString("utf8")).map((p) => `standalone.js: ${p}`);
   for (const key of ["bytes", "sha256", "sri"]) if (info[key] !== now[key]) problems.push(`standalone.integrity.json says ${key} ${info[key]}, the file's is ${now[key]}`);
-  const budget = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).rathkit?.standalone?.gzipKB;
-  if (typeof budget !== "number") problems.push("packages/rte-ui/package.json has no rathkit.standalone.gzipKB budget");
+  const budget = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).rathkit?.budgets?.find((b) => b.standalone)?.gzipKB;
+  if (typeof budget !== "number") problems.push("packages/rte-ui/package.json has no budget with \"standalone\": true in rathkit.budgets");
   else if (gzipSync(bytes, { level: 9 }).length / 1024 > budget) problems.push(`standalone.js is ${(gzipSync(bytes, { level: 9 }).length / 1024).toFixed(1)} KB gzipped, over its budget of ${budget} KB`);
   return problems;
 }

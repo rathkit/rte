@@ -1,10 +1,10 @@
 // The script-tag build (docs/SCRIPT-TAG.md): the one file packages/rte-ui/dist/standalone.js on a page with no import map and no bundler,
 // loaded by a script tag with its integrity hash, with the network off. Called from run.mjs with its helpers.
-// The file is made with the pinned minifier (tools/build-standalone.mjs): where that is not set up, the checks are skipped with a note, and CI always has it.
+// The file is made with the pinned minifier (tools/build-standalone.mjs): where that is not set up, the checks are skipped with a note, unless RTE_STANDALONE_REQUIRED is set (the CI job that builds the file sets it).
 export async function standaloneChecks({ engines, open, check, base }) {
   const probe = await fetch(new URL("/ui/dist/standalone.js", base));
   if (!probe.ok) {
-    if (process.env.CI) check("script tag: the file is built (CI builds it with the pinned minifier)", false, probe.status);
+    if (process.env.RTE_STANDALONE_REQUIRED) check("script tag: the file is built (the job sets RTE_STANDALONE_REQUIRED because it builds the file with the pinned minifier)", false, probe.status);
     else console.log("note: dist/standalone.js is not built (RTE_PACK was not set when it was): the script-tag checks are left out");
     return;
   }

@@ -2,7 +2,7 @@
 // folders with different names, time zones and locales, packs each package the way it is published, and fails when any
 // tarball differs. On a difference it names the files inside the tarballs that differ.
 //   node tools/check-reproducible.mjs [<git revision>]   (default HEAD; uncommitted changes are not part of it)
-// Needs pnpm, npm and git; the install prefers the pnpm store and fetches only what is missing from it.
+// Needs pnpm, npm and git, and for the script-tag file in the rte-ui tarball the rathkit-pack that tools/pack.ref pins (RTE_PACK); the install prefers the pnpm store and fetches only what is missing from it.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -47,6 +47,9 @@ function build(rev, label, env) {
   rmSync(archive);
   run("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"]);
   run("pnpm", ["exec", "nx", "run-many", "-t", "build", "--skip-nx-cache"]);
+  // The script-tag file of rte-ui is made with the pinned minifier (RTE_PACK, tools/pack.ref), after the build, as in a release.
+  if (process.env.RTE_PACK) run("node", ["tools/build-standalone.mjs"]);
+  else if (process.env.CI) throw new Error("CI is set but RTE_PACK is not: the script-tag file is part of the rte-ui tarball. Set RTE_PACK to the rkp pinned in tools/pack.ref.");
   const packed = join(dir, ".packed");
   mkdirSync(packed);
   for (const pkg of readdirSync(join(dir, "packages")).sort()) {

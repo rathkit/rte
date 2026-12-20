@@ -92,10 +92,13 @@
     "test": "node -e \"process.exit(0)\""
   },
   "rathkit": {
-    "standalone": {
-      "gzipKB": 100
-    },
     "budgets": [
+      {
+        "name": "standalone",
+        "entry": "dist/standalone.js",
+        "gzipKB": 100,
+        "standalone": true
+      },
       {
         "name": "ui",
         "entry": "dist/index.js",

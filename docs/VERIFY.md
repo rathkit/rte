@@ -76,7 +76,9 @@ and, for nothing running at install time, each package's `package.json` has no `
 The tarballs can be rebuilt from the source of a release tag, byte for byte. `pnpm check:reproducible` (`tools/check-reproducible.mjs`) does it twice from the committed source, in two fresh folders with different names, time zones and locales, packs each package as it is published, and fails if any tarball differs; it names the files inside that differ. It runs in the nightly workflow. To compare with a release, check out its tag and run it, then compare the hashes it prints with `SHA256SUMS`:
 
 ```sh
-git checkout v$version && pnpm install && node tools/check-reproducible.mjs
+git checkout v$version && pnpm install && RTE_PACK=<the rkp that tools/pack.ref pins> node tools/check-reproducible.mjs
 ```
+
+`@rathkit/rte-ui` carries a script-tag file ([SCRIPT-TAG.md](SCRIPT-TAG.md)) that is made with `rathkit-pack` after the build, at the version and checksum `tools/pack.ref` pins. Set `RTE_PACK` to that binary, or the `rte-ui` tarball you rebuild lacks the file and does not match the release.
 
 Build with the usual file mask (`umask 022`, as the release workflow has): npm keeps the permission bits of the built files in the tarball, so a build made with a stricter mask (`077`) differs in those bits, and only there. The same Node, pnpm and TypeScript versions as the release are needed (`.node-version` and the lockfile name them). Checked on 2026-11-28: the eleven tarballs rebuilt from `v0.3.0-beta.0` on a Linux desk (WSL2, Node 26.12, pnpm 12.14) have the hashes in that release's `SHA256SUMS`.
