@@ -1,3 +1,11 @@
+## 0.7.0-beta.2 (2026-12-20)
+
+Published to the `next` dist-tag only. No change to the code since 0.7.0-beta.1. This is the first release the workflow stages for the sixteen `rte-compat-*` packages, whose first version was published by hand, so it is the check that their trusted publishers work.
+
+### Documentation
+
+- count 28 packages in the README and the verify guide ([b4c4db5](https://github.com/rathkit/rte/commit/b4c4db5))
+
 ## 0.7.0-beta.1 (2026-12-20)
 
 Published to the `next` dist-tag only. The sixteen compatibility packages are renamed with an `rte-` prefix: `rte-compat-core` and `rte-compat-<name>`, so another product's compatibility layer cannot share a name with them. The old names were published for a day (0.7.0-beta.0) and are gone; the other twelve packages are unchanged. Install the new names to move over.

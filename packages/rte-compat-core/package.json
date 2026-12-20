@@ -1,6 +1,6 @@
 {
   "name": "@rathkit/rte-compat-core",
-  "version": "0.7.0-beta.1",
+  "version": "0.7.0-beta.2",
   "description": "The shared part of the compatibility packages: a table of what each setting of another editor comes to here, and the code that builds an editor from it.",
   "keywords": [
     "rich-text",
@@ -42,8 +42,8 @@
     }
   },
   "peerDependencies": {
-    "@rathkit/rte-core": ">=0.7.0-beta.1 <0.8.0",
-    "@rathkit/rte-element": ">=0.7.0-beta.1 <0.8.0"
+    "@rathkit/rte-core": ">=0.7.0-beta.2 <0.8.0",
+    "@rathkit/rte-element": ">=0.7.0-beta.2 <0.8.0"
   },
   "peerDependenciesMeta": {
     "@rathkit/rte-core": {
