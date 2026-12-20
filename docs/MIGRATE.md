@@ -3,7 +3,7 @@
 Content that was written before the editor existed is HTML in files or database rows. The editor reads it with its content policy
 ([CONTENT-POLICY.md](CONTENT-POLICY.md)): it keeps what it has a place for, writes it back in its own form, and drops the rest. This page is
 the tool that tells you, before anything is written, what a profile would drop from your content, and writes the cleaned HTML when you
-say so. It is in `@rathkit/rte-server` and has no dependencies.
+say so. It is in `@rathkit/rte-server` and has no dependencies. The steps to move a whole integration are in [MIGRATION.md](MIGRATION.md).
 
 ```sh
 npm install --save-dev @rathkit/rte-server @rathkit/rte-core

@@ -76,7 +76,8 @@
         "inputs": [
           "default",
           "^production",
-          "{workspaceRoot}/docs/SERVER.md"
+          "{workspaceRoot}/docs/SERVER.md",
+          "{workspaceRoot}/docs/MIGRATION.md"
         ]
       }
     }
