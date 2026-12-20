@@ -63,6 +63,12 @@ try {
   const after = await page.locator("#html").textContent();
   if (!before?.includes("Start here")) fail(`the page's output did not start with the starting content: ${JSON.stringify(before)}`);
   if (!after?.includes("and then some")) fail(`typing did not reach the page's output: ${JSON.stringify(after)}`);
+  // A starter whose page is rendered by a server also posts the form: what was typed must come back as what the server saved.
+  if (await page.locator("#saved").count() > 0) {
+    await Promise.all([page.waitForNavigation({ timeout: 10000 }), page.getByRole("button", { name: "Save", exact: true }).click()]);
+    const saved = await page.locator("#saved").textContent();
+    if (!saved?.includes("and then some")) fail(`the posted form was not saved by the server: ${JSON.stringify(saved)}`);
+  }
   if (errors.length > 0) fail(`the page reported errors: ${JSON.stringify(errors)}`);
   if (outside.length > 0) fail(`the page asked for something outside its own server: ${JSON.stringify(outside)}`);
   await browser.close();

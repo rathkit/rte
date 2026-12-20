@@ -14,6 +14,7 @@ Small projects to copy: the editor in each of the stacks a team is likely to be 
 | [`nuxt`](nuxt) | Nuxt |
 | [`sveltekit`](sveltekit) | SvelteKit |
 | [`astro`](astro) | Astro |
+| [`server-form`](server-form) | A form a server renders (the shape of a Rails, Django or Laravel page), with a plain Node server |
 
 Copy a folder out of the repository, then `pnpm install` and `pnpm dev`. The editor is at the `next` tag while it is a beta.
 
