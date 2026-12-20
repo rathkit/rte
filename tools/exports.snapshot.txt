@@ -1,3 +1,5 @@
+# @rathkit/compat-ckeditor
+value compat
 # @rathkit/compat-core
 type Apply
 type Compat
