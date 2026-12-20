@@ -27,6 +27,9 @@ type Op
 value compat
 value deltaFromHtml
 value htmlFromDelta
+# @rathkit/compat-slate
+value compat
+value htmlFromNodes
 # @rathkit/compat-summernote
 value compat
 # @rathkit/compat-tiptap
