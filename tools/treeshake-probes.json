@@ -183,6 +183,14 @@
       ]
     },
     {
+      "name": "html reader without the browser view",
+      "package": "@rathkit/rte-core",
+      "entry": "dist/html/index.js",
+      "forbid": [
+        "dist/dom/"
+      ]
+    },
+    {
       "name": "modes plugin without the browser view",
       "package": "@rathkit/rte-core",
       "entry": "dist/modes/index.js",
