@@ -7,6 +7,8 @@ type CompatDefinition
 type EventEntry
 type Finding
 type Fit
+type HtmlBlock
+type HtmlPiece
 type Instance
 type MethodEntry
 type MountOptions
@@ -16,10 +18,15 @@ type OurEvent
 type Plan
 type Row
 type Surface
+value attrOf
+value blocksOf
 value classify
 value defineCompat
 value htmlFromText
 value layoutFrom
+value scanHtml
+value textFromHtml
+value unescapeHtml
 value words
 # @rathkit/compat-draftjs
 value compat

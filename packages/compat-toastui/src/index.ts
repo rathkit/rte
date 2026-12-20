@@ -2,7 +2,7 @@
 // answers the editor's methods (`getMarkdown`, `setMarkdown`, `getHTML`, `setHTML`, `exec`, `focus`) and events. This editor is always in its visual mode; the markdown the methods read and write is
 // converted for the usual blocks and inline formats (headings, paragraphs, bold, italic, strikethrough, code, links, images, quotes, lists, rules and code blocks). Every option, method, event
 // and hook the Toast UI Editor documentation pages read list has a row, with what it comes to here.
-import { classify, defineCompat, layoutFrom, words, type EventEntry, type MethodEntry, type OptionEntry, type Surface } from "@rathkit/compat-core";
+import { attrOf, blocksOf, classify, defineCompat, layoutFrom, scanHtml, textFromHtml, unescapeHtml, words, type EventEntry, type MethodEntry, type OptionEntry, type Surface } from "@rathkit/compat-core";
 import { documented } from "./documented.ts";
 
 /** HTML for markdown of the usual blocks: headings, paragraphs, quotes, one-level lists, rules and fenced code. */
@@ -41,16 +41,15 @@ export function htmlFromMarkdown(markdown: string): string {
 /** Markdown for the editor's HTML: headings, paragraphs, quotes, one-level lists, rules and code blocks. */
 export function markdownFromHtml(html: string): string {
   const out: string[] = [];
-  const re = /<(p|h[1-6]|blockquote|pre|ul|ol)(?:\s[^>]*)?>([\s\S]*?)<\/\1>|<hr\s*\/?>/gi;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const tag = (m[1] ?? "").toLowerCase();
-    const body = m[2] ?? "";
-    if (!tag) out.push("---");
+  for (const block of blocksOf(html, ["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul", "ol", "hr"])) {
+    const tag = block.tag;
+    const body = block.inner;
+    if (tag === "hr") out.push("---");
     else if (tag === "p") out.push(inlineMd(body));
     else if (tag[0] === "h") out.push(`${"#".repeat(Number(tag[1]))} ${inlineMd(body)}`);
-    else if (tag === "blockquote") out.push(inlineMd(body.replace(/<\/p>\s*<p>/gi, "\n")).split("\n").map((l) => `> ${l}`).join("\n"));
-    else if (tag === "pre") out.push(`\`\`\`\n${unesc(body.replace(/<[^<>]*>/g, ""))}\n\`\`\``);
-    else out.push([...body.matchAll(/<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/gi)].map((li, n) => `${tag === "ol" ? `${n + 1}.` : "*"} ${inlineMd(li[1] ?? "")}`).join("\n"));
+    else if (tag === "blockquote") out.push(inlineMd(blocksOf(body, ["p"]).map((p) => p.inner).join("\n") || body).split("\n").map((l) => `> ${l}`).join("\n"));
+    else if (tag === "pre") out.push(`\`\`\`\n${textFromHtml(body)}\n\`\`\``);
+    else out.push(blocksOf(body, ["li"]).map((li, n) => `${tag === "ol" ? `${n + 1}.` : "*"} ${inlineMd(li.inner)}`).join("\n"));
   }
   return out.join("\n\n");
 }
@@ -68,20 +67,21 @@ function inline(text: string): string {
     .replace(/~~([^~]+)~~/g, "<s>$1</s>");
 }
 
-const unesc = (text: string): string => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-
-/** Inline HTML to markdown. */
+/** Inline HTML to markdown: bold, italic, strikethrough, code, links and images; any other tag is dropped and its text kept. */
 function inlineMd(html: string): string {
-  let text = html;
-  for (let before = ""; before !== text; ) {
-    before = text;
-    text = text
-      .replace(/<(strong|b)(?:\s[^>]*)?>([^<]*)<\/\1>/gi, "**$2**").replace(/<(em|i)(?:\s[^>]*)?>([^<]*)<\/\1>/gi, "*$2*").replace(/<(s|del|strike)(?:\s[^>]*)?>([^<]*)<\/\1>/gi, "~~$2~~")
-      .replace(/<code(?:\s[^>]*)?>([^<]*)<\/code>/gi, "`$1`").replace(/<a\s[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/gi, "[$2]($1)")
-      .replace(/<img\s[^>]*>/gi, (tag) => `![${/alt="([^"]*)"/.exec(tag)?.[1] ?? ""}](${/src="([^"]*)"/.exec(tag)?.[1] ?? ""})`);
+  const MARKS: Record<string, string> = { strong: "**", b: "**", em: "*", i: "*", s: "~~", del: "~~", strike: "~~", code: "`" };
+  const links: string[] = [];
+  let out = "";
+  for (const piece of scanHtml(html)) {
+    if ("text" in piece) { out += unescapeHtml(piece.text); continue; }
+    const mark = MARKS[piece.tag];
+    if (mark) out += mark;
+    else if (piece.tag === "a") {
+      if (piece.close) out += `](${links.pop() ?? ""})`;
+      else { links.push(attrOf(piece.attrs, "href") ?? ""); out += "["; }
+    } else if (piece.tag === "img" && !piece.close) out += `![${attrOf(piece.attrs, "alt") ?? ""}](${attrOf(piece.attrs, "src") ?? ""})`;
   }
-  for (let before = ""; before !== text; ) { before = text; text = text.replace(/<[^<>]*>/g, ""); }
-  return unesc(text.replace(/<|>/g, ""));
+  return out;
 }
 
 

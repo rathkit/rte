@@ -2,7 +2,7 @@
 // and the instance answers the editor's `save`, `render`, `clear`, `focus`, `destroy`, `isReady` and the block, caret and read-only API calls that have a counterpart. The saved data and the
 // data to render are the usual output (paragraphs, headings, lists, quotes, code, delimiters and images). Every option, method and callback the Editor.js documentation lists has a row, with
 // what it comes to here.
-import { classify, defineCompat, words, type EventEntry, type MethodEntry, type OptionEntry, type Surface } from "@rathkit/compat-core";
+import { attrOf, blocksOf, classify, defineCompat, textFromHtml, words, type EventEntry, type MethodEntry, type OptionEntry, type Surface } from "@rathkit/compat-core";
 import { documented } from "./documented.ts";
 
 type Block = { id?: string; type: string; data: Record<string, any> };
@@ -29,17 +29,16 @@ export function htmlFromBlocks(blocks: readonly Block[]): string {
 /** Blocks for the editor's HTML: paragraphs, headings, lists (one level), quotes, code, rules and images; anything else is read as a paragraph of its text. */
 export function blocksFromHtml(html: string): Block[] {
   const blocks: Block[] = [];
-  const re = /<(p|h[1-6]|blockquote|pre|ul|ol)(?:\s[^>]*)?>([\s\S]*?)<\/\1>|<hr\s*\/?>|<img\s[^>]*>/gi;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const tag = (m[1] ?? "").toLowerCase();
-    if (!tag) {
-      if (/^<hr/i.test(m[0])) blocks.push({ type: "delimiter", data: {} });
-      else blocks.push({ type: "image", data: { file: { url: /src="([^"]*)"/.exec(m[0])?.[1] ?? "" }, caption: /alt="([^"]*)"/.exec(m[0])?.[1] ?? "" } });
-    } else if (tag === "p") blocks.push({ type: "paragraph", data: { text: m[2] } });
-    else if (tag[0] === "h") blocks.push({ type: "header", data: { text: m[2], level: Number(tag[1]) } });
-    else if (tag === "blockquote") blocks.push({ type: "quote", data: { text: m[2], caption: "", alignment: "left" } });
-    else if (tag === "pre") blocks.push({ type: "code", data: { code: (m[2] ?? "").replace(/<[^<>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&") } });
-    else blocks.push({ type: "list", data: { style: tag === "ol" ? "ordered" : "unordered", items: [...(m[2] ?? "").matchAll(/<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/gi)].map((i) => (i[1] ?? "").replace(/<\/?(ul|ol)[^>]*>/gi, "")) } });
+  for (const block of blocksOf(html, ["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul", "ol", "hr", "img"])) {
+    const tag = block.tag;
+    const inner = block.inner;
+    if (tag === "hr") blocks.push({ type: "delimiter", data: {} });
+    else if (tag === "img") blocks.push({ type: "image", data: { file: { url: attrOf(block.attrs, "src") ?? "" }, caption: attrOf(block.attrs, "alt") ?? "" } });
+    else if (tag === "p") blocks.push({ type: "paragraph", data: { text: inner } });
+    else if (tag[0] === "h") blocks.push({ type: "header", data: { text: inner, level: Number(tag[1]) } });
+    else if (tag === "blockquote") blocks.push({ type: "quote", data: { text: inner, caption: "", alignment: "left" } });
+    else if (tag === "pre") blocks.push({ type: "code", data: { code: textFromHtml(inner) } });
+    else blocks.push({ type: "list", data: { style: tag === "ol" ? "ordered" : "unordered", items: blocksOf(inner, ["li"]).map((i) => i.inner) } });
   }
   return blocks.map((b, i) => ({ id: `b${i}`, ...b }));
 }

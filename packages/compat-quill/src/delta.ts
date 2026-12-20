@@ -1,5 +1,6 @@
 // Quill keeps a document as a list of operations (a "delta"): text and embeds with attributes, where a line's own formatting sits on its
 // closing newline. This turns one into HTML for our editor and back, for the formats both have. Anything else is dropped, and the table says so.
+import { scanHtml } from "@rathkit/compat-core";
 
 /** One operation of a delta. */
 export interface Op {
@@ -102,9 +103,12 @@ export function deltaFromHtml(html: string): DeltaLike {
   let wrote = false;
   const lineEnd = (): void => { push("\n", block); wrote = false; };
   const inlineMark: Record<string, Record<string, unknown>> = { strong: { bold: true }, b: { bold: true }, em: { italic: true }, i: { italic: true }, u: { underline: true }, s: { strike: true }, del: { strike: true }, strike: { strike: true }, sup: { script: "super" }, sub: { script: "sub" }, code: { code: true } };
-  const tokens = html.matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*)>|([^<]+)/gi);
   const stack: { tag: string; mark: boolean }[] = [];
-  for (const [, slash, rawTag, attrText = "", text] of tokens) {
+  for (const piece of scanHtml(html)) {
+    const text = "text" in piece ? piece.text : undefined;
+    const slash = "tag" in piece && piece.close ? "/" : "";
+    const rawTag = "tag" in piece ? piece.tag : undefined;
+    const attrText = "tag" in piece ? piece.attrs : "";
     if (text !== undefined) {
       if (pre) {
         const lines = unescape(text).split("\n");

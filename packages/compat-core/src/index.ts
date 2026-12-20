@@ -196,6 +196,83 @@ function textOf(html: string): string {
   });
 }
 
+/** One piece of some HTML: a run of text, or a tag (`close` for an end tag). `start` and `end` are positions in the HTML. */
+export type HtmlPiece = { text: string; start: number; end: number } | { tag: string; close: boolean; attrs: string; start: number; end: number };
+
+/** The pieces of some HTML, read in one pass with no patterns that can backtrack: a `<` that does not start a tag is text. */
+export function scanHtml(html: string): HtmlPiece[] {
+  const out: HtmlPiece[] = [];
+  const n = html.length;
+  let textFrom = 0;
+  let at = 0;
+  const flush = (to: number): void => { if (to > textFrom) out.push({ text: html.slice(textFrom, to), start: textFrom, end: to }); };
+  for (;;) {
+    const lt = html.indexOf("<", at);
+    if (lt < 0) break;
+    let j = lt + 1;
+    const close = html[j] === "/";
+    if (close) j++;
+    const nameFrom = j;
+    while (j < n && /[A-Za-z0-9]/.test(html[j] as string) && (j > nameFrom || /[A-Za-z]/.test(html[j] as string))) j++;
+    const gt = j > nameFrom ? html.indexOf(">", j) : -1;
+    if (gt < 0) { at = lt + 1; continue; }
+    flush(lt);
+    out.push({ tag: html.slice(nameFrom, j).toLowerCase(), close, attrs: html.slice(j, gt), start: lt, end: gt + 1 });
+    textFrom = at = gt + 1;
+  }
+  flush(n);
+  return out;
+}
+
+/** A block found by `blocksOf`: its tag, the text inside the start tag, and the HTML between the start and end tags. */
+export interface HtmlBlock { tag: string; attrs: string; inner: string }
+
+const EMPTY_TAGS = new Set(["hr", "img", "br", "input"]);
+
+/** The outermost elements of the given tags, in order, with what is inside each (nesting of the same tag is followed). Text outside them is left out. */
+export function blocksOf(html: string, tags: readonly string[]): HtmlBlock[] {
+  const want = new Set(tags);
+  const pieces = scanHtml(html);
+  const out: HtmlBlock[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i] as HtmlPiece;
+    if (!("tag" in piece) || piece.close || !want.has(piece.tag)) continue;
+    if (EMPTY_TAGS.has(piece.tag)) { out.push({ tag: piece.tag, attrs: piece.attrs, inner: "" }); continue; }
+    let depth = 1;
+    let k = i + 1;
+    for (; k < pieces.length; k++) {
+      const next = pieces[k] as HtmlPiece;
+      if (!("tag" in next) || next.tag !== piece.tag) continue;
+      depth += next.close ? -1 : 1;
+      if (depth === 0) break;
+    }
+    const closing = pieces[k];
+    out.push({ tag: piece.tag, attrs: piece.attrs, inner: html.slice(piece.end, closing ? closing.start : html.length) });
+    i = closing ? k : pieces.length;
+  }
+  return out;
+}
+
+/** The value of an attribute written as name="value" inside the text of a start tag. */
+export function attrOf(attrs: string, name: string): string | undefined {
+  const all = ` ${attrs}`;
+  const at = all.toLowerCase().indexOf(` ${name}="`);
+  if (at < 0) return undefined;
+  const from = at + name.length + 3;
+  const to = all.indexOf('"', from);
+  return to < 0 ? undefined : all.slice(from, to);
+}
+
+/** The text of some HTML with its tags left out and its character references read. */
+export function textFromHtml(html: string): string {
+  return unescapeHtml(scanHtml(html).map((p) => ("text" in p ? p.text : "")).join(""));
+}
+
+/** Reads the character references for the characters that mean something in HTML (and the quote). */
+export function unescapeHtml(text: string): string {
+  return text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+}
+
 /** The HTML of a text: each line a paragraph, with the characters that mean something in HTML written as text. */
 export function htmlFromText(text: string): string {
   const escape = (line: string): string => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
