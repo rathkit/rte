@@ -19,6 +19,12 @@ value defineCompat
 value htmlFromText
 value layoutFrom
 value words
+# @rathkit/compat-quill
+type DeltaLike
+type Op
+value compat
+value deltaFromHtml
+value htmlFromDelta
 # @rathkit/rte-angular
 value RteEditor
 type RteOptions
