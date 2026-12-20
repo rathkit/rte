@@ -34,6 +34,8 @@ value compat
 value htmlFromNodes
 # @rathkit/compat-summernote
 value compat
+# @rathkit/compat-tinymce
+value compat
 # @rathkit/compat-tiptap
 value compat
 # @rathkit/compat-trix
