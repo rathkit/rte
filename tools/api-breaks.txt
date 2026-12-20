@@ -2,3 +2,19 @@
 # One line per break: the release it breaks from, the entry point, the name (or * for the whole entry point), and why.
 #   v0.3.0-beta.0 @rathkit/rte-core oldName replaced by newName, which takes the same options
 # A line applies only while that release is the last one, so the list empties itself as releases go out.
+v0.7.0-beta.0 @rathkit/compat-core * renamed to @rathkit/rte-compat-core, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-ckeditor * renamed to @rathkit/rte-compat-ckeditor, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-draftjs * renamed to @rathkit/rte-compat-draftjs, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-editorjs * renamed to @rathkit/rte-compat-editorjs, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-froala * renamed to @rathkit/rte-compat-froala, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-jodit * renamed to @rathkit/rte-compat-jodit, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-lexical * renamed to @rathkit/rte-compat-lexical, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-plate * renamed to @rathkit/rte-compat-plate, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-prosemirror * renamed to @rathkit/rte-compat-prosemirror, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-quill * renamed to @rathkit/rte-compat-quill, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-slate * renamed to @rathkit/rte-compat-slate, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-summernote * renamed to @rathkit/rte-compat-summernote, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-tinymce * renamed to @rathkit/rte-compat-tinymce, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-tiptap * renamed to @rathkit/rte-compat-tiptap, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-toastui * renamed to @rathkit/rte-compat-toastui, published the day before and unpublished
+v0.7.0-beta.0 @rathkit/compat-trix * renamed to @rathkit/rte-compat-trix, published the day before and unpublished
