@@ -1,16 +1,16 @@
 # Compatibility packages
 
-A compatibility package, `@rathkit/compat-<name>`, lets a page that uses another editor start using this one without rewriting every call first. It takes that editor's settings object, builds our editor from it, and answers that editor's methods and events over ours. When the page has moved to ours fully, it drops the package.
+A compatibility package, `@rathkit/rte-compat-<name>`, lets a page that uses another editor start using this one without rewriting every call first. It takes that editor's settings object, builds our editor from it, and answers that editor's methods and events over ours. When the page has moved to ours fully, it drops the package.
 
 This is for the time in between. It is not a promise to behave like the other editor: where the two differ, the table says so, in a note for each row.
 
-The packages' source is under `packages/compat-*`. The names of other products appear only there; everywhere else (this page, the changelog, a package list) only the package name is used.
+The packages' source is under `packages/rte-compat-*`. The names of other products appear only there; everywhere else (this page, the changelog, a package list) only the package name is used.
 
 ## The packages
 
-`@rathkit/compat-core` holds the table format and the code every package shares. A package for each of these editors is built on it, in this repository:
+`@rathkit/rte-compat-core` holds the table format and the code every package shares. A package for each of these editors is built on it, in this repository:
 
-`compat-quill`, `compat-tiptap`, `compat-lexical`, `compat-slate`, `compat-plate`, `compat-tinymce`, `compat-draftjs`, `compat-ckeditor`, `compat-trix`, `compat-editorjs`, `compat-prosemirror`, `compat-froala`, `compat-toastui`, `compat-jodit` and `compat-summernote`.
+`rte-compat-quill`, `rte-compat-tiptap`, `rte-compat-lexical`, `rte-compat-slate`, `rte-compat-plate`, `rte-compat-tinymce`, `rte-compat-draftjs`, `rte-compat-ckeditor`, `rte-compat-trix`, `rte-compat-editorjs`, `rte-compat-prosemirror`, `rte-compat-froala`, `rte-compat-toastui`, `rte-compat-jodit` and `rte-compat-summernote`.
 
 Each package's own README says which documentation version its table was written against, what carries over, and where the documentation read had gaps.
 
@@ -30,7 +30,7 @@ A test in each package fails when the table and the list of documented names dif
 ## Using one
 
 ```js
-import { compat } from "@rathkit/compat-<name>";
+import { compat } from "@rathkit/rte-compat-<name>";
 
 const instance = compat.mount(document.querySelector("#editor"), { /* the settings you already have */ });
 instance.on("an-event-you-already-use", (...args) => { /* ... */ });
@@ -50,4 +50,4 @@ Behavior that depends on the other editor's own internals cannot: its document m
 
 ## Adding a package
 
-See `packages/compat-core` for the table format, and any existing package for the layout. A new package needs its name approved by the owner (the word check reads the approved names from a secret), a table for the whole documented surface, and the documented-names list the test compares it with (`src/documented.ts`). A table is written from that list: the rows with code are written by hand, and `classify` gives every other name a row from a short list of rules.
+See `packages/rte-compat-core` for the table format, and any existing package for the layout. A new package needs its name approved by the owner (the word check reads the approved names from a secret), a table for the whole documented surface, and the documented-names list the test compares it with (`src/documented.ts`). A table is written from that list: the rows with code are written by hand, and `classify` gives every other name a row from a short list of rules.

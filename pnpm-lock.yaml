@@ -180,195 +180,6 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  packages/compat-ckeditor:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-core:
-    devDependencies:
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-draftjs:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-editorjs:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-froala:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-jodit:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-lexical:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-plate:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-prosemirror:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-quill:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-slate:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-summernote:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-tinymce:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-tiptap:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-toastui:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
-  packages/compat-trix:
-    devDependencies:
-      '@rathkit/compat-core':
-        specifier: workspace:*
-        version: link:../compat-core
-      '@rathkit/rte-core':
-        specifier: workspace:*
-        version: link:../rte-core
-      '@rathkit/rte-element':
-        specifier: workspace:*
-        version: link:../rte-element
-
   packages/rte-angular:
     devDependencies:
       '@rathkit/rte-core':
@@ -377,6 +188,195 @@ importers:
       '@rathkit/rte-headless':
         specifier: workspace:*
         version: link:../rte-headless
+
+  packages/rte-compat-ckeditor:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-core:
+    devDependencies:
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-draftjs:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-editorjs:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-froala:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-jodit:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-lexical:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-plate:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-prosemirror:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-quill:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-slate:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-summernote:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-tinymce:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-tiptap:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-toastui:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
+  packages/rte-compat-trix:
+    devDependencies:
+      '@rathkit/rte-compat-core':
+        specifier: workspace:*
+        version: link:../rte-compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
 
   packages/rte-core: {}
 

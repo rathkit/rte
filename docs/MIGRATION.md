@@ -6,7 +6,7 @@ shipped on its own, and the page you end with is a real one: the code blocks mar
 
 The editor and what it keeps of old content are described by [CONTENT-POLICY.md](CONTENT-POLICY.md); the tool that checks your stored content
 is [MIGRATE.md](MIGRATE.md). This page names no other product: what is particular to one product belongs in a compatibility package
-(`packages/compat-*`), which this guide does not need.
+(`packages/rte-compat-*`), which this guide does not need.
 
 ## 1. Write down what you have
 

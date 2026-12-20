@@ -40,7 +40,7 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 | `@rathkit/rte-angular` | Early. The `rteEditor` directive, signals (`commandState`, `selected`) and an Angular forms value accessor (`@rathkit/rte-angular/forms`). Written in the compiled form, so it needs no Angular compiler |
 | `@rathkit/rte-jquery` | Early. `$(el).rteEditor(options)` over the custom element, with `rte:change` events |
 | `@rathkit/rte-server` | Early. A reference server on `node:http`: image uploads, link checks that keep to the public network, and the clean-up of an HTML value before it is stored. A reference to build on, not a hosted service. See `docs/SERVER.md` |
-| The `compat-` packages | Early, from `0.7.0-beta.0`. A package for each of fifteen other editors (and `compat-core`, which they share) that builds this editor from that editor's settings and answers its methods and events, so a page can move over in steps. Every documented setting, method and event has a row saying what it comes to. See [docs/COMPAT.md](docs/COMPAT.md) |
+| The `rte-compat-` packages | Early, from `0.7.0-beta.0`. A package for each of fifteen other editors (and `rte-compat-core`, which they share) that builds this editor from that editor's settings and answers its methods and events, so a page can move over in steps. Every documented setting, method and event has a row saying what it comes to. See [docs/COMPAT.md](docs/COMPAT.md) |
 
 All twelve are on npm at `0.7.0-beta.0` under `next`. Every one has a provenance attestation from `0.6.0-beta.0`; `rte-server`'s earlier `0.4.0-beta.1` was published by hand and has none.
 
