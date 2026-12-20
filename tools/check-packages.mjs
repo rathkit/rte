@@ -11,6 +11,7 @@
 //   - README links into the repository name the tag of the package's version, and the main README names that version;
 //   - the publishing fields are all there (not private, repository, bugs, engines, provenance, the `next` tag), nothing runs on install,
 //     and the install holds nothing but these packages (`npm ls --omit=dev` lists no one else);
+//   - the rte-ui tarball holds the script-tag build and its integrity record, where the pinned minifier is set (tools/build-standalone.mjs);
 //   - with RTE_SMOKE_NODES=<node binary>,<node binary> the entry points are also imported with those Node versions (CI uses the oldest
 //     that `engines` allows).
 // Needs a build first (pnpm build), and npm.
@@ -18,6 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { verifyStandalone } from "./build-standalone.mjs";
 import { codeBlocks, importsOf, installProblems, linkProblems, plainSources, rootVersionProblems, unknownCommands } from "./readme-checks.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -51,10 +53,15 @@ for (const dir of packages) {
   meta.set(pkg.name, { pkg, files, dir });
   tarballs.push(join(work, packed.filename));
   for (const f of files) {
-    if (!/^(package\.json|README\.md|LICENSE|NOTICE|dist\/.+\.(js|d\.ts)|css\/.+\.css)$/.test(f)) fail(`${pkg.name}: unexpected file in the tarball: ${f}`);
+    if (!/^(package\.json|README\.md|LICENSE|NOTICE|dist\/.+\.(js|d\.ts)|dist\/standalone\.integrity\.json|css\/.+\.css)$/.test(f)) fail(`${pkg.name}: unexpected file in the tarball: ${f}`);
     if (/\.test\.|\/test\//.test(f)) fail(`${pkg.name}: a test file is in the tarball: ${f}`);
   }
   for (const needed of ["package.json", "README.md", "LICENSE", "NOTICE"]) if (!files.includes(needed)) fail(`${pkg.name}: ${needed} is missing`);
+  // The script-tag build is made with the pinned minifier; where that is set (CI, a release) it must be in the tarball, and its record must match it.
+  if (pkg.name === "@rathkit/rte-ui" && (process.env.RTE_PACK || process.env.CI)) {
+    for (const needed of ["dist/standalone.js", "dist/standalone.integrity.json"]) if (!files.includes(needed)) fail(`${pkg.name}: ${needed} is not in the tarball: run node tools/build-standalone.mjs`);
+    for (const problem of verifyStandalone()) fail(`${pkg.name}: ${problem}`);
+  }
   if (readFileSync(join(pkgDir, "LICENSE"), "utf8") !== license) fail(`${pkg.name}: LICENSE differs from the repository's`);
   if (readFileSync(join(pkgDir, "NOTICE"), "utf8") !== notice) fail(`${pkg.name}: NOTICE differs from the repository's`);
   if (pkg.license !== "Apache-2.0") fail(`${pkg.name}: license field is ${pkg.license}`);

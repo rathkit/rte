@@ -145,3 +145,17 @@ test("the tree-shaking check runs right after the size check, in CI and release,
     assert.match(text(f), /- run: pnpm check:size\n(?:\s+#[^\n]*\n)*\s+- run: pnpm check:treeshake\n/, `${f} runs check:treeshake right after check:size`);
   }
 });
+
+test("the script-tag file is built with the pinned minifier before the packages are checked and packed, and the page check loads it", () => {
+  for (const f of ["ci.yml", "release.yml"]) {
+    const t = text(f);
+    const build = t.indexOf("node tools/build-standalone.mjs\n");
+    assert.ok(build > t.indexOf("Install the pinned minifier"), `${f} builds it after the minifier is installed`);
+    assert.match(t, /node tools\/build-standalone\.mjs --check/, f);
+    assert.ok(build < t.indexOf("pnpm check:packages"), `${f} builds it before check:packages`);
+  }
+  const ci = text("ci.yml");
+  const browsers = ci.slice(ci.indexOf("  browsers:\n"));
+  assert.ok(browsers.indexOf("Install the pinned minifier") > 0 && browsers.indexOf("node tools/build-standalone.mjs") > browsers.indexOf("Install the pinned minifier"), "the browsers job builds it");
+  assert.ok(browsers.indexOf("node tools/build-standalone.mjs") < browsers.indexOf("tools/browser-checks/run.sh"), "before the browser checks run");
+});

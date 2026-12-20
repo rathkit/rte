@@ -18,6 +18,7 @@
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "check": "pnpm check:zero-deps && pnpm check:graph && pnpm check:style && pnpm check:fixtures && pnpm test:tools && pnpm typecheck && pnpm test",
     "check:size": "node tools/check-size.mjs",
+    "check:standalone": "node tools/build-standalone.mjs --check",
     "check:treeshake": "node tools/check-treeshake.mjs",
     "check:exports": "node tools/check-exports.mjs",
     "check:api": "node tools/check-api.mjs",

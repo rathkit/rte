@@ -146,7 +146,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 
 - [x] [4.1](https://github.com/rathkit/rte/issues/51) Migration guide `P0` *([MIGRATION.md](MIGRATION.md))*
 - [x] [4.2](https://github.com/rathkit/rte/issues/52) Content migration tool `P0` *([MIGRATE.md](MIGRATE.md))*
-- [ ] [4.3](https://github.com/rathkit/rte/issues/53) Script-tag build `P0`
+- [x] [4.3](https://github.com/rathkit/rte/issues/53) Script-tag build `P0` *([SCRIPT-TAG.md](SCRIPT-TAG.md))*
 - [x] [4.4](https://github.com/rathkit/rte/issues/54) Content filtering profiles for legacy content `P1` *(the profiles are `strict`, `standard`, `loose`; the report of what each drops is in [MIGRATE.md](MIGRATE.md))*
 - [ ] [4.5](https://github.com/rathkit/rte/issues/55) Compatibility layer, if decided `P1`
 - [ ] [4.6](https://github.com/rathkit/rte/issues/56) Starter templates and examples `P1`

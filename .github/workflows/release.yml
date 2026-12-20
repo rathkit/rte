@@ -70,6 +70,11 @@ jobs:
           mkdir "$RUNNER_TEMP/rkp"
           tar -xzf "$RUNNER_TEMP/$asset" --strip-components=1 -C "$RUNNER_TEMP/rkp"
           echo "RTE_PACK=$RUNNER_TEMP/rkp/rkp" >> "$GITHUB_ENV"
+      # The script-tag build (docs/SCRIPT-TAG.md): one classic script with the editor, the toolbar and the interface, written into the rte-ui package so it is in the tarball. It is checked for being standalone, its record and its size.
+      - name: Build the script-tag file
+        run: |
+          node tools/build-standalone.mjs
+          node tools/build-standalone.mjs --check
       - run: pnpm check:size
       # What makes the built packages tree-shakable: nothing runs at import, the probes in tools/treeshake-probes.json, and (with the minifier above) bundles that stay empty.
       - run: pnpm check:treeshake

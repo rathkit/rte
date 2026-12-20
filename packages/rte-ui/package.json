@@ -94,6 +94,12 @@
   "rathkit": {
     "budgets": [
       {
+        "name": "standalone",
+        "entry": "dist/standalone.js",
+        "gzipKB": 100,
+        "standalone": true
+      },
+      {
         "name": "ui",
         "entry": "dist/index.js",
         "lazy": [

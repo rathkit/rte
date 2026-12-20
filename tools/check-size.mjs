@@ -16,7 +16,7 @@
 // so growth that stays under the ceiling is still seen. An approved increase is recorded, with its reason, by
 //   pnpm check:size --record "why the size grows"      (rewrites the baseline for each measure this run took and appends what changed to its history)
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gz, minified as minifiedBy, reachable, splitSizes } from "./bundle.mjs";
 import { baselineProblems, packVersionProblem, parsePackRef, recorded } from "./size-baseline.mjs";
 import { tmpdir } from "node:os";
@@ -50,6 +50,20 @@ for (const name of readdirSync("packages")) {
   const coreFiles = new Set(reachable(core));
   for (const b of budgets) {
     const entry = resolve(root, b.entry);
+    // The script-tag file (tools/build-standalone.mjs) is one made file, not a module graph: its gzipped size against its budget, and not in the
+    // baseline, since it exists only where the pinned minifier made it. Where it is not built (no RTE_PACK, outside CI) it is left out with a note.
+    if (b.standalone) {
+      if (!existsSync(entry)) {
+        if (pack || process.env.CI) { console.log(`size: ${meta.name} ${b.name}: ${b.entry} is not built: run node tools/build-standalone.mjs first`); failed = true; }
+        else console.log(`size: ${meta.name} ${b.name}: ${b.entry} is not built (RTE_PACK is not set), left out`);
+        continue;
+      }
+      const bytes = gz(readFileSync(entry));
+      const over = bytes / 1024 > b.gzipKB;
+      if (over) failed = true;
+      console.log(`size: ${meta.name} ${b.name}: ${(bytes / 1024).toFixed(1)} KB gzipped of ${b.gzipKB} KB (the file as it is published)${over ? " OVER BUDGET" : ""}`);
+      continue;
+    }
     // Upper bound without a minifier: this entry's files, minus the core's when it is a plugin.
     const files = reachable(entry).filter((f) => !b.plugin || !coreFiles.has(f));
     const upper = files.reduce((sum, f) => sum + gz(readFileSync(f)), 0);
