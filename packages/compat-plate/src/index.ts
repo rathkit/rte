@@ -33,6 +33,8 @@ function build() {
   const valueOf = (surface: Surface): Node[] => surface.text().split("\n").filter((line, i, all) => line !== "" || i < all.length - 1).map((text) => ({ type: "p", children: [{ text }] }));
 
   const explicitOptions: OptionEntry[] = [
+  ["authored", "approximated", "54 beta: the starting document as HTML or nodes (same as the value setting).", (v, p) => { const h = html(v); if (h !== undefined) p.html = h; }],
+  ["onCommit", "approximated", "54 beta: called after each edit with the value as one paragraph per line.", (v, p) => { if (typeof v === "function") (p.on.onChange ??= []).push(v as never); }],
     ["value", "approximated", "The starting document: an HTML string, or nodes (paragraphs, headings, quotes, lists, links, code with the usual marks).", (v, p) => { const h = html(v); if (h !== undefined) p.html = h; }],
     ["readOnly", "mapped", "Makes the editor read-only.", (v, p) => { p.readOnly = Boolean(v); }],
     ["disabled", "mapped", "Blocks editing.", (v, p) => { p.disabled = Boolean(v); }],
@@ -48,7 +50,7 @@ function build() {
   const options: OptionEntry[] = [
     ...explicitOptions,
     ...classify(words(documented.options), explicitOptions.map((r) => r[0]), [
-      [/^(plugins|rootPlugin|extendEditor|api|transforms|handlers|inject|override|render.*|decorate|shortcuts|useHooks|transformInitialValue|normalizeInitialValue|onNodeChange|onTextChange|onDOMBeforeInput|onKeyDown|scrollSelectionIntoView|editor)$/, "refused", "Hooks into Plate's own plugin system and rendering. The formats are built in; add behavior with a plugin (see the plugin guide) and style the content's HTML elements with CSS."],
+      [/^(plugins|rootPlugin|presentation|virtualized|lens|initialState|schema|root|document|formats|bindings|userId|renderUnknownElement|inertRemoteMedia|onCopy|onPasteResult|onDropResult|onPointerSelectionEnd|extendEditor|api|transforms|handlers|inject|override|render.*|decorate|shortcuts|useHooks|transformInitialValue|normalizeInitialValue|onNodeChange|onTextChange|onDOMBeforeInput|onKeyDown|scrollSelectionIntoView|editor)$/, "refused", "Hooks into Plate's own plugin system and rendering. The formats are built in; add behavior with a plugin (see the plugin guide) and style the content's HTML elements with CSS."],
       [/./, "ignored", "Accepted, with no effect here."],
     ]),
   ];
@@ -62,6 +64,18 @@ function build() {
   };
 
   const explicitMethods: MethodEntry[] = [
+  ["update.marks.toggle", "approximated", "54 beta: toggles a mark (same marks as the 53 transform).", (s, key: string) => { s.run(markId(key)); }],
+  ["update.text.insert", "mapped", "54 beta: types the text at the caret.", (s, text: string) => { s.run("text.insert", { text: String(text) }); }],
+  ["update.value.replace", "approximated", "54 beta: replaces the document with an HTML string or nodes; the history starts again.", (s, value: unknown) => { s.setHtml(html(value) ?? ""); }],
+  ["read.text.string", "approximated", "54 beta: the text of the whole document (a location argument is not used).", (s) => s.text()],
+  ["read.selection", "refused", "54 beta: positions are not exposed here, so this returns null.", () => null],
+  ["read.selection.isExpanded", "refused", "54 beta: positions are not exposed here, so this returns false.", () => false],
+  ["read.value", "approximated", "54 beta: the value as one paragraph per line.", (s) => valueOf(s)],
+  ["read.children", "approximated", "54 beta: the value as one paragraph per line.", (s) => valueOf(s)],
+  ["api.dom.focus", "mapped", "54 beta: focuses the editor.", (s) => { s.focus(); }],
+  ["api.html.serialize", "approximated", "54 beta: the document's HTML (options are not used).", (s) => s.html()],
+  ["api.html.parse", "approximated", "54 beta: sets the document from an HTML string.", (s, h: string) => { s.setHtml(String(h)); }],
+  ["can.command", "refused", "54 beta: a dry run needs Plate's own transactions. Check the command's state with our commands instead.", () => false],
     ["tf.toggleMark", "approximated", "Toggles bold, italic, underline, strikethrough, code, subscript or superscript (the remove option is not used).", (s, key: string) => { s.run(markId(key)); }],
     ["tf.insertBreak", "mapped", "Splits the block, as Return does.", (s) => { s.run("text.insert", { text: "\n" }); }],
     ["tf.insertText", "mapped", "Types the text at the caret (the location option is not used).", (s, text: string) => { s.run("text.insert", { text: String(text) }); }],
@@ -90,8 +104,8 @@ function build() {
     ["onSelectionChange", "approximated", "Sent when the selection moves, with null.", "selection", () => [{ selection: null }]],
   ];
 
-  return defineCompat({ product: "Plate", version: documented.version, source: "the core API, component and editor-method pages of the Plate documentation, read through an index of them", options, methods, events, dotted: true });
+  return defineCompat({ product: "Plate", version: documented.version, source: "the core API, component and editor-method pages of the Plate documentation (53 and 54 beta)", options, methods, events, dotted: true });
 }
 
-/** Plate (documentation of 2026-12, partial), as a compatibility package: `compat.mount(host, options)`. */
+/** Plate (53 and 54 beta, partial), as a compatibility package: `compat.mount(host, options)`. */
 export const compat = /* @__PURE__ */ build();
