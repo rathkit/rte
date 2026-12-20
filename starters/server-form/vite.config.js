@@ -5,8 +5,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     rollupOptions: {
-      input: "src/editor.js",
-      output: { entryFileNames: "assets/editor.js", assetFileNames: "assets/editor[extname]" },
+      input: "src/page.js",
+      output: { entryFileNames: "assets/page.js", assetFileNames: "assets/page[extname]" },
     },
   },
 });

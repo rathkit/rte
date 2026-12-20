@@ -14,7 +14,7 @@ pnpm start      # the server, on http://127.0.0.1:4173
 
 ## How it works
 
-- `src/editor.js` imports the editor and its interface and is built by Vite to `dist/assets/editor.js` and `dist/assets/editor.css`: fixed names, so a template can link to them. Parts the editor loads on first use (dialogs, the find bar) are built next to them.
+- `src/page.js` imports the editor and its interface and is built by Vite to `dist/assets/page.js` and `dist/assets/page.css`: fixed names, so a template can link to them. Parts the editor loads on first use (dialogs, the find bar) are built next to them.
 - The page puts the saved HTML inside `<rte-editor name="body">`. The element is form-associated, so the form posts the HTML under `body` without any script.
 - The server cleans the posted HTML with `cleanHtml` from `@rathkit/rte-server/clean` before it stores it. Do the same in your application: the browser's copy can be anything. `rte-server` is Node code; in Rails, Django or Laravel use that framework's own HTML sanitizer, with the elements and attributes your documents use.
 

@@ -19,8 +19,8 @@ const page = () => `<!doctype html>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rathkit RTE: server form starter</title>
-    <link rel="stylesheet" href="/assets/editor.css">
-    <script type="module" src="/assets/editor.js"></script>
+    <link rel="stylesheet" href="/assets/page.css">
+    <script type="module" src="/assets/page.js"></script>
   </head>
   <body>
     <main>
