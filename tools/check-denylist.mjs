@@ -1,8 +1,8 @@
 // Scans the shipped zone for words that must never appear in it (the private project plan).
 // The word list is NOT stored in the repo. It comes from the RATHKIT_DENYLIST environment variable
 // (comma or newline separated), set from CI secrets. Names that compatibility packages may use come
-// from RATHKIT_DENYLIST_COMPAT_ALLOW in the same format. They pass in any file under packages/compat-*;
-// everywhere else only a package name made of them (compat-<name>) passes. Both modes apply the same
+// from RATHKIT_DENYLIST_COMPAT_ALLOW in the same format. They pass in any file under packages/rte-compat-*;
+// everywhere else only a package name made of them (rte-compat-<name>) passes. Both modes apply the same
 // rules (CONTRIBUTING.md, "Naming other products").
 //   node tools/check-denylist.mjs            the files now
 //   node tools/check-denylist.mjs --history  every commit on every branch and tag: messages, author names and every added line and path
@@ -31,14 +31,14 @@ if (denied.length === 0) {
   process.exit(0);
 }
 
-// A whole package name: "compat-<name>", not the end of a longer word.
+// A whole package name: "rte-compat-<name>", not the end of a longer word.
 const PACKAGE_NAME = /(?<![a-z0-9])compat-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 const withoutPackageNames = (text) =>
   text.replace(PACKAGE_NAME, (name) => (denied.every((word) => compatAllowed.has(word) || !name.includes(word)) ? " " : name));
 const deniedInCompat = denied.filter((word) => !compatAllowed.has(word));
 // Whether text found in `file` (or in no file, for a commit message) holds a word that may not be there.
 const holdsDenied = (text, file = "") => {
-  const inCompat = file.startsWith("packages/compat-");
+  const inCompat = file.startsWith("packages/rte-compat-");
   const checked = inCompat ? text.toLowerCase() : withoutPackageNames(text.toLowerCase());
   return (inCompat ? deniedInCompat : denied).some((word) => checked.includes(word));
 };

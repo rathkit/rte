@@ -1,5 +1,5 @@
-// The word check and its one exception: packages/compat-* may name the approved products, and everywhere else only the package name
-// compat-<name> may (CONTRIBUTING.md, "Naming other products"). The words here are made up.
+// The word check and its one exception: packages/rte-compat-* may name the approved products, and everywhere else only the package name
+// rte-compat-<name> may (CONTRIBUTING.md, "Naming other products"). The words here are made up.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -43,17 +43,17 @@ const fails = (result, where) => {
 };
 
 test("an approved name passes anywhere inside a compat package", (t) => {
-  passes(check(repo(t, { "packages/compat-acme/src/acme.ts": "// Options from Acme\n" })));
+  passes(check(repo(t, { "packages/rte-compat-acme/src/acme.ts": "// Options from Acme\n" })));
 });
 
 test("a name that is not approved fails inside a compat package", (t) => {
-  fails(check(repo(t, { "packages/compat-acme/README.md": "Like Globex\n" })), /packages\/compat-acme\/README\.md:1/);
+  fails(check(repo(t, { "packages/rte-compat-acme/README.md": "Like Globex\n" })), /packages\/rte-compat-acme\/README\.md:1/);
 });
 
 test("the package name passes outside the compat folders, in text and in paths", (t) => {
   const dir = repo(t, {
-    "pnpm-lock.yaml": "  packages/compat-acme:\n",
-    "README.md": "| [`@rathkit/compat-acme`](packages/compat-acme) | Compat-Acme-tables |\n",
+    "pnpm-lock.yaml": "  packages/rte-compat-acme:\n",
+    "README.md": "| [`@rathkit/rte-compat-acme`](packages/rte-compat-acme) | Compat-Acme-tables |\n",
     "docs/compat-acme.md": "See the package.\n",
   });
   passes(check(dir));
@@ -76,11 +76,11 @@ test("only a whole compat- token is a package name", (t) => {
 
 test("with nothing approved, nothing passes", (t) => {
   fails(check(repo(t, { "README.md": "compat-acme\n" }), { approved: "" }), /README\.md:1/);
-  fails(check(repo(t, { "packages/compat-acme/README.md": "x\n" }), { approved: "" }), /\(path\)/);
+  fails(check(repo(t, { "packages/rte-compat-acme/README.md": "x\n" }), { approved: "" }), /\(path\)/);
 });
 
 test("history: compat package files, their paths and the package name in a message pass", (t) => {
-  const dir = repo(t, { "packages/compat-acme/src/acme.ts": "// Acme\n", "pnpm-lock.yaml": "  packages/compat-acme:\n" }, "feat: add compat-acme");
+  const dir = repo(t, { "packages/rte-compat-acme/src/acme.ts": "// Acme\n", "pnpm-lock.yaml": "  packages/rte-compat-acme:\n" }, "feat: add compat-acme");
   passes(check(dir, { history: true }));
 });
 
@@ -95,7 +95,7 @@ test("history: the bare name fails in a message, in a path and in a line since r
 });
 
 test("history: a name that is not approved fails in a compat package and in a package name", (t) => {
-  fails(check(repo(t, { "packages/compat-acme/a.md": "Globex\n" }, "docs: add"), { history: true }), /packages\/compat-acme\/a\.md/);
+  fails(check(repo(t, { "packages/rte-compat-acme/a.md": "Globex\n" }, "docs: add"), { history: true }), /packages\/rte-compat-acme\/a\.md/);
   fails(check(repo(t, {}, "feat: add compat-globex"), { history: true }), /message or author/);
 });
 

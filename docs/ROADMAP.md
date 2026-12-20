@@ -46,7 +46,7 @@ The *(maintainer)* items ask for these; each issue says what is being decided.
 
 1. **Font family and size** (2.1): allow-listed values from a host-defined list, or leave them to host styles.
 2. **Where product-specific migration mappings live** (decided; item 4.11): in compatibility packages in this repository,
-   `packages/compat-*`, which name the products they relate to. The editor's own source and documentation do not name other
+   `packages/rte-compat-*`, which name the products they relate to. The editor's own source and documentation do not name other
    products; the rule is in `CONTRIBUTING.md`, "Naming other products".
 3. **`rte-server` is part of 1.0** (decided; item 4.7, 0.7.0-beta.0): a zero-dependency reference server for uploads and link checks, not a hosted service.
 4. **How performance is described publicly** (decided; item 3.6): only measured numbers with their method, no comparison with other products, named or not. The rule is in `CONTRIBUTING.md`.

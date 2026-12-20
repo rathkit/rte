@@ -203,10 +203,10 @@ close a pull request that does not follow this page.
 
 ## Naming other products
 
-The editor's own source and documentation do not name other products. Compatibility packages are the exception: a package under `packages/compat-*` helps someone move from or work with a particular product, so it names that product.
+The editor's own source and documentation do not name other products. Compatibility packages are the exception: a package under `packages/rte-compat-*` helps someone move from or work with a particular product, so it names that product.
 
-- **Inside `packages/compat-<product>/`**, the code, tests and README may name the product.
-- **Everywhere else**, only the package name may appear: `compat-<product>`, as in the lockfile, the changelog and a package list. The bare product name may not.
+- **Inside `packages/rte-compat-<product>/`**, the code, tests and README may name the product.
+- **Everywhere else**, only the package name may appear: `rte-compat-<product>`, as in the lockfile, the changelog and a package list. The bare product name may not.
 - **Exported names are generic** (such as `mapOptions`), because `tools/exports.snapshot.txt` lists them outside the package.
 - **Commit messages use only the package name.** The changelog is built from commit subjects, and the history scan reads whole messages.
 - **A compatibility package does not depend on the product's own packages**, not even for development: they would be named in the lockfile.
