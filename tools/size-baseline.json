@@ -5,6 +5,7 @@
     "bytes": 128
   },
   "sizes": {
+    "@rathkit/compat-core compat core": 3685,
     "@rathkit/rte-angular angular": 1598,
     "@rathkit/rte-angular angular forms": 1681,
     "@rathkit/rte-core autoformat plugin": 1923,
@@ -2020,6 +2021,7 @@
   "minified": {
     "pack": "0.5.0-beta.2",
     "sizes": {
+      "@rathkit/compat-core compat core": 2757,
       "@rathkit/rte-angular angular": 1162,
       "@rathkit/rte-angular angular forms": 1202,
       "@rathkit/rte-core autoformat plugin": 1067,

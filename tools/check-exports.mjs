@@ -73,7 +73,8 @@ function entries(dir, pkg) {
   return list;
 }
 
-const WRAPPERS = /^@rathkit\/rte-(react|vue|svelte|angular|jquery)(\/|$)/;
+// The compatibility packages are the same: each exports the same names (a page uses the one for the editor it is leaving).
+const WRAPPERS = /^@rathkit\/(rte-(react|vue|svelte|angular|jquery)|compat-[a-z0-9-]+)(\/|$)/;
 
 /** Names exported from more than one entry point, wrappers excluded from each other: [name, specifiers]. */
 export function duplicates(byName) {
