@@ -23,6 +23,11 @@ value layoutFrom
 value words
 # @rathkit/compat-draftjs
 value compat
+# @rathkit/compat-editorjs
+type BlockData
+value blocksFromHtml
+value compat
+value htmlFromBlocks
 # @rathkit/compat-lexical
 value compat
 # @rathkit/compat-quill
