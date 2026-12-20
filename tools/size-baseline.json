@@ -5,6 +5,7 @@
     "bytes": 128
   },
   "sizes": {
+    "@rathkit/compat-plate compat-plate": 3019,
     "@rathkit/compat-jodit compat-jodit": 6815,
     "@rathkit/compat-toastui compat-toastui": 4505,
     "@rathkit/compat-froala compat-froala": 9375,
@@ -2035,6 +2036,7 @@
   "minified": {
     "pack": "0.5.0-beta.2",
     "sizes": {
+    "@rathkit/compat-plate compat-plate": 2545,
     "@rathkit/compat-jodit compat-jodit": 6181,
     "@rathkit/compat-toastui compat-toastui": 3841,
     "@rathkit/compat-froala compat-froala": 8573,
