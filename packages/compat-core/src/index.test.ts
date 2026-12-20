@@ -94,3 +94,11 @@ test("a method with no effect here is reported, and strict mode refuses it", () 
   assert.throws(() => instance.call("lock"), /not supported/);
   assert.throws(() => instance.call("nothing"), /not a method of Sample/);
 });
+
+test("a method named by a path of several parts sits on nested objects", () => {
+  fakePage([]);
+  const nested = defineCompat({ product: "Sample", version: "1.0", source: "tests", options: [], events: [], methods: [["a.b.c", "mapped", "deep", (s) => s.html()], ["a.d", "mapped", "shallow", () => 2]] });
+  const instance = nested.mount(new FakeEl() as never, {}, { onFinding: () => undefined }) as any;
+  assert.equal(instance.a.d(), 2);
+  assert.equal(instance.a.b.c(), "");
+});

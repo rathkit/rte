@@ -388,10 +388,11 @@ export function defineCompat(def: CompatDefinition): Compat {
       },
     };
     for (const [name] of methodRows) {
-      const dot = name.indexOf(".");
-      // A method of a module (`history.undo`) sits on an object named for the module.
-      const holder = dot < 0 ? instance : ((instance[name.slice(0, dot)] ??= {}) as Record<string, unknown>);
-      const key = dot < 0 ? name : name.slice(dot + 1);
+      // A method of a module (`history.undo`, `a.b.c`) sits on objects named for the module path.
+      const path = name.split(".");
+      const key = path.pop() as string;
+      let holder = instance as Record<string, unknown>;
+      for (const part of path) holder = (holder[part] ??= {}) as Record<string, unknown>;
       if (key in holder) continue;
       Object.defineProperty(holder, key, { value: (...args: unknown[]) => instance.call(name, ...args), enumerable: false });
     }
