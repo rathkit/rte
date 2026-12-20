@@ -16,7 +16,7 @@ Site: <https://rathkit.com>. Start with the [quick start](https://rathkit.com/do
 
 ## What this is
 
-RTE is a rich text editor for the web. The core is written in TypeScript around a document model that does not touch the DOM, so it can be tested and reasoned about on its own. The framework wrappers and plugins are separate packages under the `@rathkit` npm scope; a reference server package, `rte-server`, is planned.
+RTE is a rich text editor for the web. The core is written in TypeScript around a document model that does not touch the DOM, so it can be tested and reasoned about on its own. The framework wrappers and plugins are separate packages under the `@rathkit` npm scope; a reference server package, `rte-server`, covers uploads, link checks and the clean-up of stored HTML.
 
 "Zero dependencies" is enforced, not just claimed. Every published package must have no `dependencies`, `optionalDependencies` or bundled dependencies, no install scripts, and only optional peer dependencies. CI fails if any of that changes.
 
@@ -41,7 +41,7 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 | `@rathkit/rte-jquery` | Early. `$(el).rteEditor(options)` over the custom element, with `rte:change` events |
 | `@rathkit/rte-server` | Early. A reference server on `node:http`: image uploads, link checks that keep to the public network, and the clean-up of an HTML value before it is stored. A reference to build on, not a hosted service. See `docs/SERVER.md` |
 
-All twelve are on npm at `0.6.0-beta.0` under `next`. `rte-server` is new: its `0.4.0-beta.1` was published by hand, so it has no provenance attestation.
+All twelve are on npm at `0.6.0-beta.0` under `next`. Every one has a provenance attestation from `0.6.0-beta.0`; `rte-server`'s earlier `0.4.0-beta.1` was published by hand and has none.
 
 ## Using with a coding agent
 

@@ -150,7 +150,7 @@ Adoption kit: migration guide and tool, content profiles, the script-tag build, 
 - [ ] [4.4](https://github.com/rathkit/rte/issues/54) Content filtering profiles for legacy content `P1`
 - [ ] [4.5](https://github.com/rathkit/rte/issues/55) Compatibility layer, if decided `P1`
 - [ ] [4.6](https://github.com/rathkit/rte/issues/56) Starter templates and examples `P1`
-- [ ] [4.7](https://github.com/rathkit/rte/issues/57) Reference server package (rte-server) `P0` *(built and tested ([SERVER.md](SERVER.md)); not published)*
+- [x] [4.7](https://github.com/rathkit/rte/issues/57) Reference server package (rte-server) `P0` *(published at `0.6.0-beta.0` with provenance; contract and sample in [SERVER.md](SERVER.md))*
 - [ ] [4.8](https://github.com/rathkit/rte/issues/58) Interactive playground `P2`
 - [ ] [4.9](https://github.com/rathkit/rte/issues/59) One-package install `P2`
 - [ ] [4.10](https://github.com/rathkit/rte/issues/60) Contribution guide for plugins `P2`
