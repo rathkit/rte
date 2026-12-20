@@ -94,7 +94,7 @@ const blockStyle = (block: { readonly align?: string | undefined; readonly inden
   const parts = [...(block.align ? [`text-align: ${block.align}`] : []), ...(block.indent ? [`margin-${block.dir === "rtl" ? "right" : "left"}: ${block.indent * 2}em`] : [])];
   return parts.length > 0 ? ` style="${escapeAttribute(parts.join("; "))};"` : "";
 };
-const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${dir}"` : "");
+const dirAttr = (dir: string | undefined): string => (dir ? ` dir="${escapeAttribute(dir)}"` : "");
 /** A block's named style (the presets plugin). */
 const classAttr = (block: { readonly class?: string | undefined }): string => (block.class ? ` class="${escapeAttribute(block.class)}"` : "");
 /** A paragraph's or heading's own attributes: its anchor and its direction. */

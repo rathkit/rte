@@ -16,3 +16,15 @@ test("a note id of letters, digits, underscores and hyphens is written as it is"
   const doc = { blocks: [{ type: "p", content: [{ type: "note", id: "n-1_a" }] }] } as unknown as Doc;
   assert.ok(exportHtml(doc).includes('<sup data-note="n-1_a"><a href="#fn-n-1_a" id="fnref-n-1_a"'));
 });
+
+test("a direction that is not a direction cannot break out of its attribute", () => {
+  const dir = '"><img src=x onerror=alert(1)>';
+  const doc = { blocks: [{ type: "p", dir, content: [{ type: "text", text: "a", marks: [] }] }] } as unknown as Doc;
+  const html = exportHtml(doc);
+  assert.ok(!html.includes("<img"), html);
+});
+
+test("a direction of rtl or ltr is written as it is", () => {
+  const doc = { blocks: [{ type: "p", dir: "rtl", content: [{ type: "text", text: "a", marks: [] }] }] } as unknown as Doc;
+  assert.ok(exportHtml(doc).includes('<p dir="rtl">'));
+});
