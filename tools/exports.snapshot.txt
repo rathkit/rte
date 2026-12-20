@@ -19,6 +19,8 @@ value defineCompat
 value htmlFromText
 value layoutFrom
 value words
+# @rathkit/compat-draftjs
+value compat
 # @rathkit/compat-quill
 type DeltaLike
 type Op
