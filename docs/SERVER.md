@@ -21,6 +21,7 @@ Decided 2026-11-20 (roadmap item 4.7).
 | `sniffImageType(bytes)`, `RASTER_TYPES` | The image types accepted, read from the bytes |
 | `createRateLimiter(options)` | A simple `rateLimit` hook, in memory, for one process |
 | `cleanHtml(html, options)` from `@rathkit/rte-server/clean` | The clean-up of an HTML value before it is stored |
+| `inspectHtml(html, options)`, `compareProfiles(html)` from `@rathkit/rte-server/migrate`, and the `rte-migrate` command | A report of what the editor would drop from stored HTML, per profile, and the command that writes it ([MIGRATE.md](MIGRATE.md)) |
 
 `@rathkit/rte-core` is an optional peer: the SVG cleaner (`sanitizeSvg` from `@rathkit/rte-core/svg`) and `/clean` come from it.
 The main entry point does not import it.
