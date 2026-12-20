@@ -37,10 +37,17 @@
     "NOTICE",
     "!dist/**/*.map"
   ],
+  "bin": {
+    "rte-migrate": "./dist/migrate/bin.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./migrate": {
+      "types": "./dist/migrate/index.d.ts",
+      "default": "./dist/migrate/index.js"
     },
     "./clean": {
       "types": "./dist/clean/index.d.ts",
@@ -69,7 +76,8 @@
         "inputs": [
           "default",
           "^production",
-          "{workspaceRoot}/docs/SERVER.md"
+          "{workspaceRoot}/docs/SERVER.md",
+          "{workspaceRoot}/docs/MIGRATION.md"
         ]
       }
     }
@@ -80,6 +88,11 @@
         "name": "server",
         "entry": "dist/index.js",
         "gzipKB": 12
+      },
+      {
+        "name": "server migrate",
+        "entry": "dist/migrate/index.js",
+        "gzipKB": 6
       },
       {
         "name": "server clean",

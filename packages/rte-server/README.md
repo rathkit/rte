@@ -6,6 +6,8 @@ A reference server for the editor, on `node:http`: image uploads, link checks, a
 stored. It is a reference to build on, not a hosted service. The contract (routes, request and response shapes, limits and error
 codes) is in `docs/SERVER.md` in the repository.
 
+It also carries `rte-migrate`, a command that reports what the editor would do to HTML you already store (and writes the cleaned HTML only when asked): `npx rte-migrate ./content`. See `docs/MIGRATE.md`.
+
 ## Install
 
 ```sh

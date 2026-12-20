@@ -1,0 +1,14 @@
+<p onclick="alert(1)">Click me</p>
+<script>alert('one')</script>
+<p>Before <script>document.write('two')</script>after.</p>
+<a href="javascript:alert(3)">A script address</a>
+<a href=" jav&#x61;script:alert(4)">A hidden script address</a>
+<a href="data:text/html,<b>five</b>">A data address</a>
+<img src="x" onerror="alert(6)" alt="broken">
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' onload='alert(7)'><script>alert(8)</script></svg>" alt="vector">
+<iframe src="https://example.com/frame">Fallback words inside a frame</iframe>
+<object data="x.swf"><param name="a" value="b">Object words</object>
+<style>p { color: red }</style>
+<form action="/steal"><input name="q" value="typed"><button>Send</button></form>
+<svg><a xlink:href="javascript:alert(9)"><text>Vector text</text></a></svg>
+<p style="background: url(javascript:alert(10))">Style address</p>

@@ -116,6 +116,10 @@
       "types": "./dist/decorations/index.d.ts",
       "default": "./dist/decorations/index.js"
     },
+    "./html": {
+      "types": "./dist/html/index.d.ts",
+      "default": "./dist/html/index.js"
+    },
     "./upgrade": {
       "types": "./dist/upgrade/index.d.ts",
       "default": "./dist/upgrade/index.js"
@@ -175,6 +179,11 @@
         "entry": "dist/dom/index.js",
         "gzipKB": 66.5,
         "minGzipKB": 41.5
+      },
+      {
+        "name": "html reader",
+        "entry": "dist/html/index.js",
+        "gzipKB": 3
       },
       {
         "name": "lists plugin",

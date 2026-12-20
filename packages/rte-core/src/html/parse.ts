@@ -4,16 +4,19 @@
 // the places where leaving them open would change meaning: list items, table parts and paragraphs.
 import { decodeEntities } from "./entities.ts";
 
+/** An element: its lower-case tag name, its attributes with decoded values, and what is inside it. */
 export interface HElement {
   readonly type: "el";
   readonly tag: string;
   readonly attrs: Readonly<Record<string, string>>;
   readonly children: HNode[];
 }
+/** Text, with entities decoded. */
 export interface HText {
   readonly type: "text";
   readonly text: string;
 }
+/** An element or a run of text. */
 export type HNode = HElement | HText;
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
