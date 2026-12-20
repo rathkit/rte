@@ -3,7 +3,7 @@
   "compilerOptions": {
     "emitDeclarationOnly": false,
     "declaration": false,
-    "removeComments": true,
+    "removeComments": false,
     "sourceMap": false
   }
 }
