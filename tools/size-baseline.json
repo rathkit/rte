@@ -5,6 +5,7 @@
     "bytes": 128
   },
   "sizes": {
+    "@rathkit/compat-froala compat-froala": 9375,
     "@rathkit/compat-prosemirror compat-prosemirror": 3056,
     "@rathkit/compat-editorjs compat-editorjs": 3110,
     "@rathkit/compat-ckeditor compat-ckeditor": 4004,
@@ -2032,6 +2033,7 @@
   "minified": {
     "pack": "0.5.0-beta.2",
     "sizes": {
+    "@rathkit/compat-froala compat-froala": 8573,
     "@rathkit/compat-prosemirror compat-prosemirror": 2659,
     "@rathkit/compat-editorjs compat-editorjs": 2698,
     "@rathkit/compat-ckeditor compat-ckeditor": 3497,

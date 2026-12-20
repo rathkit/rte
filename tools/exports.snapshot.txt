@@ -28,6 +28,8 @@ type BlockData
 value blocksFromHtml
 value compat
 value htmlFromBlocks
+# @rathkit/compat-froala
+value compat
 # @rathkit/compat-lexical
 value compat
 # @rathkit/compat-prosemirror
