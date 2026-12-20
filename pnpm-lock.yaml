@@ -321,6 +321,18 @@ importers:
         specifier: workspace:*
         version: link:../rte-element
 
+  packages/compat-toastui:
+    devDependencies:
+      '@rathkit/compat-core':
+        specifier: workspace:*
+        version: link:../compat-core
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
   packages/compat-trix:
     devDependencies:
       '@rathkit/compat-core':

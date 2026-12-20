@@ -49,6 +49,10 @@ value compat
 value compat
 # @rathkit/compat-tiptap
 value compat
+# @rathkit/compat-toastui
+value compat
+value htmlFromMarkdown
+value markdownFromHtml
 # @rathkit/compat-trix
 value compat
 # @rathkit/rte-angular
