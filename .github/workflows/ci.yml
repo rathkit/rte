@@ -290,6 +290,53 @@ jobs:
         env:
           RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
 
+  # The playground (playground/, tools/playground): built from the packages and the script-tag file, and driven in Chromium: its options change the editor,
+  # a link keeps a configuration and restores it, and a hostile link runs nothing.
+  playground:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4
+        with:
+          cache: true
+          require-lockfile: true
+      - run: pnpm build
+      # The minifier for the minified size check, at the release and checksum tools/pack.ref pins (a run: step, not an action, as for cosign in release.yml).
+      - name: Install the pinned minifier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(awk '$1=="tag" {print $2}' tools/pack.ref)
+          sum=$(awk '$1=="sha256" && $2=="linux-x64-gnu" {print $3}' tools/pack.ref)
+          asset="rathkit-pack-${tag#v}-linux-x64-gnu.tar.gz"
+          gh release download "$tag" --repo rathkit/pack --pattern "$asset" --dir "$RUNNER_TEMP"
+          echo "$sum  $RUNNER_TEMP/$asset" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/rkp"
+          tar -xzf "$RUNNER_TEMP/$asset" --strip-components=1 -C "$RUNNER_TEMP/rkp"
+          echo "RTE_PACK=$RUNNER_TEMP/rkp/rkp" >> "$GITHUB_ENV"
+      - name: Build the script-tag file
+        run: node tools/build-standalone.mjs
+      # The browser driver, as in the browsers job: its own project with its own lockfile, installed without install scripts, and only Chromium.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-chromium-${{ hashFiles('tools/browser-checks/pnpm-lock.yaml') }}
+      - name: Make the apt mirror name resolve
+        run: bash tools/ci-apt-mirror.sh
+      - name: Install the browser driver and Chromium
+        working-directory: tools/browser-checks
+        timeout-minutes: 10
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "15";\nAcquire::https::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99-rathkit-fetch >/dev/null
+          pnpm install --frozen-lockfile --ignore-scripts
+          timeout --kill-after=20 420 node node_modules/playwright/cli.js install --with-deps chromium
+      - run: node tools/playground/check.mjs
+        env:
+          RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
+
   browsers-oldest:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
