@@ -8,14 +8,17 @@ type Fit
 type Instance
 type MethodEntry
 type MountOptions
+type NameRule
 type OptionEntry
 type OurEvent
 type Plan
 type Row
 type Surface
+value classify
 value defineCompat
 value htmlFromText
 value layoutFrom
+value words
 # @rathkit/rte-angular
 value RteEditor
 type RteOptions

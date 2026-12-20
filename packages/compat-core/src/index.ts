@@ -40,6 +40,10 @@ export interface Plan {
   sticky?: boolean;
   /** The theme of the styled interface. */
   scheme?: "light" | "dark";
+  /** Focus the editor once it is built. */
+  autofocus?: boolean;
+  /** Listeners the settings gave (callbacks in the settings object), by the other editor's event names; registered once the instance exists. */
+  on: Record<string, ((...args: any[]) => void)[]>;
   /** More attributes for the styled interface (`<rte-ui>`), such as `selection-toolbar` or `status`. */
   ui: Record<string, string>;
   /** What only code can give the editor (an upload function, more plugins): the `options` property of the element. */
@@ -179,10 +183,17 @@ function leaves(all: Record<string, unknown>, known: ReadonlySet<string>, prefix
   return out;
 }
 
-/** Plain text of some HTML. */
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+/** Plain text of some HTML (the editor's own output: tags and character references only). */
 function textOf(html: string): string {
-  const lines = html.replace(/<\/(p|h[1-6]|li|blockquote|pre|div|tr)>/gi, "$&\n");
-  return new DOMParser().parseFromString(lines, "text/html").body.textContent ?? "";
+  let text = html.replace(/<\/(p|h[1-6]|li|blockquote|pre|div|tr)>/gi, "$&\n").replace(/<br\s*\/?>/gi, "\n");
+  for (let before = ""; before !== text; ) { before = text; text = text.replace(/<[^<>]*>/g, ""); }
+  text = text.replace(/<|>/g, "");
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, ref: string) => {
+    if (ref[0] === "#") { const n = ref[1] === "x" || ref[1] === "X" ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10); return Number.isFinite(n) && n < 0x110000 ? String.fromCodePoint(n) : m; }
+    return ENTITIES[ref.toLowerCase()] ?? m;
+  });
 }
 
 /** The HTML of a text: each line a paragraph, with the characters that mean something in HTML written as text. */
@@ -237,7 +248,7 @@ export function defineCompat(def: CompatDefinition): Compat {
   };
 
   function plan(options: Record<string, unknown> = {}, mount: MountOptions = {}): Plan {
-    const out: Plan = { label: "", html: "", readOnly: false, disabled: false, ui: {}, options: {}, findings: [] };
+    const out: Plan = { label: "", html: "", readOnly: false, disabled: false, ui: {}, on: {}, options: {}, findings: [] };
     const names = def.dotted ? leaves(options, known) : Object.keys(options);
     for (const name of names) {
       const entry = optionRows.get(name);
@@ -384,6 +395,8 @@ export function defineCompat(def: CompatDefinition): Compat {
       if (key in holder) continue;
       Object.defineProperty(holder, key, { value: (...args: unknown[]) => instance.call(name, ...args), enumerable: false });
     }
+    for (const [name, fns] of Object.entries(made.on)) for (const fn of fns) instance.on(name, fn);
+    if (made.autofocus) void element.whenReady().then((editor) => (editor as Editor).focus());
     const destroy = surface.destroy;
     (surface as { destroy: () => void }).destroy = () => { for (const stop of subscribed.values()) stop(); subscribed.clear(); destroy(); };
     return instance;
@@ -397,4 +410,29 @@ export function defineCompat(def: CompatDefinition): Compat {
     plan,
     mount,
   };
+}
+
+/** The names in a string of words separated by spaces: how a package writes down the documented names it was researched against. */
+export function words(list: string): string[] {
+  return list.split(/\s+/).filter(Boolean);
+}
+
+/** A rule for `classify`: the names it covers (a pattern), how they are handled, and why. */
+export type NameRule = readonly [match: RegExp, fit: Fit, note: string];
+
+/**
+ * Rows for the documented names that no explicit row covers, by the first rule whose pattern matches. The last rule should match everything, so no
+ * documented name is left without a row. The rows have no code behind them, so their fit is `ignored` or `refused`.
+ */
+export function classify(names: readonly string[], taken: readonly string[], rules: readonly NameRule[]): [string, Fit, string][] {
+  const done = new Set(taken);
+  const out: [string, Fit, string][] = [];
+  for (const name of names) {
+    if (done.has(name)) continue;
+    const rule = rules.find(([match]) => match.test(name));
+    if (!rule) throw new Error(`no rule covers "${name}"`);
+    if (rule[1] === "mapped" || rule[1] === "approximated") throw new Error(`a rule cannot map "${name}": give it a row with code`);
+    out.push([name, rule[1], rule[2]]);
+  }
+  return out;
 }

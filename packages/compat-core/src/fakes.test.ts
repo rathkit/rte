@@ -27,12 +27,18 @@ export class FakeEl {
   whenReady() { return Promise.resolve(this.editor); }
 }
 
+/** The text of some simple HTML, for the fakes. */
+function stripTags(html: string): string {
+  let text = html;
+  for (let before = ""; before !== text; ) { before = text; text = text.replace(/<[^<>]*>/g, ""); }
+  return text.replace(/<|>/g, "");
+}
+
 /** Installs the globals the engine reads; `defined` lists the custom elements the page has defined. */
 export function fakePage(defined: string[] = []): void {
   const g = globalThis as Record<string, unknown>;
   g.document = { createElement: (tag: string) => new FakeEl(tag) };
   g.customElements = { get: (name: string) => (defined.includes(name) ? {} : undefined) };
-  g.DOMParser = class { parseFromString(html: string) { return { body: { textContent: html.replace(/<[^>]*>/g, "") } }; } };
 }
 
 /** A surface that records what was asked of it. */
@@ -45,7 +51,7 @@ export function fakeSurface(start = ""): Surface & { calls: unknown[][]; htmlVal
     whenReady: () => Promise.resolve(undefined as never),
     html: () => state.htmlValue,
     setHtml: (h: string) => { state.htmlValue = h; note("setHtml", h); },
-    text: () => state.htmlValue.replace(/<[^>]*>/g, ""),
+    text: () => stripTags(state.htmlValue),
     focus: () => note("focus"),
     blur: () => note("blur"),
     setReadOnly: (v: boolean) => note("setReadOnly", v),
@@ -54,7 +60,7 @@ export function fakeSurface(start = ""): Surface & { calls: unknown[][]; htmlVal
     state: (c: string) => { note("state", c); return { enabled: true, active: true, value: "x" }; },
     listen: (e: OurEvent, fn: (d: unknown) => void) => { state.handlers.set(e, fn); return () => state.handlers.delete(e); },
     options: {},
-    plan: { label: "", html: "", readOnly: false, disabled: false, ui: {}, options: {}, findings: [] },
+    plan: { label: "", html: "", readOnly: false, disabled: false, ui: {}, on: {}, options: {}, findings: [] },
     destroy: () => note("destroy"),
     get calls() { return state.calls; },
     get htmlValue() { return state.htmlValue; },
