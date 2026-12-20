@@ -180,6 +180,15 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
+  packages/compat-core:
+    devDependencies:
+      '@rathkit/rte-core':
+        specifier: workspace:*
+        version: link:../rte-core
+      '@rathkit/rte-element':
+        specifier: workspace:*
+        version: link:../rte-element
+
   packages/rte-angular:
     devDependencies:
       '@rathkit/rte-core':
