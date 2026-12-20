@@ -30,6 +30,8 @@ value compat
 value htmlFromBlocks
 # @rathkit/compat-lexical
 value compat
+# @rathkit/compat-prosemirror
+value compat
 # @rathkit/compat-quill
 type DeltaLike
 type Op
