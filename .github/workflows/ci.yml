@@ -252,6 +252,44 @@ jobs:
 
   # The oldest engines in the support window (docs/SUPPORT.md, "Support window"): the same browser checks, with the browsers of the Playwright release
   # before the one in tools/browser-checks. That driver is a project of its own too (tools/browser-checks/oldest), its lockfile pinning the exact tarball.
+  # The starters (starters/, docs in starters/README.md): each is installed from its lockfile, put over with this build of the packages, built, served
+  # and driven in Chromium with the network off (tools/starters/run.sh). One job each, so one stack failing does not hide the others.
+  starters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        starter: [angular, astro, jquery, next, nuxt, react, svelte, sveltekit, vanilla, vue]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4
+        with:
+          cache: true
+          require-lockfile: true
+      - run: pnpm build
+      # The browser driver, as in the browsers job: its own project with its own lockfile, installed without install scripts, and only Chromium.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-chromium-${{ hashFiles('tools/browser-checks/pnpm-lock.yaml') }}
+      - name: Make the apt mirror name resolve
+        run: bash tools/ci-apt-mirror.sh
+      - name: Install the browser driver and Chromium
+        working-directory: tools/browser-checks
+        timeout-minutes: 10
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "15";\nAcquire::https::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99-rathkit-fetch >/dev/null
+          pnpm install --frozen-lockfile --ignore-scripts
+          timeout --kill-after=20 420 node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Allow unprivileged network namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: tools/starters/run.sh ${{ matrix.starter }}
+        env:
+          RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
+
   browsers-oldest:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

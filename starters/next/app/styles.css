@@ -1,0 +1,3 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+[contenteditable="true"] { border: 1px solid #888; border-radius: 4px; min-height: 8rem; padding: 0.5rem; }
+output { display: block; font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }

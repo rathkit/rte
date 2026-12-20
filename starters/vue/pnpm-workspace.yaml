@@ -1,0 +1,8 @@
+# A project of its own: copy this folder anywhere and install. The same supply-chain rules as the editor's repository apply:
+# nothing newer than three days is installed, and nothing runs at install unless it is listed.
+packages: []
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@rathkit/*"
+strictDepBuilds: true
+autoInstallPeers: false

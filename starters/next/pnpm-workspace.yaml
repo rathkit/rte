@@ -1,0 +1,7 @@
+# A project of its own, so the framework never enters the main lockfile. The same supply-chain rules as the main workspace apply.
+packages: []
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@rathkit/*"
+strictDepBuilds: true
+autoInstallPeers: false

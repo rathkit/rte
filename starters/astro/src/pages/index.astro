@@ -1,0 +1,37 @@
+---
+// Nothing here runs in the browser: the page is static markup, and the script below is bundled and loaded by it.
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rathkit RTE: Astro starter</title>
+  </head>
+  <body>
+    <main>
+      <h1>Rathkit RTE</h1>
+      <form id="post">
+        <rte-ui theme="light">
+          <rte-editor name="body" label="Body"><p>Start here</p></rte-editor>
+        </rte-ui>
+        <p><button>Save</button></p>
+      </form>
+      <h2>The HTML</h2>
+      <output id="html"></output>
+    </main>
+    <script>
+      import "@rathkit/rte-element/define";
+      import "@rathkit/rte-ui/element/define";
+      import "@rathkit/rte-ui/base.css";
+      import "@rathkit/rte-themes/light.css";
+
+      const editor = document.querySelector("rte-editor");
+      const output = document.querySelector("#html");
+      // `value` is the document as HTML; `rte-change` comes after each edit.
+      output.textContent = editor.value;
+      editor.addEventListener("rte-change", (event) => {
+        output.textContent = event.detail.html;
+      });
+    </script>
+  </body>
+</html>

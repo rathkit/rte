@@ -1,0 +1,21 @@
+{
+  "name": "rte-starter-svelte",
+  "private": true,
+  "description": "The editor in a Svelte app, built with Vite.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --host 127.0.0.1 --port ${PORT:-4173} --strictPort"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-svelte": "next",
+    "svelte": "5.61.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "vite": "8.4.4"
+  }
+}

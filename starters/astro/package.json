@@ -1,0 +1,20 @@
+{
+  "name": "rte-starter-astro",
+  "private": true,
+  "description": "The editor in an Astro site: the custom element on a page, with a script that Astro bundles.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "astro preview --host 127.0.0.1 --port ${PORT:-4321}"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-element": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-icons": "next",
+    "@rathkit/rte-themes": "next",
+    "@rathkit/rte-ui": "next",
+    "astro": "7.5.2"
+  }
+}

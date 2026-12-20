@@ -1,0 +1,22 @@
+{
+  "name": "rte-starter-vanilla",
+  "private": true,
+  "description": "The editor in a page with no framework: <rte-ui> around <rte-editor>, built with Vite.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --host 127.0.0.1 --port ${PORT:-4173} --strictPort"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-element": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-icons": "next",
+    "@rathkit/rte-themes": "next",
+    "@rathkit/rte-ui": "next"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

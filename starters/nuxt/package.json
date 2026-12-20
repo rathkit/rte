@@ -1,0 +1,18 @@
+{
+  "name": "rte-starter-nuxt",
+  "private": true,
+  "description": "The editor in a Nuxt app: the server renders the surface and the browser makes the editor on it.",
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-vue": "next",
+    "nuxt": "4.6.4",
+    "vue": "3.5.44"
+  }
+}
