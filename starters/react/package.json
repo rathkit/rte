@@ -1,0 +1,22 @@
+{
+  "name": "rte-starter-react",
+  "private": true,
+  "description": "The editor in a React app, built with Vite.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --host 127.0.0.1 --port ${PORT:-4173} --strictPort"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-react": "next",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4"
+  }
+}

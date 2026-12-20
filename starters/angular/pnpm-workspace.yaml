@@ -1,0 +1,13 @@
+# A project of its own: copy this folder anywhere and install. The same supply-chain rules as the editor's repository apply:
+# nothing newer than three days is installed, and nothing runs at install unless it is listed.
+packages: []
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@rathkit/*"
+strictDepBuilds: true
+autoInstallPeers: false
+# Newer than what @angular/build asks for, to take the fixes for published advisories in vite (8.3.7) and css-what (8.1.0).
+# Each is the newest of its line that is at least minimumReleaseAge old on 2026-12-18.
+overrides:
+  vite: 8.3.8
+  css-what: 8.1.0

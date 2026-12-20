@@ -1,0 +1,23 @@
+{
+  "name": "rte-starter-sveltekit",
+  "private": true,
+  "description": "The editor in a SvelteKit app: the server renders the surface and the browser makes the editor on it.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node build"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-svelte": "next"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "6.0.1",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "svelte": "5.57.2",
+    "vite": "8.3.8"
+  }
+}

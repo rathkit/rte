@@ -1,0 +1,19 @@
+# A project of its own: copy this folder anywhere and install. The same supply-chain rules as the editor's repository apply:
+# nothing newer than three days is installed, and nothing runs at install unless it is listed.
+packages: []
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@rathkit/*"
+strictDepBuilds: true
+autoInstallPeers: false
+# Newer than what the dependencies ask for, to take the fixes for published advisories (vite 8.3.7, glob 14.0.6, minimatch 11.0.10, tar 8.0.0, cross-spawn 7.1.2, ws 8.23.0, terser 5.51.3, node-forge 1.4.4).
+# Each is the newest version that is at least minimumReleaseAge old on 2026-12-07 (vite 8.3.8 on 2026-12-18).
+overrides:
+  vite: 8.3.8
+  glob: 14.0.6
+  minimatch: 11.0.10
+  tar: 8.0.2
+  cross-spawn: 7.1.2
+  ws: 8.23.0
+  terser: 5.51.3
+  node-forge: 1.4.4

@@ -1,0 +1,21 @@
+{
+  "name": "rte-starter-vue",
+  "private": true,
+  "description": "The editor in a Vue app, built with Vite.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --host 127.0.0.1 --port ${PORT:-4173} --strictPort"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-vue": "next",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.1",
+    "vite": "8.4.4"
+  }
+}

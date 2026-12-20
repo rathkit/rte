@@ -1,0 +1,19 @@
+{
+  "name": "rte-starter-next",
+  "private": true,
+  "description": "The editor in a Next.js app (App Router): the editor is a client component, so the server sends its markup and the browser makes it live.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p ${PORT:-3000}"
+  },
+  "dependencies": {
+    "@rathkit/rte-core": "next",
+    "@rathkit/rte-headless": "next",
+    "@rathkit/rte-react": "next",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
