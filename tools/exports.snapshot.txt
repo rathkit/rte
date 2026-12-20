@@ -25,6 +25,8 @@ type Op
 value compat
 value deltaFromHtml
 value htmlFromDelta
+# @rathkit/compat-summernote
+value compat
 # @rathkit/rte-angular
 value RteEditor
 type RteOptions
