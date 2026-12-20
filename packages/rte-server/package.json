@@ -1,6 +1,6 @@
 {
   "name": "@rathkit/rte-server",
-  "version": "0.7.0-beta.0",
+  "version": "0.7.0-beta.1",
   "description": "A reference server for the editor: image uploads, link checks and the clean-up of HTML before it is stored, on node:http.",
   "keywords": [
     "rich-text",
@@ -55,7 +55,7 @@
     }
   },
   "peerDependencies": {
-    "@rathkit/rte-core": ">=0.7.0-beta.0 <0.8.0"
+    "@rathkit/rte-core": ">=0.7.0-beta.1 <0.8.0"
   },
   "peerDependenciesMeta": {
     "@rathkit/rte-core": {

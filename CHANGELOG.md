@@ -1,3 +1,11 @@
+## 0.7.0-beta.1 (2026-12-20)
+
+Published to the `next` dist-tag only. The sixteen compatibility packages are renamed with an `rte-` prefix: `rte-compat-core` and `rte-compat-<name>`, so another product's compatibility layer cannot share a name with them. The old names were published for a day (0.7.0-beta.0) and are gone; the other twelve packages are unchanged. Install the new names to move over.
+
+### Internal changes
+
+- prefix the compat packages with rte- ([cbe947a](https://github.com/rathkit/rte/commit/cbe947a))
+
 ## 0.7.0-beta.0 (2026-12-20)
 
 Published to the `next` dist-tag only. Compatibility packages for fifteen other editors (`compat-core`, which holds the table format they share, and `compat-<name>` for each), so a page can move to this editor in steps; a script-tag build of the editor with an integrity hash; starters for eleven stacks, including a form a server renders; a playground that keeps its configuration in the link; and a migration guide. There are 28 packages now, sixteen of them new. No breaking changes from 0.6.0-beta.0.
