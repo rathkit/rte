@@ -54,7 +54,7 @@ export function fakeSurface(start = ""): Surface & { calls: unknown[][]; htmlVal
     state: (c: string) => { note("state", c); return { enabled: true, active: true, value: "x" }; },
     listen: (e: OurEvent, fn: (d: unknown) => void) => { state.handlers.set(e, fn); return () => state.handlers.delete(e); },
     options: {},
-    plan: { label: "", html: "", readOnly: false, disabled: false, options: {}, findings: [] },
+    plan: { label: "", html: "", readOnly: false, disabled: false, ui: {}, options: {}, findings: [] },
     destroy: () => note("destroy"),
     get calls() { return state.calls; },
     get htmlValue() { return state.htmlValue; },

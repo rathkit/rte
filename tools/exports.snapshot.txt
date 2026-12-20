@@ -14,6 +14,8 @@ type Plan
 type Row
 type Surface
 value defineCompat
+value htmlFromText
+value layoutFrom
 # @rathkit/rte-angular
 value RteEditor
 type RteOptions

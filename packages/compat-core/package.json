@@ -67,7 +67,7 @@
       {
         "name": "compat core",
         "entry": "dist/index.js",
-        "gzipKB": 3
+        "gzipKB": 4
       }
     ]
   }

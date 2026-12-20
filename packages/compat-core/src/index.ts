@@ -40,6 +40,8 @@ export interface Plan {
   sticky?: boolean;
   /** The theme of the styled interface. */
   scheme?: "light" | "dark";
+  /** More attributes for the styled interface (`<rte-ui>`), such as `selection-toolbar` or `status`. */
+  ui: Record<string, string>;
   /** What only code can give the editor (an upload function, more plugins): the `options` property of the element. */
   options: Record<string, unknown>;
   /** What each given setting came to, in the order given. Settings the table does not know are `refused`. */
@@ -80,13 +82,13 @@ export interface Surface {
 }
 
 /** A method of the other editor, and what it does here. */
-export type MethodEntry = readonly [name: string, fit: Fit, note: string, impl?: (surface: Surface, ...args: any[]) => unknown];
+export type MethodEntry = readonly [name: string, fit: Fit, note: string, impl?: (this: Instance, surface: Surface, ...args: any[]) => unknown];
 
 /** One of our five events. */
 export type OurEvent = "ready" | "change" | "focus" | "blur" | "selection";
 
 /** An event of the other editor: the name, how it is handled, a note, and (when it has an effect) which of ours it follows and what its listeners get. */
-export type EventEntry = readonly [name: string, fit: Fit, note: string, ours?: OurEvent, payload?: (detail: any, surface: Surface) => unknown[]];
+export type EventEntry = readonly [name: string, fit: Fit, note: string, ours?: OurEvent | readonly OurEvent[], payload?: (detail: any, surface: Surface, ours: OurEvent) => unknown[]];
 
 /** What a compatibility package says about itself. */
 export interface CompatDefinition {
@@ -121,7 +123,7 @@ export interface Instance {
   call(method: string, ...args: unknown[]): unknown;
   /** The surface the methods work on. */
   readonly surface: Surface;
-  [method: string]: unknown;
+  [method: string]: any;
 }
 
 /** Options for making an instance. */
@@ -169,15 +171,40 @@ function leaves(all: Record<string, unknown>, known: ReadonlySet<string>, prefix
   for (const [key, value] of Object.entries(all)) {
     const name = prefix + key;
     const nested = [...known].some((k) => k.startsWith(`${name}.`));
-    if (!known.has(name) && nested && value !== null && typeof value === "object" && !Array.isArray(value)) out.push(...leaves(value as Record<string, unknown>, known, `${name}.`));
-    else out.push(name);
+    const plain = value !== null && typeof value === "object" && !Array.isArray(value);
+    // A name the table lists is reported itself, and the settings inside it as well when the table lists some.
+    if (known.has(name) || !(nested && plain)) out.push(name);
+    if (nested && plain) out.push(...leaves(value as Record<string, unknown>, known, `${name}.`));
   }
   return out;
 }
 
 /** Plain text of some HTML. */
 function textOf(html: string): string {
-  return new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
+  const lines = html.replace(/<\/(p|h[1-6]|li|blockquote|pre|div|tr)>/gi, "$&\n");
+  return new DOMParser().parseFromString(lines, "text/html").body.textContent ?? "";
+}
+
+/** The HTML of a text: each line a paragraph, with the characters that mean something in HTML written as text. */
+export function htmlFromText(text: string): string {
+  const escape = (line: string): string => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text.replace(/\n$/, "").split("\n").map((line) => `<p>${escape(line)}</p>`).join("");
+}
+
+/**
+ * A toolbar layout string from the names the other editor uses for its buttons. `names` is a list, or a list of lists for groups; `map` says
+ * which of our item ids each name is (one, several, or none for a button we have no item for). Names not in `map` are left out; the result
+ * says which, so a caller can report them.
+ */
+export function layoutFrom(names: readonly (string | readonly string[])[], map: Readonly<Record<string, string | readonly string[] | null>>): { layout: string; left: string[] } {
+  const left: string[] = [];
+  const one = (name: string): string[] => {
+    const to = map[name];
+    if (to === undefined || to === null) { left.push(name); return []; }
+    return typeof to === "string" ? [to] : [...to];
+  };
+  const groups = names.map((entry) => (typeof entry === "string" ? [entry] : [...entry]).flatMap(one).join(" ")).filter(Boolean);
+  return { layout: groups.join(" | "), left };
 }
 
 function validate(entries: readonly (readonly [string, Fit, string, ...unknown[]])[], kind: string): void {
@@ -210,7 +237,7 @@ export function defineCompat(def: CompatDefinition): Compat {
   };
 
   function plan(options: Record<string, unknown> = {}, mount: MountOptions = {}): Plan {
-    const out: Plan = { label: "", html: "", readOnly: false, disabled: false, options: {}, findings: [] };
+    const out: Plan = { label: "", html: "", readOnly: false, disabled: false, ui: {}, options: {}, findings: [] };
     const names = def.dotted ? leaves(options, known) : Object.keys(options);
     for (const name of names) {
       const entry = optionRows.get(name);
@@ -252,6 +279,7 @@ export function defineCompat(def: CompatDefinition): Compat {
         if (made.layout) outer.setAttribute("layout", made.layout);
         if (made.sticky) outer.setAttribute("sticky", "");
         if (made.scheme) outer.setAttribute("scheme", made.scheme);
+        for (const [name, value] of Object.entries(made.ui)) outer.setAttribute(name, value);
         outer.appendChild(element);
         host.appendChild(outer);
       } else {
@@ -304,8 +332,9 @@ export function defineCompat(def: CompatDefinition): Compat {
       if (subscribed.has(ours)) return;
       subscribed.set(ours, surface.listen(ours, (detail) => {
         for (const [name, entry] of eventRows) {
-          if (entry[3] !== ours) continue;
-          dispatch(name, entry[4] ? entry[4](detail, surface) : [detail]);
+          const follows = entry[3];
+          if (follows !== ours && !(Array.isArray(follows) && follows.includes(ours))) continue;
+          dispatch(name, entry[4] ? entry[4](detail, surface, ours) : [detail]);
         }
       }));
     };
@@ -322,7 +351,7 @@ export function defineCompat(def: CompatDefinition): Compat {
           report(finding, mountOptions);
         } else {
           report({ kind: "event", ...row(entry) }, mountOptions);
-          if (entry[3]) subscribe(entry[3]);
+          for (const ours of entry[3] === undefined ? [] : Array.isArray(entry[3]) ? entry[3] : [entry[3] as OurEvent]) subscribe(ours);
         }
         const set = listeners.get(event) ?? new Set();
         set.add(listener);
@@ -344,12 +373,16 @@ export function defineCompat(def: CompatDefinition): Compat {
           return undefined;
         }
         report({ kind: "method", ...row(entry) }, mountOptions);
-        return entry[3]?.(surface, ...args);
+        return entry[3]?.call(instance, surface, ...args);
       },
     };
     for (const [name] of methodRows) {
-      if (name in instance) continue;
-      Object.defineProperty(instance, name, { value: (...args: unknown[]) => instance.call(name, ...args), enumerable: false });
+      const dot = name.indexOf(".");
+      // A method of a module (`history.undo`) sits on an object named for the module.
+      const holder = dot < 0 ? instance : ((instance[name.slice(0, dot)] ??= {}) as Record<string, unknown>);
+      const key = dot < 0 ? name : name.slice(dot + 1);
+      if (key in holder) continue;
+      Object.defineProperty(holder, key, { value: (...args: unknown[]) => instance.call(name, ...args), enumerable: false });
     }
     const destroy = surface.destroy;
     (surface as { destroy: () => void }).destroy = () => { for (const stop of subscribed.values()) stop(); subscribed.clear(); destroy(); };
