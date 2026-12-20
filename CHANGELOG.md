@@ -1,3 +1,32 @@
+## 0.7.0-beta.0 (2026-12-20)
+
+Published to the `next` dist-tag only. Compatibility packages for fifteen other editors (`compat-core`, which holds the table format they share, and `compat-<name>` for each), so a page can move to this editor in steps; a script-tag build of the editor with an integrity hash; starters for eleven stacks, including a form a server renders; a playground that keeps its configuration in the link; and a migration guide. There are 28 packages now, sixteen of them new. No breaking changes from 0.6.0-beta.0.
+
+### Features
+
+- rte-migrate, html reader entry, migration guide and plugin guide ([#176](https://github.com/rathkit/rte/pull/176))
+- starters for ten stacks, each built and driven in a browser in CI ([#178](https://github.com/rathkit/rte/pull/178))
+- add compat-core, the table format and the code the compatibility packages share ([#180](https://github.com/rathkit/rte/pull/180))
+- add the compatibility packages for fifteen editors ([#181](https://github.com/rathkit/rte/pull/181))
+- add a server-rendered form starter ([#182](https://github.com/rathkit/rte/pull/182))
+- add a playground that keeps its configuration in the link ([#183](https://github.com/rathkit/rte/pull/183))
+- **ui:** add the script-tag build, one classic script with an integrity hash ([#177](https://github.com/rathkit/rte/pull/177))
+
+### Fixes
+
+- **core:** escape a note id when it is written into HTML ([#174](https://github.com/rathkit/rte/pull/174))
+
+### Documentation
+
+- rte-server is published; escape a block style when exported ([#175](https://github.com/rathkit/rte/pull/175))
+- drop an unverified focus claim from the migration checklist ([#179](https://github.com/rathkit/rte/pull/179))
+- record the decision not to ship a one-package install ([#184](https://github.com/rathkit/rte/pull/184))
+- get the README and the release steps ready for 0.7.0-beta.0 ([#185](https://github.com/rathkit/rte/pull/185))
+
+### Build
+
+- **ssr-apps:** take vite 8.3.8 and css-what 8.1.0 for the published advisories ([#173](https://github.com/rathkit/rte/pull/173))
+
 ## 0.6.0-beta.0 (2026-12-18)
 
 Published to the `next` dist-tag only. There is no 0.5.0 release: its work is in this one. Image upload, a faster keystroke in long documents, much less to load before the first paint, and documents of up to 50,000 blocks.
