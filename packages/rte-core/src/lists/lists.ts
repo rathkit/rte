@@ -9,6 +9,7 @@ import {
   type EditResult, type Path, type Pos, type Selection,
 } from "../path.ts";
 
+/** How one list is made: its `list-style-type` keyword and, for a numbered list, its first number. */
 export interface ListOptions {
   /** A `list-style-type` keyword such as `lower-alpha`. Applying the same list type with a different style changes the style. */
   readonly style?: string;

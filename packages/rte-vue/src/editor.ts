@@ -3,9 +3,11 @@ import { defineComponent, h, onBeforeUnmount, onMounted, shallowRef, watch } fro
 import type { Editor } from "@rathkit/rte-core/dom";
 import { createEditor, type StandardOptions } from "@rathkit/rte-core/standard";
 
+/** The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props. */
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 
 // The pure-call annotation lets a bundler drop the component when it is not used; this package's build keeps comments so it survives.
+/** The editor as a component. */
 export const RteEditor = /*#__PURE__*/ defineComponent({
   name: "RteEditor",
   props: {

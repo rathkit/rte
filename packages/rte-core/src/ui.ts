@@ -45,6 +45,10 @@ interface Placement {
   readonly order?: number;
 }
 
+/**
+ * An item a plugin or the editor puts in a slot for a user interface to draw: a button, a toggle, a menu and the like. It names a
+ * command and holds no markup.
+ */
 export type UiItem =
   | (Placement & { readonly kind: "button"; readonly command: string; readonly arg?: unknown; readonly icon?: IconName; readonly label?: string; readonly swatch?: string })
   /** Like a button, but it shows whether the command is active (`aria-pressed`). */
@@ -67,11 +71,13 @@ export type UiItem =
   | (Placement & { readonly kind: "panel"; readonly name: string; readonly label: string; readonly icon?: IconName })
   | (Placement & { readonly kind: "separator" });
 
+/** The name of a place an interface reads items from, such as the main toolbar. */
 export type UiSlot = string;
 
 /** The places items can go. Others may be used; these are the ones the editor itself reads. */
 export const SLOTS = { toolbar: "toolbar.main", floating: "toolbar.floating", context: "menu.context", slash: "menu.slash", status: "statusbar" } as const;
 
+/** The interface items of an editor by slot: add and remove them, read a slot, and watch for changes. */
 export class UiRegistry {
   private readonly slots = new Map<UiSlot, { items: UiItem[]; sorted: readonly UiItem[] }>();
   private readonly listeners = new Map<UiSlot, Set<() => void>>();

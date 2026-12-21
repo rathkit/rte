@@ -36,6 +36,18 @@ function link(text: string): boolean {
   return false;
 }
 
+/**
+ * Whether plain text clearly looks like Markdown: a heading, a list, a fence, a link or emphasis in a sensible place, not one stray asterisk.
+ *
+ * @example
+ * ```ts
+ * import { looksLikeMarkdown } from "@rathkit/rte-core/markdown";
+ * import assert from "node:assert/strict";
+ *
+ * assert.equal(looksLikeMarkdown("# Title\n\n- one\n- two"), true);
+ * assert.equal(looksLikeMarkdown("Just a sentence, with a * in it."), false);
+ * ```
+ */
 export function looksLikeMarkdown(input: string): boolean {
   const text = input.length > LIMIT ? input.slice(0, LIMIT) : input;
   const lines = text.split(/\r\n?|\n/);

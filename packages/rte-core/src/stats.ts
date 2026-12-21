@@ -4,6 +4,7 @@ import { inlineText, type Block, type Doc } from "./model.ts";
 import { containerPaths, getContent, type Selection } from "./path.ts";
 import { selectedText } from "./edit.ts";
 
+/** The number of words and of characters (spaces included) in the document. */
 export interface Counts {
   readonly words: number;
   /** Characters including spaces. */

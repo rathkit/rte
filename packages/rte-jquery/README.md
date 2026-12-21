@@ -4,6 +4,8 @@
 
 The editor for jQuery: `$(el).rteEditor(options)` over the custom element, with `rte:change` events. Works with jQuery 3 and 4.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-jquery](https://rathkit.com/docs/rte/api/rte-jquery/).
+
 ## Install
 
 ```sh

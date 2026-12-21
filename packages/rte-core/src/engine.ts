@@ -22,6 +22,10 @@ const dropFrom = <T>(list: T[], item: T): void => {
   if (i !== -1) list.splice(i, 1);
 };
 
+/**
+ * The state of the editor at one moment: the document, the selection, whether it is read-only or focused, and a version that goes
+ * up on every change.
+ */
 export interface EditorSnapshot {
   /** Goes up on every change to the document, selection, read-only or focus state. */
   readonly version: number;
@@ -37,6 +41,10 @@ export interface EditorSnapshot {
   readonly plugins: Readonly<Record<string, unknown>>;
 }
 
+/**
+ * What `createEngine` takes: a starting document, whether it is read-only, the platform that decides what `Mod` means in a key
+ * chord, and where warnings go.
+ */
 export interface EngineOptions {
   readonly doc?: Doc;
   readonly readOnly?: boolean;
@@ -80,8 +88,14 @@ const MAX_HISTORY = 200;
 /** A document with nothing to type in (only rules) gets an empty paragraph after them, so the caret has somewhere to be. */
 const roomy = (doc: Doc): Doc => (containerPaths(doc).length > 0 ? doc : fixup(doc));
 
+/**
+ * The editor without a page: the document, the selection and the history, the commands, keys and interface items, and the hooks
+ * plugins use. `createEngine` makes one; `Editor` in `@rathkit/rte-core/dom` draws one on a page.
+ */
 export class Engine {
+  /** The commands, by name: run one, read its state, or watch it. */
   readonly commands: CommandRegistry;
+  /** The key bindings, by chord. */
   readonly keymap: Keymap;
   /** Interface items that plugins and the editor offer, by place. Read by a user interface; the engine never draws them. */
   readonly ui = new UiRegistry();

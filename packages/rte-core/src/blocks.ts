@@ -2,6 +2,7 @@
 import { inlineText, MAX_INDENT, normalizeInline, type Align, type Block, type Direction, type Doc, type Inline } from "./model.ts";
 import { caret, clampPos, containerPaths, fixup, getBlock, kindAt, mapBlockList, pathKey, selectedContainers, type EditResult, type Path, type Pos, type Selection } from "./path.ts";
 
+/** What a block is set to by `setBlockType`: a paragraph, or a heading of level 1 to 6. */
 export type BlockKind = { readonly type: "p" } | { readonly type: "h"; readonly level: 1 | 2 | 3 | 4 | 5 | 6 };
 
 const sameKind = (block: Block, kind: BlockKind): boolean =>

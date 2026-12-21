@@ -1,6 +1,7 @@
 // A polite live region for saying what happened when nothing visible moves: "Bold on", "Link added". One per editor.
 import type { Unsubscribe } from "./types.ts";
 
+/** A live region that says messages to assistive technology. */
 export interface Announcer {
   /** Says a message to assistive technology. The same message twice in a row is said twice. */
   announce(message: string): void;
@@ -9,6 +10,7 @@ export interface Announcer {
   destroy: Unsubscribe;
 }
 
+/** Makes a live region, visually hidden but still announced, in `parent` (the page body by default). */
 export function createAnnouncer(parent: HTMLElement = document.body): Announcer {
   const element = document.createElement("div");
   element.setAttribute("role", "status");

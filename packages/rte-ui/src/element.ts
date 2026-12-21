@@ -17,6 +17,7 @@ const STYLE_ATTRIBUTES = ["theme", "scheme", "density"] as const;
 // On a server there is no HTMLElement, so the class then extends a plain class: importing this module works there, and `define` does nothing.
 const ElementBase = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
+/** The `<rte-ui>` element: the styled interface round an `<rte-editor>`. */
 export class RteUiElement extends ElementBase {
   // Written out, not spread from STYLE_ATTRIBUTES: a static field with a spread is code a bundler must keep, which kept the whole interface.
   static observedAttributes = ["theme", "scheme", "density", "selection-toolbar", "context-menu", "status", "layout", "sticky", "overflow", "fullscreen"];

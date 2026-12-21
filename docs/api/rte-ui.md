@@ -54,6 +54,8 @@ export type CatalogEditor = Pick<HeadlessEditor, "ui" | "commands" | "keymap">;
 
 Constant. Import it from `@rathkit/rte-ui`.
 
+The words the interface says, by message id, in English. A host passes its own to translate them.
+
 ```ts
 export declare const DEFAULT_MESSAGES: Readonly<Record<string, Message>>;
 ```
@@ -178,6 +180,8 @@ export interface StyleProvider {
 
 Interface. Import it from `@rathkit/rte-ui`.
 
+The styled interface that was built: its root, its toolbar, whether the editor fills the window, and what takes it away.
+
 ```ts
 export interface Ui {
     readonly root: HTMLElement;
@@ -231,6 +235,8 @@ export type UiEditor = HeadlessEditor & {
 
 Interface. Import it from `@rathkit/rte-ui`.
 
+What `createUi` takes: the root element, the style provider, a count of words and characters, the toolbar layout, the messages and the theme.
+
 ```ts
 export interface UiOptions {
     /** The element the interface is built in. It gets the `rte-root` class. */
@@ -282,6 +288,8 @@ export interface UiToolbarConfig extends ToolbarConfig {
 
 Function. Import it from `@rathkit/rte-ui`.
 
+Builds the styled interface round an editor: the toolbar and the dialogs, on the headless layer.
+
 ```ts
 export declare function createUi(editor: UiEditor, options: UiOptions): Ui;
 ```
@@ -305,6 +313,8 @@ export declare function messageCatalog(editor: CatalogEditor): Record<string, Me
 
 Function. Import it from `@rathkit/rte-ui/standard`.
 
+Builds the styled interface with the standard editor's dialogs: link, image, table, special characters and the rest.
+
 ```ts
 export declare function createStandardUi(editor: UiEditor, options: UiOptions): Ui;
 ```
@@ -314,6 +324,8 @@ export declare function createStandardUi(editor: UiEditor, options: UiOptions): 
 ### `RteUiElement`
 
 Class. Import it from `@rathkit/rte-ui/element`.
+
+The `<rte-ui>` element: the styled interface round an `<rte-editor>`.
 
 ```ts
 export declare class RteUiElement extends ElementBase {

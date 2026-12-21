@@ -6,6 +6,7 @@ import type { EditResult, Pos, Selection } from "./path.ts";
 /** The kinds of container a plugin can own. Paragraphs, headings and code blocks belong to the editor itself. */
 export type ContainerKind = "li" | "dt" | "dd" | "cell";
 
+/** What a plugin does inside a kind of container it owns: Enter, Backspace at the start, and paste. */
 export interface ContainerBehavior {
   /**
    * Enter in a container of this kind, with the selection already removed. Undefined: use the default (a line break). For `li` it is
@@ -29,6 +30,7 @@ export interface ContainerBehavior {
   pasteText?(text: string): readonly Block[] | undefined;
 }
 
+/** The behaviors in force for the kinds of container that have one (list item, definition entry, table cell); a kind with none uses the default. */
 export type Behaviors = Partial<Record<ContainerKind, ContainerBehavior>>;
 
 /**

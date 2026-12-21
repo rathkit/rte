@@ -4,6 +4,8 @@
 
 The icon set the interface uses, one SVG string each, 24 by 24, drawn in the current text color.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-icons](https://rathkit.com/docs/rte/api/rte-icons/).
+
 ## Install
 
 ```sh

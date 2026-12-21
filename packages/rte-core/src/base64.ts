@@ -2,6 +2,7 @@
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
+/** Reads base64 text into bytes, or returns undefined when it is not valid base64. */
 export function decodeBase64(input: string): Uint8Array | undefined {
   const spaced = input.replace(/\s+/g, "");
   let end = spaced.length;
@@ -23,6 +24,7 @@ export function decodeBase64(input: string): Uint8Array | undefined {
   return out.subarray(0, at);
 }
 
+/** Writes bytes as base64 text. */
 export function encodeBase64(bytes: Uint8Array): string {
   let out = "";
   for (let i = 0; i < bytes.length; i += 3) {

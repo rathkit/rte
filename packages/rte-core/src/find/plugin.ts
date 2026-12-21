@@ -6,6 +6,7 @@ import type { Plugin } from "../plugin.ts";
 import { clampPos } from "../path.ts";
 import { currentMatch, findMatches, moveScope, replaceMatches, replaceOne, scopeOf, selectMatch, stepFrom, type Match, type Scope } from "./find.ts";
 
+/** The id of the find plugin: its state is `snapshot.plugins[FIND_ID]`. */
 export const FIND_ID = "rathkit.find";
 
 /** Matches painted at most this many at a time: a search for "e" in a long document should not make a million ranges. */
@@ -42,6 +43,10 @@ const scopeIn = (snap: EditorSnapshot): Scope | undefined => {
   return scope && scope.doc === snap.doc ? { from: scope.from, to: scope.to } : undefined;
 };
 
+/**
+ * The find and replace plugin: case and whole-word options, next and previous, replace one or all in one undo step. It is in the
+ * standard editor.
+ */
 export function find(): Plugin {
   return {
     id: FIND_ID,

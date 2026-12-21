@@ -4,6 +4,8 @@
 
 The editor for Angular: a standalone directive, signals over the headless layer, and an Angular forms value accessor. A signal changes only when the value it holds does. The editor runs outside Angular's change detection and only what it reports (an edit, the editor being ready) is brought back in, so typing does not check your views.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-angular](https://rathkit.com/docs/rte/api/rte-angular/).
+
 ## Install
 
 ```sh

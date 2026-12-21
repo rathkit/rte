@@ -2,6 +2,10 @@
 import type { Plugin } from "../plugin.ts";
 import { addressShortcut, blockShortcut, spanShortcut } from "./autoformat.ts";
 
+/**
+ * Which typed shortcuts are on: block shortcuts (`# `, `> `, three backticks, three dashes), marks (`**bold**`, `_italic_`,
+ * backticks), and links from a web address.
+ */
 export interface AutoformatOptions {
   /** `# ` heading, `> ` quote, three backticks a code block, three dashes a rule. Default on. */
   readonly blocks?: boolean;
@@ -11,6 +15,10 @@ export interface AutoformatOptions {
   readonly links?: boolean;
 }
 
+/**
+ * The typed shortcuts plugin: `# ` makes a heading, `> ` a quote, `**bold**` bold text, a web address followed by a space a link.
+ * One undo takes a conversion back. It is in the standard editor.
+ */
 export function autoformat(options: AutoformatOptions = {}): Plugin {
   return {
     id: "rathkit.autoformat",

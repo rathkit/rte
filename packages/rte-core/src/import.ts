@@ -50,6 +50,10 @@ export interface ImportRecognizer {
   listItemStyle?(li: HElement): { readonly type: "ul" | "ol"; readonly style?: string } | undefined;
 }
 
+/**
+ * How HTML is read into a document: the SVG cleaner, recognizers for a source's markup, the class names, font values and frames to
+ * keep, and the content policy.
+ */
 export interface ImportOptions {
   /**
    * Cleans an SVG data address and returns a safe one, or undefined to refuse it. Without this, SVG images are refused:
@@ -129,6 +133,7 @@ const MARK_TAGS: Record<string, "bold" | "italic" | "underline" | "strike" | "co
 };
 const COLOR = COLOR_VALUE;
 
+/** Reads the text of a `style` attribute into a map of property to value. */
 export function parseStyle(style: string | undefined): Map<string, string> {
   const out = new Map<string, string>();
   if (!style) return out;
@@ -1085,6 +1090,19 @@ export function importBlocks(html: string, options: ImportOptions = {}): Block[]
   }
 }
 
+/**
+ * Reads HTML into a document, dropping and rewriting what the content policy does not allow.
+ *
+ * @example
+ * ```ts
+ * import { exportHtml, importHtml } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * // Script is dropped, and a `<b>` is written as `<strong>`.
+ * const doc = importHtml("<p>Hello <b>world</b><script>alert(1)</script></p>");
+ * assert.equal(exportHtml(doc), "<p>Hello <strong>world</strong></p>");
+ * ```
+ */
 export function importHtml(html: string, options: ImportOptions = {}): Doc {
   const blocks = importBlocks(html, { keepEmptyBlocks: true, ...options });
   // Something to type in: a document of only rules (or nothing) gets an empty paragraph at the end.

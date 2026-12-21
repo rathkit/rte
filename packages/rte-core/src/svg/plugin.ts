@@ -2,6 +2,10 @@
 import type { Plugin } from "../plugin.ts";
 import { sanitizeSvgDataUrl } from "./svg.ts";
 
+/**
+ * The SVG plugin: cleans SVG images of everything that can run script or load files, and lets content carry them once cleaned. It
+ * is in the standard editor.
+ */
 export function svg(): Plugin {
   return {
     id: "rathkit.svg",

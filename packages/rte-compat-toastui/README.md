@@ -4,6 +4,8 @@
 
 Moves a page off Toast UI Editor in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Toast UI Editor, and the instance answers Toast UI Editor's methods and events over it, until the page has moved to our own API fully. Written against the Toast UI Editor 3.2.2 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-toastui](https://rathkit.com/docs/rte/api/rte-compat-toastui/).
+
 ## Install
 
 ```sh

@@ -4,6 +4,8 @@
 
 Moves a page off Summernote in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Summernote, and the instance answers Summernote's methods and events over it, until the page has moved to our own API fully. Written against the Summernote 0.9.0 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-summernote](https://rathkit.com/docs/rte/api/rte-compat-summernote/).
+
 ## Install
 
 ```sh

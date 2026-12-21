@@ -72,6 +72,8 @@ export declare const ANCHOR_ID: RegExp;
 
 Type. Import it from `@rathkit/rte-core`.
 
+How a block's text lines up: left, centered, right or justified.
+
 ```ts
 export type Align = "left" | "center" | "right" | "justify";
 ```
@@ -79,6 +81,8 @@ export type Align = "left" | "center" | "right" | "justify";
 ### `Behaviors`
 
 Type. Import it from `@rathkit/rte-core`.
+
+The behaviors in force for the kinds of container that have one (list item, definition entry, table cell); a kind with none uses the default.
 
 ```ts
 export type Behaviors = Partial<Record<ContainerKind, ContainerBehavior>>;
@@ -88,6 +92,8 @@ export type Behaviors = Partial<Record<ContainerKind, ContainerBehavior>>;
 
 Type. Import it from `@rathkit/rte-core`.
 
+A block of the document: a paragraph, heading, list, definition list, table, quote (or collapsible section), code block, rule or embed.
+
 ```ts
 export type Block = Paragraph | Heading | List | DefinitionList | Table | Quote | CodeBlock | Rule | Embed;
 ```
@@ -95,6 +101,8 @@ export type Block = Paragraph | Heading | List | DefinitionList | Table | Quote 
 ### `BlockKind`
 
 Type. Import it from `@rathkit/rte-core`.
+
+What a block is set to by `setBlockType`: a paragraph, or a heading of level 1 to 6.
 
 ```ts
 export type BlockKind = {
@@ -154,6 +162,9 @@ export interface CellBorder {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+What a paste or a drop carries: the HTML, the plain text, the raw rich text when the platform gives it, and every format the
+clipboard offered.
+
 ```ts
 export interface ClipboardData {
     readonly html?: string;
@@ -168,6 +179,8 @@ export interface ClipboardData {
 ### `CodeBlock`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A block of preformatted code: its text, and optionally its language.
 
 ```ts
 export interface CodeBlock {
@@ -184,6 +197,8 @@ export interface CodeBlock {
 ### `CommandContext`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+What a command is given when it runs: the snapshot of the editor, and the means to change it as one history step.
 
 ```ts
 export interface CommandContext {
@@ -209,6 +224,9 @@ export interface CommandContext {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A command a plugin adds: its name and label, whether it changes the document, what it does when it runs, and how its state
+follows the snapshot.
+
 ```ts
 export interface CommandDef<A = unknown, V = unknown> {
     /** Stable and namespaced: `format.bold`, `block.heading`, `history.undo`. Plugin commands start with the plugin id. */
@@ -231,6 +249,8 @@ export interface CommandDef<A = unknown, V = unknown> {
 ### `CommandRegistry`
 
 Class. Import it from `@rathkit/rte-core`.
+
+The commands of an editor by name: add one, ask whether one exists, list them, read the state of one, run one, and watch the state of one.
 
 ```ts
 export declare class CommandRegistry {
@@ -260,6 +280,9 @@ export declare class CommandRegistry {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+What a command says about itself right now: whether it can run, whether it is on (bold at the caret), and its value (the current
+heading level).
+
 ```ts
 export interface CommandState<V = unknown> {
     readonly enabled: boolean;
@@ -273,6 +296,8 @@ export interface CommandState<V = unknown> {
 ### `ContainerBehavior`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+What a plugin does inside a kind of container it owns: Enter, Backspace at the start, and paste.
 
 ```ts
 export interface ContainerBehavior {
@@ -381,6 +406,8 @@ export type CopyFormatter = (blocks: readonly Block[]) => Readonly<Record<string
 
 Interface. Import it from `@rathkit/rte-core`.
 
+The number of words and of characters (spaces included) in the document.
+
 ```ts
 export interface Counts {
     readonly words: number;
@@ -403,6 +430,8 @@ export declare const DEFAULT_MARKER: (type: "ul" | "ol", depth: number) => strin
 
 Interface. Import it from `@rathkit/rte-core`.
 
+One term or detail of a definition list, with its inline content.
+
 ```ts
 export interface DefinitionEntry {
     /** A term (`dt`) or the detail that describes it (`dd`). */
@@ -414,6 +443,8 @@ export interface DefinitionEntry {
 ### `DefinitionList`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A definition list: terms and the details that describe them, in order.
 
 ```ts
 export interface DefinitionList {
@@ -450,6 +481,8 @@ export type Direction = "ltr" | "rtl";
 
 Interface. Import it from `@rathkit/rte-core`.
 
+The document: a list of blocks. It is a plain, read-only value, and every edit makes a new one.
+
 ```ts
 export interface Doc {
     readonly blocks: readonly Block[];
@@ -459,6 +492,8 @@ export interface Doc {
 ### `EditResult`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+What an editing operation returns: the new document and the selection to use after it.
 
 ```ts
 export interface EditResult {
@@ -480,6 +515,9 @@ export type EditorHandle = Pick<Engine, "snapshot" | "apply" | "commands" | "sub
 ### `EditorSnapshot`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+The state of the editor at one moment: the document, the selection, whether it is read-only or focused, and a version that goes
+up on every change.
 
 ```ts
 export interface EditorSnapshot {
@@ -523,9 +561,14 @@ export interface Embed {
 
 Class. Import it from `@rathkit/rte-core`.
 
+The editor without a page: the document, the selection and the history, the commands, keys and interface items, and the hooks
+plugins use. `createEngine` makes one; `Editor` in `@rathkit/rte-core/dom` draws one on a page.
+
 ```ts
 export declare class Engine {
+    /** The commands, by name: run one, read its state, or watch it. */
     readonly commands: CommandRegistry;
+    /** The key bindings, by chord. */
     readonly keymap: Keymap;
     /** Interface items that plugins and the editor offer, by place. Read by a user interface; the engine never draws them. */
     readonly ui: UiRegistry;
@@ -647,6 +690,9 @@ export declare class Engine {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+What `createEngine` takes: a starting document, whether it is read-only, the platform that decides what `Mod` means in a key
+chord, and where warnings go.
+
 ```ts
 export interface EngineOptions {
     readonly doc?: Doc;
@@ -735,6 +781,8 @@ export interface FieldChoice {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A heading of level 1 to 6, with its inline content, its anchor, its alignment and its direction.
+
 ```ts
 export interface Heading {
     readonly type: "h";
@@ -765,6 +813,8 @@ export type IconName = string;
 
 Interface. Import it from `@rathkit/rte-core`.
 
+An image: its address, its description and size, and how it sits among text.
+
 ```ts
 export interface Image {
     readonly type: "image";
@@ -783,6 +833,8 @@ export interface Image {
 
 Type. Import it from `@rathkit/rte-core`.
 
+How an image sits among text: floated left or right with the text wrapping round it, or on a line of its own in the middle.
+
 ```ts
 export type ImageAlign = "left" | "right" | "center";
 ```
@@ -790,6 +842,9 @@ export type ImageAlign = "left" | "right" | "center";
 ### `ImportOptions`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+How HTML is read into a document: the SVG cleaner, recognizers for a source's markup, the class names, font values and frames to
+keep, and the content policy.
 
 ```ts
 export interface ImportOptions {
@@ -857,6 +912,8 @@ export interface ImportOptions {
 
 Type. Import it from `@rathkit/rte-core`.
 
+What the content of a block is made of: a run of text, a line break, an image or a footnote reference.
+
 ```ts
 export type Inline = TextRun | LineBreak | Image | Note;
 ```
@@ -874,6 +931,8 @@ export type ItemChild = List | Paragraph | Heading | CodeBlock | Quote | Rule;
 ### `KeyBinding`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A key chord and the command it runs, with an optional argument. A binding marked `stack` shares its chord with others that say so.
 
 ```ts
 export interface KeyBinding {
@@ -893,6 +952,8 @@ export interface KeyBinding {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+What a key press needs to be matched to a chord: the key, and whether Ctrl, Meta, Alt and Shift are down. A browser `KeyboardEvent` fits.
+
 ```ts
 export interface KeyEventLike {
     readonly key: string;
@@ -906,6 +967,9 @@ export interface KeyEventLike {
 ### `Keymap`
 
 Class. Import it from `@rathkit/rte-core`.
+
+The key bindings of an editor: add, override and remove them, turn a written chord into its canonical form, find the chord of a
+command, and the chord of a key press.
 
 ```ts
 export declare class Keymap {
@@ -952,6 +1016,8 @@ export declare const LINK_REL: RegExp;
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A line break inside a block (`<br>`), or, in a list item, the break between two paragraphs of the item.
+
 ```ts
 export interface LineBreak {
     readonly type: "br";
@@ -976,6 +1042,8 @@ export type LinkMark = Extract<Mark, {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A bulleted (`ul`) or numbered (`ol`) list of items, or the document's list of footnotes.
+
 ```ts
 export interface List {
     readonly type: "ul" | "ol";
@@ -993,6 +1061,8 @@ export interface List {
 ### `ListItem`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+One item of a list: its own inline content, and what follows it (nested lists, paragraphs, headings and the like).
 
 ```ts
 export interface ListItem {
@@ -1029,6 +1099,9 @@ export declare const MAX_INDENT = 8;
 
 Type. Import it from `@rathkit/rte-core`.
 
+Formatting on a run of text: bold, italic, underline, strike, code, superscript, subscript, highlight, a link, a color, a
+background, a class, or a font family or size.
+
 ```ts
 export type Mark = {
     readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" | "highlight";
@@ -1054,6 +1127,8 @@ export type Mark = {
 ### `MarkType`
 
 Type. Import it from `@rathkit/rte-core`.
+
+The name of a kind of mark: `bold`, `link` and the rest.
 
 ```ts
 export type MarkType = Mark["type"];
@@ -1099,6 +1174,8 @@ export interface Note {
 
 Type. Import it from `@rathkit/rte-core`.
 
+The type of `ops`, the editing toolkit handed to plugins.
+
 ```ts
 export type Ops = typeof ops;
 ```
@@ -1107,6 +1184,8 @@ export type Ops = typeof ops;
 
 Constant. Import it from `@rathkit/rte-core`.
 
+The version of the plugin API this editor has. A plugin says which versions it supports, and a mismatch fails when it is added.
+
 ```ts
 export declare const PLUGIN_API_VERSION = 1;
 ```
@@ -1114,6 +1193,8 @@ export declare const PLUGIN_API_VERSION = 1;
 ### `Paragraph`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A paragraph: inline content, with an optional anchor, alignment, direction and indent.
 
 ```ts
 export interface Paragraph {
@@ -1144,6 +1225,8 @@ export type PasteHandler = (data: ClipboardData) => readonly Block[] | undefined
 
 Type. Import it from `@rathkit/rte-core`.
 
+Where a container of text is in the document: the index of each block on the way down.
+
 ```ts
 export type Path = readonly number[];
 ```
@@ -1151,6 +1234,8 @@ export type Path = readonly number[];
 ### `Platform`
 
 Type. Import it from `@rathkit/rte-core`.
+
+Which key convention to use: `apple` (Command is `Mod`) or `other` (Control is `Mod`).
 
 ```ts
 export type Platform = "apple" | "other";
@@ -1160,29 +1245,65 @@ export type Platform = "apple" | "other";
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A plugin: an `id`, the plugin API versions it supports, a `setup` function that is given the host, and optionally a part that
+draws on the page.
+
 ```ts
 export interface Plugin {
     /** Unique and namespaced: `rathkit.table`, `acme.mentions`. Command names should start with it. */
     readonly id: string;
     /** The plugin API versions it supports: `1`, `1.x`, or a range such as `>=1 <3`. A mismatch fails when it is added. */
     readonly api: string;
+    /** Called once when the plugin is added, with the host. What it returns is called when the plugin is removed. */
     setup(host: PluginHost): void | Unsubscribe;
     /** Only in a browser: the part that draws and handles things on the page (table handles, say). The engine never calls it. */
     readonly view?: ViewExtension;
 }
 ```
 
+Example:
+
+```ts
+import { createEngine, exportHtml, type Plugin } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+const hello: Plugin = {
+  id: "acme.hello",
+  api: ">=1 <2",
+  setup(host) {
+    host.command({
+      name: "acme.hello",
+      label: "Say hello",
+      run: (ctx) => ctx.apply("hello", (doc, selection) => host.ops.insertText(doc, selection, "Hello")),
+    });
+    host.keybinding({ key: "Mod-Shift-h", command: "acme.hello" });
+  },
+};
+
+const engine = createEngine();
+engine.use(hello);
+assert.equal(engine.commands.run("acme.hello"), true);
+assert.equal(exportHtml(engine.document), "<p>Hello</p>");
+```
+
 ### `PluginHost`
 
 Interface. Import it from `@rathkit/rte-core`.
 
+What a plugin is handed when it is set up, and what it can add: commands, keys, paste and copy hooks, repairs, import and export
+options, interface items.
+
 ```ts
 export interface PluginHost {
+    /** What the plugin sees of the editor: the snapshot, `apply`, the commands and the rest of `EditorHandle`. */
     readonly editor: EditorHandle;
     /** The editing operations, so a plugin does not import the editor to use them. */
     readonly ops: Ops;
+    /** Adds a named command. Removing the plugin removes it. */
     command<A, V>(def: CommandDef<A, V>): void;
+    /** Binds a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it, unless both say `stack`. */
     keybinding(binding: KeyBinding): void;
+    /** Sees the raw clipboard before anything is cleaned; the first handler to return blocks takes the paste. */
     pasteHandler(handler: PasteHandler): void;
     /** Adds a repair that runs after every edit that changes the document. */
     normalize(normalizer: Normalizer): void;
@@ -1212,6 +1333,8 @@ export interface PluginHost {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A position in the document: a path to a container of text, and a character offset in it.
+
 ```ts
 export interface Pos {
     readonly path: Path;
@@ -1223,6 +1346,8 @@ export interface Pos {
 ### `Quote`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A quote of blocks, or, when it has an open state, a collapsible section (`details`).
 
 ```ts
 export interface Quote {
@@ -1249,6 +1374,8 @@ export declare const ROW_HEIGHT: RegExp;
 ### `Rule`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A horizontal rule.
 
 ```ts
 export interface Rule {
@@ -1289,6 +1416,8 @@ export declare const SLOTS: {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+The image that is selected, with where it is.
+
 ```ts
 export interface SelectedImage {
     readonly path: Path;
@@ -1302,6 +1431,8 @@ export interface SelectedImage {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+The selection: an anchor and a focus, the two ends of a range. A caret has both at the same position.
+
 ```ts
 export interface Selection {
     readonly anchor: Pos;
@@ -1312,6 +1443,8 @@ export interface Selection {
 ### `Table`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+A table: rows of cells, with optional column widths, a caption and a header row and column.
 
 ```ts
 export interface Table {
@@ -1335,6 +1468,8 @@ export interface Table {
 ### `TableCell`
 
 Interface. Import it from `@rathkit/rte-core`.
+
+One cell of a table: its blocks, the columns and rows it spans, whether it is a header, and its background, border and alignment.
 
 ```ts
 export interface TableCell {
@@ -1364,6 +1499,8 @@ export interface TableCell {
 
 Interface. Import it from `@rathkit/rte-core`.
 
+A piece of text and the marks on it.
+
 ```ts
 export interface TextRun {
     readonly type: "text";
@@ -1385,6 +1522,9 @@ export type TextTrigger = (doc: Doc, sel: Selection, typed: string) => TriggerRe
 ### `UiItem`
 
 Type. Import it from `@rathkit/rte-core`.
+
+An item a plugin or the editor puts in a slot for a user interface to draw: a button, a toggle, a menu and the like. It names a
+command and holds no markup.
 
 ```ts
 export type UiItem = (Placement & {
@@ -1416,6 +1556,8 @@ export type UiItem = (Placement & {
 
 Class. Import it from `@rathkit/rte-core`.
 
+The interface items of an editor by slot: add and remove them, read a slot, and watch for changes.
+
 ```ts
 export declare class UiRegistry {
     private readonly slots;
@@ -1437,6 +1579,8 @@ export declare class UiRegistry {
 
 Type. Import it from `@rathkit/rte-core`.
 
+The name of a place an interface reads items from, such as the main toolbar.
+
 ```ts
 export type UiSlot = string;
 ```
@@ -1444,6 +1588,8 @@ export type UiSlot = string;
 ### `Unsubscribe`
 
 Type. Import it from `@rathkit/rte-core`.
+
+A function that stops what it was returned from: a listener, a subscription, an added item.
 
 ```ts
 export type Unsubscribe = () => void;
@@ -1511,6 +1657,8 @@ export declare function asChildren(blocks: readonly Block[]): ItemChild[];
 
 Function. Import it from `@rathkit/rte-core`.
 
+The paths of every container of text in a block: the block itself, its list items, table cells and so on.
+
 ```ts
 export declare function blockContainers(block: Block, prefix: readonly number[]): Path[];
 ```
@@ -1531,6 +1679,8 @@ export declare function blockKindAt(doc: Doc, sel: Selection): {
 ### `caret`
 
 Constant. Import it from `@rathkit/rte-core`.
+
+A selection that is a caret at a position.
 
 ```ts
 export declare const caret: (pos: Pos) => Selection;
@@ -1655,13 +1805,29 @@ export declare function countText(text: string): Counts;
 
 Function. Import it from `@rathkit/rte-core`.
 
+Makes an editor without a page, with the standard commands, keys and interface items. Lists, tables and the other optional parts are plugins.
+
 ```ts
 export declare function createEngine(options?: EngineOptions): Engine;
+```
+
+Example:
+
+```ts
+import { createEngine, exportHtml, importHtml } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+const engine = createEngine({ doc: importHtml("<p>Hello</p>") });
+engine.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 5 } });
+assert.equal(engine.commands.run("format.bold"), true);
+assert.equal(exportHtml(engine.document), "<p><strong>Hello</strong></p>");
 ```
 
 ### `decodeBase64`
 
 Function. Import it from `@rathkit/rte-core`.
+
+Reads base64 text into bytes, or returns undefined when it is not valid base64.
 
 ```ts
 export declare function decodeBase64(input: string): Uint8Array | undefined;
@@ -1681,6 +1847,9 @@ export declare function defaultPaste(data: ClipboardData, importOptions?: Import
 
 Function. Import it from `@rathkit/rte-core`.
 
+Deletes the selection, or the character before the caret; at the start of a block it joins the block with the one before, unless
+a container behavior takes over.
+
 ```ts
 export declare function deleteBackward(doc: Doc, sel: Selection, behaviors?: Behaviors): EditResult;
 ```
@@ -1688,6 +1857,8 @@ export declare function deleteBackward(doc: Doc, sel: Selection, behaviors?: Beh
 ### `deleteForward`
 
 Function. Import it from `@rathkit/rte-core`.
+
+Deletes the selection, or the character after the caret; at the end of a block it joins the next block into it.
 
 ```ts
 export declare function deleteForward(doc: Doc, sel: Selection): EditResult;
@@ -1748,6 +1919,8 @@ export declare function directionAt(doc: Doc, sel: Selection): Direction | undef
 
 Constant. Import it from `@rathkit/rte-core`.
 
+A document with one empty paragraph.
+
 ```ts
 export declare const emptyDoc: Doc;
 ```
@@ -1755,6 +1928,8 @@ export declare const emptyDoc: Doc;
 ### `encodeBase64`
 
 Function. Import it from `@rathkit/rte-core`.
+
+Writes bytes as base64 text.
 
 ```ts
 export declare function encodeBase64(bytes: Uint8Array): string;
@@ -1776,6 +1951,8 @@ export declare function endAtBlockEnd(doc: Doc, sel: Selection): Selection;
 
 Function. Import it from `@rathkit/rte-core`.
 
+The position at the end of the document.
+
 ```ts
 export declare function endOf(doc: Doc): Pos;
 ```
@@ -1783,6 +1960,8 @@ export declare function endOf(doc: Doc): Pos;
 ### `exportBlock`
 
 Function. Import it from `@rathkit/rte-core`.
+
+Writes one block as HTML.
 
 ```ts
 export declare function exportBlock(block: Block): string;
@@ -1792,6 +1971,8 @@ export declare function exportBlock(block: Block): string;
 
 Function. Import it from `@rathkit/rte-core`.
 
+Writes a document as HTML, with the blocks separated by `separator` (default a newline).
+
 ```ts
 export declare function exportHtml(doc: Doc, separator?: string, options?: ExportOptions): string;
 ```
@@ -1799,6 +1980,8 @@ export declare function exportHtml(doc: Doc, separator?: string, options?: Expor
 ### `exportInline`
 
 Function. Import it from `@rathkit/rte-core`.
+
+Writes inline content as HTML.
 
 ```ts
 export declare function exportInline(content: readonly Inline[]): string;
@@ -1861,6 +2044,8 @@ export declare function getBlock(doc: Doc, path: Path): Block | undefined;
 
 Function. Import it from `@rathkit/rte-core`.
 
+The inline content of the container at a path.
+
 ```ts
 export declare function getContent(doc: Doc, path: Path): readonly Inline[];
 ```
@@ -1910,8 +2095,21 @@ export declare function importBlocks(html: string, options?: ImportOptions): Blo
 
 Function. Import it from `@rathkit/rte-core`.
 
+Reads HTML into a document, dropping and rewriting what the content policy does not allow.
+
 ```ts
 export declare function importHtml(html: string, options?: ImportOptions): Doc;
+```
+
+Example:
+
+```ts
+import { exportHtml, importHtml } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+// Script is dropped, and a `<b>` is written as `<strong>`.
+const doc = importHtml("<p>Hello <b>world</b><script>alert(1)</script></p>");
+assert.equal(exportHtml(doc), "<p>Hello <strong>world</strong></p>");
 ```
 
 ### `importText`
@@ -1968,6 +2166,8 @@ export declare function indentAt(doc: Doc, sel: Selection): number;
 
 Constant. Import it from `@rathkit/rte-core`.
 
+The length of inline content in characters; a line break and an image each count as one.
+
 ```ts
 export declare const inlineLength: (content: readonly Inline[]) => number;
 ```
@@ -1997,6 +2197,8 @@ export declare function insertBlocks(doc: Doc, sel: Selection, blocks: readonly 
 
 Function. Import it from `@rathkit/rte-core`.
 
+Inserts a line break at the caret, in place of a selection.
+
 ```ts
 export declare function insertLineBreak(doc: Doc, sel: Selection): EditResult;
 ```
@@ -2015,13 +2217,28 @@ export declare function insertRule(doc: Doc, sel: Selection): EditResult;
 
 Function. Import it from `@rathkit/rte-core`.
 
+Types text at the caret, in place of a selection, with the marks given or the ones at the caret.
+
 ```ts
 export declare function insertText(doc: Doc, sel: Selection, value: string, marks?: readonly Mark[]): EditResult;
+```
+
+Example:
+
+```ts
+import { caret, emptyDoc, exportHtml, insertText } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+const result = insertText(emptyDoc, caret({ path: [0], offset: 0 }), "Hi");
+assert.equal(exportHtml(result.doc), "<p>Hi</p>");
+assert.equal(result.selection.focus.offset, 2); // the caret is after the new text
 ```
 
 ### `isCollapsed`
 
 Constant. Import it from `@rathkit/rte-core`.
+
+Whether a selection is a caret.
 
 ```ts
 export declare const isCollapsed: (sel: Selection) => boolean;
@@ -2030,6 +2247,8 @@ export declare const isCollapsed: (sel: Selection) => boolean;
 ### `isNotes`
 
 Constant. Import it from `@rathkit/rte-core`.
+
+Whether a block is the document's list of footnotes.
 
 ```ts
 export declare const isNotes: (block: Block | undefined) => block is List & {
@@ -2144,6 +2363,9 @@ export declare const noteIds: (doc: Doc) => string[];
 
 Constant. Import it from `@rathkit/rte-core`.
 
+The editing toolkit handed to plugins: reading and changing the document by position, importing and exporting, and the editing
+operations, as plain functions.
+
 ```ts
 export declare const ops: {
     readonly isNotes: typeof isNotes;
@@ -2211,6 +2433,8 @@ export declare const ops: {
 
 Function. Import it from `@rathkit/rte-core`.
 
+Reads the text of a `style` attribute into a map of property to value.
+
 ```ts
 export declare function parseStyle(style: string | undefined): Map<string, string>;
 ```
@@ -2219,13 +2443,30 @@ export declare function parseStyle(style: string | undefined): Map<string, strin
 
 Function. Import it from `@rathkit/rte-core`.
 
+Turns what a paste carries into blocks: the first handler that returns blocks takes it, otherwise the HTML is read, otherwise the plain text.
+
 ```ts
 export declare function pasteBlocks(data: ClipboardData, handlers?: readonly PasteHandler[], importOptions?: ImportOptions): readonly Block[];
+```
+
+Example:
+
+```ts
+import { exportHtml, pasteBlocks } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+const blocks = pasteBlocks({ html: "<p>One</p><p>Two</p>" });
+assert.equal(exportHtml({ blocks }), "<p>One</p><p>Two</p>");
+// A handler that returns blocks takes the paste.
+const mine = pasteBlocks({ text: "x" }, [() => [{ type: "hr" }]]);
+assert.deepEqual(mine, [{ type: "hr" }]);
 ```
 
 ### `pathKey`
 
 Constant. Import it from `@rathkit/rte-core`.
+
+A path as text, for use as a key.
 
 ```ts
 export declare const pathKey: (path: Path) => string;
@@ -2285,6 +2526,8 @@ export declare function safeUrl(raw: string | undefined, schemes: ReadonlySet<st
 
 Constant. Import it from `@rathkit/rte-core`.
 
+Whether two lists of cell paths are the same cells in the same order.
+
 ```ts
 export declare const sameCells: (a: readonly Path[], b: readonly Path[]) => boolean;
 ```
@@ -2307,6 +2550,16 @@ Whether a version satisfies a range written as `N`, `N.x`, `>=N`, `<N` or a pair
 
 ```ts
 export declare function satisfiesApi(range: string, version: number): boolean;
+```
+
+Example:
+
+```ts
+import { PLUGIN_API_VERSION, satisfiesApi } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+assert.equal(satisfiesApi(">=1 <2", PLUGIN_API_VERSION), true);
+assert.equal(satisfiesApi("2", PLUGIN_API_VERSION), false);
 ```
 
 ### `selectedContainers`
@@ -2365,6 +2618,8 @@ export declare function setBlockType(doc: Doc, sel: Selection, kind: BlockKind):
 ### `setContent`
 
 Constant. Import it from `@rathkit/rte-core`.
+
+The document with the inline content of the container at a path replaced.
 
 ```ts
 export declare const setContent: (doc: Doc, path: Path, content: readonly Inline[]) => Doc;
@@ -2438,6 +2693,8 @@ export declare function startOf(doc: Doc): Pos;
 
 Constant. Import it from `@rathkit/rte-core`.
 
+A run of text with the marks given, none by default.
+
 ```ts
 export declare const text: (value: string, marks?: readonly Mark[]) => TextRun;
 ```
@@ -2467,8 +2724,22 @@ export declare function toggleCodeBlock(doc: Doc, sel: Selection): EditResult;
 
 Function. Import it from `@rathkit/rte-core`.
 
+Puts a mark on the selected text, or takes it off when all of it already has it; at a caret it sets the mark for the text typed next.
+
 ```ts
 export declare function toggleMark(doc: Doc, sel: Selection, mark: Mark): EditResult;
+```
+
+Example:
+
+```ts
+import { exportHtml, importHtml, toggleMark } from "@rathkit/rte-core";
+import assert from "node:assert/strict";
+
+const selection = { anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 3 } };
+const bold = toggleMark(importHtml("<p>abc</p>"), selection, { type: "bold" });
+assert.equal(exportHtml(bold.doc), "<p><strong>abc</strong></p>");
+assert.equal(exportHtml(toggleMark(bold.doc, selection, { type: "bold" }).doc), "<p>abc</p>"); // again: off
 ```
 
 ### `toggleQuote`
@@ -2515,6 +2786,9 @@ export declare const CONTENT_MESSAGES: {
 ### `Editor`
 
 Class. Import it from `@rathkit/rte-core/dom`.
+
+The editor on a page: it draws a document in an element, handles the keyboard, mouse, clipboard and composition, and reports
+what changes. The state, commands and plugins are in `engine`, which has no page of its own.
 
 ```ts
 export declare class Editor {
@@ -2687,9 +2961,13 @@ with the same timing; see docs/EVENTS.md.
 
 ```ts
 export interface EditorEvents {
+    /** Called with the document's HTML after an edit that altered it. Not for `setHtml`, and not for a selection that only moved. */
     change: (html: string) => void;
+    /** Called when the editor's own surface gains the keyboard focus. */
     focus: (editor: Editor) => void;
+    /** Called when the editor's own surface loses the keyboard focus. Focus moving to the toolbar counts. */
     blur: (editor: Editor) => void;
+    /** Called when the caret or selection moved or changed; typing moves it too. */
     selection: (selection: Selection) => void;
 }
 ```
@@ -2698,10 +2976,16 @@ export interface EditorEvents {
 
 Interface. Import it from `@rathkit/rte-core/dom`.
 
+What the browser editor takes: the element to draw in, the starting HTML, whether it is read-only or disabled, the plugins, the
+content policy, a placeholder, a length limit and the callbacks.
+
 ```ts
 export interface EditorOptions {
+    /** The element the editor is drawn in. */
     readonly element: HTMLElement;
+    /** The starting document as HTML. It is read like anything pasted or loaded, under the content policy. */
     readonly html?: string;
+    /** Functions that see a paste before the editor reads it: the first to return blocks takes the paste. */
     readonly pasteHandlers?: readonly PasteHandler[];
     /** No edits; the page can still be focused, selected and copied from. Default false. */
     readonly readOnly?: boolean;
@@ -2746,6 +3030,8 @@ export interface EditorOptions {
 
 Function. Import it from `@rathkit/rte-core/dom`.
 
+The place in the page, a node and an offset, for a position in the document, or null when the position is not drawn.
+
 ```ts
 export declare function domFromPos(root: HTMLElement, pos: Pos): {
     node: Node;
@@ -2769,6 +3055,8 @@ export declare function missingFeatures(scope?: Scope): string[];
 ### `posFromDom`
 
 Function. Import it from `@rathkit/rte-core/dom`.
+
+The position in the document for a place in the page, a node and an offset, or null when the place is not in a text container.
 
 ```ts
 export declare function posFromDom(root: HTMLElement, node: Node, offset: number): Pos | null;
@@ -2804,6 +3092,8 @@ export declare const LIST_STYLES: Readonly<Record<"ul" | "ol", readonly string[]
 
 Interface. Import it from `@rathkit/rte-core/lists`.
 
+How one list is made: its `list-style-type` keyword and, for a numbered list, its first number.
+
 ```ts
 export interface ListOptions {
     /** A `list-style-type` keyword such as `lower-alpha`. Applying the same list type with a different style changes the style. */
@@ -2816,6 +3106,8 @@ export interface ListOptions {
 ### `ListsOptions`
 
 Interface. Import it from `@rathkit/rte-core/lists`.
+
+How the lists plugin behaves: the deepest nesting, whether Tab moves items in and out, and whether typed shortcuts start a list.
 
 ```ts
 export interface ListsOptions {
@@ -2841,6 +3133,8 @@ export declare function backspaceAtEntryStart(doc: Doc, pos: Pos): EditResult | 
 ### `inDefinitionList`
 
 Constant. Import it from `@rathkit/rte-core/lists`.
+
+Whether the container at a path is a term or detail of a definition list.
 
 ```ts
 export declare const inDefinitionList: (doc: Doc, path: Path) => boolean;
@@ -2908,8 +3202,25 @@ export declare function listStyleAt(doc: Doc, sel: Selection): {
 
 Function. Import it from `@rathkit/rte-core/lists`.
 
+The lists plugin: bulleted, numbered and definition lists, with the commands, Tab, Enter and Backspace in items, and the typed
+shortcuts. It is in the standard editor.
+
 ```ts
 export declare function lists(options?: ListsOptions): Plugin;
+```
+
+Example:
+
+```ts
+import { createEngine, exportHtml, importHtml } from "@rathkit/rte-core";
+import { lists } from "@rathkit/rte-core/lists";
+import assert from "node:assert/strict";
+
+const engine = createEngine({ doc: importHtml("<p>one</p><p>two</p>") });
+engine.use(lists());
+engine.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [1], offset: 3 } });
+assert.equal(engine.commands.run("list.bulleted"), true);
+assert.equal(exportHtml(engine.document), "<ul><li>one</li><li>two</li></ul>");
 ```
 
 ### `outdentItems`
@@ -3021,6 +3332,8 @@ export declare const BORDER_PRESETS: Readonly<Record<string, CellBorder | null |
 
 Interface. Import it from `@rathkit/rte-core/tables`.
 
+What `table.insert` takes: the number of rows and columns, and whether the first row is a header.
+
 ```ts
 export interface InsertTableOptions {
     readonly rows?: number;
@@ -3051,7 +3364,16 @@ export interface TableProperties {
 
 ### `TablesOptions`
 
-Type. Import it from `@rathkit/rte-core/tables`.
+Interface. Import it from `@rathkit/rte-core/tables`.
+
+How the tables plugin behaves: today, whether Tab and Shift+Tab move between cells.
+
+```ts
+export interface TablesOptions {
+    /** Tab and Shift+Tab move between cells. Off: the browser keeps Tab for moving focus. Default on. */
+    readonly tabBetweenCells?: boolean;
+}
+```
 
 ### `borderPreset`
 
@@ -3097,6 +3419,8 @@ export declare function cellAlign(doc: Doc, sel: Selection): string;
 
 Constant. Import it from `@rathkit/rte-core/tables`.
 
+The background color of the first selected cell, or an empty string for none.
+
 ```ts
 export declare const cellBackground: (doc: Doc, sel: Selection) => string;
 ```
@@ -3104,6 +3428,8 @@ export declare const cellBackground: (doc: Doc, sel: Selection) => string;
 ### `cellBorderPreset`
 
 Constant. Import it from `@rathkit/rte-core/tables`.
+
+The name of the border preset the first selected cell matches, or an empty string when it matches none.
 
 ```ts
 export declare const cellBorderPreset: (doc: Doc, sel: Selection) => string;
@@ -3133,6 +3459,8 @@ export declare function columnWidth(doc: Doc, path: Path): string;
 
 Function. Import it from `@rathkit/rte-core/tables`.
 
+Deletes the columns the selection touches, or the table when it was its last column.
+
 ```ts
 export declare function deleteColumn(doc: Doc, sel: Selection): EditResult;
 ```
@@ -3141,6 +3469,8 @@ export declare function deleteColumn(doc: Doc, sel: Selection): EditResult;
 
 Function. Import it from `@rathkit/rte-core/tables`.
 
+Deletes the rows the selection touches, or the table when it was its last row.
+
 ```ts
 export declare function deleteRow(doc: Doc, sel: Selection): EditResult;
 ```
@@ -3148,6 +3478,8 @@ export declare function deleteRow(doc: Doc, sel: Selection): EditResult;
 ### `deleteTable`
 
 Function. Import it from `@rathkit/rte-core/tables`.
+
+Deletes the table the selection is in.
 
 ```ts
 export declare function deleteTable(doc: Doc, sel: Selection): EditResult;
@@ -3187,6 +3519,8 @@ export declare function hasHeaderRow(doc: Doc, path: Path): boolean;
 
 Constant. Import it from `@rathkit/rte-core/tables`.
 
+Whether the container at a path is inside a table cell.
+
 ```ts
 export declare const inTable: (doc: Doc, path: Path) => boolean;
 ```
@@ -3195,6 +3529,8 @@ export declare const inTable: (doc: Doc, path: Path) => boolean;
 
 Function. Import it from `@rathkit/rte-core/tables`.
 
+Adds a column before or after the one the selection is in.
+
 ```ts
 export declare function insertColumn(doc: Doc, sel: Selection, where: "before" | "after"): EditResult;
 ```
@@ -3202,6 +3538,8 @@ export declare function insertColumn(doc: Doc, sel: Selection, where: "before" |
 ### `insertRow`
 
 Function. Import it from `@rathkit/rte-core/tables`.
+
+Adds a row before or after the one the selection is in.
 
 ```ts
 export declare function insertRow(doc: Doc, sel: Selection, where: "before" | "after"): EditResult;
@@ -3362,6 +3700,19 @@ The tables plugin, with the part that draws table handles in a browser. (`./plug
 export declare const tables: (options?: TablesOptions) => Plugin;
 ```
 
+Example:
+
+```ts
+import { createEngine, exportHtml, importHtml } from "@rathkit/rte-core";
+import { tables } from "@rathkit/rte-core/tables";
+import assert from "node:assert/strict";
+
+const engine = createEngine({ doc: importHtml("<p>x</p>") });
+engine.use(tables());
+assert.equal(engine.commands.run("table.insert", { rows: 2, cols: 2 }), true);
+assert.match(exportHtml(engine.document), /^<p>x<\/p><table><tbody><tr><td><\/td><td><\/td><\/tr><tr><td><\/td><td><\/td><\/tr><\/tbody><\/table>/);
+```
+
 ### `toggleHeaderColumn`
 
 Function. Import it from `@rathkit/rte-core/tables`.
@@ -3388,6 +3739,9 @@ export declare function toggleHeaderRow(doc: Doc, sel: Selection): EditResult;
 
 Interface. Import it from `@rathkit/rte-core/autoformat`.
 
+Which typed shortcuts are on: block shortcuts (`# `, `> `, three backticks, three dashes), marks (`**bold**`, `_italic_`,
+backticks), and links from a web address.
+
 ```ts
 export interface AutoformatOptions {
     /** `# ` heading, `> ` quote, three backticks a code block, three dashes a rule. Default on. */
@@ -3407,6 +3761,9 @@ export declare function addressShortcut(doc: Doc, sel: Selection, typed: string)
 ### `autoformat`
 
 Function. Import it from `@rathkit/rte-core/autoformat`.
+
+The typed shortcuts plugin: `# ` makes a heading, `> ` a quote, `**bold**` bold text, a web address followed by a space a link.
+One undo takes a conversion back. It is in the standard editor.
 
 ```ts
 export declare function autoformat(options?: AutoformatOptions): Plugin;
@@ -3439,6 +3796,8 @@ export declare function spanShortcut(doc: Doc, sel: Selection, typed: string): T
 
 Constant. Import it from `@rathkit/rte-core/find`.
 
+The id of the find plugin: its state is `snapshot.plugins[FIND_ID]`.
+
 ```ts
 export declare const FIND_ID = "rathkit.find";
 ```
@@ -3461,6 +3820,8 @@ export interface FindInfo extends Omit<FindState, "scope"> {
 ### `Match`
 
 Interface. Import it from `@rathkit/rte-core/find`.
+
+One match of a search: the container it is in and the range of characters.
 
 ```ts
 export interface Match {
@@ -3487,6 +3848,8 @@ export interface Scope {
 
 Interface. Import it from `@rathkit/rte-core/find`.
 
+A search: the text, whether case and whole words matter, whether accents are folded, and the part of the document to search.
+
 ```ts
 export interface Search {
     readonly query: string;
@@ -3512,6 +3875,9 @@ export declare function currentMatch(matches: readonly Match[], sel: Selection):
 ### `find`
 
 Function. Import it from `@rathkit/rte-core/find`.
+
+The find and replace plugin: case and whole-word options, next and previous, replace one or all in one undo step. It is in the
+standard editor.
 
 ```ts
 export declare function find(): Plugin;
@@ -3606,6 +3972,8 @@ export declare function stepMatch(doc: Doc, matches: readonly Match[], sel: Sele
 
 Interface. Import it from `@rathkit/rte-core/footnotes`.
 
+How the footnotes plugin behaves: today, whether its keys (insert a note, jump between a reference and its note) are on.
+
 ```ts
 export interface FootnotesOptions {
     /** Ctrl+Alt+F inserts a note, Ctrl+Alt+Shift+F jumps between a reference and its note. Default on. */
@@ -3617,6 +3985,9 @@ export interface FootnotesOptions {
 
 Function. Import it from `@rathkit/rte-core/footnotes`.
 
+Makes the repair that keeps footnotes together: a note whose reference was deleted goes, and a reference with no note gets one.
+The footnotes plugin runs it after every edit.
+
 ```ts
 export declare function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditResult;
 ```
@@ -3624,6 +3995,9 @@ export declare function createReconciler(ops: Ops): (doc: Doc, sel: Selection) =
 ### `footnotes`
 
 Function. Import it from `@rathkit/rte-core/footnotes`.
+
+The footnotes plugin: a numbered reference in the text and its note in a list at the end, kept together as people edit. It is in
+the standard editor.
 
 ```ts
 export declare function footnotes(options?: FootnotesOptions): Plugin;
@@ -3634,6 +4008,8 @@ export declare function footnotes(options?: FootnotesOptions): Plugin;
 ### `MarkdownExportOptions`
 
 Interface. Import it from `@rathkit/rte-core/markdown`.
+
+How Markdown is written: whether underline, superscript and subscript are kept as inline HTML tags (otherwise they are dropped).
 
 ```ts
 export interface MarkdownExportOptions {
@@ -3648,6 +4024,8 @@ export interface MarkdownExportOptions {
 ### `MarkdownOptions`
 
 Interface. Import it from `@rathkit/rte-core/markdown`.
+
+How Markdown is read: the link schemes allowed and the SVG cleaner for images.
 
 ```ts
 export interface MarkdownOptions {
@@ -3670,6 +4048,9 @@ export interface MarkdownOptions {
 ### `MarkdownPasteOptions`
 
 Interface. Import it from `@rathkit/rte-core/markdown`.
+
+How the Markdown plugin behaves: whether a plain-text paste is read as Markdown (`detect`, `always`, `never`), what copy writes
+besides HTML and plain text, and the Markdown reading options.
 
 ```ts
 export interface MarkdownPasteOptions {
@@ -3702,17 +4083,41 @@ The document as Markdown (CommonMark with the GitHub table, task item and strike
 export declare function exportMarkdown(doc: Doc, options?: MarkdownExportOptions): string;
 ```
 
+Example:
+
+```ts
+import { exportMarkdown, parseMarkdown } from "@rathkit/rte-core/markdown";
+import assert from "node:assert/strict";
+
+const blocks = parseMarkdown("# Hi\n\n**bold** and `code`");
+assert.equal(exportMarkdown({ blocks }), "# Hi\n\n**bold** and `code`");
+```
+
 ### `looksLikeMarkdown`
 
 Function. Import it from `@rathkit/rte-core/markdown`.
+
+Whether plain text clearly looks like Markdown: a heading, a list, a fence, a link or emphasis in a sensible place, not one stray asterisk.
 
 ```ts
 export declare function looksLikeMarkdown(input: string): boolean;
 ```
 
+Example:
+
+```ts
+import { looksLikeMarkdown } from "@rathkit/rte-core/markdown";
+import assert from "node:assert/strict";
+
+assert.equal(looksLikeMarkdown("# Title\n\n- one\n- two"), true);
+assert.equal(looksLikeMarkdown("Just a sentence, with a * in it."), false);
+```
+
 ### `markdown`
 
 Function. Import it from `@rathkit/rte-core/markdown`.
+
+The Markdown paste plugin: plain text that looks like Markdown is read as Markdown, and copy gives Markdown as another format. Off by default.
 
 ```ts
 export declare function markdown(options?: MarkdownPasteOptions): Plugin;
@@ -3734,6 +4139,8 @@ export declare function parseMarkdown(source: string, options?: MarkdownOptions)
 
 Function. Import it from `@rathkit/rte-core/word`.
 
+The Word plugin: reads lists the way word processors write them into the lists the editor has. It is in the standard editor.
+
 ```ts
 export declare function word(): Plugin;
 ```
@@ -3744,6 +4151,8 @@ export declare function word(): Plugin;
 
 Constant. Import it from `@rathkit/rte-core/svg`.
 
+The limits the SVG cleaner uses unless it is given others: the largest input, the most elements and the deepest nesting.
+
 ```ts
 export declare const DEFAULT_SVG_LIMITS: SvgLimits;
 ```
@@ -3751,6 +4160,8 @@ export declare const DEFAULT_SVG_LIMITS: SvgLimits;
 ### `SvgLimits`
 
 Interface. Import it from `@rathkit/rte-core/svg`.
+
+The limits on an SVG image the cleaner will accept: its length in characters, its number of elements and its nesting depth.
 
 ```ts
 export interface SvgLimits {
@@ -3788,6 +4199,9 @@ export declare function sanitizeSvgDataUrl(url: string, limits?: SvgLimits): str
 
 Function. Import it from `@rathkit/rte-core/svg`.
 
+The SVG plugin: cleans SVG images of everything that can run script or load files, and lets content carry them once cleaned. It
+is in the standard editor.
+
 ```ts
 export declare function svg(): Plugin;
 ```
@@ -3796,27 +4210,126 @@ export declare function svg(): Plugin;
 
 ### `ImageUpload`
 
-Type. Import it from `@rathkit/rte-core/images`.
+Interface. Import it from `@rathkit/rte-core/images`.
+
+An upload in progress, or one that failed and can be retried, as `image.upload`'s state lists it.
+
+```ts
+export interface ImageUpload {
+    readonly id: number;
+    readonly name: string;
+    readonly type: string;
+    readonly size: number;
+    /** From 0 to 1; stays 0 when the upload function does not report it. */
+    readonly progress: number;
+    readonly status: "uploading" | "failed";
+    /** Why it failed, for a person to read. */
+    readonly error?: string;
+}
+```
 
 ### `ImageUploadContext`
 
-Type. Import it from `@rathkit/rte-core/images`.
+Interface. Import it from `@rathkit/rte-core/images`.
+
+What an upload function is given besides the file: a signal that aborts when the person cancels, and a way to report how far it has got. A function that ignores both still works.
+
+```ts
+export interface ImageUploadContext {
+    /** Aborted when the person cancels the upload (or removes it from the list). Pass it to `fetch`, or stop sending. */
+    readonly signal: AbortSignal;
+    /** Tells how much has been sent, from 0 to 1 (values outside that are clamped; anything else, and anything after the abort, is ignored). Drives the progress bar. */
+    readonly onProgress: (fraction: number) => void;
+}
+```
 
 ### `ImageUploadResult`
 
-Type. Import it from `@rathkit/rte-core/images`.
+Interface. Import it from `@rathkit/rte-core/images`.
+
+What an upload function answers with: where the image is now, and optionally how big it is, so the page does not jump when it loads.
+
+```ts
+export interface ImageUploadResult {
+    /** The address of the stored image. It is checked as a pasted image address is: a script address or a bad data address is refused. */
+    readonly url: string;
+    /** The image's own size in pixels, written to the image as width and height. Whole numbers from 1 to 10000; anything else is dropped. */
+    readonly width?: number;
+    readonly height?: number;
+}
+```
 
 ### `ImageUploader`
 
 Type. Import it from `@rathkit/rte-core/images`.
 
+Stores one image file on the host's own server. Rejecting with an `Error` fails the upload, and the message is the reason shown to the person.
+
+```ts
+export type ImageUploader = (file: File, context: ImageUploadContext) => Promise<ImageUploadResult>;
+```
+
 ### `ImagesOptions`
 
-Type. Import it from `@rathkit/rte-core/images`.
+Interface. Import it from `@rathkit/rte-core/images`.
+
+How images are handled: where they are uploaded, how large an embedded or accepted image may be, lazy and fluid output, the alt
+requirement, and what is told when one is left out.
+
+```ts
+export interface ImagesOptions {
+    /**
+     * Stores an image on the host's own server and returns its address, and optionally its size. When set, pasted, dropped and
+     * chosen raster images are uploaded instead of being embedded in the document, so documents stay small. Nothing is sent
+     * anywhere without it. If `uploadImage` is also given, this one is used (and the conflict is reported once).
+     */
+    readonly upload?: ImageUploader;
+    /**
+     * Stores an image and returns its address.
+     * @deprecated Use `upload`, which also takes the image's size and is given a real `File`. This still works, reports a `deprecated` warning once, and will be removed in 1.0.
+     */
+    readonly uploadImage?: (file: Blob, info: {
+        readonly name: string;
+        readonly type: string;
+        readonly size: number;
+    }, control: UploadControl) => Promise<string>;
+    /** Largest raster image, in bytes, that is embedded when there is no `uploadImage`. Default 512 KB. */
+    readonly maxInlineImageBytes?: number;
+    /** Largest image file that is read at all, in bytes. Default 20 MB. */
+    readonly maxImageFileBytes?: number;
+    /** Writes `loading="lazy" decoding="async"` on exported images, so a page that shows the HTML loads them as they are scrolled to. Off by default. */
+    readonly lazyImages?: boolean;
+    /** Writes `max-width: 100%; height: auto;` on exported images so they shrink to fit a narrow screen. Their width and height attributes stay, so the page does not jump while they load. Off by default. */
+    readonly fluidImages?: boolean;
+    /**
+     * Makes the image dialogs, and the `image.insert` command, need a description, or the "Decorative image" box (an empty `alt`, which tells a
+     * screen reader to skip it). Pasted and dropped images still go in, but each one without a description is reported (code `image-needs-alt`),
+     * so the host can ask for it. The properties dialog's value then also has `decorative`. Off by default.
+     */
+    readonly requireAlt?: boolean;
+    /** Called when an image is left out, with the reason, so the host can tell the person. */
+    readonly onImageRejected?: (info: {
+        readonly reason: "too-large" | "unsupported" | "upload-failed";
+        readonly type: string;
+        readonly size: number;
+    }) => void;
+}
+```
 
 ### `UploadControl`
 
-Type. Import it from `@rathkit/rte-core/images`.
+Interface. Import it from `@rathkit/rte-core/images`.
+
+What an upload is given besides the file: a signal that aborts when the person cancels, and a way to report how far it has got. A function that ignores both still works.
+
+```ts
+export interface UploadControl {
+    /** Aborted when the person cancels the upload (or removes it from the list). Pass it to `fetch`, or stop sending. */
+    readonly signal: AbortSignal;
+    /** Tells how much has been sent, from 0 to 1 (values outside that are clamped; anything else is ignored). Drives the progress bar. */
+    readonly progress: (fraction: number) => void;
+}
+```
 
 ### `collectImages`
 
@@ -3851,6 +4364,8 @@ export declare const images: (options?: ImagesOptions) => Plugin;
 ### `isDataImage`
 
 Constant. Import it from `@rathkit/rte-core/images`.
+
+Whether an image's address is a `data:` address, which is stored in the document itself.
 
 ```ts
 export declare const isDataImage: (image: Image) => boolean;
@@ -4053,11 +4568,33 @@ export declare const EMBEDS_ID = "rathkit.embeds";
 
 ### `EmbedInsert`
 
-Type. Import it from `@rathkit/rte-core/embeds`.
+Interface. Import it from `@rathkit/rte-core/embeds`.
+
+`embed.insert` takes this.
+
+```ts
+export interface EmbedInsert {
+    readonly url: string;
+    readonly title: string;
+    readonly ratio?: Embed["ratio"] | undefined;
+    readonly caption?: string | undefined;
+}
+```
 
 ### `EmbedsOptions`
 
-Type. Import it from `@rathkit/rte-core/embeds`.
+Interface. Import it from `@rathkit/rte-core/embeds`.
+
+How embeds are handled: the providers that may be embedded (none by default), and whether the frame loads at once or waits for Load.
+
+```ts
+export interface EmbedsOptions {
+    /** The providers that may be embedded. The default, none, means no embeds. */
+    readonly providers?: readonly EmbedProvider[];
+    /** Show the frame while editing, without waiting for Load. Default false: a card, and no request until a person asks. */
+    readonly live?: boolean;
+}
+```
 
 ### `embeds`
 
@@ -4705,6 +5242,8 @@ export declare function plainText(doc: Doc): string;
 
 Interface. Import it from `@rathkit/rte-core/suggest`.
 
+What the suggestions plugin takes: the character that starts a query, a label for assistive technology, the search, and what an item inserts.
+
 ```ts
 export interface SuggestOptions<T extends Suggestion = Suggestion> {
     /** What starts a query, at the start of a word: "@", "#", "/". */
@@ -4757,6 +5296,8 @@ export declare function suggest<T extends Suggestion = Suggestion>(options: Sugg
 
 Interface. Import it from `@rathkit/rte-core/standard`.
 
+What `createEditor` takes: the editor's options without `plugins`, plus the switches of the standard plugins and the image policy.
+
 ```ts
 export interface StandardOptions extends Omit<EditorOptions, "plugins">, StandardPluginOptions {
 }
@@ -4795,6 +5336,9 @@ export interface StandardPluginOptions extends ImagesOptions {
 ### `createEditor`
 
 Function. Import it from `@rathkit/rte-core/standard`.
+
+Makes the standard editor in an element: lists, tables, find, typed shortcuts, footnotes, links and images, with the options
+given. Markdown and the other opt-in plugins are added through `plugins`.
 
 ```ts
 export declare function createEditor(options: StandardOptions): Editor;

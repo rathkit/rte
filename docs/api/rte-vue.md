@@ -34,6 +34,8 @@ const bold = useCommand(editor, "format.bold");
 
 Constant. Import it from `@rathkit/rte-vue`.
 
+The editor as a component.
+
 ```ts
 export declare const RteEditor: unknown;
 ```
@@ -41,6 +43,8 @@ export declare const RteEditor: unknown;
 ### `RteOptions`
 
 Type. Import it from `@rathkit/rte-vue`.
+
+The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props.
 
 ```ts
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;

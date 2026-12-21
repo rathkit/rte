@@ -4,6 +4,8 @@
 
 Moves a page off Plate in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Plate, and the instance answers Plate's methods and events over it, until the page has moved to our own API fully. Written against the Plate documentation of 2026-12 (partial) documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-plate](https://rathkit.com/docs/rte/api/rte-compat-plate/).
+
 ## Install
 
 ```sh

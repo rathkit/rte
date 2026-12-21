@@ -2,6 +2,7 @@
 import type { Plugin } from "../plugin.ts";
 import { wordRecognizer } from "./recognizer.ts";
 
+/** The Word plugin: reads lists the way word processors write them into the lists the editor has. It is in the standard editor. */
 export function word(): Plugin {
   return {
     id: "rathkit.word",

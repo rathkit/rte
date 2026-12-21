@@ -49,6 +49,8 @@ bootstrapApplication(App);
 
 Class. Import it from `@rathkit/rte-angular`.
 
+The editor as a component.
+
 ```ts
 export declare class RteEditor {
     /** The name screen readers announce for the editing surface. */
@@ -119,6 +121,8 @@ export declare class RteEditor {
 
 Type. Import it from `@rathkit/rte-angular`.
 
+The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props.
+
 ```ts
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 ```
@@ -158,6 +162,8 @@ export declare function storeSignal<T>(editor: Signal<HeadlessEditor | undefined
 ### `RteValueAccessor`
 
 Class. Import it from `@rathkit/rte-angular/forms`.
+
+Connects an `rte-editor` to Angular forms, so `ngModel` and reactive forms read and write its HTML.
 
 ```ts
 export declare class RteValueAccessor {

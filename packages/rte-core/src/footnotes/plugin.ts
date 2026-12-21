@@ -5,6 +5,7 @@ import type { Plugin } from "../plugin.ts";
 import type { Path } from "../path.ts";
 import { createReconciler } from "./reconcile.ts";
 
+/** How the footnotes plugin behaves: today, whether its keys (insert a note, jump between a reference and its note) are on. */
 export interface FootnotesOptions {
   /** Ctrl+Alt+F inserts a note, Ctrl+Alt+Shift+F jumps between a reference and its note. Default on. */
   readonly keys?: boolean;
@@ -36,6 +37,10 @@ function nearby(content: readonly Inline[], offset: number): string | undefined 
   return found;
 }
 
+/**
+ * The footnotes plugin: a numbered reference in the text and its note in a list at the end, kept together as people edit. It is in
+ * the standard editor.
+ */
 export function footnotes(options: FootnotesOptions = {}): Plugin {
   return {
     id: "rathkit.footnotes",

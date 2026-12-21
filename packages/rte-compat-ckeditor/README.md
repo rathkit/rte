@@ -4,6 +4,8 @@
 
 Moves a page off CKEditor 5 in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to CKEditor 5, and the instance answers CKEditor 5's methods and events over it, until the page has moved to our own API fully. Written against the CKEditor 5 API pages of 2026-12 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-ckeditor](https://rathkit.com/docs/rte/api/rte-compat-ckeditor/).
+
 ## Install
 
 ```sh

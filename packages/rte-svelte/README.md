@@ -4,6 +4,8 @@
 
 The editor for Svelte: stores and an action over the headless layer. Svelte's store contract is a plain shape, so this package needs nothing from Svelte itself.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-svelte](https://rathkit.com/docs/rte/api/rte-svelte/).
+
 ## Install
 
 ```sh

@@ -30,6 +30,9 @@ This is the example in the package README, built and run as written by the check
 
 Interface. Import it from `@rathkit/rte-svelte`.
 
+What the `rteEditor` action takes: the editor's options, the starting HTML, whether it is read-only or disabled, a label, and
+the callbacks. Changes to it are applied through `update`.
+
 ```ts
 export interface RteActionOptions extends Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled"> {
     /** The starting HTML. */
@@ -63,6 +66,8 @@ export declare function command(editor: HeadlessEditor, name: string): Readable<
 ### `rteEditor`
 
 Function. Import it from `@rathkit/rte-svelte`.
+
+A Svelte action that makes the editor in the element it is used on. It returns `update` and `destroy`.
 
 ```ts
 export declare function rteEditor(element: HTMLElement, options?: RteActionOptions): {

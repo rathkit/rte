@@ -67,6 +67,16 @@ export function declarationsOf(file, name, seen = new Set()) {
       if (got.length) return got;
     }
   }
+  // A name that was imported and exported again: `import { type A } from "./a"; export { type A }`.
+  for (const m of text.matchAll(/^import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)";/gm)) {
+    for (const part of m[1].split(",")) {
+      const [from, as] = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/);
+      if ((as ?? from) !== name) continue;
+      const target = resolveModule(file, m[2]);
+      const got = target ? declarationsOf(target, from, seen) : [];
+      if (got.length) return got;
+    }
+  }
   for (const m of text.matchAll(/^export\s+\*\s+from\s+"([^"]+)";/gm)) {
     const target = resolveModule(file, m[1]);
     const got = target ? declarationsOf(target, name, seen) : [];
@@ -206,14 +216,24 @@ const stabilityMarks = () => parseList(read(join(root, "tools/stability.txt")));
 const pluginMarks = () => parseList(read(join(root, "tools/plugin-api.txt")));
 const statusOf = (marks, key) => marks.get(key)?.status ?? "unlisted";
 
-/** The rows of the tables in docs/COMMANDS.md: Map<command name, { takes, does }>. */
+/**
+ * The rows that describe commands, in the tables of the docs: Map<command name, { takes, does, doc }>. A row counts when its first cell holds
+ * the name in backticks (several names may share a row). The page that lists a command first (COMMANDS.md, then the page of its feature)
+ * wins, and a row with three cells is read as name, what it takes and what it does; with two, as name and what it does.
+ */
 function commandDocs() {
   const map = new Map();
-  for (const line of read(join(root, "docs/COMMANDS.md")).split("\n")) {
-    if (!line.startsWith("|") || /^\|\s*-/.test(line) || /^\|\s*Command\s*\|/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
-    if (cells.length < 3) continue;
-    for (const m of cells[0].matchAll(/`([^`]+)`/g)) map.set(m[1], { takes: cells[1], does: cells.slice(2).join(" | ") });
+  const files = ["COMMANDS.md", ...readdirSync(join(root, "docs")).filter((f) => f.endsWith(".md") && !["COMMANDS.md", "RELEASING.md", "STABILITY.md", "ROADMAP.md"].includes(f)).sort()];
+  for (const file of files) {
+    for (const line of read(join(root, "docs", file)).split("\n")) {
+      if (!line.startsWith("|") || /^\|\s*-/.test(line)) continue;
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+      if (cells.length < 2 || /^(Command|Plugin)\b/.test(cells[0])) continue;
+      for (const m of cells[0].matchAll(/`([a-z]+(?:\.[a-zA-Z]+)+)`/g)) {
+        if (map.has(m[1])) continue;
+        map.set(m[1], cells.length >= 3 ? { takes: cells[1], does: cells.slice(2).join(" | "), doc: file } : { takes: "", does: cells[1], doc: file });
+      }
+    }
   }
   return map;
 }
@@ -299,10 +319,10 @@ function crossPages() {
     const name = key.slice(8);
     const d = docs.get(name);
     if (!d) missing.push(key);
-    commandRows.push([`\`${name}\``, v.status, d?.takes ?? "", d?.does ?? ""]);
+    commandRows.push([`\`${name}\``, v.status, d?.takes ?? "", d ? `${d.does} ([${d.doc.replace(/\.md$/, "")}](${d.doc.replace(/\.md$/, "")}))` : ""]);
   }
   pages.set("commands.md", page("Commands", "Every named command of the editor, with what it takes and whether it is stable.", [
-    "Everything the editor does to a document is a named command: `editor.commands.run(name, argument)`. Each is `stable` or `experimental`: see [Stability](STABILITY). The descriptions are the ones in [Commands](COMMANDS).", "",
+    "Everything the editor does to a document is a named command: `editor.commands.run(name, argument)`. Each is `stable` or `experimental`: see [Stability](STABILITY). The descriptions are the ones in [Commands](COMMANDS) and in the page of each feature.", "",
     "| Command | Status | Takes | What it does |", "| --- | --- | --- | --- |", ...tableRows(commandRows),
   ].join("\n")));
 

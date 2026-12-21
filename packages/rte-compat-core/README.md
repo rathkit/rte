@@ -4,6 +4,8 @@
 
 The shared part of the compatibility packages (one for each editor you might be leaving). A compatibility package helps a page that uses another editor move to this one without rewriting everything first: it takes that editor's settings object, builds our editor from it, and answers that editor's methods and events over ours, until the page has moved to ours fully.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-core](https://rathkit.com/docs/rte/api/rte-compat-core/).
+
 ## Install
 
 ```sh

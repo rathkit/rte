@@ -8,6 +8,7 @@
 import { decodeBase64, encodeBase64 } from "../base64.ts";
 import { escapeAttribute, escapeText } from "../html/entities.ts";
 
+/** The limits on an SVG image the cleaner will accept: its length in characters, its number of elements and its nesting depth. */
 export interface SvgLimits {
   /** Largest input, in characters. */
   readonly maxLength: number;
@@ -16,6 +17,7 @@ export interface SvgLimits {
   /** Deepest nesting allowed. */
   readonly maxDepth: number;
 }
+/** The limits the SVG cleaner uses unless it is given others: the largest input, the most elements and the deepest nesting. */
 export const DEFAULT_SVG_LIMITS: SvgLimits = { maxLength: 262_144, maxElements: 4000, maxDepth: 32 };
 
 const NS = "http://www.w3.org/2000/svg";

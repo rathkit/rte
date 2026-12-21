@@ -4,6 +4,8 @@
 
 Moves a page off Editor.js in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Editor.js, and the instance answers Editor.js's methods and events over it, until the page has moved to our own API fully. Written against the Editor.js 2.8 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-editorjs](https://rathkit.com/docs/rte/api/rte-compat-editorjs/).
+
 ## Install
 
 ```sh

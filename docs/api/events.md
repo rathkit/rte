@@ -10,10 +10,10 @@ description: "What the editor reports, and the events the element sends, with th
 | Event | Status | What it is | Declared as |
 | --- | --- | --- | --- |
 | `ready` | stable | The editor is built and usable. The payload is the editor. | `ready` |
-| `change` | stable |  | `change: (html: string) => void` |
-| `focus` | stable |  | `focus: (editor: Editor) => void` |
-| `blur` | stable |  | `blur: (editor: Editor) => void` |
-| `selection` | stable |  | `selection: (selection: Selection) => void` |
+| `change` | stable | Called with the document's HTML after an edit that altered it. | `change: (html: string) => void` |
+| `focus` | stable | Called when the editor's own surface gains the keyboard focus. | `focus: (editor: Editor) => void` |
+| `blur` | stable | Called when the editor's own surface loses the keyboard focus. | `blur: (editor: Editor) => void` |
+| `selection` | stable | Called when the caret or selection moved or changed; typing moves it too. | `selection: (selection: Selection) => void` |
 
 ## Events of `<rte-editor>`
 

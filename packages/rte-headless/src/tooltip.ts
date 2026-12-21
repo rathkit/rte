@@ -7,6 +7,7 @@
 import { uniqueId } from "./disclosure.ts";
 import type { Unsubscribe } from "./types.ts";
 
+/** What `createTooltip` takes: the container whose controls have tips, and the tooltip's element. */
 export interface TooltipOptions {
   /** Events are listened for here, so controls added later work without more setup. */
   readonly container: HTMLElement;
@@ -20,6 +21,7 @@ export interface TooltipOptions {
   readonly onShow?: (target: HTMLElement, popup: HTMLElement) => void;
 }
 
+/** The behavior of a tooltip over a set of controls: which control's tip is showing, hide it, and take its listeners away. */
 export interface Tooltip {
   /** The control whose tip is showing. */
   readonly shown: HTMLElement | undefined;
@@ -29,6 +31,7 @@ export interface Tooltip {
 
 const TIP = "[data-rte-tip]";
 
+/** Makes the tooltip of every control in a container show on hover and on keyboard focus, and hide on Escape. */
 export function createTooltip(options: TooltipOptions): Tooltip {
   const { container, popup } = options;
   const delay = options.delay ?? 500;

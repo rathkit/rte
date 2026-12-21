@@ -107,6 +107,7 @@ export interface UiToolbarConfig extends ToolbarConfig {
   readonly sticky?: boolean;
 }
 
+/** What `createUi` takes: the root element, the style provider, a count of words and characters, the toolbar layout, the messages and the theme. */
 export interface UiOptions {
   /** The element the interface is built in. It gets the `rte-root` class. */
   readonly root: HTMLElement;
@@ -137,6 +138,7 @@ export interface UiOptions {
   readonly defaults?: Pick<StyleProvider, "icons" | "messages">;
 }
 
+/** The styled interface that was built: its root, its toolbar, whether the editor fills the window, and what takes it away. */
 export interface Ui {
   readonly root: HTMLElement;
   readonly toolbar: Toolbar;

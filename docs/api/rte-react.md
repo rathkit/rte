@@ -49,6 +49,9 @@ export declare function RteEditor(props: RteEditorProps): unknown;
 
 Interface. Import it from `@rathkit/rte-react`.
 
+What the `RteEditor` component takes: the editor's options, the starting HTML, whether it is read-only or disabled, a label, and
+the callbacks.
+
 ```ts
 export interface RteEditorProps extends RteOptions {
     /** The starting HTML. Later changes to this prop are ignored: call `editor.setHtml` to replace the document. */
@@ -76,6 +79,8 @@ export interface RteEditorProps extends RteOptions {
 ### `RteOptions`
 
 Type. Import it from `@rathkit/rte-react`.
+
+The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props.
 
 ```ts
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;

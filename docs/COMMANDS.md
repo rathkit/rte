@@ -34,6 +34,43 @@ changes the document is disabled.
 | `find` | `find.set` `{ query, matchCase, wholeWord, foldAccents, inSelection }` (its state `value` is `{ query, matchCase, wholeWord, foldAccents, inSelection, open, opens, wraps, matches, index }`: every match in document order and which one is selected, -1 for none; `wraps` counts the times `find.next` or `find.previous` had to wrap round the end of the document), `find.next`, `find.previous`, `find.replace` and `find.replaceAll` with `{ with }`, `find.open` (Mod-f), `find.toggle`, `find.close`. The search is editor state, not document and not history; searching works in a read-only editor, replacing does not. A match lies inside one paragraph, item or cell. With `foldAccents` a letter matches with or without its accents (`é` finds `e` and the other way round, in the composed and the decomposed form), and a match takes an accent mark with its letter; letters that are not an accented form of another, such as `ø` and `ß`, are not folded. With `inSelection` only what lies wholly inside the range that was selected when it was switched on is found and replaced; a caret is no range, so it stays off. The range moves with `find.replace` and `find.replaceAll`, and ends when the document is edited in any other way (and on undo), so `inSelection` reads false again. Replacing keeps the formatting of the first replaced character |
 | `images` | `image.insert` with `{ src, alt }`: the address goes through the same check as pasted images (see `IMAGES.md`); `image.update` with `{ alt, width, height, align, caption }` changes the selected image (see `IMAGES.md`) |
 
+### The commands of the plugins, one by one
+
+The same commands as above, one to a row. The page of each feature has the detail.
+
+| Command | Argument | Does |
+| --- | --- | --- |
+| `list.bulleted`, `list.numbered` | | Makes the selected blocks a bulleted or numbered list, or takes them out of one that already is that kind; from the other kind of list it converts (see `LISTS.md`) |
+| `list.definition` | | Makes every selected block a term of a definition list (see `LISTS.md`) |
+| `list.checklist` | | Makes the selected paragraphs, or the selected items, tasks with a checkbox; when the first already is a task, makes them ordinary items again |
+| `list.toggleChecked` | `{ path }`, optional | Ticks the selected tasks, or clears them when all are ticked (Mod-Enter); with `path` it flips just that item, which is how a click on a checkbox reaches it |
+| `list.style` | a style name, or `""` | The marker style of the selected list: `decimal`, `lower-alpha`, `upper-roman` and the like for a numbered list, `disc`, `circle` or `square` for a bulleted one; empty is the default for the depth |
+| `list.start` | a whole number | The first number of a numbered list |
+| `list.paragraph` | | Starts a new paragraph inside the current item (Mod-Shift-Enter) |
+| `list.indent`, `list.outdent` | | Nests the selected items under the item above, or lifts them out a level (Tab and Shift+Tab) |
+| `find.set` | `{ query, matchCase, wholeWord, foldAccents, inSelection }` | Starts or changes a search. The state's `value` has the matches in document order and which one is selected |
+| `find.next`, `find.previous` | | Selects the next or the previous match, wrapping round the end of the document |
+| `find.replace` | `{ with }` | Replaces the selected match with the text, and goes to the next one |
+| `find.replaceAll` | `{ with }` | Replaces every match, in one undo step |
+| `find.open` | | Opens the find bar (Mod-f) |
+| `find.toggle` | | Opens the find bar, or closes it when it is open (the toolbar button) |
+| `find.close` | | Closes the find bar and returns the focus to the editor |
+| `image.insert` | `{ src, alt }` | Puts an image at the caret, in place of a selection; the address goes through the check pasted images get (see `IMAGES.md`) |
+| `image.update` | `{ alt, decorative, width, height, align, caption }`, any of them | Changes the selected image; what is left out stays (see `IMAGES.md`) |
+| `image.upload` | `{ file, alt, decorative, at }` | Starts uploading an image file with the `upload` function, and inserts it where it was chosen when it is stored; false for a file that is not an image or is too large (see `IMAGE-UPLOADS.md`) |
+| `image.upload.pick` | | Opens the browser's file chooser and runs `image.upload` for each file chosen; not available without a page |
+| `image.upload.cancel`, `image.upload.retry` | `{ id }` | Stops an upload that is going, or starts again one that failed |
+| `image.upload.update` | a change to the list of uploads | Adds, changes or removes an entry of the list that `image.upload`'s state shows; used by the editor itself |
+| `image.upload.done` | `{ image, at }` | Inserts an image that has been stored, as one history step; used by the editor itself |
+| `anchor.set` | `{ id }` | Names the paragraph or heading at the caret, so a link to `#id` leads there; an empty name takes the anchor away |
+| `anchor.targets` | an id, with or without `#` | Moves the caret to the heading or anchor with that id; its state lists the places a link can lead to |
+| `link.open` | | Opens the link at the caret (Ctrl+click, or Cmd+click on Apple systems, on a link in the editor) |
+| `embed.insert` | `{ url, title, ratio, caption }` | Inserts an embed after the block the caret is in, when the address is on a provider that was approved |
+| `embed.fromLink` | | Turns a link that is alone in its paragraph into an embed, when its provider was approved; the second undo step of a pasted address |
+| `footnote.insert` | | Puts a reference at the caret and the caret in its new note |
+| `footnote.goto` | | From a note to its reference, and from a reference to its note |
+| `markdown.copy` | | Copies the selection, or the whole document when nothing is selected, as Markdown |
+
 ## What the browser can ask for
 
 Formatting that arrives as a `beforeinput` event by name (from a context menu, a spell checker, an accessibility tool) runs the matching

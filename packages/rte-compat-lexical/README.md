@@ -4,6 +4,8 @@
 
 Moves a page off Lexical in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Lexical, and the instance answers Lexical's methods and events over it, until the page has moved to our own API fully. Written against the Lexical documentation of 2026-12 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-lexical](https://rathkit.com/docs/rte/api/rte-compat-lexical/).
+
 ## Install
 
 ```sh

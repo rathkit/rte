@@ -51,6 +51,10 @@ export interface ImageUpload {
   readonly error?: string;
 }
 
+/**
+ * How images are handled: where they are uploaded, how large an embedded or accepted image may be, lazy and fluid output, the alt
+ * requirement, and what is told when one is left out.
+ */
 export interface ImagesOptions {
   /**
    * Stores an image on the host's own server and returns its address, and optionally its size. When set, pasted, dropped and

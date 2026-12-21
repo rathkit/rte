@@ -4,6 +4,7 @@ import type { Field, FieldChoice, Warning } from "@rathkit/rte-core";
 import { uniqueId } from "./disclosure.ts";
 import type { Unsubscribe } from "./types.ts";
 
+/** What `createDialog` takes: the dialog element, what opened it (focus goes back there), the editor to return focus to, and what to do on close. */
 export interface DialogOptions {
   readonly dialog: HTMLElement;
   /** What opened it; focus returns here. If it is gone, focus goes to the editor. */
@@ -14,6 +15,7 @@ export interface DialogOptions {
   readonly onWarning?: (warning: Warning) => void;
 }
 
+/** A modal dialog's behavior: open and close it, whether it is open, and take its listeners away. */
 export interface Dialog {
   readonly isOpen: boolean;
   open(): void;
@@ -23,6 +25,7 @@ export interface Dialog {
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
+/** Makes a modal dialog behave: focus moves in and stays in, Escape closes it, and focus goes back to what opened it. */
 export function createDialog(options: DialogOptions): Dialog {
   const { dialog } = options;
   const handler = options.onWarning ?? ((w: Warning) => console.warn(`[rte] ${w.code}: ${w.message}`));
@@ -103,6 +106,7 @@ export function createDialog(options: DialogOptions): Dialog {
   };
 }
 
+/** The result of checking a dialog's fields: whether every field is valid, and the values read. */
 export interface FormCheck {
   readonly ok: boolean;
   readonly values: Record<string, string | boolean>;

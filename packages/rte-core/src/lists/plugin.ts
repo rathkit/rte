@@ -6,6 +6,7 @@ import { listCommands, listKeys, taskKeys } from "./commands.ts";
 import { definitionBehavior } from "./definitions.ts";
 import { LIST_STYLES, listBehavior, listShortcut } from "./lists.ts";
 
+/** How the lists plugin behaves: the deepest nesting, whether Tab moves items in and out, and whether typed shortcuts start a list. */
 export interface ListsOptions {
   /** Deepest allowed nesting of lists. Default: no limit. */
   readonly maxDepth?: number;
@@ -15,6 +16,23 @@ export interface ListsOptions {
   readonly shortcuts?: boolean;
 }
 
+/**
+ * The lists plugin: bulleted, numbered and definition lists, with the commands, Tab, Enter and Backspace in items, and the typed
+ * shortcuts. It is in the standard editor.
+ *
+ * @example
+ * ```ts
+ * import { createEngine, exportHtml, importHtml } from "@rathkit/rte-core";
+ * import { lists } from "@rathkit/rte-core/lists";
+ * import assert from "node:assert/strict";
+ *
+ * const engine = createEngine({ doc: importHtml("<p>one</p><p>two</p>") });
+ * engine.use(lists());
+ * engine.setSelection({ anchor: { path: [0], offset: 0 }, focus: { path: [1], offset: 3 } });
+ * assert.equal(engine.commands.run("list.bulleted"), true);
+ * assert.equal(exportHtml(engine.document), "<ul><li>one</li><li>two</li></ul>");
+ * ```
+ */
 export function lists(options: ListsOptions = {}): Plugin {
   return {
     id: "rathkit.lists",

@@ -19,6 +19,7 @@ export function readDataImage(src: string): { type: string; bytes: Uint8Array } 
   return match && bytes ? { type: (match[1] as string).toLowerCase(), bytes } : undefined;
 }
 
+/** Whether an image's address is a `data:` address, which is stored in the document itself. */
 export const isDataImage = (image: Image): boolean => /^data:/i.test(image.src);
 
 /**

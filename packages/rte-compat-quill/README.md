@@ -4,6 +4,8 @@
 
 Moves a page off Quill in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Quill, and the instance answers Quill's methods and events over it, until the page has moved to our own API fully. Written against the Quill 2.0.3 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-quill](https://rathkit.com/docs/rte/api/rte-compat-quill/).
+
 ## Install
 
 ```sh

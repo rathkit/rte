@@ -45,6 +45,8 @@ export declare const THEMES: readonly ["light", "dark", "auto", "high-contrast"]
 
 Constant. Import it from `@rathkit/rte-themes`.
 
+The name of every design token (CSS custom property) the themes set and the interface reads.
+
 ```ts
 export declare const TOKENS: readonly ["--rte-accent", "--rte-accent-fg", "--rte-accent-subtle", "--rte-bg", "--rte-border", "--rte-border-subtle", "--rte-border-width", "--rte-brand", "--rte-brand-text", "--rte-control-active", "--rte-control-hover", "--rte-control-size", "--rte-danger", "--rte-fg", "--rte-fg-muted", "--rte-focus-color", "--rte-focus-offset", "--rte-focus-width", "--rte-font-content", "--rte-font-heading", "--rte-font-mono", "--rte-font-size", "--rte-font-ui", "--rte-line-height", "--rte-motion-duration", "--rte-radius-m", "--rte-radius-s", "--rte-selection-bg", "--rte-shadow-popover", "--rte-space-1", "--rte-space-2", "--rte-space-3", "--rte-space-4", "--rte-surface", "--rte-surface-raised"];
 ```
@@ -53,6 +55,8 @@ export declare const TOKENS: readonly ["--rte-accent", "--rte-accent-fg", "--rte
 
 Type. Import it from `@rathkit/rte-themes`.
 
+The name of a preset theme: `light`, `dark`, `auto` and the rest.
+
 ```ts
 export type ThemeName = (typeof THEMES)[number];
 ```
@@ -60,6 +64,8 @@ export type ThemeName = (typeof THEMES)[number];
 ### `TokenName`
 
 Type. Import it from `@rathkit/rte-themes`.
+
+The name of a design token, such as `--rte-accent`.
 
 ```ts
 export type TokenName = (typeof TOKENS)[number];

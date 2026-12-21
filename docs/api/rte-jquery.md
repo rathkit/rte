@@ -31,6 +31,8 @@ $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>
 
 Interface. Import it from `@rathkit/rte-jquery`.
 
+What `$(el).rteEditor(options)` takes: the editor's options, the starting HTML, whether it is read-only or disabled, and a label.
+
 ```ts
 export interface RteJqueryOptions extends RteElementOptions {
     /** The starting HTML. */

@@ -41,6 +41,8 @@ toolbar.bind(bar);                            // roving focus, aria-pressed, foc
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+A live region that says messages to assistive technology.
+
 ```ts
 export interface Announcer {
     /** Says a message to assistive technology. The same message twice in a row is said twice. */
@@ -55,6 +57,8 @@ export interface Announcer {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+What binding a toolbar to a page takes: what to do for an item that opens something (a dialog, a menu, a panel) instead of running a command.
+
 ```ts
 export interface BindOptions {
     /** Called for items that open something rather than run a command (a dialog, a menu, a panel), with the control that was pressed. */
@@ -65,6 +69,8 @@ export interface BindOptions {
 ### `Dialog`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+A modal dialog's behavior: open and close it, whether it is open, and take its listeners away.
 
 ```ts
 export interface Dialog {
@@ -78,6 +84,8 @@ export interface Dialog {
 ### `DialogOptions`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+What `createDialog` takes: the dialog element, what opened it (focus goes back there), the editor to return focus to, and what to do on close.
 
 ```ts
 export interface DialogOptions {
@@ -97,6 +105,8 @@ export interface DialogOptions {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+The behavior of a trigger and the popup it opens: open, close, toggle, and whether it is open.
+
 ```ts
 export interface Disclosure {
     readonly isOpen: boolean;
@@ -112,6 +122,9 @@ export interface Disclosure {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+What `createDisclosure` takes: the trigger, the popup, what kind of popup it is (for `aria-haspopup`), and what to do when it
+opens and closes.
+
 ```ts
 export interface DisclosureOptions {
     readonly trigger: HTMLElement;
@@ -125,6 +138,8 @@ export interface DisclosureOptions {
 ### `ExternalStore`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+A source of values that can be subscribed to and read at any time: the shape React's `useSyncExternalStore` takes.
 
 ```ts
 export interface ExternalStore<T> {
@@ -149,6 +164,8 @@ export interface FieldMessages {
 ### `FormCheck`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+The result of checking a dialog's fields: whether every field is valid, and the values read.
 
 ```ts
 export interface FormCheck {
@@ -231,6 +248,8 @@ export interface HeadlessEditor {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+What a toolbar item is at the moment: its id and kind, its label (always set), its icon, and whether it is enabled and on.
+
 ```ts
 export interface ItemState {
     readonly id: string;
@@ -257,6 +276,8 @@ export interface ItemState {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+The behavior of a menu button and its list: open, close, toggle and whether it is open.
+
 ```ts
 export interface Menu extends Pick<Disclosure, "isOpen" | "open" | "close" | "toggle"> {
     destroy: Unsubscribe;
@@ -266,6 +287,8 @@ export interface Menu extends Pick<Disclosure, "isOpen" | "open" | "close" | "to
 ### `MenuOptions`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+What `createMenu` takes: the trigger, the menu element, and what to do with the item that was chosen.
 
 ```ts
 export interface MenuOptions {
@@ -303,6 +326,8 @@ export type SubmitResult = void | boolean | string;
 ### `Toolbar`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+The behavior of a toolbar: the items now, the state of each, and the keys that move between them. It draws nothing.
 
 ```ts
 export interface Toolbar {
@@ -344,6 +369,9 @@ export interface ToolbarConfig {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+What `createToolbar` takes: the slot to read items from (the main toolbar by default), a name for assistive technology, and
+which items to show and when.
+
 ```ts
 export interface ToolbarOptions extends ToolbarConfig {
     /** The place to read items from. Default: the main toolbar. */
@@ -358,6 +386,8 @@ export interface ToolbarOptions extends ToolbarConfig {
 
 Interface. Import it from `@rathkit/rte-headless`.
 
+The behavior of a tooltip over a set of controls: which control's tip is showing, hide it, and take its listeners away.
+
 ```ts
 export interface Tooltip {
     /** The control whose tip is showing. */
@@ -370,6 +400,8 @@ export interface Tooltip {
 ### `TooltipOptions`
 
 Interface. Import it from `@rathkit/rte-headless`.
+
+What `createTooltip` takes: the container whose controls have tips, and the tooltip's element.
 
 ```ts
 export interface TooltipOptions {
@@ -414,6 +446,8 @@ export declare function commandStore(editor: HeadlessEditor, command: string): E
 
 Function. Import it from `@rathkit/rte-headless`.
 
+Makes a live region, visually hidden but still announced, in `parent` (the page body by default).
+
 ```ts
 export declare function createAnnouncer(parent?: HTMLElement): Announcer;
 ```
@@ -422,6 +456,8 @@ export declare function createAnnouncer(parent?: HTMLElement): Announcer;
 
 Function. Import it from `@rathkit/rte-headless`.
 
+Makes a modal dialog behave: focus moves in and stays in, Escape closes it, and focus goes back to what opened it.
+
 ```ts
 export declare function createDialog(options: DialogOptions): Dialog;
 ```
@@ -429,6 +465,8 @@ export declare function createDialog(options: DialogOptions): Dialog;
 ### `createDisclosure`
 
 Function. Import it from `@rathkit/rte-headless`.
+
+Makes a trigger and a popup behave as a disclosure: `aria-expanded` follows, Escape and a click elsewhere close it, and focus goes back.
 
 ```ts
 export declare function createDisclosure(options: DisclosureOptions): Disclosure;
@@ -452,6 +490,8 @@ export declare function createFormDialog(options: FormDialogOptions): FormDialog
 
 Function. Import it from `@rathkit/rte-headless`.
 
+Makes a menu button and its list behave as a menu: arrow keys move through the items, type-ahead finds one, Escape closes it.
+
 ```ts
 export declare function createMenu(options: MenuOptions): Menu;
 ```
@@ -460,6 +500,9 @@ export declare function createMenu(options: MenuOptions): Menu;
 
 Function. Import it from `@rathkit/rte-headless`.
 
+Reads the items of a slot from an editor and keeps their state: the order, the label, and whether each is enabled and on. `bind`
+makes the elements a page drew behave as a toolbar, with one tab stop and arrow keys between items.
+
 ```ts
 export declare function createToolbar(editor: HeadlessEditor, options?: ToolbarOptions): Toolbar;
 ```
@@ -467,6 +510,8 @@ export declare function createToolbar(editor: HeadlessEditor, options?: ToolbarO
 ### `createTooltip`
 
 Function. Import it from `@rathkit/rte-headless`.
+
+Makes the tooltip of every control in a container show on hover and on keyboard focus, and hide on Escape.
 
 ```ts
 export declare function createTooltip(options: TooltipOptions): Tooltip;
@@ -496,6 +541,8 @@ export declare function snapshotStore(editor: HeadlessEditor): ExternalStore<Edi
 ### `toReadable`
 
 Function. Import it from `@rathkit/rte-headless`.
+
+Wraps an external store as a store with the `subscribe(run)` contract Svelte uses, which runs `run` at once and when the value changes.
 
 ```ts
 export declare function toReadable<T>(store: ExternalStore<T>): Readable<T>;

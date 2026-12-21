@@ -5,6 +5,7 @@
 import type { CommandState, EditorSnapshot } from "@rathkit/rte-core";
 import type { HeadlessEditor, Unsubscribe } from "./types.ts";
 
+/** A source of values that can be subscribed to and read at any time: the shape React's `useSyncExternalStore` takes. */
 export interface ExternalStore<T> {
   subscribe(onChange: () => void): Unsubscribe;
   getSnapshot(): T;
@@ -51,6 +52,7 @@ export interface Readable<T> {
   subscribe(run: (value: T) => void): Unsubscribe;
 }
 
+/** Wraps an external store as a store with the `subscribe(run)` contract Svelte uses, which runs `run` at once and when the value changes. */
 export function toReadable<T>(store: ExternalStore<T>): Readable<T> {
   return {
     subscribe(run) {

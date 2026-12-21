@@ -25,6 +25,8 @@
     "check:api": "node tools/check-api.mjs",
     "check:plugin-api": "node tools/plugin-api.mjs",
     "check:stability": "node tools/stability.mjs",
+    "check:api-reference": "node tools/api-reference.mjs",
+    "check:examples": "node tools/api-examples.mjs",
     "check:graph": "node tools/check-graph.mjs",
     "check:style": "node tools/check-style-selectors.mjs",
     "check:packages": "node tools/check-packages.mjs",

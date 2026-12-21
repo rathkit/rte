@@ -6,6 +6,7 @@ import { checkImageSrc } from "../import.ts";
 import { safeUrl } from "../url.ts";
 import { normalizeInline, type Inline, type ListItem, type Mark } from "../model.ts";
 
+/** How Markdown is read: the link schemes allowed and the SVG cleaner for images. */
 export interface MarkdownOptions {
   /** URL schemes a link may use besides relative and fragment addresses. Default: http, https, mailto, tel. */
   readonly linkSchemes?: readonly string[];

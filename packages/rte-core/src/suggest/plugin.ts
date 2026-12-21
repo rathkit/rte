@@ -10,6 +10,7 @@ export interface Suggestion {
   readonly href?: string;
 }
 
+/** What the suggestions plugin takes: the character that starts a query, a label for assistive technology, the search, and what an item inserts. */
 export interface SuggestOptions<T extends Suggestion = Suggestion> {
   /** What starts a query, at the start of a word: "@", "#", "/". */
   readonly trigger: string;

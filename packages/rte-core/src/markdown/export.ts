@@ -241,7 +241,18 @@ function render(block: Block, flip: boolean): string {
   }
 }
 
-/** The document as Markdown (CommonMark with the GitHub table, task item and strikethrough additions). */
+/**
+ * The document as Markdown (CommonMark with the GitHub table, task item and strikethrough additions).
+ *
+ * @example
+ * ```ts
+ * import { exportMarkdown, parseMarkdown } from "@rathkit/rte-core/markdown";
+ * import assert from "node:assert/strict";
+ *
+ * const blocks = parseMarkdown("# Hi\n\n**bold** and `code`");
+ * assert.equal(exportMarkdown({ blocks }), "# Hi\n\n**bold** and `code`");
+ * ```
+ */
 export function exportMarkdown(doc: Doc, options: MarkdownExportOptions = {}): string {
   inlineHtml = options.inlineHtml === true;
   // A footnote is written with its number as the label.
@@ -254,6 +265,7 @@ export function exportMarkdown(doc: Doc, options: MarkdownExportOptions = {}): s
   }
 }
 
+/** How Markdown is written: whether underline, superscript and subscript are kept as inline HTML tags (otherwise they are dropped). */
 export interface MarkdownExportOptions {
   /**
    * Write underline, superscript and subscript as `<u>`, `<sup>` and `<sub>`, and a line break in a table cell or heading as `<br>`. The

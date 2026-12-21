@@ -4,6 +4,8 @@
 
 Moves a page off Froala Editor in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Froala Editor, and the instance answers Froala Editor's methods and events over it, until the page has moved to our own API fully. Written against the Froala Editor 5.6 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-froala](https://rathkit.com/docs/rte/api/rte-compat-froala/).
+
 ## Install
 
 ```sh

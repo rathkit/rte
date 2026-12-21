@@ -2,6 +2,10 @@
 // by clicking elsewhere and by moving focus away, and focus back on the button when it closes by keyboard.
 import type { Unsubscribe } from "./types.ts";
 
+/**
+ * What `createDisclosure` takes: the trigger, the popup, what kind of popup it is (for `aria-haspopup`), and what to do when it
+ * opens and closes.
+ */
 export interface DisclosureOptions {
   readonly trigger: HTMLElement;
   readonly popup: HTMLElement;
@@ -10,6 +14,7 @@ export interface DisclosureOptions {
   readonly onToggle?: (open: boolean) => void;
 }
 
+/** The behavior of a trigger and the popup it opens: open, close, toggle, and whether it is open. */
 export interface Disclosure {
   readonly isOpen: boolean;
   open(): void;
@@ -22,6 +27,7 @@ export interface Disclosure {
 let counter = 0;
 export const uniqueId = (prefix: string): string => `${prefix}-${++counter}`;
 
+/** Makes a trigger and a popup behave as a disclosure: `aria-expanded` follows, Escape and a click elsewhere close it, and focus goes back. */
 export function createDisclosure(options: DisclosureOptions): Disclosure {
   const { trigger, popup } = options;
   if (!popup.id) popup.id = uniqueId("rte-popup");

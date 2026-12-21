@@ -9,9 +9,9 @@ What `createEditor` takes, and so `<rte-editor>`, the framework wrappers and the
 
 | Option | Status | What it does | Type |
 | --- | --- | --- | --- |
-| `element` | stable |  | `readonly element: HTMLElement` |
-| `html` | stable |  | `readonly html?: string` |
-| `pasteHandlers` | experimental |  | `readonly pasteHandlers?: readonly PasteHandler[]` |
+| `element` | stable | The element the editor is drawn in. | `readonly element: HTMLElement` |
+| `html` | stable | The starting document as HTML. | `readonly html?: string` |
+| `pasteHandlers` | experimental | Functions that see a paste before the editor reads it: the first to return blocks takes the paste. | `readonly pasteHandlers?: readonly PasteHandler[]` |
 | `readOnly` | stable | No edits; the page can still be focused, selected and copied from. | `readonly readOnly?: boolean` |
 | `disabled` | stable | Read-only, and also out of the tab order and not focusable: for a field that does not apply now. | `readonly disabled?: boolean` |
 | `loadRemoteImages` | stable | Draw remote (`http`, `https`) images. | `readonly loadRemoteImages?: boolean` |

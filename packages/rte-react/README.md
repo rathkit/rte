@@ -4,6 +4,8 @@
 
 The editor for React: a component and hooks over the headless layer. A component re-renders only when the value it reads changes. No editor or accessibility logic lives here.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-react](https://rathkit.com/docs/rte/api/rte-react/).
+
 ## Install
 
 ```sh

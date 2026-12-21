@@ -4,6 +4,7 @@ import { createToolbar, type Toolbar, type ToolbarConfig } from "@rathkit/rte-he
 import { ElementBase } from "./base.ts";
 import type { RteEditorElement } from "./editor-element.ts";
 
+/** The `<rte-toolbar>` element: a plain, unstyled toolbar for an editor, with the keyboard and screen reader behavior built in. */
 export class RteToolbarElement extends ElementBase {
   static observedAttributes = ["for", "label", "slot-name", "layout"];
   private toolbar: Toolbar | undefined;

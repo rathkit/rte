@@ -4,6 +4,8 @@
 
 Preset themes (light, dark, auto, high contrast) and a density setting, as CSS files of `--rte-*` custom properties, with tests that every pair of colors meets its contrast ratio.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-themes](https://rathkit.com/docs/rte/api/rte-themes/).
+
 ## Install
 
 ```sh

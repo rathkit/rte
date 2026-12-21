@@ -8,6 +8,8 @@ codes) is in `docs/SERVER.md` in the repository.
 
 It also carries `rte-migrate`, a command that reports what the editor would do to HTML you already store (and writes the cleaned HTML only when asked): `npx rte-migrate ./content`. See `docs/MIGRATE.md`.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-server](https://rathkit.com/docs/rte/api/rte-server/).
+
 ## Install
 
 ```sh
