@@ -89,6 +89,7 @@ jobs:
       - run: pnpm check:plugin-api
       - run: pnpm check:stability
       - run: pnpm check:api
+      - run: pnpm check:recipes
       # What would be published: packed, installed together from the tarballs, imported and type-checked. Nothing is published.
       - run: pnpm check:packages
       # The release tooling still works with the installed dev tools (a patched dependency once broke it unseen). Nothing is written.
