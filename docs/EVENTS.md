@@ -2,7 +2,7 @@
 
 Every package that gives you an editor reports the same five things, with the same timing and the same payloads, and takes the same
 options. Only the spelling follows each framework's habits. This page is the one place they are all written down; the checks named at
-the end fail if a package drifts from it.
+the end fail if a package drifts from it. Which of them (and of the options, commands and style tokens) are stable is in [STABILITY.md](STABILITY.md).
 
 ## Events
 

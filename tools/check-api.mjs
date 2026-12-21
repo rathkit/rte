@@ -9,7 +9,7 @@
 // An accepted break is one line in tools/api-breaks.txt: the release it breaks from, the entry point, the name (or * for the whole entry
 // point), and why. A line names the release it breaks from, so it stops applying once the next release is out. A listed break that did
 // not happen fails too, so the list stays true.
-// The plugin API is compared too: a member marked `stable` in tools/plugin-api.txt at the last release must still be there, still stable and with the same shape
+// The plugin API and the options, events, commands and tokens are compared too: a member marked `stable` in tools/plugin-api.txt at the last release must still be there, still stable and with the same shape
 // (entry point `plugin-api`, the name `PluginHost.command`).
 // Limit: names and kinds only. A changed signature (a new required parameter, a narrower type) under the same name is not seen here.
 import { execFileSync } from "node:child_process";
@@ -106,18 +106,22 @@ if (import.meta.main) {
     console.error(`api: ${base} has no tools/exports.snapshot.txt, so there is nothing to compare with`);
     process.exit(1);
   }
-  // The plugin API (tools/plugin-api.txt): a member that was stable must keep its shape. A release from before the list existed has none to
-  // compare with, so the comparison starts with the first release that has it.
+  // The plugin API (tools/plugin-api.txt) and what a page relies on (tools/stability.txt): a name that was stable must keep its shape. A
+  // release from before a list existed has none to compare with, so the comparison starts with the first release that has it.
   const { parseList, stableBreaks } = await import("./plugin-api.mjs");
-  let pluginBreaks = [];
-  let pluginNote = "";
-  let shippedPlugins;
-  try {
-    shippedPlugins = git("show", `${base}:tools/plugin-api.txt`);
-  } catch {
-    pluginNote = `, the plugin API not compared (${base} has no list of it)`;
+  const pluginBreaks = [];
+  const notCompared = [];
+  for (const [file, specifier] of [["tools/plugin-api.txt", "plugin-api"], ["tools/stability.txt", "stability"]]) {
+    let shipped;
+    try {
+      shipped = git("show", `${base}:${file}`);
+    } catch {
+      notCompared.push(file);
+      continue;
+    }
+    pluginBreaks.push(...stableBreaks(parseList(shipped), parseList(readFileSync(join(root, file), "utf8"))).map((b) => ({ ...b, specifier })));
   }
-  if (shippedPlugins !== undefined) pluginBreaks = stableBreaks(parseList(shippedPlugins), parseList(readFileSync(join(root, "tools/plugin-api.txt"), "utf8")));
+  const pluginNote = notCompared.length ? `, not compared: ${notCompared.join(", ")} (${base} has no such list)` : "";
   const { collect } = await import("./check-exports.mjs");
   const before = parseSurface(shipped);
   const after = parseSurface(collect().snapshot);

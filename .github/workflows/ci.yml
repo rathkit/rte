@@ -87,6 +87,7 @@ jobs:
       - run: pnpm check:exports
       # The compatibility check between releases: a name or entry point the last release had and this one lacks fails, unless tools/api-breaks.txt lists it.
       - run: pnpm check:plugin-api
+      - run: pnpm check:stability
       - run: pnpm check:api
       # What would be published: packed, installed together from the tarballs, imported and type-checked. Nothing is published.
       - run: pnpm check:packages

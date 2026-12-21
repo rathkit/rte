@@ -165,6 +165,7 @@ These two blocks are run by `packages/rte-core/src/contributing-plugin.test.ts`,
 - **Size**: `pnpm build && pnpm check:size --record "new plugin"`. Zero runtime dependencies, as everywhere. `pnpm check:treeshake` must pass.
 - **The public surface**: `node tools/check-exports.mjs --update` and commit the new list; every exported name has a doc comment. `pnpm check:api` shows the names added.
 - **The plugin API**: `node tools/plugin-api.mjs --update` and commit `tools/plugin-api.txt` and the table in `docs/PLUGINS.md`; a change to a `stable` member needs an accepted break (see `docs/RELEASING.md`, "The plugin API").
+- **Options, events, commands and tokens**: `node tools/stability.mjs --update` and commit `tools/stability.txt` and `docs/STABILITY.md`; a change to a `stable` name needs an accepted break (see `docs/RELEASING.md`, "Stability of the options, events, commands and tokens").
 - **Docs**: a page in `docs/` (the commands, the keys, the options, the limits) and a row in the command list in [docs/COMMANDS.md](docs/COMMANDS.md).
 - **Accessibility**: every command has a name a person can read (`label`), a keyboard way to reach it, and works with the screen reader announcements in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 

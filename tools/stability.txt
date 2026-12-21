@@ -1,0 +1,198 @@
+# What a page can rely on, name by name: `<Group>.<name> <status> :: <shape>`. Written by tools/stability.mjs --update; the status is the one thing to edit by hand.
+# `stable` names are held to the rules in docs/RELEASING.md ("Stability of the options, events, commands and tokens"); `experimental` ones may change in any release.
+
+Option.element stable :: readonly element: HTMLElement
+Option.html stable :: readonly html?: string
+Option.pasteHandlers experimental :: readonly pasteHandlers?: readonly PasteHandler[]
+Option.readOnly stable :: readonly readOnly?: boolean
+Option.disabled stable :: readonly disabled?: boolean
+Option.loadRemoteImages stable :: readonly loadRemoteImages?: boolean
+Option.onUnhandledInput experimental :: readonly onUnhandledInput?: (inputType: string) => void
+Option.plugins stable :: readonly plugins?: readonly Plugin[]
+Option.placeholder stable :: readonly placeholder?: string
+Option.maxLength stable :: readonly maxLength?: number
+Option.onWarning stable :: readonly onWarning?: (warning: Warning) => void
+Option.content experimental :: readonly content?: ContentOptions
+Option.onMaxLength stable :: readonly onMaxLength?: (info: {readonly limit: number; readonly wouldBe: number;}) => void
+Option.spellcheck stable :: readonly spellcheck?: boolean
+Option.autofocus stable :: readonly autofocus?: boolean
+Option.messages experimental :: readonly messages?: Readonly<Record<string, unknown>>
+Option.mode stable :: readonly mode?: Mode
+Option.lists stable :: readonly lists?: ListsOptions | false
+Option.autoformat stable :: readonly autoformat?: AutoformatOptions | false
+Option.find stable :: readonly find?: false
+Option.tables stable :: readonly tables?: TablesOptions | false
+Option.footnotes stable :: readonly footnotes?: FootnotesOptions | false
+Option.linking stable :: readonly linking?: LinkingOptions | false
+Option.upload stable :: readonly upload?: ImageUploader
+Option.uploadImage experimental :: readonly uploadImage?: (file: Blob, info: {readonly name: string; readonly type: string; readonly size: number;}, control: UploadControl) => Promise<string>
+Option.maxInlineImageBytes stable :: readonly maxInlineImageBytes?: number
+Option.maxImageFileBytes stable :: readonly maxImageFileBytes?: number
+Option.lazyImages stable :: readonly lazyImages?: boolean
+Option.fluidImages stable :: readonly fluidImages?: boolean
+Option.requireAlt stable :: readonly requireAlt?: boolean
+Option.onImageRejected stable :: readonly onImageRejected?: (info: {readonly reason: "too-large" | "unsupported" | "upload-failed"; readonly type: string; readonly size: number;}) => void
+Event.ready stable :: ready: the editor is built and usable; the payload is the editor
+Event.change stable :: change: (html: string) => void
+Event.focus stable :: focus: (editor: Editor) => void
+Event.blur stable :: blur: (editor: Editor) => void
+Event.selection stable :: selection: (selection: Selection) => void
+ElementEvent.rte-blur stable :: -
+ElementEvent.rte-change stable :: -
+ElementEvent.rte-focus stable :: -
+ElementEvent.rte-open experimental :: -
+ElementEvent.rte-ready stable :: -
+ElementEvent.rte-selection stable :: -
+Command.anchor.set experimental :: -
+Command.anchor.targets experimental :: -
+Command.block.align stable :: -
+Command.block.code stable :: -
+Command.block.details experimental :: -
+Command.block.direction stable :: -
+Command.block.heading stable :: -
+Command.block.indent stable :: -
+Command.block.outdent stable :: -
+Command.block.paragraph stable :: -
+Command.block.quote stable :: -
+Command.block.rule stable :: -
+Command.code.copy experimental :: -
+Command.code.indent experimental :: -
+Command.code.language experimental :: -
+Command.code.outdent experimental :: -
+Command.details.backspace experimental :: -
+Command.details.enter experimental :: -
+Command.details.toggle experimental :: -
+Command.document.setHtml stable :: -
+Command.embed.fromLink experimental :: -
+Command.embed.insert experimental :: -
+Command.find.close stable :: -
+Command.find.next stable :: -
+Command.find.open stable :: -
+Command.find.previous stable :: -
+Command.find.replace stable :: -
+Command.find.replaceAll stable :: -
+Command.find.set stable :: -
+Command.find.toggle stable :: -
+Command.font.family experimental :: -
+Command.font.size experimental :: -
+Command.footnote.goto experimental :: -
+Command.footnote.insert experimental :: -
+Command.format.background stable :: -
+Command.format.bold stable :: -
+Command.format.clear stable :: -
+Command.format.code stable :: -
+Command.format.color stable :: -
+Command.format.highlight stable :: -
+Command.format.italic stable :: -
+Command.format.strike stable :: -
+Command.format.subscript stable :: -
+Command.format.superscript stable :: -
+Command.format.underline stable :: -
+Command.history.redo stable :: -
+Command.history.undo stable :: -
+Command.image.insert stable :: -
+Command.image.update stable :: -
+Command.image.upload experimental :: -
+Command.image.upload.cancel experimental :: -
+Command.image.upload.done experimental :: -
+Command.image.upload.pick experimental :: -
+Command.image.upload.retry experimental :: -
+Command.image.upload.update experimental :: -
+Command.link.open experimental :: -
+Command.link.remove stable :: -
+Command.link.set stable :: -
+Command.list.bulleted stable :: -
+Command.list.checklist experimental :: -
+Command.list.definition experimental :: -
+Command.list.indent stable :: -
+Command.list.numbered stable :: -
+Command.list.outdent stable :: -
+Command.list.paragraph stable :: -
+Command.list.start stable :: -
+Command.list.style stable :: -
+Command.list.toggleChecked experimental :: -
+Command.markdown.copy experimental :: -
+Command.style.block experimental :: -
+Command.style.inline experimental :: -
+Command.table.border experimental :: -
+Command.table.borderBottom experimental :: -
+Command.table.borderLeft experimental :: -
+Command.table.borderRight experimental :: -
+Command.table.borderTop experimental :: -
+Command.table.cellAlign stable :: -
+Command.table.cellBackground experimental :: -
+Command.table.cellBorder experimental :: -
+Command.table.cellVerticalAlign experimental :: -
+Command.table.columnAfter stable :: -
+Command.table.columnBefore stable :: -
+Command.table.columnWidth experimental :: -
+Command.table.delete stable :: -
+Command.table.deleteColumn stable :: -
+Command.table.deleteRow stable :: -
+Command.table.equalWidths experimental :: -
+Command.table.header stable :: -
+Command.table.headerColumn stable :: -
+Command.table.insert stable :: -
+Command.table.mergeCells stable :: -
+Command.table.moveColumn experimental :: -
+Command.table.moveRow experimental :: -
+Command.table.nextCell stable :: -
+Command.table.previousCell stable :: -
+Command.table.properties experimental :: -
+Command.table.rowAfter stable :: -
+Command.table.rowBefore stable :: -
+Command.table.rowHeight experimental :: -
+Command.table.sort experimental :: -
+Command.table.splitCell stable :: -
+Command.text.insert stable :: -
+WarningCode.plugin-failed stable :: -
+WarningCode.plugin-rejected stable :: -
+WarningCode.plugin-message stable :: -
+WarningCode.key-conflict stable :: -
+WarningCode.content-too-long stable :: -
+WarningCode.content-unreadable stable :: -
+WarningCode.copy-failed stable :: -
+WarningCode.upload-failed stable :: -
+WarningCode.image-needs-alt stable :: -
+WarningCode.bad-option stable :: -
+WarningCode.missing-label stable :: -
+WarningCode.late-options stable :: -
+WarningCode.listener-failed stable :: -
+WarningCode.unsupported-browser stable :: -
+WarningCode.large-document experimental :: -
+Token.--rte-accent stable :: -
+Token.--rte-accent-fg stable :: -
+Token.--rte-accent-subtle stable :: -
+Token.--rte-bg stable :: -
+Token.--rte-border stable :: -
+Token.--rte-border-subtle stable :: -
+Token.--rte-border-width stable :: -
+Token.--rte-brand stable :: -
+Token.--rte-brand-text stable :: -
+Token.--rte-control-active stable :: -
+Token.--rte-control-hover stable :: -
+Token.--rte-control-size stable :: -
+Token.--rte-danger stable :: -
+Token.--rte-fg stable :: -
+Token.--rte-fg-muted stable :: -
+Token.--rte-focus-color stable :: -
+Token.--rte-focus-offset stable :: -
+Token.--rte-focus-width stable :: -
+Token.--rte-font-content stable :: -
+Token.--rte-font-heading stable :: -
+Token.--rte-font-mono stable :: -
+Token.--rte-font-size stable :: -
+Token.--rte-font-ui stable :: -
+Token.--rte-line-height stable :: -
+Token.--rte-motion-duration stable :: -
+Token.--rte-motion-scale stable :: -
+Token.--rte-radius-m stable :: -
+Token.--rte-radius-s stable :: -
+Token.--rte-selection-bg stable :: -
+Token.--rte-shadow-popover stable :: -
+Token.--rte-space-1 stable :: -
+Token.--rte-space-2 stable :: -
+Token.--rte-space-3 stable :: -
+Token.--rte-space-4 stable :: -
+Token.--rte-surface stable :: -
+Token.--rte-surface-raised stable :: -
