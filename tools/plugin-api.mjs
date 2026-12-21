@@ -8,7 +8,7 @@
 // when PLUGIN_API_VERSION moves is in docs/RELEASING.md.
 // Limit: a member's shape is its own declaration as written, with the names of other types in it. A change inside such a type (a new
 // required field of `Block`) is not seen here; the document model and the commands are covered by the options and events policy.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -33,6 +33,16 @@ const HOOKS = [
   "CommandDef", "KeyBinding", "PasteHandler", "PasteTransform", "FileHandler", "CopyFormatter", "Normalizer", "TextTrigger", "ContainerBehavior",
   "UiItem", "UiSlot", "ViewExtension",
 ];
+
+/** The text of a file, or undefined when it is not there (one read, so the file cannot go between a check and the read). */
+export function readIfThere(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
 
 const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 const squash = (text) => text.replace(/\s+/g, " ").replace(/\s*([;,])\s*/g, "$1 ").replace(/ ([)\]}])/g, "$1").replace(/([({[]) /g, "$1").trim();
@@ -191,7 +201,8 @@ export function stableBreaks(before, after) {
 if (import.meta.main) {
   const update = process.argv.includes("--update");
   const members = current();
-  const previous = existsSync(listFile) ? parseList(readFileSync(listFile, "utf8")) : new Map();
+  const onDisk = readIfThere(listFile);
+  const previous = onDisk === undefined ? new Map() : parseList(onDisk);
   const text = render(members, previous);
   const doc = readFileSync(docFile, "utf8");
   const nextDoc = replaceBetween(doc, renderDoc(parseList(text)));
@@ -201,10 +212,10 @@ if (import.meta.main) {
     console.log(`plugin-api: ${members.length} members written (${[...parseList(text).values()].filter((m) => m.status === "stable").length} stable)`);
   } else {
     const problems = [];
-    if (!existsSync(listFile) || readFileSync(listFile, "utf8") !== text) {
+    if (onDisk !== text) {
       problems.push("tools/plugin-api.txt differs from the built types: review the change, then run `node tools/plugin-api.mjs --update`");
-      if (existsSync(listFile)) {
-        const have = parseList(readFileSync(listFile, "utf8"));
+      if (onDisk !== undefined) {
+        const have = previous;
         const now = parseList(text);
         for (const key of now.keys()) if (!have.has(key)) problems.push(`  new: ${key}`);
         for (const key of have.keys()) if (!now.has(key)) problems.push(`  gone: ${key}`);
