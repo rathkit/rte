@@ -38,11 +38,18 @@ function takeCss(code) {
 
 const page = (title, head, body) => `<!doctype html>\n<meta charset="utf-8">\n<title>${title}</title>\n${head}\n<body>\n${body}\n</body>\n`;
 
-// Examples that are Node programs, so there is no page to run them in. `check:packages` still type-checks them.
-const NODE_PROGRAMS = new Set(["rte-server"]);
+// Examples with no page to run them in, and the reason for each. `check:packages` still type-checks every one of them.
+//  - A Node program (the server package).
+//  - A compat package's example: it mounts over another editor's settings and uses top-level await, and its table of settings is run by the
+//    package's own tests (every `mapped` and `approximated` row), so no page of this harness would check more than those do.
+const NOT_IN_A_PAGE = new Map([["rte-server", "a Node program"]]);
+const skipReason = (pkg) => NOT_IN_A_PAGE.get(pkg) ?? (pkg.startsWith("rte-compat-") ? "a compat package: run by its own tests" : undefined);
 
 /** The packages whose README example gets a page. */
-export const browserExamplePackages = () => readdirSync(readmes).sort().filter((pkg) => !NODE_PROGRAMS.has(pkg));
+export const browserExamplePackages = () => readdirSync(readmes).sort().filter((pkg) => skipReason(pkg) === undefined);
+
+/** The packages left out and why, so the list can be tested and read. */
+export const skippedExamplePackages = () => readdirSync(readmes).sort().flatMap((pkg) => (skipReason(pkg) === undefined ? [] : [[pkg, skipReason(pkg)]]));
 
 /** Builds a page for every README example into `dist/`. Returns the names of the pages. */
 export function buildReadmeExamples(pack) {
