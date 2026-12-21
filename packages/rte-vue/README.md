@@ -4,6 +4,8 @@
 
 The editor for Vue: a component and composables over the headless layer. A ref changes only when the value it holds does.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-vue](https://rathkit.com/docs/rte/api/rte-vue/).
+
 ## Install
 
 ```sh

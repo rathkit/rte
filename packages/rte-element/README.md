@@ -4,6 +4,8 @@
 
 The editor as custom elements, `<rte-editor>` and `<rte-toolbar>`, for any page or framework: form-associated (it submits its value, resets, restores), with properties, attributes and events.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-element](https://rathkit.com/docs/rte/api/rte-element/).
+
 ## Install
 
 ```sh

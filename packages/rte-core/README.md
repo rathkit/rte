@@ -4,6 +4,8 @@
 
 The editor itself: the document model, HTML import and export, editing operations, commands and keys, the plugin host, the browser view, and the free plugins (lists, tables, find and replace, word-processor lists, SVG, images). The model does not touch the DOM, so it also runs in Node.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-core](https://rathkit.com/docs/rte/api/rte-core/).
+
 ## Install
 
 ```sh

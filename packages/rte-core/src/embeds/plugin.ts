@@ -10,6 +10,7 @@ import { approveEmbed, type EmbedProvider } from "./providers.ts";
 /** The id of the embeds plugin. */
 export const EMBEDS_ID = "rathkit.embeds";
 
+/** How embeds are handled: the providers that may be embedded (none by default), and whether the frame loads at once or waits for Load. */
 export interface EmbedsOptions {
   /** The providers that may be embedded. The default, none, means no embeds. */
   readonly providers?: readonly EmbedProvider[];

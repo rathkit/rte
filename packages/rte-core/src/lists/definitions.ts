@@ -14,6 +14,7 @@ const dlAt = (doc: Doc, entryPath: Path): DefinitionList | undefined => {
   return block?.type === "dl" ? block : undefined;
 };
 
+/** Whether the container at a path is a term or detail of a definition list. */
 export const inDefinitionList = (doc: Doc, path: Path): boolean => {
   const kind = kindAt(doc, path);
   return kind === "dt" || kind === "dd";

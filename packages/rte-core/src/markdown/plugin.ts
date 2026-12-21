@@ -6,6 +6,10 @@ import { exportMarkdown } from "./export.ts";
 import { parseMarkdown } from "./parse.ts";
 import { looksLikeMarkdown } from "./detect.ts";
 
+/**
+ * How the Markdown plugin behaves: whether a plain-text paste is read as Markdown (`detect`, `always`, `never`), what copy writes
+ * besides HTML and plain text, and the Markdown reading options.
+ */
 export interface MarkdownPasteOptions {
   /**
    * `detect` (default): plain text that clearly looks like Markdown is read as Markdown; anything else pastes as typed.
@@ -25,6 +29,7 @@ export interface MarkdownPasteOptions {
   readonly maxDataImageLength?: number;
 }
 
+/** The Markdown paste plugin: plain text that looks like Markdown is read as Markdown, and copy gives Markdown as another format. Off by default. */
 export function markdown(options: MarkdownPasteOptions = {}): Plugin {
   const mode = options.paste ?? "detect";
   const copy = options.copy ?? "markdown";

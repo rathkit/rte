@@ -67,6 +67,7 @@ let imageOptions: ExportOptions = {};
 /** Where each reference's id first comes among the references, while a whole document is being written: that gives the reference its number. (A map, so a document with thousands of notes is not searched once per note.) */
 let numbers: ReadonlyMap<string, number> = new Map();
 
+/** Writes inline content as HTML. */
 export function exportInline(content: readonly Inline[]): string {
   let out = "";
   content.forEach((node, i) => {
@@ -152,6 +153,7 @@ function exportTable(table: Table): string {
   return `<table${classAttr(table)}${style ? ` style="${style.trim()}"` : ""}>${table.caption ? `<caption>${escapeText(table.caption)}</caption>` : ""}${cols}<tbody>${rows.join("")}</tbody></table>`;
 }
 
+/** Writes one block as HTML. */
 export function exportBlock(block: Block): string {
   switch (block.type) {
     case "p": {
@@ -197,6 +199,7 @@ function exportCached(block: Block): string {
   return html;
 }
 
+/** Writes a document as HTML, with the blocks separated by `separator` (default a newline). */
 export function exportHtml(doc: Doc, separator = "", options: ExportOptions = {}): string {
   const outer = numbers;
   const outerOptions = imageOptions;

@@ -4,6 +4,8 @@
 
 How a toolbar, menu, dialog, tooltip and live announcement should behave for the keyboard and assistive technology, with no markup or CSS of its own. Draw the elements yourself and this makes them behave (roving focus, ARIA state, focus returned to the editor); also external stores for any framework.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-headless](https://rathkit.com/docs/rte/api/rte-headless/).
+
 ## Install
 
 ```sh

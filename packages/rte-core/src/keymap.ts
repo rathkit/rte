@@ -1,5 +1,6 @@
 // Key chords and the commands they run. DOM-free: it works on anything shaped like a keyboard event.
 
+/** A key chord and the command it runs, with an optional argument. A binding marked `stack` shares its chord with others that say so. */
 export interface KeyBinding {
   /** A chord such as `Mod-b`, `Mod-Shift-z`, `Tab` or `Shift-Tab`. `Mod` is Command on Apple platforms and Control elsewhere. */
   readonly key: string;
@@ -12,6 +13,7 @@ export interface KeyBinding {
   readonly stack?: boolean;
 }
 
+/** What a key press needs to be matched to a chord: the key, and whether Ctrl, Meta, Alt and Shift are down. A browser `KeyboardEvent` fits. */
 export interface KeyEventLike {
   readonly key: string;
   readonly ctrlKey: boolean;
@@ -20,6 +22,7 @@ export interface KeyEventLike {
   readonly shiftKey: boolean;
 }
 
+/** Which key convention to use: `apple` (Command is `Mod`) or `other` (Control is `Mod`). */
 export type Platform = "apple" | "other";
 
 const ALIASES: Record<string, string> = { control: "Ctrl", ctrl: "Ctrl", cmd: "Meta", command: "Meta", meta: "Meta", option: "Alt", alt: "Alt", shift: "Shift", minus: "-" };
@@ -35,6 +38,10 @@ export function detectPlatform(): Platform {
   return /Mac|iPhone|iPad|iPod|iOS/i.test(platform || nav?.userAgent || "") ? "apple" : "other";
 }
 
+/**
+ * The key bindings of an editor: add, override and remove them, turn a written chord into its canonical form, find the chord of a
+ * command, and the chord of a key press.
+ */
 export class Keymap {
   private bindings: KeyBinding[] = [];
   private readonly platform: Platform;

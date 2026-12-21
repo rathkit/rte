@@ -1,6 +1,7 @@
 // The default icon set by name, for the styled interface. Importing this pulls in every icon; import single icons from the package to keep only some.
 import { alignCenter, alignJustify, alignLeft, alignRight, anchor, bold, cellStyle, check, checklist, chevronDown, chevronUp, clearFormat, close, code, codeBlock, directionLtr, directionRtl, embed, footnote, fullscreen, highlight, image, imageProperties, imageUpload, indent, italic, keyboard, link, linkOpen, listBulleted, listDefinition, listNumbered, outdent, quote, redo, rule, search, source, strikethrough, subscript, superscript, symbols, table, tableLines, textColor, underline, undo, unlink } from "./icons.ts";
 
+/** The default icons icon, an SVG string drawn with `currentColor`. */
 export const defaultIcons: Readonly<Record<string, string>> = {
   undo,
   redo,

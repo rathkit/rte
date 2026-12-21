@@ -9,6 +9,7 @@ import { ElementBase } from "./base.ts";
 /** Options an app can only pass as code (functions, plugin lists): everything in the standard editor's options except what attributes control. */
 export type RteElementOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 
+/** The `<rte-editor>` element: the editor as a custom element that takes part in a native form. */
 export class RteEditorElement extends ElementBase {
   static formAssociated = true;
   static observedAttributes = ["value", "readonly", "disabled", "label", "required", "placeholder"];

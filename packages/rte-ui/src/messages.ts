@@ -2,6 +2,7 @@ import type { UiItem } from "@rathkit/rte-core";
 import type { HeadlessEditor } from "@rathkit/rte-headless";
 import type { Message, MessageKey, PluralMessage } from "./types.ts";
 
+/** The words the interface says, by message id, in English. A host passes its own to translate them. */
 export const DEFAULT_MESSAGES: Readonly<Record<string, Message>> = {
   "toolbar.label": "Formatting",
   "toolbar.more": "More",

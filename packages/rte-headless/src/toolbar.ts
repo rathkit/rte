@@ -4,6 +4,7 @@
 import type { UiItem } from "@rathkit/rte-core";
 import type { HeadlessEditor, Unsubscribe } from "./types.ts";
 
+/** What a toolbar item is at the moment: its id and kind, its label (always set), its icon, and whether it is enabled and on. */
 export interface ItemState {
   readonly id: string;
   readonly kind: UiItem["kind"];
@@ -35,6 +36,10 @@ export interface ToolbarConfig {
   readonly visible?: (item: ItemState, snapshot: HeadlessEditor["snapshot"]) => boolean;
 }
 
+/**
+ * What `createToolbar` takes: the slot to read items from (the main toolbar by default), a name for assistive technology, and
+ * which items to show and when.
+ */
 export interface ToolbarOptions extends ToolbarConfig {
   /** The place to read items from. Default: the main toolbar. */
   readonly slot?: string;
@@ -43,11 +48,13 @@ export interface ToolbarOptions extends ToolbarConfig {
   readonly orientation?: "horizontal" | "vertical";
 }
 
+/** What binding a toolbar to a page takes: what to do for an item that opens something (a dialog, a menu, a panel) instead of running a command. */
 export interface BindOptions {
   /** Called for items that open something rather than run a command (a dialog, a menu, a panel), with the control that was pressed. */
   readonly onOpen?: (item: UiItem, control: HTMLElement) => void;
 }
 
+/** The behavior of a toolbar: the items now, the state of each, and the keys that move between them. It draws nothing. */
 export interface Toolbar {
   /** The items now, in display order: the top level, with the items of a menu inside it. The same array until the items change. */
   readonly items: readonly UiItem[];
@@ -81,6 +88,10 @@ function arrange(items: readonly UiItem[], layout: ToolbarConfig["layout"]): rea
   }));
 }
 
+/**
+ * Reads the items of a slot from an editor and keeps their state: the order, the label, and whether each is enabled and on. `bind`
+ * makes the elements a page drew behave as a toolbar, with one tab stop and arrow keys between items.
+ */
 export function createToolbar(editor: HeadlessEditor, options: ToolbarOptions = {}): Toolbar {
   const slot = options.slot ?? "toolbar.main";
   const labels = new Map(editor.commands.list().map((c) => [c.name, c.label]));

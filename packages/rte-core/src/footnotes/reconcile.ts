@@ -13,6 +13,10 @@ interface Moved { readonly index: number; readonly add: number; readonly childAd
 
 const MAX_KEPT = 64;
 
+/**
+ * Makes the repair that keeps footnotes together: a note whose reference was deleted goes, and a reference with no note gets one.
+ * The footnotes plugin runs it after every edit.
+ */
 export function createReconciler(ops: Ops): (doc: Doc, sel: Selection) => EditResult {
   const kept = new Map<string, ListItem>();
   const keep = (id: string, item: ListItem): void => {

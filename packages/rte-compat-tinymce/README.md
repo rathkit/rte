@@ -4,6 +4,8 @@
 
 Moves a page off TinyMCE in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to TinyMCE, and the instance answers TinyMCE's methods and events over it, until the page has moved to our own API fully. Written against the TinyMCE 8 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-tinymce](https://rathkit.com/docs/rte/api/rte-compat-tinymce/).
+
 ## Install
 
 ```sh

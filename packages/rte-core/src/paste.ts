@@ -5,6 +5,10 @@ import { importBlocks, importText, type ImportOptions } from "./import.ts";
 import { CONTENT_PROFILES } from "./policy.ts";
 import type { Block } from "./model.ts";
 
+/**
+ * What a paste or a drop carries: the HTML, the plain text, the raw rich text when the platform gives it, and every format the
+ * clipboard offered.
+ */
 export interface ClipboardData {
   readonly html?: string;
   readonly text?: string;
@@ -55,6 +59,21 @@ export function defaultPaste(data: ClipboardData, importOptions: ImportOptions =
   return importText(text);
 }
 
+/**
+ * Turns what a paste carries into blocks: the first handler that returns blocks takes it, otherwise the HTML is read, otherwise the plain text.
+ *
+ * @example
+ * ```ts
+ * import { exportHtml, pasteBlocks } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * const blocks = pasteBlocks({ html: "<p>One</p><p>Two</p>" });
+ * assert.equal(exportHtml({ blocks }), "<p>One</p><p>Two</p>");
+ * // A handler that returns blocks takes the paste.
+ * const mine = pasteBlocks({ text: "x" }, [() => [{ type: "hr" }]]);
+ * assert.deepEqual(mine, [{ type: "hr" }]);
+ * ```
+ */
 export function pasteBlocks(data: ClipboardData, handlers: readonly PasteHandler[] = [], importOptions: ImportOptions = {}): readonly Block[] {
   for (const handler of handlers) {
     const result = handler(data);

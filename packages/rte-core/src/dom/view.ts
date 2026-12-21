@@ -35,9 +35,16 @@ const INPUT_COMMANDS: Readonly<Record<string, readonly [string, unknown?]>> = {
   formatSetBlockTextDirection: ["block.direction", "data"],
 };
 
+/**
+ * What the browser editor takes: the element to draw in, the starting HTML, whether it is read-only or disabled, the plugins, the
+ * content policy, a placeholder, a length limit and the callbacks.
+ */
 export interface EditorOptions {
+  /** The element the editor is drawn in. */
   readonly element: HTMLElement;
+  /** The starting document as HTML. It is read like anything pasted or loaded, under the content policy. */
   readonly html?: string;
+  /** Functions that see a paste before the editor reads it: the first to return blocks takes the paste. */
   readonly pasteHandlers?: readonly PasteHandler[];
   /** No edits; the page can still be focused, selected and copied from. Default false. */
   readonly readOnly?: boolean;
@@ -84,12 +91,20 @@ type Listener = (editor: Editor) => void;
  * - `selection`: the selection moved or changed.
  */
 export interface EditorEvents {
+  /** Called with the document's HTML after an edit that altered it. Not for `setHtml`, and not for a selection that only moved. */
   change: (html: string) => void;
+  /** Called when the editor's own surface gains the keyboard focus. */
   focus: (editor: Editor) => void;
+  /** Called when the editor's own surface loses the keyboard focus. Focus moving to the toolbar counts. */
   blur: (editor: Editor) => void;
+  /** Called when the caret or selection moved or changed; typing moves it too. */
   selection: (selection: Selection) => void;
 }
 
+/**
+ * The editor on a page: it draws a document in an element, handles the keyboard, mouse, clipboard and composition, and reports
+ * what changes. The state, commands and plugins are in `engine`, which has no page of its own.
+ */
 export class Editor {
   readonly element: HTMLElement;
   /** The editor's state, commands, keys and plugins. It has no DOM, so everything it does can be driven without a page. */

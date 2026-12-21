@@ -5,6 +5,7 @@ import { inject } from "@angular/core";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import { RteEditor } from "./editor.ts";
 
+/** Connects an `rte-editor` to Angular forms, so `ngModel` and reactive forms read and write its HTML. */
 export class RteValueAccessor {
   private readonly host = inject(RteEditor, { self: true });
   private changed: (html: string) => void = () => undefined;

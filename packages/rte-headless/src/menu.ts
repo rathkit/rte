@@ -3,6 +3,7 @@
 import { createDisclosure, uniqueId, type Disclosure } from "./disclosure.ts";
 import type { Unsubscribe } from "./types.ts";
 
+/** What `createMenu` takes: the trigger, the menu element, and what to do with the item that was chosen. */
 export interface MenuOptions {
   readonly trigger: HTMLElement;
   readonly menu: HTMLElement;
@@ -12,10 +13,12 @@ export interface MenuOptions {
   readonly onOpen?: () => void;
 }
 
+/** The behavior of a menu button and its list: open, close, toggle and whether it is open. */
 export interface Menu extends Pick<Disclosure, "isOpen" | "open" | "close" | "toggle"> {
   destroy: Unsubscribe;
 }
 
+/** Makes a menu button and its list behave as a menu: arrow keys move through the items, type-ahead finds one, Escape closes it. */
 export function createMenu(options: MenuOptions): Menu {
   const { trigger, menu } = options;
   if (!trigger.id) trigger.id = uniqueId("rte-menu-button");

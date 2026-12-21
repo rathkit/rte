@@ -38,7 +38,8 @@ const withoutPackageNames = (text) =>
 const deniedInCompat = denied.filter((word) => !compatAllowed.has(word));
 // Whether text found in `file` (or in no file, for a commit message) holds a word that may not be there.
 const holdsDenied = (text, file = "") => {
-  const inCompat = file.startsWith("packages/rte-compat-");
+  // The compatibility packages, and the pages of the API reference written from them, may name the products they move a page off.
+  const inCompat = file.startsWith("packages/rte-compat-") || file.startsWith("docs/api/rte-compat-");
   const checked = inCompat ? text.toLowerCase() : withoutPackageNames(text.toLowerCase());
   return (inCompat ? deniedInCompat : denied).some((word) => checked.includes(word));
 };

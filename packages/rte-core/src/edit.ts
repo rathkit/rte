@@ -16,6 +16,7 @@ export { caret, clampPos, isCollapsed, type EditResult };
 export function startOf(doc: Doc): Pos {
   return { path: containerPaths(doc)[0] ?? [0], offset: 0 };
 }
+/** The position at the end of the document. */
 export function endOf(doc: Doc): Pos {
   const last = containerPaths(doc).at(-1) ?? [0];
   return { path: last, offset: inlineLength(getContent(doc, last)) };
@@ -190,6 +191,19 @@ export function deleteSelection(doc: Doc, sel: Selection): EditResult {
 
 // ---- inserting text ---------------------------------------------------------------------------------------
 
+/**
+ * Types text at the caret, in place of a selection, with the marks given or the ones at the caret.
+ *
+ * @example
+ * ```ts
+ * import { caret, emptyDoc, exportHtml, insertText } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * const result = insertText(emptyDoc, caret({ path: [0], offset: 0 }), "Hi");
+ * assert.equal(exportHtml(result.doc), "<p>Hi</p>");
+ * assert.equal(result.selection.focus.offset, 2); // the caret is after the new text
+ * ```
+ */
 export function insertText(doc: Doc, sel: Selection, value: string, marks?: readonly Mark[]): EditResult {
   const cleared = isCollapsed(sel) ? { doc, pos: order(doc, sel).start } : (() => { const r = deleteSelection(doc, sel); return { doc: r.doc, pos: r.selection.anchor }; })();
   const content = getContent(cleared.doc, cleared.pos.path);
@@ -199,6 +213,7 @@ export function insertText(doc: Doc, sel: Selection, value: string, marks?: read
   return { doc: setContent(cleared.doc, cleared.pos.path, next), selection: caret(pos) };
 }
 
+/** Inserts a line break at the caret, in place of a selection. */
 export function insertLineBreak(doc: Doc, sel: Selection): EditResult {
   const cleared = deleteSelection(doc, sel);
   const pos = cleared.selection.anchor;
@@ -304,6 +319,10 @@ function cellDepths(doc: Doc, first: Path, second: Path): [number, number] | und
   return sameCells(a, b) ? undefined : [a.length, b.length];
 }
 
+/**
+ * Deletes the selection, or the character before the caret; at the start of a block it joins the block with the one before, unless
+ * a container behavior takes over.
+ */
 export function deleteBackward(doc: Doc, sel: Selection, behaviors?: Behaviors): EditResult {
   if (!isCollapsed(sel)) return deleteSelection(doc, sel);
   const pos = sel.anchor;
@@ -333,6 +352,7 @@ export function deleteBackward(doc: Doc, sel: Selection, behaviors?: Behaviors):
   return joined.doc === doc ? { doc, selection: caret({ path: previous, offset: inlineLength(getContent(doc, previous)) }) } : joined;
 }
 
+/** Deletes the selection, or the character after the caret; at the end of a block it joins the next block into it. */
 export function deleteForward(doc: Doc, sel: Selection): EditResult {
   if (!isCollapsed(sel)) return deleteSelection(doc, sel);
   const pos = sel.anchor;
@@ -473,6 +493,20 @@ export function rangeHasMark(doc: Doc, sel: Selection, type: MarkType): boolean 
   return seen;
 }
 
+/**
+ * Puts a mark on the selected text, or takes it off when all of it already has it; at a caret it sets the mark for the text typed next.
+ *
+ * @example
+ * ```ts
+ * import { exportHtml, importHtml, toggleMark } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * const selection = { anchor: { path: [0], offset: 0 }, focus: { path: [0], offset: 3 } };
+ * const bold = toggleMark(importHtml("<p>abc</p>"), selection, { type: "bold" });
+ * assert.equal(exportHtml(bold.doc), "<p><strong>abc</strong></p>");
+ * assert.equal(exportHtml(toggleMark(bold.doc, selection, { type: "bold" }).doc), "<p>abc</p>"); // again: off
+ * ```
+ */
 export function toggleMark(doc: Doc, sel: Selection, mark: Mark): EditResult {
   const { start, end } = order(doc, sel);
   if (isCollapsed(sel)) return { doc, selection: sel };

@@ -13,26 +13,33 @@ import {
   inlineLength, inlineText, type Block, type DefinitionEntry, type Doc, type Inline, type ItemChild, type List, type ListItem, type Table, type TableCell,
 } from "./model.ts";
 
+/** Where a container of text is in the document: the index of each block on the way down. */
 export type Path = readonly number[];
 
+/** A position in the document: a path to a container of text, and a character offset in it. */
 export interface Pos {
   readonly path: Path;
   /** Characters from the start of the container's text. A line break and an image each count as one. */
   readonly offset: number;
 }
+/** The selection: an anchor and a focus, the two ends of a range. A caret has both at the same position. */
 export interface Selection {
   readonly anchor: Pos;
   readonly focus: Pos;
 }
 
+/** What an editing operation returns: the new document and the selection to use after it. */
 export interface EditResult {
   readonly doc: Doc;
   readonly selection: Selection;
 }
 
+/** A selection that is a caret at a position. */
 export const caret = (pos: Pos): Selection => ({ anchor: pos, focus: pos });
+/** Whether a selection is a caret. */
 export const isCollapsed = (sel: Selection): boolean => pathKey(sel.anchor.path) === pathKey(sel.focus.path) && sel.anchor.offset === sel.focus.offset;
 
+/** A path as text, for use as a key. */
 export const pathKey = (path: Path): string => path.join(".");
 
 /**
@@ -99,6 +106,7 @@ export function rulePaths(doc: Doc): RuleAt[] {
   return out;
 }
 
+/** The paths of every container of text in a block: the block itself, its list items, table cells and so on. */
 export function blockContainers(block: Block, prefix: readonly number[]): Path[] {
   const out: Path[] = [];
   blockPaths(block, prefix, out);
@@ -153,6 +161,7 @@ export function hasContainer(doc: Doc, path: Path): boolean {
   return slotInBlocks(doc.blocks, path) !== undefined;
 }
 
+/** The inline content of the container at a path. */
 export function getContent(doc: Doc, path: Path): readonly Inline[] {
   return slotInBlocks(doc.blocks, path)?.content ?? [];
 }
@@ -199,6 +208,7 @@ function updateBlocks(blocks: readonly Block[], rest: Path, content: readonly In
   return blocks.map((block, idx) => (idx === n ? updateBlock(block, more, content) : block));
 }
 
+/** The document with the inline content of the container at a path replaced. */
 export const setContent = (doc: Doc, path: Path, content: readonly Inline[]): Doc => ({ blocks: updateBlocks(doc.blocks, path, content) });
 
 /** Replaces the block that holds a container (a paragraph, heading or code block) in its parent list of blocks. */
@@ -409,4 +419,5 @@ export function cellChain(doc: Doc, path: Path): Path[] {
   return chain;
 }
 
+/** Whether two lists of cell paths are the same cells in the same order. */
 export const sameCells = (a: readonly Path[], b: readonly Path[]): boolean => a.length === b.length && a.every((p, i) => pathKey(p) === pathKey(b[i] as Path));

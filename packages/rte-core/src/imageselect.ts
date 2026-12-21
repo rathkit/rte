@@ -4,6 +4,7 @@ import { isCollapsed, getContent, pathKey, type Path, type Selection } from "./p
 import type { Doc, Image } from "./model.ts";
 import { sliceInline } from "./edit.ts";
 
+/** The image that is selected, with where it is. */
 export interface SelectedImage {
   readonly path: Path;
   /** Where the image is in the text of its paragraph (or cell, or item). */

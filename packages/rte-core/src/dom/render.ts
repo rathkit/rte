@@ -576,6 +576,7 @@ export function containerAt(root: HTMLElement, path: Path): HTMLElement | null {
   return top.querySelector<HTMLElement>(`[data-rte="${relative}"]`);
 }
 
+/** The position in the document for a place in the page, a node and an offset, or null when the place is not in a text container. */
 export function posFromDom(root: HTMLElement, node: Node, offset: number): Pos | null {
   const container = containerOf(root, node);
   const top = container ? topLevel(root, container) : null;
@@ -599,6 +600,7 @@ export function posFromDom(root: HTMLElement, node: Node, offset: number): Pos |
   return { path: pathOf(), offset: count };
 }
 
+/** The place in the page, a node and an offset, for a position in the document, or null when the position is not drawn. */
 export function domFromPos(root: HTMLElement, pos: Pos): { node: Node; offset: number } | null {
   const container = containerAt(root, pos.path);
   if (!container) return null;

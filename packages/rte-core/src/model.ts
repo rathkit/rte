@@ -1,6 +1,10 @@
 // The document model. Plain data with no DOM types, so it runs the same in a browser, in Node and on a server.
 // Values are treated as immutable: transforms build new values instead of editing old ones.
 
+/**
+ * Formatting on a run of text: bold, italic, underline, strike, code, superscript, subscript, highlight, a link, a color, a
+ * background, a class, or a font family or size.
+ */
 export type Mark =
   | { readonly type: "bold" | "italic" | "underline" | "strike" | "code" | "sup" | "sub" | "highlight" }
   | {
@@ -13,18 +17,22 @@ export type Mark =
   /** `fontFamily` and `fontSize`: a value from the host's list (the fonts plugin), written as `<span style="font-family">` and `font-size`. */
   | { readonly type: "fontFamily" | "fontSize"; readonly value: string };
 
+/** The name of a kind of mark: `bold`, `link` and the rest. */
 export type MarkType = Mark["type"];
 
+/** A piece of text and the marks on it. */
 export interface TextRun {
   readonly type: "text";
   readonly text: string;
   readonly marks: readonly Mark[];
 }
+/** A line break inside a block (`<br>`), or, in a list item, the break between two paragraphs of the item. */
 export interface LineBreak {
   readonly type: "br";
   /** In a list item: a break between two paragraphs of the item, written as `</p><p>`, not as `<br>`. */
   readonly paragraph?: true;
 }
+/** An image: its address, its description and size, and how it sits among text. */
 export interface Image {
   readonly type: "image";
   readonly src: string;
@@ -36,6 +44,7 @@ export interface Image {
   /** A caption. Written (as a figure) only for an image alone in its paragraph. */
   readonly caption?: string;
 }
+/** How an image sits among text: floated left or right with the text wrapping round it, or on a line of its own in the middle. */
 export type ImageAlign = "left" | "right" | "center";
 /**
  * A footnote reference: one character in the text, shown as the note's number. The note itself is an item of the document's notes
@@ -45,6 +54,7 @@ export interface Note {
   readonly type: "note";
   readonly id: string;
 }
+/** What the content of a block is made of: a run of text, a line break, an image or a footnote reference. */
 export type Inline = TextRun | LineBreak | Image | Note;
 /** The link types (`rel`) a link may carry. Others are dropped when read (`noopener noreferrer` too: they are written for a new tab). */
 export const LINK_REL = /^(nofollow|sponsored|ugc|external)$/;
@@ -56,12 +66,14 @@ export const ANCHOR_ID = /^(?!fn-|fnref-)[A-Za-z][\w-]{0,79}$/;
 /** What an id of a note may be. Anything else is replaced when read, so an id is always safe in an attribute. */
 export const NOTE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
+/** How a block's text lines up: left, centered, right or justified. */
 export type Align = "left" | "center" | "right" | "justify";
 /** The most a block can be indented, in steps. */
 export const MAX_INDENT = 8;
 /** Which way a block reads. Absent means it follows its surroundings. */
 export type Direction = "ltr" | "rtl";
 
+/** A paragraph: inline content, with an optional anchor, alignment, direction and indent. */
 export interface Paragraph {
   readonly type: "p";
   readonly content: readonly Inline[];
@@ -74,6 +86,7 @@ export interface Paragraph {
   /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
   readonly class?: string;
 }
+/** A heading of level 1 to 6, with its inline content, its anchor, its alignment and its direction. */
 export interface Heading {
   readonly type: "h";
   readonly level: 1 | 2 | 3 | 4 | 5 | 6;
@@ -87,6 +100,7 @@ export interface Heading {
   /** A named block style: one class name from the host's list (the presets plugin). Absent: none. */
   readonly class?: string;
 }
+/** One item of a list: its own inline content, and what follows it (nested lists, paragraphs, headings and the like). */
 export interface ListItem {
   readonly content: readonly Inline[];
   /**
@@ -107,6 +121,7 @@ export interface ListItem {
 }
 /** What a list item may hold besides its own text. Tables and definition lists are not allowed in an item. */
 export type ItemChild = List | Paragraph | Heading | CodeBlock | Quote | Rule;
+/** A bulleted (`ul`) or numbered (`ol`) list of items, or the document's list of footnotes. */
 export interface List {
   readonly type: "ul" | "ol";
   readonly start?: number;
@@ -120,11 +135,13 @@ export interface List {
 }
 /** The marker a list has when it names none: numbers for an ordered list, and a bullet by depth for the rest. */
 export const DEFAULT_MARKER = (type: "ul" | "ol", depth: number): string => (type === "ol" ? "decimal" : (["disc", "circle", "square"] as const)[Math.min(depth, 2)] as string);
+/** One term or detail of a definition list, with its inline content. */
 export interface DefinitionEntry {
   /** A term (`dt`) or the detail that describes it (`dd`). */
   readonly kind: "term" | "detail";
   readonly content: readonly Inline[];
 }
+/** A definition list: terms and the details that describe them, in order. */
 export interface DefinitionList {
   readonly type: "dl";
   readonly entries: readonly DefinitionEntry[];
@@ -136,6 +153,7 @@ export interface CellBorder {
   readonly width: number;
   readonly color: string;
 }
+/** One cell of a table: its blocks, the columns and rows it spans, whether it is a header, and its background, border and alignment. */
 export interface TableCell {
   readonly header: boolean;
   readonly colspan: number;
@@ -152,6 +170,7 @@ export interface TableCell {
   /** Where the content sits from top to bottom. Absent: as the stylesheet says. Left and right are the alignment of the paragraphs in the cell. */
   readonly valign?: "top" | "middle" | "bottom";
 }
+/** A table: rows of cells, with optional column widths, a caption and a header row and column. */
 export interface Table {
   readonly type: "table";
   readonly rows: readonly (readonly TableCell[])[];
@@ -183,6 +202,7 @@ export const COLOR_VALUE = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|(?:rgb|hsl)a?\([\d\s.,%
 
 /** A column width the model accepts: a plain number with `px` or `%`. Anything else is not a width. */
 export const COLUMN_WIDTH = /^\d{1,5}(\.\d{1,2})?(px|%)$/;
+/** A quote of blocks, or, when it has an open state, a collapsible section (`details`). */
 export interface Quote {
   readonly type: "quote";
   readonly blocks: readonly Block[];
@@ -192,6 +212,7 @@ export interface Quote {
    */
   readonly details?: "open" | "closed";
 }
+/** A block of preformatted code: its text, and optionally its language. */
 export interface CodeBlock {
   readonly type: "pre";
   readonly text: string;
@@ -201,6 +222,7 @@ export interface CodeBlock {
    */
   readonly lang?: string;
 }
+/** A horizontal rule. */
 export interface Rule {
   readonly type: "hr";
 }
@@ -219,12 +241,15 @@ export interface Embed {
   /** What the frame shows, as plain text. */
   readonly caption?: string;
 }
+/** A block of the document: a paragraph, heading, list, definition list, table, quote (or collapsible section), code block, rule or embed. */
 export type Block = Paragraph | Heading | List | DefinitionList | Table | Quote | CodeBlock | Rule | Embed;
 
+/** The document: a list of blocks. It is a plain, read-only value, and every edit makes a new one. */
 export interface Doc {
   readonly blocks: readonly Block[];
 }
 
+/** A document with one empty paragraph. */
 export const emptyDoc: Doc = { blocks: [{ type: "p", content: [] }] };
 
 // Marks hold only plain values, so two are the same when they have the same fields with the same values.
@@ -261,6 +286,8 @@ export function inlineText(content: readonly Inline[]): string {
   return out;
 }
 
+/** The length of inline content in characters; a line break and an image each count as one. */
 export const inlineLength = (content: readonly Inline[]): number => inlineText(content).length;
 
+/** A run of text with the marks given, none by default. */
 export const text = (value: string, marks: readonly Mark[] = []): TextRun => ({ type: "text", text: value, marks });

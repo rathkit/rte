@@ -5,8 +5,13 @@ import type { Editor } from "@rathkit/rte-core/dom";
 import type { Selection } from "@rathkit/rte-core";
 import { createEditor, type StandardOptions } from "@rathkit/rte-core/standard";
 
+/** The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props. */
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 
+/**
+ * What the `RteEditor` component takes: the editor's options, the starting HTML, whether it is read-only or disabled, a label, and
+ * the callbacks.
+ */
 export interface RteEditorProps extends RteOptions {
   /** The starting HTML. Later changes to this prop are ignored: call `editor.setHtml` to replace the document. */
   defaultValue?: string;

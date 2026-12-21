@@ -7,8 +7,10 @@ import type { Editor } from "@rathkit/rte-core/dom";
 import type { Selection } from "@rathkit/rte-core";
 import { createEditor, type StandardOptions } from "@rathkit/rte-core/standard";
 
+/** The editor's options for this wrapper: those of `createEditor` without `element`, `html`, `readOnly` and `disabled`, which are props. */
 export type RteOptions = Omit<StandardOptions, "element" | "html" | "readOnly" | "disabled">;
 
+/** The editor as a component. */
 export class RteEditor {
   /** The name screen readers announce for the editing surface. */
   label = "";

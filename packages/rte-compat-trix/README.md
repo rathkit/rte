@@ -4,6 +4,8 @@
 
 Moves a page off Trix in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Trix, and the instance answers Trix's methods and events over it, until the page has moved to our own API fully. Written against the Trix 2.1.21 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-trix](https://rathkit.com/docs/rte/api/rte-compat-trix/).
+
 ## Install
 
 ```sh

@@ -8,6 +8,7 @@ import { extent, fromGrid, inRow, locateCell as locate, meets, selectedCells, to
 
 const blankCell = (header = false): TableCell => ({ header, colspan: 1, rowspan: 1, blocks: [{ type: "p", content: [] }] });
 
+/** Whether the container at a path is inside a table cell. */
 export const inTable = (doc: Doc, path: Path): boolean => locate(doc, path) !== undefined;
 
 /** The path of the first container in a table's cell, for putting the caret there. */
@@ -50,6 +51,7 @@ function insertRowAt(grid: Grid, k: number): Grid {
   return { ...grid, cells, rows: grid.rows + 1, heights: [...grid.heights.slice(0, k), null, ...grid.heights.slice(k)] };
 }
 
+/** Adds a row before or after the one the selection is in. */
 export function insertRow(doc: Doc, sel: Selection, where: "before" | "after"): EditResult {
   return edit(doc, sel, (grid, at) => {
     const k = where === "before" ? at.row : at.row + at.cell.rowspan;
@@ -57,6 +59,7 @@ export function insertRow(doc: Doc, sel: Selection, where: "before" | "after"): 
   });
 }
 
+/** Deletes the rows the selection touches, or the table when it was its last row. */
 export function deleteRow(doc: Doc, sel: Selection): EditResult {
   const here = locate(doc, sel.focus.path);
   if (!here) return { doc, selection: sel };
@@ -90,6 +93,7 @@ function insertColumnAt(grid: Grid, k: number): Grid {
   return { ...grid, cells, cols: grid.cols + 1, widths: [...grid.widths.slice(0, k), null, ...grid.widths.slice(k)] };
 }
 
+/** Adds a column before or after the one the selection is in. */
 export function insertColumn(doc: Doc, sel: Selection, where: "before" | "after"): EditResult {
   return edit(doc, sel, (grid, at) => {
     const k = where === "before" ? at.col : at.col + at.cell.colspan;
@@ -97,6 +101,7 @@ export function insertColumn(doc: Doc, sel: Selection, where: "before" | "after"
   });
 }
 
+/** Deletes the columns the selection touches, or the table when it was its last column. */
 export function deleteColumn(doc: Doc, sel: Selection): EditResult {
   const here = locate(doc, sel.focus.path);
   if (!here) return { doc, selection: sel };
@@ -203,7 +208,9 @@ function firstCell(doc: Doc, sel: Selection): TableCell | undefined {
   return found?.grid.cells.filter((p) => meets(found.rect, extent(p))).sort((a, b) => a.row - b.row || a.col - b.col)[0]?.cell;
 }
 
+/** The background color of the first selected cell, or an empty string for none. */
 export const cellBackground = (doc: Doc, sel: Selection): string => firstCell(doc, sel)?.background ?? "";
+/** The name of the border preset the first selected cell matches, or an empty string when it matches none. */
 export const cellBorderPreset = (doc: Doc, sel: Selection): string => { const c = firstCell(doc, sel); return c ? borderPreset(c) : ""; };
 
 /** Puts a color behind the selected cells, or takes it away (an empty color). A value that is not a color changes nothing. */
@@ -309,6 +316,7 @@ export function setRowHeight(doc: Doc, sel: Selection, height: string | null | u
 
 // ---- the table as a whole ---------------------------------------------------------------------------------
 
+/** Deletes the table the selection is in. */
 export function deleteTable(doc: Doc, sel: Selection): EditResult {
   const here = locate(doc, sel.focus.path);
   if (!here) return { doc, selection: sel };
@@ -369,6 +377,7 @@ export function makeTable(rows: number, cols: number, header = false): Table {
   return { type: "table", rows: Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, () => blankCell(header && r === 0))) };
 }
 
+/** What `table.insert` takes: the number of rows and columns, and whether the first row is a header. */
 export interface InsertTableOptions {
   readonly rows?: number;
   readonly cols?: number;

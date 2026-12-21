@@ -21,6 +21,7 @@ const sameEntries = (a: object | undefined, b: object | undefined): boolean => {
   return x.length === y.length && x.every(([k, v], i) => y[i]?.[0] === k && Object.is(y[i]?.[1], v));
 };
 
+/** Builds the styled interface round an editor: the toolbar and the dialogs, on the headless layer. */
 export function createUi(editor: UiEditor, options: UiOptions): Ui {
   const { root } = options;
   const slot = options.slot ?? "toolbar.main";

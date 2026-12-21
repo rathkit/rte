@@ -4,6 +4,8 @@
 
 Moves a page off ProseMirror in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to ProseMirror, and the instance answers ProseMirror's methods and events over it, until the page has moved to our own API fully. Written against the ProseMirror reference manual of 2026-12 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-prosemirror](https://rathkit.com/docs/rte/api/rte-compat-prosemirror/).
+
 ## Install
 
 ```sh

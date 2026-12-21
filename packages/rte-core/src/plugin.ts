@@ -13,6 +13,7 @@ import type { UiItem, UiSlot } from "./ui.ts";
 import type { Ops } from "./ops.ts";
 import type { PasteHandler } from "./paste.ts";
 
+/** The version of the plugin API this editor has. A plugin says which versions it supports, and a mismatch fails when it is added. */
 export const PLUGIN_API_VERSION = 1;
 
 /** Looks at blocks about to be pasted and returns the blocks to insert. May take time (an upload); then the paste waits. */
@@ -47,7 +48,9 @@ export interface ViewChange {
 export interface ViewHost {
   /** The element the editor is drawn in (an `HTMLElement`). */
   readonly element: object;
+  /** The editor's engine. */
   readonly engine: Engine;
+  /** The editing operations, so the view code does not import the editor. */
   readonly ops: Ops;
   /** Adds an event listener that is taken away again when the editor or the plugin is. */
   listen(target: object, type: string, handler: (event: never) => void): void;
@@ -93,12 +96,20 @@ export type FileHandler = (files: readonly FileLike[]) => readonly Block[] | und
 /** What a plugin sees of the editor: the same object a host gets, nothing more. */
 export type EditorHandle = Pick<Engine, "snapshot" | "apply" | "commands" | "subscribe" | "select" | "keymap" | "warn" | "report" | "importOptions" | "ui">;
 
+/**
+ * What a plugin is handed when it is set up, and what it can add: commands, keys, paste and copy hooks, repairs, import and export
+ * options, interface items.
+ */
 export interface PluginHost {
+  /** What the plugin sees of the editor: the snapshot, `apply`, the commands and the rest of `EditorHandle`. */
   readonly editor: EditorHandle;
   /** The editing operations, so a plugin does not import the editor to use them. */
   readonly ops: Ops;
+  /** Adds a named command. Removing the plugin removes it. */
   command<A, V>(def: CommandDef<A, V>): void;
+  /** Binds a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it, unless both say `stack`. */
   keybinding(binding: KeyBinding): void;
+  /** Sees the raw clipboard before anything is cleaned; the first handler to return blocks takes the paste. */
   pasteHandler(handler: PasteHandler): void;
   /** Adds a repair that runs after every edit that changes the document. */
   normalize(normalizer: Normalizer): void;
@@ -123,17 +134,57 @@ export interface PluginHost {
   ui(slot: UiSlot, item: UiItem): void;
 }
 
+/**
+ * A plugin: an `id`, the plugin API versions it supports, a `setup` function that is given the host, and optionally a part that
+ * draws on the page.
+ *
+ * @example
+ * ```ts
+ * import { createEngine, exportHtml, type Plugin } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * const hello: Plugin = {
+ *   id: "acme.hello",
+ *   api: ">=1 <2",
+ *   setup(host) {
+ *     host.command({
+ *       name: "acme.hello",
+ *       label: "Say hello",
+ *       run: (ctx) => ctx.apply("hello", (doc, selection) => host.ops.insertText(doc, selection, "Hello")),
+ *     });
+ *     host.keybinding({ key: "Mod-Shift-h", command: "acme.hello" });
+ *   },
+ * };
+ *
+ * const engine = createEngine();
+ * engine.use(hello);
+ * assert.equal(engine.commands.run("acme.hello"), true);
+ * assert.equal(exportHtml(engine.document), "<p>Hello</p>");
+ * ```
+ */
 export interface Plugin {
   /** Unique and namespaced: `rathkit.table`, `acme.mentions`. Command names should start with it. */
   readonly id: string;
   /** The plugin API versions it supports: `1`, `1.x`, or a range such as `>=1 <3`. A mismatch fails when it is added. */
   readonly api: string;
+  /** Called once when the plugin is added, with the host. What it returns is called when the plugin is removed. */
   setup(host: PluginHost): void | Unsubscribe;
   /** Only in a browser: the part that draws and handles things on the page (table handles, say). The engine never calls it. */
   readonly view?: ViewExtension;
 }
 
-/** Whether a version satisfies a range written as `N`, `N.x`, `>=N`, `<N` or a pair like `>=1 <3`. */
+/**
+ * Whether a version satisfies a range written as `N`, `N.x`, `>=N`, `<N` or a pair like `>=1 <3`.
+ *
+ * @example
+ * ```ts
+ * import { PLUGIN_API_VERSION, satisfiesApi } from "@rathkit/rte-core";
+ * import assert from "node:assert/strict";
+ *
+ * assert.equal(satisfiesApi(">=1 <2", PLUGIN_API_VERSION), true);
+ * assert.equal(satisfiesApi("2", PLUGIN_API_VERSION), false);
+ * ```
+ */
 export function satisfiesApi(range: string, version: number): boolean {
   const parts = range.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return false;

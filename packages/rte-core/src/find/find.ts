@@ -11,6 +11,7 @@ export interface Scope {
   readonly to: Pos;
 }
 
+/** A search: the text, whether case and whole words matter, whether accents are folded, and the part of the document to search. */
 export interface Search {
   readonly query: string;
   readonly matchCase: boolean;
@@ -21,6 +22,7 @@ export interface Search {
   readonly scope?: Scope | undefined;
 }
 
+/** One match of a search: the container it is in and the range of characters. */
 export interface Match {
   readonly path: Path;
   readonly from: number;

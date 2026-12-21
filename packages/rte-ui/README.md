@@ -4,6 +4,8 @@
 
 The styled interface: a toolbar, menus, dialogs, find bar, status line and tooltips on the headless layer, with an optional selection toolbar and context menu, themeable by preset, tokens, icons, classes and messages.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-ui](https://rathkit.com/docs/rte/api/rte-ui/).
+
 ## Install
 
 ```sh

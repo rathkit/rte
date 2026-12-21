@@ -4,6 +4,8 @@
 
 Moves a page off Draft.js in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Draft.js, and the instance answers Draft.js's methods and events over it, until the page has moved to our own API fully. Written against the Draft.js 0.11 documentation.
 
+The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-draftjs](https://rathkit.com/docs/rte/api/rte-compat-draftjs/).
+
 ## Install
 
 ```sh

@@ -5,6 +5,7 @@ import type { UiItem } from "../ui.ts";
 import { tableCommands, tableKeys } from "./commands.ts";
 import { cellBehavior } from "./fill.ts";
 
+/** How the tables plugin behaves: today, whether Tab and Shift+Tab move between cells. */
 export interface TablesOptions {
   /** Tab and Shift+Tab move between cells. Off: the browser keeps Tab for moving focus. Default on. */
   readonly tabBetweenCells?: boolean;

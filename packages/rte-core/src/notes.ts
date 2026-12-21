@@ -2,6 +2,7 @@
 // order, outside the notes list; the notes list is kept in that same order, so a note's marker and its reference agree.
 import type { Block, Doc, Inline, List } from "./model.ts";
 
+/** Whether a block is the document's list of footnotes. */
 export const isNotes = (block: Block | undefined): block is List & { notes: true } => block?.type === "ol" && block.notes === true;
 
 function collect(block: Block, out: string[]): void {

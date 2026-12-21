@@ -5,8 +5,13 @@ import { importHtml } from "./import.ts";
 import type { Doc, Mark } from "./model.ts";
 import type { Selection } from "./path.ts";
 
+/** A function that stops what it was returned from: a listener, a subscription, an added item. */
 export type Unsubscribe = () => void;
 
+/**
+ * What a command says about itself right now: whether it can run, whether it is on (bold at the caret), and its value (the current
+ * heading level).
+ */
 export interface CommandState<V = unknown> {
   readonly enabled: boolean;
   /** For example: bold at the caret, or the list type the caret is in. */
@@ -15,6 +20,7 @@ export interface CommandState<V = unknown> {
   readonly value?: V;
 }
 
+/** What a command is given when it runs: the snapshot of the editor, and the means to change it as one history step. */
 export interface CommandContext {
   readonly snapshot: EditorSnapshot;
   /** Runs one edit as a single history step. Returns false when nothing changed or the editor is read-only. */
@@ -33,6 +39,10 @@ export interface CommandContext {
   focus(): void;
 }
 
+/**
+ * A command a plugin adds: its name and label, whether it changes the document, what it does when it runs, and how its state
+ * follows the snapshot.
+ */
 export interface CommandDef<A = unknown, V = unknown> {
   /** Stable and namespaced: `format.bold`, `block.heading`, `history.undo`. Plugin commands start with the plugin id. */
   readonly name: string;
@@ -48,6 +58,7 @@ export interface CommandDef<A = unknown, V = unknown> {
 
 const same = (a: CommandState, b: CommandState): boolean => a.enabled === b.enabled && a.active === b.active && Object.is(a.value, b.value);
 
+/** The commands of an editor by name: add one, ask whether one exists, list them, read the state of one, run one, and watch the state of one. */
 export class CommandRegistry {
   private readonly defs = new Map<string, CommandDef<never, unknown>>();
   private readonly cache = new Map<string, { version: number; state: CommandState }>();

@@ -17,6 +17,10 @@ import {
   asChildren, blockContainers, caret, clampPos, comparePath, containerPaths, fixup, getBlock, getContent, isCollapsed, kindAt, mapBlockList, pathKey, selectedContainers, setContent,
 } from "./path.ts";
 
+/**
+ * The editing toolkit handed to plugins: reading and changing the document by position, importing and exporting, and the editing
+ * operations, as plain functions.
+ */
 export const ops = {
   // Reading and changing the document by position.
   isNotes, noteIds, asChildren, blockContainers, caret, clampPos, comparePath, containerPaths, selectedContainers, getContent, setContent, getBlock, kindAt, mapBlockList, fixup, pathKey, isCollapsed,
@@ -29,4 +33,5 @@ export const ops = {
   importHtml, importBlocks, importText, exportHtml, exportBlock, exportInline,
 } as const;
 
+/** The type of `ops`, the editing toolkit handed to plugins. */
 export type Ops = typeof ops;

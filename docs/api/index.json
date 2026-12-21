@@ -1,0 +1,4320 @@
+{
+  "generatedBy": "tools/api-reference.mjs",
+  "site": "https://rathkit.com/docs/rte/api",
+  "packages": [
+    {
+      "package": "@rathkit/rte-angular",
+      "page": "rte-angular",
+      "description": "The editor for Angular: a directive, signals and an Angular forms value accessor over the headless layer, with no editor or accessibility logic of its own.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-angular",
+          "name": "RteEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-angular",
+          "name": "RteOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-angular",
+          "name": "commandState",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-angular",
+          "name": "selected",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-angular",
+          "name": "storeSignal",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-angular/forms",
+          "name": "RteValueAccessor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-ckeditor",
+      "page": "rte-compat-ckeditor",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-ckeditor",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-core",
+      "page": "rte-compat-core",
+      "description": "The shared part of the compatibility packages: a table of what each setting of another editor comes to here, and the code that builds an editor from it.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Apply",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Compat",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "CompatDefinition",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "EventEntry",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Finding",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Fit",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "HtmlBlock",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "HtmlPiece",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Instance",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "MethodEntry",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "MountOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "NameRule",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "OptionEntry",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "OurEvent",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Plan",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Row",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "Surface",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "attrOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "blocksOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "classify",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "defineCompat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "htmlFromText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "layoutFrom",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "scanHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "textFromHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "unescapeHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-core",
+          "name": "words",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-draftjs",
+      "page": "rte-compat-draftjs",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-draftjs",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-editorjs",
+      "page": "rte-compat-editorjs",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-editorjs",
+          "name": "BlockData",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-editorjs",
+          "name": "blocksFromHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-editorjs",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-editorjs",
+          "name": "htmlFromBlocks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-froala",
+      "page": "rte-compat-froala",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-froala",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-jodit",
+      "page": "rte-compat-jodit",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-jodit",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-lexical",
+      "page": "rte-compat-lexical",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-lexical",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-plate",
+      "page": "rte-compat-plate",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-plate",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-plate",
+          "name": "htmlFromNodes",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-prosemirror",
+      "page": "rte-compat-prosemirror",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-prosemirror",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-quill",
+      "page": "rte-compat-quill",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-quill",
+          "name": "DeltaLike",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-quill",
+          "name": "Op",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-quill",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-quill",
+          "name": "deltaFromHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-quill",
+          "name": "htmlFromDelta",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-slate",
+      "page": "rte-compat-slate",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-slate",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-slate",
+          "name": "htmlFromNodes",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-summernote",
+      "page": "rte-compat-summernote",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-summernote",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-tinymce",
+      "page": "rte-compat-tinymce",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-tinymce",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-tiptap",
+      "page": "rte-compat-tiptap",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-tiptap",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-toastui",
+      "page": "rte-compat-toastui",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-toastui",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-toastui",
+          "name": "htmlFromMarkdown",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-compat-toastui",
+          "name": "markdownFromHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-compat-trix",
+      "page": "rte-compat-trix",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-compat-trix",
+          "name": "compat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-core",
+      "page": "rte-core",
+      "description": "Document model, transforms, commands, view layer and plugin API for Rathkit RTE.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ANCHOR_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Align",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Behaviors",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Block",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "BlockKind",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "COLOR_VALUE",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "COLUMN_WIDTH",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CONTENT_PROFILES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CellBorder",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ClipboardData",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CodeBlock",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CommandContext",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CommandDef",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CommandRegistry",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CommandState",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContainerBehavior",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContainerKind",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContentLimits",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContentOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContentPolicy",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ContentProfile",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "CopyFormatter",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Counts",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "DEFAULT_MARKER",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "DefinitionEntry",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "DefinitionList",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "DialogProblem",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Direction",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Doc",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "EditResult",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "EditorHandle",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "EditorSnapshot",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Embed",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Engine",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "EngineOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ExportOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Field",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "FieldChoice",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Heading",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "IconName",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Image",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ImageAlign",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ImportOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Inline",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ItemChild",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "KeyBinding",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "KeyEventLike",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Keymap",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "LINK_REL",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "LineBreak",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "LinkMark",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "List",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ListItem",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "MAX_INDENT",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Mark",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "MarkType",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "NOTE_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Normalizer",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Note",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Ops",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "PLUGIN_API_VERSION",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Paragraph",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "PasteHandler",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Path",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Platform",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Plugin",
+          "kind": "type",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "PluginHost",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Pos",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Quote",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ROW_HEIGHT",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Rule",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "RuleAt",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "SLOTS",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "SelectedImage",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Selection",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Table",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "TableCell",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "TextRun",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "TextTrigger",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "UiItem",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "UiRegistry",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "UiSlot",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Unsubscribe",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "WARNING_CODES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "Warning",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "WarningCode",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "alignAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "asChildren",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "blockContainers",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "blockKindAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "caret",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "cellChain",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "changeIndent",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "checkImageSrc",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "clampPos",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "comparePath",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "comparePos",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "containerPaths",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "contentPolicy",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "countDocument",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "countSelection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "countText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "createEngine",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "decodeBase64",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "defaultPaste",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "deleteBackward",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "deleteForward",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "deleteSelection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "deleteToEdge",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "deleteWord",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "detectPlatform",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "directionAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "emptyDoc",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "encodeBase64",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "endAtBlockEnd",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "endOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "exportBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "exportHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "exportInline",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "exportText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "extractFragment",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "extractSelection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "fixup",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "getBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "getContent",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "hasContainer",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "headerScope",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "imageSelection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "importBlocks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "importHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "importText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "inBlockList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "inCodeBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "inQuote",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "indentAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "inlineLength",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "inlineText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "insertBlocks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "insertLineBreak",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "insertRule",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "insertText",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "isCollapsed",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "isNotes",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "kindAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "linkAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "linkMarkAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "linkTextAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "mapBlockList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "mapListOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "marksAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "moveSelection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "normalizeInline",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "noteIds",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "ops",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "parseStyle",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "pasteBlocks",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "pathKey",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "rangeHasMark",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "removeEntry",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "removeMarks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "rulePaths",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "safeUrl",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "sameCells",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "sameMarks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "satisfiesApi",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "selectedContainers",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "selectedImage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "selectedText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setAlign",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setBlockType",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setContent",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setDirection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setLink",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "setMark",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "sliceInline",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "splitBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "startOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "text",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "textLength",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "toggleCodeBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "toggleMark",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "toggleQuote",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core",
+          "name": "transposeChars",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "CONTENT_MESSAGES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "Editor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "EditorEvents",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "EditorOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "domFromPos",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "missingFeatures",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "posFromDom",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/dom",
+          "name": "renderDoc",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "LIST_STYLES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "ListOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "ListsOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "backspaceAtEntryStart",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "inDefinitionList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "inList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "indentItems",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "listDepth",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "listShortcut",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "listStyleAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "lists",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "outdentItems",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "setEntryKind",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "setListStyle",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "splitEntry",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "takeOutOfDefinitionList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "takeOutOfList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "toggleDefinitionList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/lists",
+          "name": "toggleList",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "BORDER_PRESETS",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "InsertTableOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "TableProperties",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "TablesOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "borderPreset",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "canMerge",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "canSplit",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "cellAlign",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "cellBackground",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "cellBorderPreset",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "cellVerticalAlign",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "columnWidth",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "deleteColumn",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "deleteRow",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "deleteTable",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "equalizeWidths",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "hasHeaderColumn",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "hasHeaderRow",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "inTable",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "insertColumn",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "insertRow",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "insertTable",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "makeTable",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "mergeCells",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "moveToCell",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "rowHeight",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setCellAlign",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setCellBackground",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setCellBorder",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setCellVerticalAlign",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setColumnWidth",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setRowHeight",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "setTableProperties",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "splitCell",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "tableProperties",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "tables",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "toggleHeaderColumn",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/tables",
+          "name": "toggleHeaderRow",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/autoformat",
+          "name": "AutoformatOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/autoformat",
+          "name": "addressShortcut",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/autoformat",
+          "name": "autoformat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/autoformat",
+          "name": "blockShortcut",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/autoformat",
+          "name": "spanShortcut",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "FIND_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "FindInfo",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "Match",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "Scope",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "Search",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "currentMatch",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "find",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "findMatches",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "moveScope",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "replaceMatches",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "replaceOne",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "scopeOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "selectMatch",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "stepFrom",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/find",
+          "name": "stepMatch",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/footnotes",
+          "name": "FootnotesOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/footnotes",
+          "name": "createReconciler",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/footnotes",
+          "name": "footnotes",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "MarkdownExportOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "MarkdownOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "MarkdownPasteOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "exportMarkdown",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "looksLikeMarkdown",
+          "kind": "value",
+          "described": true,
+          "examples": 1
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "markdown",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/markdown",
+          "name": "parseMarkdown",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/word",
+          "name": "word",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/svg",
+          "name": "DEFAULT_SVG_LIMITS",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/svg",
+          "name": "SvgLimits",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/svg",
+          "name": "sanitizeSvg",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/svg",
+          "name": "sanitizeSvgDataUrl",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/svg",
+          "name": "svg",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "ImageUpload",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "ImageUploadContext",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "ImageUploadResult",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "ImageUploader",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "ImagesOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "UploadControl",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "collectImages",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "dataImageBytes",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "images",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "isDataImage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "mapImages",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "readDataImage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/images",
+          "name": "rewriteImages",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "CODE_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "CODE_LANG",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "CodeLanguage",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "CodeOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "CodeToken",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "DEFAULT_LANGUAGES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "Highlighter",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "codeBlocks",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "highlightHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "indentCode",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "setCodeLanguage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/code",
+          "name": "tokenize",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds",
+          "name": "EMBEDS_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds",
+          "name": "EmbedInsert",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds",
+          "name": "EmbedsOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds",
+          "name": "embeds",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds/providers",
+          "name": "EmbedProvider",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds/providers",
+          "name": "approveEmbed",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds/providers",
+          "name": "openStreetMap",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds/providers",
+          "name": "vimeo",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/embeds/providers",
+          "name": "youtube",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "DETAILS_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "createSummaryRepair",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "details",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "sectionAt",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "setSectionOpen",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "unwrapSection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/details",
+          "name": "wrapInSection",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/presets",
+          "name": "BlockStyle",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/presets",
+          "name": "PresetsOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/presets",
+          "name": "STYLE_NAME",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/presets",
+          "name": "blockTag",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/presets",
+          "name": "presets",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "FAMILY_VALUE",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "FontFamily",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "FontSize",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "FontsOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "SIZE_VALUE",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/fonts",
+          "name": "fonts",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "AnchorTarget",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "LinkingOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "TocEntry",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "anchorTargets",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "linking",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "slugOf",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "tableOfContents",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/linking",
+          "name": "withHeadingIds",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "DECORATIONS_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "DecorationLayer",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "Decorations",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "SavedHighlight",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "Span",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/decorations",
+          "name": "decorations",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/html",
+          "name": "DEFAULT_MAX_DEPTH",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/html",
+          "name": "HElement",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/html",
+          "name": "HNode",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/html",
+          "name": "HText",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/html",
+          "name": "parseHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/upgrade",
+          "name": "UpgradeOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/upgrade",
+          "name": "Upgraded",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/upgrade",
+          "name": "upgrade",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/modes",
+          "name": "MODE_ID",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/modes",
+          "name": "Mode",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/modes",
+          "name": "mode",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/modes",
+          "name": "plainText",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/suggest",
+          "name": "SuggestOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/suggest",
+          "name": "Suggestion",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/suggest",
+          "name": "suggest",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/standard",
+          "name": "StandardOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/standard",
+          "name": "StandardPluginOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/standard",
+          "name": "createEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-core/standard",
+          "name": "standardPlugins",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-element",
+      "page": "rte-element",
+      "description": "The editor as a custom element, <rte-editor>, for any page or framework: form-associated, with properties, attributes and events.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-element",
+          "name": "RteEditorElement",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-element",
+          "name": "RteElementOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-element",
+          "name": "RteToolbarElement",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-element",
+          "name": "define",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-headless",
+      "page": "rte-headless",
+      "description": "How a toolbar, menu, dialog or announcement should behave for keyboard and assistive technology, with no markup or CSS of its own.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Announcer",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "BindOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Dialog",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "DialogOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Disclosure",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "DisclosureOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "ExternalStore",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "FieldMessages",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "FormCheck",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "FormDialog",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "FormDialogOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "HeadlessEditor",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "ItemState",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Menu",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "MenuOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Readable",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "SubmitResult",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Toolbar",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "ToolbarConfig",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "ToolbarOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "Tooltip",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "TooltipOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "checkFields",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "commandStore",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createAnnouncer",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createDialog",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createDisclosure",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createFormDialog",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createMenu",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createToolbar",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "createTooltip",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "selectStore",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "snapshotStore",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-headless",
+          "name": "toReadable",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-icons",
+      "page": "rte-icons",
+      "description": "The icons the editor interface uses, one SVG string each.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "alignCenter",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "alignJustify",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "alignLeft",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "alignRight",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "anchor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "bold",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "cellStyle",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "check",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "checklist",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "chevronDown",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "chevronUp",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "clearFormat",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "close",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "code",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "codeBlock",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "defaultIcons",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "directionLtr",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "directionRtl",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "embed",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "footnote",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "fullscreen",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "highlight",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "image",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "imageProperties",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "imageUpload",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "indent",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "italic",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "keyboard",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "link",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "linkOpen",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "listBulleted",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "listDefinition",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "listNumbered",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "outdent",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "quote",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "redo",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "rule",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "search",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "source",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "strikethrough",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "subscript",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "superscript",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "symbols",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "table",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "tableLines",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "textColor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "underline",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "undo",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-icons",
+          "name": "unlink",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-jquery",
+      "page": "rte-jquery",
+      "description": "The editor for jQuery: $(el).rteEditor(options) over the custom element, with rte:change events.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-jquery",
+          "name": "RteJqueryOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-jquery",
+          "name": "install",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-react",
+      "page": "rte-react",
+      "description": "The editor for React: a component and hooks over the headless layer, with no editor or accessibility logic of its own.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "RteEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "RteEditorProps",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "RteOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "useCommand",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "useRteEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "useSelector",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-react",
+          "name": "useStore",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-server",
+      "page": "rte-server",
+      "description": "A reference server for the editor: image uploads, link checks and the clean-up of HTML before it is stored, on node:http.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "LinkCheckOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "LinkCheckReason",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "LinkCheckResult",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "RASTER_TYPES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "RateLimiterOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "RequestLike",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ResolvedAddress",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ResponseLike",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ServerAction",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ServerError",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ServerErrorCode",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "ServerOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "StoredFile",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "UploadStorage",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "checkLink",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "createRateLimiter",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "createRequestHandler",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "fileStorage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "isPublicAddress",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "isUploadKey",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "memoryStorage",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server",
+          "name": "sniffImageType",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "HtmlReport",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "InspectOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "Inventory",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "MigrateIo",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "addressKind",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "compareProfiles",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "inspectHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "inventory",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/migrate",
+          "name": "runMigrate",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/clean",
+          "name": "CleanHtmlOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-server/clean",
+          "name": "cleanHtml",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-svelte",
+      "page": "rte-svelte",
+      "description": "The editor for Svelte: stores and an action over the headless layer, with no editor or accessibility logic of its own.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-svelte",
+          "name": "RteActionOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-svelte",
+          "name": "command",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-svelte",
+          "name": "rteEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-svelte",
+          "name": "selector",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-themes",
+      "page": "rte-themes",
+      "description": "Preset themes for the Rathkit RTE interface: design token values, as plain CSS.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-themes",
+          "name": "THEMES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-themes",
+          "name": "TOKENS",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-themes",
+          "name": "ThemeName",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-themes",
+          "name": "TokenName",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-ui",
+      "page": "rte-ui",
+      "description": "The styled editor interface: a toolbar and dialogs on the headless layer, themeable with tokens, presets, icons and messages.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "CatalogEditor",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "DEFAULT_MESSAGES",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "Message",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "MessageKey",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "MessagePack",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "PartContext",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "PartName",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "PluralMessage",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "StyleProvider",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "Ui",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "UiEditor",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "UiOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "UiToolbarConfig",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "createUi",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui",
+          "name": "messageCatalog",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui/standard",
+          "name": "createStandardUi",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui/element",
+          "name": "RteUiElement",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-ui/element",
+          "name": "defineUi",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    },
+    {
+      "package": "@rathkit/rte-vue",
+      "page": "rte-vue",
+      "description": "The editor for Vue: a component and composables over the headless layer, with no editor or accessibility logic of its own.",
+      "names": [
+        {
+          "specifier": "@rathkit/rte-vue",
+          "name": "RteEditor",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-vue",
+          "name": "RteOptions",
+          "kind": "type",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-vue",
+          "name": "useCommand",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-vue",
+          "name": "useSelector",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        },
+        {
+          "specifier": "@rathkit/rte-vue",
+          "name": "useStore",
+          "kind": "value",
+          "described": true,
+          "examples": 0
+        }
+      ]
+    }
+  ],
+  "undocumented": [],
+  "missingDescriptions": []
+}

@@ -3,6 +3,7 @@
 import type { Editor } from "@rathkit/rte-core/dom";
 import type { RteEditorElement, RteElementOptions } from "@rathkit/rte-element";
 
+/** What `$(el).rteEditor(options)` takes: the editor's options, the starting HTML, whether it is read-only or disabled, and a label. */
 export interface RteJqueryOptions extends RteElementOptions {
   /** The starting HTML. */
   html?: string;
