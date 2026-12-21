@@ -9,6 +9,8 @@
 // An accepted break is one line in tools/api-breaks.txt: the release it breaks from, the entry point, the name (or * for the whole entry
 // point), and why. A line names the release it breaks from, so it stops applying once the next release is out. A listed break that did
 // not happen fails too, so the list stays true.
+// The plugin API is compared too: a member marked `stable` in tools/plugin-api.txt at the last release must still be there, still stable and with the same shape
+// (entry point `plugin-api`, the name `PluginHost.command`).
 // Limit: names and kinds only. A changed signature (a new required parameter, a narrower type) under the same name is not seen here.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -62,8 +64,8 @@ export function parseAccepted(text) {
 }
 
 /** Compares and judges: { unlisted, unused, malformed, accepted } against the accepted list for this base. */
-export function judge(base, before, after, accepted) {
-  const found = breaks(before, after);
+export function judge(base, before, after, accepted, extra = []) {
+  const found = [...breaks(before, after), ...extra];
   const malformed = accepted.filter((a) => !/^v\d/.test(a.base ?? "") || !a.specifier || !a.name || !a.reason);
   const forBase = accepted.filter((a) => a.base === base && !malformed.includes(a));
   const key = (b) => `${b.specifier} ${b.name}`;
@@ -104,11 +106,23 @@ if (import.meta.main) {
     console.error(`api: ${base} has no tools/exports.snapshot.txt, so there is nothing to compare with`);
     process.exit(1);
   }
+  // The plugin API (tools/plugin-api.txt): a member that was stable must keep its shape. A release from before the list existed has none to
+  // compare with, so the comparison starts with the first release that has it.
+  const { parseList, stableBreaks } = await import("./plugin-api.mjs");
+  let pluginBreaks = [];
+  let pluginNote = "";
+  let shippedPlugins;
+  try {
+    shippedPlugins = git("show", `${base}:tools/plugin-api.txt`);
+  } catch {
+    pluginNote = `, the plugin API not compared (${base} has no list of it)`;
+  }
+  if (shippedPlugins !== undefined) pluginBreaks = stableBreaks(parseList(shippedPlugins), parseList(readFileSync(join(root, "tools/plugin-api.txt"), "utf8")));
   const { collect } = await import("./check-exports.mjs");
   const before = parseSurface(shipped);
   const after = parseSurface(collect().snapshot);
   const accepted = parseAccepted(existsSync(breaksFile) ? readFileSync(breaksFile, "utf8") : "");
-  const result = judge(base, before, after, accepted);
+  const result = judge(base, before, after, accepted, pluginBreaks);
   const show = (b) => `  ${b.specifier} ${b.name}: ${b.what}`;
   const problems = [];
   if (result.unlisted.length) {
@@ -124,5 +138,5 @@ if (import.meta.main) {
     process.exit(1);
   }
   const added = [...after].reduce((n, [s, names]) => n + [...names.keys()].filter((name) => !before.get(s)?.has(name)).length, 0);
-  console.log(`api: compatible with ${base} (${added} names added${result.accepted.length ? `, ${result.accepted.length} listed breaks` : ""})`);
+  console.log(`api: compatible with ${base} (${added} names added${result.accepted.length ? `, ${result.accepted.length} listed breaks` : ""}${pluginNote})`);
 }
