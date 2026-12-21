@@ -29,7 +29,7 @@ Embedding an image as base64 makes it a third larger and puts it in every save. 
 - With **`upload`**, pasted and dropped raster images, and images that arrive as data addresses inside pasted HTML, are
   handed to the host's function, which stores them on the host's own server and returns an address. Only the address goes in
   the document. Uploads of one paste run side by side. If the function fails or returns an address the policy refuses, that
-  image is left out and `onImageRejected` is called (`upload-failed` or `unsupported`). (`uploadImage`, which only returns the address, still works but is deprecated and goes in 0.5.0. If both are given, `upload` is used and the conflict is reported once as `bad-option`.)
+  image is left out and `onImageRejected` is called (`upload-failed` or `unsupported`). (`uploadImage`, which only returns the address, still works but is deprecated and goes in 1.0. If both are given, `upload` is used and the conflict is reported once as `bad-option`.)
 - SVG is always embedded (it is small and capped), never uploaded.
 - `maxImageFileBytes` (20 MB by default) is the largest file the editor will read at all.
 
@@ -71,7 +71,7 @@ a width alone drops the old height, so the picture keeps its proportions; an emp
 
 ## Uploading: progress, cancel and retry
 
-The function, what it is given and what it answers with, and what the editor and the host each promise, are in [IMAGE-UPLOADS.md](IMAGE-UPLOADS.md). In short: `upload(file, { signal, onProgress })` is given a real `File` and answers `{ url, width?, height? }`; the address is checked like a pasted one, and a size that is a whole number from 1 to 10000 is written to the image. The deprecated `uploadImage(file, info, { signal, progress })` returns the address as a string; it is adapted to `upload` inside the editor, and goes in 0.5.0.
+The function, what it is given and what it answers with, and what the editor and the host each promise, are in [IMAGE-UPLOADS.md](IMAGE-UPLOADS.md). In short: `upload(file, { signal, onProgress })` is given a real `File` and answers `{ url, width?, height? }`; the address is checked like a pasted one, and a size that is a whole number from 1 to 10000 is written to the image. The deprecated `uploadImage(file, info, { signal, progress })` returns the address as a string; it is adapted to `upload` inside the editor, and goes in 1.0.
 
 **The commands.** `image.upload` takes `{ file }` (a `File` from a file input) and starts an upload; it returns `false` for a file that is not an image or is over `maxImageFileBytes` (and calls `onImageRejected`), and the bytes of the file must match its type, as for paste. `image.upload` also takes `alt` (a description) and `decorative` (an empty one), which are put on the image when it arrives. A raster image is sent with `upload`; an SVG, or any image when there is no `upload`, is embedded as paste does. When it is stored the image is inserted where the file was chosen or dropped, as one history step (see below). `image.upload` also takes `at` (`{ path, offset }`); without it, the place is the caret when the command runs. `image.upload.cancel` and `image.upload.retry` take `{ id }`.
 

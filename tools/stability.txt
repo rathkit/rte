@@ -160,6 +160,7 @@ WarningCode.late-options stable :: -
 WarningCode.listener-failed stable :: -
 WarningCode.unsupported-browser stable :: -
 WarningCode.large-document experimental :: -
+WarningCode.deprecated stable :: -
 Token.--rte-accent stable :: -
 Token.--rte-accent-fg stable :: -
 Token.--rte-accent-subtle stable :: -

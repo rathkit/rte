@@ -201,6 +201,7 @@ change to any of these in the changelog.
 | `listener-failed` | stable |
 | `unsupported-browser` | stable |
 | `large-document` | experimental |
+| `deprecated` | stable |
 
 **Token**: The CSS custom properties the interface and the themes read and write.
 

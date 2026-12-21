@@ -95,14 +95,17 @@ test("onProgress is clamped, ignores nonsense and is ignored after the abort", a
   assert.equal(progress(), 1);
 });
 
-test("the deprecated uploadImage still works", async () => {
+test("the deprecated uploadImage still works, and says once that it is deprecated", async () => {
   const seen: unknown[] = [];
-  const engine = createEngine({ onWarning: () => undefined });
+  const told: string[] = [];
+  const engine = createEngine({ onWarning: (w) => told.push(`${w.code}: ${w.message}`) });
   engine.use(images({ uploadImage: async (file, info, control) => { seen.push(info, typeof control.progress, file instanceof File); return "https://example.test/old.png"; } }));
   engine.commands.run("image.upload", { file: fileOf("old.png", 50) });
   await tick();
   assert.deepEqual(seen, [{ name: "old.png", type: "image/png", size: 50 }, "function", true]);
   assert.equal(exportHtml(engine.document), '<p><img src="https://example.test/old.png"></p>');
+  assert.equal(told.length, 1, told.join("\n"));
+  assert.match(told[0] ?? "", /^deprecated: .*uploadImage.*upload/);
 });
 
 test("with both options, upload is used and the conflict is reported once", async () => {

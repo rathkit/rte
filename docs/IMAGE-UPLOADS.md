@@ -80,7 +80,7 @@ const upload: ImageUploader = (file, { signal, onProgress }) => new Promise((res
 ## Moving from `uploadImage`
 
 `uploadImage(file, { name, type, size }, { signal, progress })` returned the address as a string and still works, but is deprecated
-and will be removed in 0.5.0. To move: take `name`, `type` and `size` from the `File`, rename `progress` to `onProgress`, and return
+and will be removed in 1.0. It reports one `deprecated` warning when the editor is set up. To move: take `name`, `type` and `size` from the `File`, rename `progress` to `onProgress`, and return
 `{ url }` instead of the string. With both options set, `upload` is used and one `bad-option` warning is reported.
 
 ## The loopback server: the contract, executable
