@@ -56,3 +56,4 @@ The interface mirrors in a right-to-left language (toolbar order and arrow keys,
 ## Speed, size and memory
 
 Figures are in `docs/MEASUREMENTS.md`, each with how it was taken, from the benchmark suite in [rte-bench](https://github.com/rathkit/rte-bench). They are measurements of one machine and one run, not promises.
+- **A required, empty editor in a form, in Firefox.** Firefox logs its own console message ("An invalid form control is not focusable") when a form with an empty `required` editor is submitted and the browser's own check stops it. The editing surface is focused and the form does not submit in all three engines; only the message differs. Use `novalidate` on the form and show your own message, as in [the forms recipe](recipes/forms-and-validation.md), and the browser draws and logs nothing.
