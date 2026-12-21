@@ -5,7 +5,7 @@ description: "The styled editor interface: a toolbar and dialogs on the headless
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-ui` 0.7.0-beta.2
+`@rathkit/rte-ui`
 
 The styled editor interface: a toolbar and dialogs on the headless layer, themeable with tokens, presets, icons and messages.
 

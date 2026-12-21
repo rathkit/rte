@@ -5,7 +5,7 @@ description: "The shared part of the compatibility packages: a table of what eac
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-compat-core` 0.7.0-beta.2
+`@rathkit/rte-compat-core`
 
 The shared part of the compatibility packages: a table of what each setting of another editor comes to here, and the code that builds an editor from it.
 

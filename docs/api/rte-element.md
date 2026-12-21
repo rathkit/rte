@@ -5,7 +5,7 @@ description: "The editor as a custom element, <rte-editor>, for any page or fram
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-element` 0.7.0-beta.2
+`@rathkit/rte-element`
 
 The editor as a custom element, <rte-editor>, for any page or framework: form-associated, with properties, attributes and events.
 

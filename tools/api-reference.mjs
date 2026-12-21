@@ -178,7 +178,8 @@ function packagePages() {
     const dir = join(packagesDir, dirName);
     if (!existsSync(join(dir, "package.json"))) continue;
     const pkg = JSON.parse(read(join(dir, "package.json")));
-    const lines = [`\`${pkg.name}\` ${pkg.version ? `${pkg.version}` : ""}`.trim(), "", pkg.description ?? "", ""];
+    // No version here: the release bumps every version after the pages are checked in, so a stamp would be wrong from the first release on. The pages at a release tag are that release's.
+    const lines = [`\`${pkg.name}\``, "", pkg.description ?? "", ""];
     const example = existsSync(join(dir, "README.md")) ? readmeExample(dir) : undefined;
     const entries = entryPoints(dir, pkg);
     if (entries.length > 1) {
@@ -393,7 +394,7 @@ function crossPages() {
 function indexPage(index) {
   const rows = index.map((p) => `| [\`${p.package}\`](${p.page}) | ${esc(p.description)} | ${p.names.length} |`);
   return page("API reference", "Every export of every package, the options, events, commands, warning codes, style tokens and the plugin API.", [
-    "Written from the built packages at each release, so it is the API of the version it is published with. Every name is on a page; a name that is exported but not described is listed as undocumented in `index.json`, and a check fails for it.", "",
+    "Written from the built packages, so the pages at a release's tag are the API of that release. Every name is on a page; a name that is exported but not described is listed as undocumented in `index.json`, and a check fails for it.", "",
     "## By topic", "",
     "- [Options](options): what `createEditor` takes.",
     "- [Events](events): what the editor reports, and the element's events.",
