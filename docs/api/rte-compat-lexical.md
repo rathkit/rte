@@ -5,7 +5,7 @@ description: "Moves a page off Lexical in steps: builds the editor from a Lexica
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-compat-lexical` 0.7.0-beta.2
+`@rathkit/rte-compat-lexical`
 
 Moves a page off Lexical in steps: builds the editor from a Lexical settings object and answers its methods and events, with a table of what each one comes to.
 

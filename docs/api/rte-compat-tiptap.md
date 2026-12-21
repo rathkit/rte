@@ -5,7 +5,7 @@ description: "Moves a page off Tiptap in steps: builds the editor from a Tiptap 
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-compat-tiptap` 0.7.0-beta.2
+`@rathkit/rte-compat-tiptap`
 
 Moves a page off Tiptap in steps: builds the editor from a Tiptap settings object and answers its methods and events, with a table of what each one comes to.
 

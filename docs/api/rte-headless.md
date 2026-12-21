@@ -5,7 +5,7 @@ description: "How a toolbar, menu, dialog or announcement should behave for keyb
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-headless` 0.7.0-beta.2
+`@rathkit/rte-headless`
 
 How a toolbar, menu, dialog or announcement should behave for keyboard and assistive technology, with no markup or CSS of its own.
 

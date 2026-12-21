@@ -5,7 +5,7 @@ description: "Moves a page off CKEditor 5 in steps: builds the editor from a CKE
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-compat-ckeditor` 0.7.0-beta.2
+`@rathkit/rte-compat-ckeditor`
 
 Moves a page off CKEditor 5 in steps: builds the editor from a CKEditor 5 settings object and answers its methods and events, with a table of what each one comes to.
 

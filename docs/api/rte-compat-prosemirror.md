@@ -5,7 +5,7 @@ description: "Moves a page off ProseMirror in steps: builds the editor from a Pr
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-compat-prosemirror` 0.7.0-beta.2
+`@rathkit/rte-compat-prosemirror`
 
 Moves a page off ProseMirror in steps: builds the editor from a ProseMirror settings object and answers its methods and events, with a table of what each one comes to.
 

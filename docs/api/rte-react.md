@@ -5,7 +5,7 @@ description: "The editor for React: a component and hooks over the headless laye
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-react` 0.7.0-beta.2
+`@rathkit/rte-react`
 
 The editor for React: a component and hooks over the headless layer, with no editor or accessibility logic of its own.
 

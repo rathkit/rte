@@ -5,7 +5,7 @@ description: "The editor for Angular: a directive, signals and an Angular forms 
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-angular` 0.7.0-beta.2
+`@rathkit/rte-angular`
 
 The editor for Angular: a directive, signals and an Angular forms value accessor over the headless layer, with no editor or accessibility logic of its own.
 

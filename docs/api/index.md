@@ -5,7 +5,7 @@ description: "Every export of every package, the options, events, commands, warn
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-Written from the built packages at each release, so it is the API of the version it is published with. Every name is on a page; a name that is exported but not described is listed as undocumented in `index.json`, and a check fails for it.
+Written from the built packages, so the pages at a release's tag are the API of that release. Every name is on a page; a name that is exported but not described is listed as undocumented in `index.json`, and a check fails for it.
 
 ## By topic
 

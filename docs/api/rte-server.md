@@ -5,7 +5,7 @@ description: "A reference server for the editor: image uploads, link checks and 
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-server` 0.7.0-beta.2
+`@rathkit/rte-server`
 
 A reference server for the editor: image uploads, link checks and the clean-up of HTML before it is stored, on node:http.
 

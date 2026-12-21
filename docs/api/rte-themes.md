@@ -5,7 +5,7 @@ description: "Preset themes for the Rathkit RTE interface: design token values, 
 
 <!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->
 
-`@rathkit/rte-themes` 0.7.0-beta.2
+`@rathkit/rte-themes`
 
 Preset themes for the Rathkit RTE interface: design token values, as plain CSS.
 
