@@ -29,7 +29,8 @@ const setup = (extra: ImagesOptions = {}) => {
   const calls: Call[] = [];
   const warnings: string[] = [];
   const rejected: string[] = [];
-  const engine = createEngine({ onWarning: (w) => warnings.push(w.code) });
+  // These tests use the old `uploadImage` on purpose, so its one-time `deprecated` notice is not what they look at.
+  const engine = createEngine({ onWarning: (w) => { if (w.code !== "deprecated") warnings.push(w.code); } });
   engine.use(images({
     uploadImage: (file, info, control) => new Promise<string>((resolve, reject) => { calls.push({ file, info, control: control as Control, resolve, reject }); }),
     onImageRejected: (i) => rejected.push(i.reason),
