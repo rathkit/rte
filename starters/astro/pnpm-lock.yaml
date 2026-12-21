@@ -10,22 +10,22 @@ importers:
     dependencies:
       '@rathkit/rte-core':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-element':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))
       '@rathkit/rte-headless':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       '@rathkit/rte-icons':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-themes':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-ui':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(@rathkit/rte-icons@0.6.0-beta.0)(@rathkit/rte-themes@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(@rathkit/rte-icons@0.7.0-beta.2)(@rathkit/rte-themes@0.7.0-beta.2)
       astro:
         specifier: 7.5.2
         version: 7.5.2(yaml@2.9.1)
@@ -415,47 +415,47 @@ packages:
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
-  '@rathkit/rte-core@0.6.0-beta.0':
-    resolution: {integrity: sha512-GGfRJBErl4LKxlpCAW+JCRFCpE1WTlS/5Rdzs0/yD/hKpXWhTO58aKG5iLdHjcwBIZfU8Q2dnhHnshWuPa7AqQ==}
+  '@rathkit/rte-core@0.7.0-beta.2':
+    resolution: {integrity: sha512-IgWmesVnX9BOXG2490FpT60UaiWlVkqGEYebNKOCSDo4xGtfDkcsrMgvPMGs59A0RYMmP047lZX8PGsD+fY4PQ==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-element@0.6.0-beta.0':
-    resolution: {integrity: sha512-IC3gjxdivEjKOyMLqJVZQLpPQrXSpn/ocEvPgBO4OwSPOUuCSjWeiuAFsa7wgGYEtOGC4o7QGWbgw80EXmLorg==}
+  '@rathkit/rte-element@0.7.0-beta.2':
+    resolution: {integrity: sha512-HvO3Z3jg3v9kweFF/oJLG8kV/n+xbZH3ApP/j1XndXNMcbMoYYT3iC0ZCTWJ6wzfTIhQOaG5pZisestSHS/alA==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
       '@rathkit/rte-headless':
         optional: true
 
-  '@rathkit/rte-headless@0.6.0-beta.0':
-    resolution: {integrity: sha512-zY/dqas9AOulqtiY0eYfT3ymXYeQwuFu16X4jP2H2n/p2nx+Y4jnUhXiOgas5wl2guW4C4QVrpqbpadw4jSsiw==}
+  '@rathkit/rte-headless@0.7.0-beta.2':
+    resolution: {integrity: sha512-3EGvdKmxNHFT3DTMi4fntxq8BIYkzhSUY4OdHYyFh5Bv6jPpMJwH1sp4BeEDwroMhqie6qQuCskgpgbLFFwOxg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
 
-  '@rathkit/rte-icons@0.6.0-beta.0':
-    resolution: {integrity: sha512-CX/FMpsBICxGVTKVfMG3g/pglUaP5Q6+1QG1OzTMqkJb1BJoDVmGSle69GIB2eY2HsHQk17fTuqDwyS+6gM5lw==}
+  '@rathkit/rte-icons@0.7.0-beta.2':
+    resolution: {integrity: sha512-WPVwazGaDSETj9BqnJ6InnJsmoaQsN7lyWE4ihJ3EucWxNscZcs3pAI75uaGl/2dTCl80fBhpECnuzDXyrB9Ow==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-themes@0.6.0-beta.0':
-    resolution: {integrity: sha512-l89zct+PmcN5QlmKcy5cfsTRDm0dbyCmIh8s/+pEne79IJMhJQEiWflps5zl0aslRcw4ClE7Bfdh1EHJ3JLf4Q==}
+  '@rathkit/rte-themes@0.7.0-beta.2':
+    resolution: {integrity: sha512-wU4t09UlxkoWM7+kaZzZDFTL8sGtfvEEagP3UQAbecmvV1QystYD2LiZidUSwUohkVlfUyqn+l3eVvzhIvznmw==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-ui@0.6.0-beta.0':
-    resolution: {integrity: sha512-QZlqvYRKJrFVTHodF2TGLIjJslC3NNiABSkM1k8UMhybgwJOOH0V0oKJj9ihOKXuOvtv/gnlx7pBFDpqk447PQ==}
+  '@rathkit/rte-ui@0.7.0-beta.2':
+    resolution: {integrity: sha512-ducYAv+PbIqftqq9NJgFfjMWNy2BAmolDGeL0Z6aDOtorDZxa+4A4R6gkqP5XEa/OkIlCq2T5Q+oWW8JrK0EvQ==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-icons': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-themes': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-icons': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-themes': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
@@ -1776,27 +1776,27 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@rathkit/rte-core@0.6.0-beta.0': {}
+  '@rathkit/rte-core@0.7.0-beta.2': {}
 
-  '@rathkit/rte-element@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))':
+  '@rathkit/rte-element@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
 
-  '@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)':
+  '@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
 
-  '@rathkit/rte-icons@0.6.0-beta.0': {}
+  '@rathkit/rte-icons@0.7.0-beta.2': {}
 
-  '@rathkit/rte-themes@0.6.0-beta.0': {}
+  '@rathkit/rte-themes@0.7.0-beta.2': {}
 
-  '@rathkit/rte-ui@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(@rathkit/rte-icons@0.6.0-beta.0)(@rathkit/rte-themes@0.6.0-beta.0)':
+  '@rathkit/rte-ui@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(@rathkit/rte-icons@0.7.0-beta.2)(@rathkit/rte-themes@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
-      '@rathkit/rte-icons': 0.6.0-beta.0
-      '@rathkit/rte-themes': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
+      '@rathkit/rte-icons': 0.7.0-beta.2
+      '@rathkit/rte-themes': 0.7.0-beta.2
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true

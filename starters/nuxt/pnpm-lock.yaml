@@ -20,13 +20,13 @@ importers:
     dependencies:
       '@rathkit/rte-core':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-headless':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       '@rathkit/rte-vue':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(vue@3.5.44)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(vue@3.5.44)
       nuxt:
         specifier: 4.6.4
         version: 4.6.4(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20(supports-color@10.2.2)))(@oxc-project/types@0.156.0)(@vue/compiler-sfc@3.5.47)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(lightningcss@1.33.0)(mlly@1.8.2)(rolldown@1.2.19)(rollup-plugin-visualizer@7.3.0(rolldown@1.2.19)(rollup@4.71.1))(rollup@4.71.1)(srvx@1.0.10)(supports-color@10.2.2)(terser@5.51.3)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3))
@@ -559,25 +559,25 @@ packages:
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
 
-  '@rathkit/rte-core@0.6.0-beta.0':
-    resolution: {integrity: sha512-GGfRJBErl4LKxlpCAW+JCRFCpE1WTlS/5Rdzs0/yD/hKpXWhTO58aKG5iLdHjcwBIZfU8Q2dnhHnshWuPa7AqQ==}
+  '@rathkit/rte-core@0.7.0-beta.2':
+    resolution: {integrity: sha512-IgWmesVnX9BOXG2490FpT60UaiWlVkqGEYebNKOCSDo4xGtfDkcsrMgvPMGs59A0RYMmP047lZX8PGsD+fY4PQ==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-headless@0.6.0-beta.0':
-    resolution: {integrity: sha512-zY/dqas9AOulqtiY0eYfT3ymXYeQwuFu16X4jP2H2n/p2nx+Y4jnUhXiOgas5wl2guW4C4QVrpqbpadw4jSsiw==}
+  '@rathkit/rte-headless@0.7.0-beta.2':
+    resolution: {integrity: sha512-3EGvdKmxNHFT3DTMi4fntxq8BIYkzhSUY4OdHYyFh5Bv6jPpMJwH1sp4BeEDwroMhqie6qQuCskgpgbLFFwOxg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
 
-  '@rathkit/rte-vue@0.6.0-beta.0':
-    resolution: {integrity: sha512-SxJezQg5qm1VbcHbuaWY1XiWXkbX6Um3ABjt35TE4KzfmDtF3UeygTnYkMcSa9IZAbVQsFbt1Qar52FCEwMdlw==}
+  '@rathkit/rte-vue@0.7.0-beta.2':
+    resolution: {integrity: sha512-k8jff9o2DipGQ/gmjUTo5LzmQSOHiMvm5TmdxOydxgLvgLh4F/ehWdkUuoKkKDqRcOVTjZMPpL5D3OoK/rMw0A==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
       vue: '>=3.4'
     peerDependenciesMeta:
       '@rathkit/rte-core':
@@ -3679,16 +3679,16 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@rathkit/rte-core@0.6.0-beta.0': {}
+  '@rathkit/rte-core@0.7.0-beta.2': {}
 
-  '@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)':
+  '@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
 
-  '@rathkit/rte-vue@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(vue@3.5.44)':
+  '@rathkit/rte-vue@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(vue@3.5.44)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       vue: 3.5.44
 
   '@rolldown/binding-android-arm-eabi@1.2.19':

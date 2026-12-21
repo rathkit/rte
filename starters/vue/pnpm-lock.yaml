@@ -10,13 +10,13 @@ importers:
     dependencies:
       '@rathkit/rte-core':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-headless':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       '@rathkit/rte-vue':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(vue@3.5.47)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(vue@3.5.47)
       vue:
         specifier: 3.5.47
         version: 3.5.47
@@ -53,25 +53,25 @@ packages:
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
-  '@rathkit/rte-core@0.6.0-beta.0':
-    resolution: {integrity: sha512-GGfRJBErl4LKxlpCAW+JCRFCpE1WTlS/5Rdzs0/yD/hKpXWhTO58aKG5iLdHjcwBIZfU8Q2dnhHnshWuPa7AqQ==}
+  '@rathkit/rte-core@0.7.0-beta.2':
+    resolution: {integrity: sha512-IgWmesVnX9BOXG2490FpT60UaiWlVkqGEYebNKOCSDo4xGtfDkcsrMgvPMGs59A0RYMmP047lZX8PGsD+fY4PQ==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-headless@0.6.0-beta.0':
-    resolution: {integrity: sha512-zY/dqas9AOulqtiY0eYfT3ymXYeQwuFu16X4jP2H2n/p2nx+Y4jnUhXiOgas5wl2guW4C4QVrpqbpadw4jSsiw==}
+  '@rathkit/rte-headless@0.7.0-beta.2':
+    resolution: {integrity: sha512-3EGvdKmxNHFT3DTMi4fntxq8BIYkzhSUY4OdHYyFh5Bv6jPpMJwH1sp4BeEDwroMhqie6qQuCskgpgbLFFwOxg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
 
-  '@rathkit/rte-vue@0.6.0-beta.0':
-    resolution: {integrity: sha512-SxJezQg5qm1VbcHbuaWY1XiWXkbX6Um3ABjt35TE4KzfmDtF3UeygTnYkMcSa9IZAbVQsFbt1Qar52FCEwMdlw==}
+  '@rathkit/rte-vue@0.7.0-beta.2':
+    resolution: {integrity: sha512-k8jff9o2DipGQ/gmjUTo5LzmQSOHiMvm5TmdxOydxgLvgLh4F/ehWdkUuoKkKDqRcOVTjZMPpL5D3OoK/rMw0A==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
       vue: '>=3.4'
     peerDependenciesMeta:
       '@rathkit/rte-core':
@@ -429,16 +429,16 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@rathkit/rte-core@0.6.0-beta.0': {}
+  '@rathkit/rte-core@0.7.0-beta.2': {}
 
-  '@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)':
+  '@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
 
-  '@rathkit/rte-vue@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))(vue@3.5.47)':
+  '@rathkit/rte-vue@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))(vue@3.5.47)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       vue: 3.5.47
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
