@@ -1,3 +1,27 @@
+## 0.8.0-beta.0 (2026-12-21)
+
+Published to the `next` dist-tag only. The documentation and the promises: every export has a description and an API reference is written from the types (`docs/api`, one page for each package), the plugin API, the options, events, commands, warning codes and style tokens are each marked stable or experimental and held to it by a check against the last release, nine recipes have code a test runs, and the support, deprecation and version policy is written down. One behavior change: using the old `uploadImage` option without `upload` now reports a one-time `deprecated` warning; it still works, and its removal moves from 0.5.0 (which has passed) to 1.0.
+
+### Features
+
+- **core:** list the options, events, commands and tokens a page can rely on ([#192](https://github.com/rathkit/rte/pull/192))
+- **tools:** freeze the plugin API and check it against the last release ([#191](https://github.com/rathkit/rte/pull/191))
+- **tools:** write the API reference from the types, with examples that run, and describe every export ([#195](https://github.com/rathkit/rte/pull/195))
+
+### Fixes
+
+- **core:** escape a block's direction when it is written into HTML ([8f9470f](https://github.com/rathkit/rte/commit/8f9470f))
+- **tools:** leave the compat packages' README examples out of the framework check pages ([#190](https://github.com/rathkit/rte/pull/190))
+
+### Documentation
+
+- add recipes for plugins, toolbars, theming, uploads, CSP, forms, server rendering, accessibility and saving ([#193](https://github.com/rathkit/rte/pull/193))
+- **releasing:** write the support, deprecation and version policy ([#194](https://github.com/rathkit/rte/pull/194))
+
+### Build
+
+- move the starters' lockfiles to 0.7.0-beta.2 ([29d1b9f](https://github.com/rathkit/rte/commit/29d1b9f))
+
 ## 0.7.0-beta.2 (2026-12-20)
 
 Published to the `next` dist-tag only. No change to the code since 0.7.0-beta.1. This is the first release the workflow stages for the sixteen `rte-compat-*` packages, whose first version was published by hand, so it is the check that their trusted publishers work.

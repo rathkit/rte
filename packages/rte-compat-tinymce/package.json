@@ -1,6 +1,6 @@
 {
   "name": "@rathkit/rte-compat-tinymce",
-  "version": "0.7.0-beta.2",
+  "version": "0.8.0-beta.0",
   "description": "Moves a page off TinyMCE in steps: builds the editor from a TinyMCE settings object and answers its methods and events, with a table of what each one comes to.",
   "keywords": [
     "rich-text",
@@ -44,9 +44,9 @@
     }
   },
   "peerDependencies": {
-    "@rathkit/rte-compat-core": ">=0.7.0-beta.2 <0.8.0",
-    "@rathkit/rte-core": ">=0.7.0-beta.2 <0.8.0",
-    "@rathkit/rte-element": ">=0.7.0-beta.2 <0.8.0"
+    "@rathkit/rte-compat-core": ">=0.8.0-beta.0 <0.9.0",
+    "@rathkit/rte-core": ">=0.8.0-beta.0 <0.9.0",
+    "@rathkit/rte-element": ">=0.8.0-beta.0 <0.9.0"
   },
   "peerDependenciesMeta": {
     "@rathkit/rte-compat-core": {

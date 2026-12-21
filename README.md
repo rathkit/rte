@@ -4,7 +4,7 @@ A rich text editor built from scratch, with zero runtime dependencies.
 
 > Built from scratch. Ships with nothing else.
 
-**Status: beta.** `0.7.0-beta.2` of the 28 packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+**Status: beta.** `0.8.0-beta.0` of the 28 packages is on npm under the `next` tag. The APIs may still change between releases, and there is no API reference yet. Do not build on this yet. What does not work and what has not been tried is in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ```sh
 npm install @rathkit/rte-core@next
@@ -42,7 +42,7 @@ Text with bold, italic, underline, strikethrough, code, super- and subscript, te
 | `@rathkit/rte-server` | Early. A reference server on `node:http`: image uploads, link checks that keep to the public network, and the clean-up of an HTML value before it is stored. A reference to build on, not a hosted service. See `docs/SERVER.md` |
 | The `rte-compat-` packages | Early, from `0.7.0-beta.0`. A package for each of fifteen other editors (and `rte-compat-core`, which they share) that builds this editor from that editor's settings and answers its methods and events, so a page can move over in steps. Every documented setting, method and event has a row saying what it comes to. See [docs/COMPAT.md](docs/COMPAT.md) |
 
-All 28 are on npm at `0.7.0-beta.2` under `next`. The twelve `rte-*` packages have a provenance attestation from `0.6.0-beta.0`. The first version of each of the sixteen `rte-compat-*` packages, `0.7.0-beta.1`, was published by hand and has none; `rte-server`'s earlier `0.4.0-beta.1` has none either. On the `rte-compat-*` names `latest` is `0.7.0-beta.1`, because npm gives a package's first version that tag.
+All 28 are on npm at `0.8.0-beta.0` under `next`. The twelve `rte-*` packages have a provenance attestation from `0.6.0-beta.0`. The first version of each of the sixteen `rte-compat-*` packages, `0.7.0-beta.1`, was published by hand and has none; `rte-server`'s earlier `0.4.0-beta.1` has none either. On the `rte-compat-*` names `latest` is `0.7.0-beta.1`, because npm gives a package's first version that tag.
 
 ## Using with a coding agent
 
