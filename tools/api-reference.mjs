@@ -48,7 +48,7 @@ export function declarationsOf(file, name, seen = new Set()) {
   seen.add(key);
   const text = read(file);
   const found = [];
-  const re = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?${WORDS}\\s+${name.replace(/\$/g, "\\$")}\\b`, "gm");
+  const re = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?${WORDS}\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gm");
   for (const m of text.matchAll(re)) {
     const braces = m[1] === "interface" || m[1] === "class" || m[1] === "enum" || m[1] === "namespace";
     const end = declarationEnd(text, m.index + m[0].length, braces);
@@ -146,7 +146,7 @@ export function membersWithDocs(code) {
 // ---- Markdown ---------------------------------------------------------------------------------------------------------------------------
 
 const slug = (name) => name.replace(/^@rathkit\//, "");
-const esc = (text) => text.replace(/\|/g, "\\|").replace(/\n+/g, " ");
+const esc = (text) => text.split("|").join("\\|").replace(/\n+/g, " ");
 const firstSentence = (text) => (/^[\s\S]*?[.!?](?=\s|$)/.exec(text.replace(/\n+/g, " "))?.[0] ?? text.replace(/\n+/g, " ")).trim();
 const NOTICE = "<!-- Written by tools/api-reference.mjs from the built packages and the repository's docs. Do not edit: change the doc comment or the page it comes from, then run `node tools/api-reference.mjs --update`. -->";
 const page = (title, description, body) => `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n---\n\n${NOTICE}\n\n${body.trim()}\n`;
