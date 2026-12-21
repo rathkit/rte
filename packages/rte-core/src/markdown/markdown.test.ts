@@ -295,9 +295,14 @@ test("the time to read Markdown grows with its length, for the shapes that were 
     "a list 24 deep with 120,000 items at the bottom": `${Array.from({ length: 24 }, (_, i) => `${" ".repeat(i * 2)}- l`).join("\n")}\n${Array.from({ length: 120_000 }, () => `${" ".repeat(48)}- leaf`).join("\n")}`,
   };
   for (const [name, text] of Object.entries(shapes)) {
-    const start = Date.now();
-    parseMarkdown(text);
-    assert.ok(Date.now() - start < 3000, `${name} took ${Date.now() - start} ms`);
+    // The fastest of three runs: a slow runner makes one run slow by chance, and a quadratic shape is slow every time.
+    let best = Infinity;
+    for (let run = 0; run < 3 && best >= 3000; run++) {
+      const start = Date.now();
+      parseMarkdown(text);
+      best = Math.min(best, Date.now() - start);
+    }
+    assert.ok(best < 3000, `${name} took ${best} ms at best`);
   }
 });
 
