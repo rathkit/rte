@@ -54,7 +54,7 @@
     {
       "package": "@rathkit/rte-compat-ckeditor",
       "page": "rte-compat-ckeditor",
-      "description": "Moves a page off CKEditor 5 in steps: builds the editor from a CKEditor 5 settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-ckeditor",
@@ -264,7 +264,7 @@
     {
       "package": "@rathkit/rte-compat-draftjs",
       "page": "rte-compat-draftjs",
-      "description": "Moves a page off Draft.js in steps: builds the editor from a Draft.js settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-draftjs",
@@ -278,7 +278,7 @@
     {
       "package": "@rathkit/rte-compat-editorjs",
       "page": "rte-compat-editorjs",
-      "description": "Moves a page off Editor.js in steps: builds the editor from a Editor.js settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-editorjs",
@@ -313,7 +313,7 @@
     {
       "package": "@rathkit/rte-compat-froala",
       "page": "rte-compat-froala",
-      "description": "Moves a page off Froala in steps: builds the editor from a Froala settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-froala",
@@ -327,7 +327,7 @@
     {
       "package": "@rathkit/rte-compat-jodit",
       "page": "rte-compat-jodit",
-      "description": "Moves a page off Jodit in steps: builds the editor from a Jodit settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-jodit",
@@ -341,7 +341,7 @@
     {
       "package": "@rathkit/rte-compat-lexical",
       "page": "rte-compat-lexical",
-      "description": "Moves a page off Lexical in steps: builds the editor from a Lexical settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-lexical",
@@ -355,7 +355,7 @@
     {
       "package": "@rathkit/rte-compat-plate",
       "page": "rte-compat-plate",
-      "description": "Moves a page off Plate in steps: builds the editor from a Plate settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-plate",
@@ -376,7 +376,7 @@
     {
       "package": "@rathkit/rte-compat-prosemirror",
       "page": "rte-compat-prosemirror",
-      "description": "Moves a page off ProseMirror in steps: builds the editor from a ProseMirror settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-prosemirror",
@@ -390,7 +390,7 @@
     {
       "package": "@rathkit/rte-compat-quill",
       "page": "rte-compat-quill",
-      "description": "Moves a page off Quill in steps: builds the editor from a Quill settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-quill",
@@ -432,7 +432,7 @@
     {
       "package": "@rathkit/rte-compat-slate",
       "page": "rte-compat-slate",
-      "description": "Moves a page off Slate in steps: builds the editor from a Slate settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-slate",
@@ -453,7 +453,7 @@
     {
       "package": "@rathkit/rte-compat-summernote",
       "page": "rte-compat-summernote",
-      "description": "Moves a page off Summernote in steps: builds the editor from a Summernote settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-summernote",
@@ -467,7 +467,7 @@
     {
       "package": "@rathkit/rte-compat-tinymce",
       "page": "rte-compat-tinymce",
-      "description": "Moves a page off TinyMCE in steps: builds the editor from a TinyMCE settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-tinymce",
@@ -481,7 +481,7 @@
     {
       "package": "@rathkit/rte-compat-tiptap",
       "page": "rte-compat-tiptap",
-      "description": "Moves a page off Tiptap in steps: builds the editor from a Tiptap settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-tiptap",
@@ -495,7 +495,7 @@
     {
       "package": "@rathkit/rte-compat-toastui",
       "page": "rte-compat-toastui",
-      "description": "Moves a page off Toast UI Editor in steps: builds the editor from a Toast UI Editor settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-toastui",
@@ -523,7 +523,7 @@
     {
       "package": "@rathkit/rte-compat-trix",
       "page": "rte-compat-trix",
-      "description": "Moves a page off Trix in steps: builds the editor from a Trix settings object and answers its methods and events, with a table of what each one comes to.",
+      "description": "A compatibility package: moves a page to this editor in steps, from the settings the page already has.",
       "names": [
         {
           "specifier": "@rathkit/rte-compat-trix",

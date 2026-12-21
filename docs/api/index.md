@@ -22,22 +22,22 @@ Written from the built packages at each release, so it is the API of the version
 | Package | What it is | Names |
 | --- | --- | --- |
 | [`@rathkit/rte-angular`](rte-angular) | The editor for Angular: a directive, signals and an Angular forms value accessor over the headless layer, with no editor or accessibility logic of its own. | 6 |
-| [`@rathkit/rte-compat-ckeditor`](rte-compat-ckeditor) | Moves a page off CKEditor 5 in steps: builds the editor from a CKEditor 5 settings object and answers its methods and events, with a table of what each one comes to. | 1 |
+| [`@rathkit/rte-compat-ckeditor`](rte-compat-ckeditor) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
 | [`@rathkit/rte-compat-core`](rte-compat-core) | The shared part of the compatibility packages: a table of what each setting of another editor comes to here, and the code that builds an editor from it. | 27 |
-| [`@rathkit/rte-compat-draftjs`](rte-compat-draftjs) | Moves a page off Draft.js in steps: builds the editor from a Draft.js settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-editorjs`](rte-compat-editorjs) | Moves a page off Editor.js in steps: builds the editor from a Editor.js settings object and answers its methods and events, with a table of what each one comes to. | 4 |
-| [`@rathkit/rte-compat-froala`](rte-compat-froala) | Moves a page off Froala in steps: builds the editor from a Froala settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-jodit`](rte-compat-jodit) | Moves a page off Jodit in steps: builds the editor from a Jodit settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-lexical`](rte-compat-lexical) | Moves a page off Lexical in steps: builds the editor from a Lexical settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-plate`](rte-compat-plate) | Moves a page off Plate in steps: builds the editor from a Plate settings object and answers its methods and events, with a table of what each one comes to. | 2 |
-| [`@rathkit/rte-compat-prosemirror`](rte-compat-prosemirror) | Moves a page off ProseMirror in steps: builds the editor from a ProseMirror settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-quill`](rte-compat-quill) | Moves a page off Quill in steps: builds the editor from a Quill settings object and answers its methods and events, with a table of what each one comes to. | 5 |
-| [`@rathkit/rte-compat-slate`](rte-compat-slate) | Moves a page off Slate in steps: builds the editor from a Slate settings object and answers its methods and events, with a table of what each one comes to. | 2 |
-| [`@rathkit/rte-compat-summernote`](rte-compat-summernote) | Moves a page off Summernote in steps: builds the editor from a Summernote settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-tinymce`](rte-compat-tinymce) | Moves a page off TinyMCE in steps: builds the editor from a TinyMCE settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-tiptap`](rte-compat-tiptap) | Moves a page off Tiptap in steps: builds the editor from a Tiptap settings object and answers its methods and events, with a table of what each one comes to. | 1 |
-| [`@rathkit/rte-compat-toastui`](rte-compat-toastui) | Moves a page off Toast UI Editor in steps: builds the editor from a Toast UI Editor settings object and answers its methods and events, with a table of what each one comes to. | 3 |
-| [`@rathkit/rte-compat-trix`](rte-compat-trix) | Moves a page off Trix in steps: builds the editor from a Trix settings object and answers its methods and events, with a table of what each one comes to. | 1 |
+| [`@rathkit/rte-compat-draftjs`](rte-compat-draftjs) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-editorjs`](rte-compat-editorjs) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 4 |
+| [`@rathkit/rte-compat-froala`](rte-compat-froala) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-jodit`](rte-compat-jodit) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-lexical`](rte-compat-lexical) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-plate`](rte-compat-plate) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 2 |
+| [`@rathkit/rte-compat-prosemirror`](rte-compat-prosemirror) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-quill`](rte-compat-quill) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 5 |
+| [`@rathkit/rte-compat-slate`](rte-compat-slate) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 2 |
+| [`@rathkit/rte-compat-summernote`](rte-compat-summernote) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-tinymce`](rte-compat-tinymce) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-tiptap`](rte-compat-tiptap) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
+| [`@rathkit/rte-compat-toastui`](rte-compat-toastui) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 3 |
+| [`@rathkit/rte-compat-trix`](rte-compat-trix) | A compatibility package: moves a page to this editor in steps, from the settings the page already has. | 1 |
 | [`@rathkit/rte-core`](rte-core) | Document model, transforms, commands, view layer and plugin API for Rathkit RTE. | 369 |
 | [`@rathkit/rte-element`](rte-element) | The editor as a custom element, <rte-editor>, for any page or framework: form-associated, with properties, attributes and events. | 4 |
 | [`@rathkit/rte-headless`](rte-headless) | How a toolbar, menu, dialog or announcement should behave for keyboard and assistive technology, with no markup or CSS of its own. | 34 |

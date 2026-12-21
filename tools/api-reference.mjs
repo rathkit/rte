@@ -205,7 +205,9 @@ function packagePages() {
       }
     }
     pages.set(`${slug(pkg.name)}.md`, page(pkg.name, pkg.description ?? `The API of ${pkg.name}.`, lines.join("\n")));
-    index.push({ package: pkg.name, page: `${slug(pkg.name)}`, description: pkg.description ?? "", names });
+    // The index is for every reader, so a compatibility package is described there without the name of what it replaces (its own page has it).
+    const summary = /^@rathkit\/rte-compat-(?!core$)/.test(pkg.name) ? "A compatibility package: moves a page to this editor in steps, from the settings the page already has." : pkg.description ?? "";
+    index.push({ package: pkg.name, page: `${slug(pkg.name)}`, description: summary, names });
   }
   return { pages, index, undocumented };
 }
