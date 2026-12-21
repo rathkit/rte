@@ -24,6 +24,16 @@ How a release is made, what an alpha promises, and the steps only the owner can 
 - **Accepting a break** is one line in `tools/api-breaks.txt`: the release it breaks from, the entry point, the name (or `*` for the whole entry point) and why, such as `v0.3.0-beta.0 @rathkit/rte-core oldName replaced by newName`. The break also goes in the changelog. A line applies only while that release is the last one, so the list empties itself, and a listed break that did not happen fails, so the list stays true.
 - **Not seen:** a changed signature under the same name (a new required parameter, a narrower type, a removed option). The check compares names and kinds, from the lists the releases shipped with; signatures would need the type files of the old release, and that is left for later. Review a changed signature by hand and write it in the changelog.
 
+### The plugin API
+
+Every member of the plugin API (what a plugin is, what the host hands it, and what it hands back) is marked `stable` or `experimental` in `tools/plugin-api.txt`, and `docs/PLUGINS.md` shows the marks. `pnpm check:plugin-api` fails when a built type, that file or the table differs, so a change of shape is always a reviewed change. A new member starts as `experimental`.
+
+- **Experimental** members can change or go in any release, with a line in the changelog. Nothing in `check:api` holds them.
+- **Stable** members keep their shape. `pnpm check:api` compares the list with the one the last release shipped with, and fails when a stable member is gone, changed, or made experimental, unless `tools/api-breaks.txt` accepts it (entry point `plugin-api`, the name written `PluginHost.command`). Before 1.0 that is allowed in a minor release only, with the change in the changelog. From 1.0 it is allowed in a major release only.
+- **`PLUGIN_API_VERSION`** is one whole number. It goes up by one in the release that accepts a break to a stable member, and in no other: adding a member, changing an experimental one, or fixing a defect does not move it. A plugin says which versions it works with (`api: ">=1 <2"`), so a plugin that only uses stable members keeps working until the number moves.
+- **What the list does not see:** a member's shape is its own declaration with the names of other types in it. A change inside such a type (a new required field of a block, a changed command context) is not caught by this check; the document model, commands and events are covered by the stability policy for the options, events and commands (below), and a review of such a change says so in the changelog.
+- **Making a member stable** is a one-word change in `tools/plugin-api.txt`, made once a plugin outside the repository, or a second use inside it, has shown the member does what it should. Marking one experimental again is a break.
+
 ### What "alpha" promises
 
 It promises that the packages install with nothing else (no runtime dependencies, nothing that runs on install, nothing stored, no requests), that what is checked in `docs/SUPPORT.md` is checked on every change, and that the release can be verified (`docs/VERIFY.md`). It does not promise stable APIs, stable HTML output for every edge case, support for any browser beyond those listed, or that anyone should build on it yet. The word "alpha" is in every package's README and version.

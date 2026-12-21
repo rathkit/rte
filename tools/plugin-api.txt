@@ -1,0 +1,111 @@
+# The plugin API, member by member: `<Group>.<member> <status> :: <shape>`. Written by tools/plugin-api.mjs --update; the status is the one thing to edit by hand.
+# `stable` members are held to the rule in docs/RELEASING.md ("The plugin API"); `experimental` ones may change in any release.
+
+Plugin.id stable :: readonly id: string
+Plugin.api stable :: readonly api: string
+Plugin.setup stable :: setup(host: PluginHost): void | Unsubscribe
+Plugin.view experimental :: readonly view?: ViewExtension
+PluginHost.editor stable :: readonly editor: EditorHandle
+PluginHost.ops experimental :: readonly ops: Ops
+PluginHost.command stable :: command<A, V>(def: CommandDef<A, V>): void
+PluginHost.keybinding stable :: keybinding(binding: KeyBinding): void
+PluginHost.pasteHandler stable :: pasteHandler(handler: PasteHandler): void
+PluginHost.normalize stable :: normalize(normalizer: Normalizer): void
+PluginHost.copyFormat stable :: copyFormat(formatter: CopyFormatter): void
+PluginHost.behavior experimental :: behavior(kind: ContainerKind, behavior: ContainerBehavior): void
+PluginHost.textTrigger experimental :: textTrigger(trigger: TextTrigger): void
+PluginHost.importOptions experimental :: importOptions(options: Pick<ImportOptions, "sanitizeSvg" | "recognizers" | "blockClass" | "fontValue" | "embedFrame">): void
+PluginHost.exportOptions experimental :: exportOptions(options: ExportOptions): void
+PluginHost.pasteTransform stable :: pasteTransform(transform: PasteTransform): void
+PluginHost.fileHandler stable :: fileHandler(handler: FileHandler): void
+PluginHost.ui experimental :: ui(slot: UiSlot, item: UiItem): void
+ViewHost.element experimental :: readonly element: object
+ViewHost.engine experimental :: readonly engine: Engine
+ViewHost.ops experimental :: readonly ops: Ops
+ViewHost.listen experimental :: listen(target: object, type: string, handler: (event: never) => void): void
+ViewHost.quiet experimental :: quiet(): void
+ViewHost.holdSelection experimental :: holdSelection(): void
+ViewHost.highlight experimental :: highlight(name: string, spans: readonly {readonly from: Pos; readonly to: Pos;}[], priority?: number): void
+ViewHost.onChange experimental :: onChange(listener: (change: ViewChange) => void): Unsubscribe
+ViewHost.posFromDom experimental :: posFromDom(node: object, offset: number): Pos | null
+ViewHost.domFromPos experimental :: domFromPos(pos: Pos): {readonly node: object; readonly offset: number;} | null
+EditorHandle.snapshot stable :: get snapshot(): EditorSnapshot
+EditorHandle.apply stable :: apply(kind: string, op: (doc: Doc, sel: Selection) => EditResult, join?: boolean): boolean
+EditorHandle.commands stable :: readonly commands: CommandRegistry
+EditorHandle.subscribe stable :: subscribe(listener: Listener): Unsubscribe
+EditorHandle.select stable :: select<T>(selector: (snapshot: EditorSnapshot) => T, onChange: (value: T) => void, equals?: (a: T, b: T) => boolean): Unsubscribe
+EditorHandle.keymap experimental :: readonly keymap: Keymap
+EditorHandle.warn stable :: readonly warn: (message: string) => void
+EditorHandle.report experimental :: readonly report: (warning: Warning) => void
+EditorHandle.importOptions experimental :: readonly importOptions: {-readonly [K in keyof ImportOptions]: ImportOptions[K];} & {recognizers: NonNullable<ImportOptions["recognizers"]>;}
+EditorHandle.ui experimental :: readonly ui: UiRegistry
+Hook.CommandDef stable :: export interface CommandDef<A = unknown, V = unknown> {readonly name: string; readonly label: string; readonly mutates?: boolean; run(ctx: CommandContext, arg: A): boolean; state?(snapshot: EditorSnapshot): {readonly enabled?: boolean; readonly active?: boolean; readonly value?: V;};}
+Hook.KeyBinding stable :: export interface KeyBinding {readonly key: string; readonly command: string; readonly arg?: unknown; readonly stack?: boolean;}
+Hook.PasteHandler stable :: export type PasteHandler = (data: ClipboardData) => readonly Block[] | undefined;
+Hook.PasteTransform stable :: export type PasteTransform = (blocks: readonly Block[]) => readonly Block[] | Promise<readonly Block[]>;
+Hook.FileHandler stable :: export type FileHandler = (files: readonly FileLike[]) => readonly Block[] | undefined | Promise<readonly Block[] | undefined>;
+Hook.CopyFormatter stable :: export type CopyFormatter = (blocks: readonly Block[]) => Readonly<Record<string, string>> | undefined;
+Hook.Normalizer stable :: export type Normalizer = (doc: Doc, selection: Selection) => EditResult;
+Hook.TextTrigger experimental :: export type TextTrigger = (doc: Doc, sel: Selection, typed: string) => TriggerResult | undefined;
+Hook.ContainerBehavior experimental :: export interface ContainerBehavior {split?(doc: Doc, pos: Pos): EditResult | undefined; backspaceAtStart?(doc: Doc, pos: Pos): EditResult | undefined; insertBlocks?(doc: Doc, pos: Pos, blocks: readonly Block[], before: Inline[], after: Inline[]): EditResult | undefined; pasteOver?(doc: Doc, sel: Selection, blocks: readonly Block[]): EditResult | undefined; pasteText?(text: string): readonly Block[] | undefined;}
+Hook.UiItem experimental :: export type UiItem = (Placement & {readonly kind: "button"; readonly command: string; readonly arg?: unknown; readonly icon?: IconName; readonly label?: string; readonly swatch?: string;}) | (Placement & {readonly kind: "toggle"; readonly command: string; readonly arg?: unknown; readonly icon?: IconName; readonly label?: string; readonly swatch?: string;}) | (Placement & {readonly kind: "menu"; readonly label: string; readonly icon?: IconName; readonly items: readonly UiItem[];}) | (Placement & {readonly kind: "select"; readonly command: string; readonly label: string; readonly options: readonly {readonly value: unknown; readonly label: string;}[];}) | (Placement & {readonly kind: "dialog"; readonly command: string; readonly label: string; readonly icon?: IconName; readonly fields: readonly Field[]; readonly validate?: (values: Readonly<Record<string, string | boolean>>, snapshot: EditorSnapshot) => DialogProblem | undefined; readonly messages?: Readonly<Record<string, string>>;}) | (Placement & {readonly kind: "panel"; readonly name: string; readonly label: string; readonly icon?: IconName;}) | (Placement & {readonly kind: "separator";});
+Hook.UiSlot experimental :: export type UiSlot = string;
+Hook.ViewExtension experimental :: export type ViewExtension = (host: ViewHost) => void | Unsubscribe;
+Ops.isNotes experimental :: export declare const isNotes: (block: Block | undefined) => block is List & {notes: true;};
+Ops.noteIds experimental :: export declare const noteIds: (doc: Doc) => string[];
+Ops.asChildren experimental :: export declare function asChildren(blocks: readonly Block[]): ItemChild[];
+Ops.blockContainers experimental :: export declare function blockContainers(block: Block, prefix: readonly number[]): Path[];
+Ops.caret experimental :: export declare const caret: (pos: Pos) => Selection;
+Ops.clampPos experimental :: export declare function clampPos(doc: Doc, pos: Pos): Pos;
+Ops.comparePath experimental :: export declare function comparePath(a: Path, b: Path): number;
+Ops.containerPaths experimental :: export declare function containerPaths(doc: Doc): Path[];
+Ops.selectedContainers experimental :: export declare function selectedContainers(doc: Doc, sel: Selection): Path[];
+Ops.getContent experimental :: export declare function getContent(doc: Doc, path: Path): readonly Inline[];
+Ops.setContent experimental :: export declare const setContent: (doc: Doc, path: Path, content: readonly Inline[]) => Doc;
+Ops.getBlock experimental :: export declare function getBlock(doc: Doc, path: Path): Block | undefined;
+Ops.kindAt experimental :: export declare function kindAt(doc: Doc, path: Path): "p" | "h" | "pre" | "li" | "dt" | "dd" | undefined;
+Ops.mapBlockList experimental :: export declare function mapBlockList(doc: Doc, path: Path, fn: (blocks: readonly Block[], index: number) => readonly Block[]): Doc;
+Ops.fixup experimental :: export declare function fixup(doc: Doc): Doc;
+Ops.pathKey experimental :: export declare const pathKey: (path: Path) => string;
+Ops.isCollapsed experimental :: export declare const isCollapsed: (sel: Selection) => boolean;
+Ops.inlineLength experimental :: export declare const inlineLength: (content: readonly Inline[]) => number;
+Ops.inlineText experimental :: export declare function inlineText(content: readonly Inline[]): string;
+Ops.normalizeInline experimental :: export declare function normalizeInline(content: readonly Inline[]): Inline[];
+Ops.sliceInline experimental :: export declare function sliceInline(content: readonly Inline[], from: number, to?: number): Inline[];
+Ops.ANCHOR_ID experimental :: readonly ANCHOR_ID: RegExp
+Ops.NOTE_ID experimental :: readonly NOTE_ID: RegExp
+Ops.COLUMN_WIDTH experimental :: readonly COLUMN_WIDTH: RegExp
+Ops.COLOR_VALUE experimental :: readonly COLOR_VALUE: RegExp
+Ops.ROW_HEIGHT experimental :: readonly ROW_HEIGHT: RegExp
+Ops.imageSelection experimental :: export declare const imageSelection: (path: Path, offset: number) => Selection;
+Ops.selectedImage experimental :: export declare function selectedImage(doc: Doc, sel: Selection): SelectedImage | undefined;
+Ops.parseStyle experimental :: export declare function parseStyle(style: string | undefined): Map<string, string>;
+Ops.checkImageSrc experimental :: export declare const checkImageSrc: (src: string, maxDataLength?: number, sanitizeSvg?: ImportOptions["sanitizeSvg"], relative?: boolean) => string | undefined;
+Ops.escapeText experimental :: export declare const escapeText: (value: string) => string;
+Ops.escapeAttribute experimental :: export declare const escapeAttribute: (value: string) => string;
+Ops.insertText experimental :: export declare function insertText(doc: Doc, sel: Selection, value: string, marks?: readonly Mark[]): EditResult;
+Ops.insertBlocks experimental :: export declare function insertBlocks(doc: Doc, sel: Selection, blocks: readonly Block[], behaviors?: Behaviors): EditResult;
+Ops.insertLineBreak experimental :: export declare function insertLineBreak(doc: Doc, sel: Selection): EditResult;
+Ops.splitBlock experimental :: export declare function splitBlock(doc: Doc, sel: Selection, behaviors?: Behaviors): EditResult;
+Ops.deleteSelection experimental :: export declare function deleteSelection(doc: Doc, sel: Selection): EditResult;
+Ops.deleteBackward experimental :: export declare function deleteBackward(doc: Doc, sel: Selection, behaviors?: Behaviors): EditResult;
+Ops.deleteForward experimental :: export declare function deleteForward(doc: Doc, sel: Selection): EditResult;
+Ops.moveSelection experimental :: export declare function moveSelection(doc: Doc, source: Selection, target: Pos, copy: boolean, behaviors?: Behaviors): EditResult;
+Ops.extractSelection experimental :: export declare function extractSelection(doc: Doc, sel: Selection): Block[];
+Ops.selectedText experimental :: export declare function selectedText(doc: Doc, sel: Selection): string;
+Ops.toggleMark experimental :: export declare function toggleMark(doc: Doc, sel: Selection, mark: Mark): EditResult;
+Ops.setMark experimental :: export declare function setMark(doc: Doc, sel: Selection, mark: Mark): EditResult;
+Ops.removeMarks experimental :: export declare function removeMarks(doc: Doc, sel: Selection, types: readonly MarkType[]): EditResult;
+Ops.rangeHasMark experimental :: export declare function rangeHasMark(doc: Doc, sel: Selection, type: MarkType): boolean;
+Ops.setBlockType experimental :: export declare function setBlockType(doc: Doc, sel: Selection, kind: BlockKind): EditResult;
+Ops.setAlign experimental :: export declare function setAlign(doc: Doc, sel: Selection, align: Align): EditResult;
+Ops.setLink experimental :: export declare function setLink(doc: Doc, sel: Selection, link: string | LinkMark | undefined, newTab?: boolean, text?: string): EditResult;
+Ops.toggleQuote experimental :: export declare function toggleQuote(doc: Doc, sel: Selection): EditResult;
+Ops.toggleCodeBlock experimental :: export declare function toggleCodeBlock(doc: Doc, sel: Selection): EditResult;
+Ops.insertRule experimental :: export declare function insertRule(doc: Doc, sel: Selection): EditResult;
+Ops.importHtml experimental :: export declare function importHtml(html: string, options?: ImportOptions): Doc;
+Ops.importBlocks experimental :: export declare function importBlocks(html: string, options?: ImportOptions): Block[];
+Ops.importText experimental :: export declare function importText(value: string): Block[];
+Ops.exportHtml experimental :: export declare function exportHtml(doc: Doc, separator?: string, options?: ExportOptions): string;
+Ops.exportBlock experimental :: export declare function exportBlock(block: Block): string;
+Ops.exportInline experimental :: export declare function exportInline(content: readonly Inline[]): string;

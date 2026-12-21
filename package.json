@@ -22,6 +22,7 @@
     "check:treeshake": "node tools/check-treeshake.mjs",
     "check:exports": "node tools/check-exports.mjs",
     "check:api": "node tools/check-api.mjs",
+    "check:plugin-api": "node tools/plugin-api.mjs",
     "check:graph": "node tools/check-graph.mjs",
     "check:style": "node tools/check-style-selectors.mjs",
     "check:packages": "node tools/check-packages.mjs",

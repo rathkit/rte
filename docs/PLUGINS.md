@@ -1,8 +1,8 @@
 # Plugins and entry points
 
-The core is the part that every editor needs. Everything else is a plugin that uses only what any plugin is given. The status
-of this API is experimental: it can still change until the same plugin has been shown to work with both a custom interface and
-the styled one (see `HEADLESS.md`).
+The core is the part that every editor needs. Everything else is a plugin that uses only what any plugin is given. Each member of the
+plugin API is marked stable or experimental (see "What is stable and what is not" below): the stable ones keep their shape, and the rest can
+still change until the same plugin has been shown to work with both a custom interface and the styled one (see `HEADLESS.md`).
 
 ## Entry points of `@rathkit/rte-core`
 
@@ -48,18 +48,177 @@ plugin, Enter in an item is a line break and blocks pasted into an item become l
 | `keybinding(binding)` | Bind a key chord to a command. Two plugins claiming one chord give a warning and the first keeps it. |
 | `behavior(kind, behavior)` | Own Enter, Backspace-at-start and paste in a kind of container (`li`, `dt`, `dd`, `cell`). One plugin per kind. The `cell` behavior sees a paste before the selection is removed (`pasteOver`, a table pasted into a table) and plain text pasted into a cell (`pasteText`). The `li` behavior's Enter is also asked about an empty paragraph that is a child of an item. |
 | `textTrigger(fn)` | See typed text before it is inserted and take it over (a list shortcut). |
-| `importOptions({ sanitizeSvg, recognizers, blockClass })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin). Recognizers return data, not importer internals. |
+| `importOptions({ sanitizeSvg, recognizers, blockClass, fontValue, embedFrame })` | Teach the importer: clean SVG images; recognize a source's markup; say which class names a block keeps (`blockClass(tag, name)`, the presets plugin), which font values a span keeps (`fontValue`, the fonts plugin) and which frames become embeds (`embedFrame`, the embeds plugin). Recognizers return data, not importer internals. |
 | `exportOptions({ lazyImages, fluidImages })` | Ask for how HTML is written everywhere (`getHtml`, copy). The images plugin uses it; the answer is in `engine.exportOptions`. |
 | `pasteTransform(fn)` | Change pasted blocks before they go in; may take time (an upload). |
 | `fileHandler(fn)` | Turn pasted and dropped files into blocks. |
 | `pasteHandler(fn)` | See the raw clipboard before anything is sanitized. |
 | `copyFormat(fn)` | Add formats to what copy, cut and drag write (`{ "text/markdown": "..." }`), or replace the plain text. Gets the selected blocks. Later plugins win on the same type. |
 | `normalize(fn)` | Put right what an edit left (a footnote whose reference was deleted). Runs after every edit that changes the document, on the result, inside the same undo step. Must return the same document when there is nothing to repair. |
+| `ui(slot, item)` | Put an item in a place a user interface reads, such as the main toolbar. The item names a command and holds no markup. |
+| `editor` | What a plugin sees of the editor (`EditorHandle`): the snapshot, `apply`, the command registry, `subscribe` and `select`, the key map, `warn` and `report`, the import options and the interface items. |
 | `ops` | The editing operations as plain functions, so a plugin does not import the editor. |
 
 A plugin names the plugin API versions it supports (`api: ">=1 <2"`), and a mismatch fails when it is added. Removing a plugin takes
 everything it added away. A plugin file should contain only `import type` lines from the core (`mentions.sample.ts` is checked for that).
 The lists, tables, find, word, SVG, images and presets plugins are built the same way, and a test (`plugins-use-host.test.ts`) fails if one of them takes anything from the core that is not also in `ops`, so an outside plugin can do everything these do through the host. The exception is a short list of helpers only the bundled plugins use (the table grid, base64, the cell border sides, the embed style): they are not in `ops`, so an editor that has no plugin carries none of them.
+
+## What is stable and what is not
+
+Every member of the plugin API is marked `stable` or `experimental`. The marks are in `tools/plugin-api.txt`, next to the shape each member has,
+and `pnpm check:plugin-api` fails when a built type, the file or this table differs, so a change of shape is a reviewed change. A `stable`
+member keeps its shape: `pnpm check:api` fails when one is removed, changed or made experimental, unless the break is accepted in
+`tools/api-breaks.txt` and written in the changelog. An `experimental` member can change in any release. The rule that moves
+`PLUGIN_API_VERSION` is in `RELEASING.md`, under "The plugin API".
+
+Review for the beta: every hook in `PluginHost` has a user among the bundled plugins, so none was removed. The stable ones are the ones a plugin
+outside the repository needs first and that more than one bundled plugin uses (commands, keys, paste, file and copy hooks, the repair run after
+an edit, and the part of the editor a plugin reads). `behavior`, `textTrigger`, `ui`, `importOptions` and `exportOptions` serve one or two bundled
+plugins each and stay experimental, as does the page-facing part (`view` and `ViewHost`). The `ops` toolkit stays experimental as a whole: some
+of its functions have no bundled user because the toolkit is there for plugins outside the repository, and a promise about each of fifty-eight
+functions would be a promise nobody has yet tested.
+
+<!-- plugin-api:start -->
+
+**Plugin**: What a plugin is: its name, the API it needs, how it is set up, and the part that draws on the page.
+
+| Member | Status |
+| --- | --- |
+| `id` | stable |
+| `api` | stable |
+| `setup` | stable |
+| `view` | experimental |
+
+**PluginHost**: What a plugin is handed when it is set up, and can add to.
+
+| Member | Status |
+| --- | --- |
+| `editor` | stable |
+| `ops` | experimental |
+| `command` | stable |
+| `keybinding` | stable |
+| `pasteHandler` | stable |
+| `normalize` | stable |
+| `copyFormat` | stable |
+| `behavior` | experimental |
+| `textTrigger` | experimental |
+| `importOptions` | experimental |
+| `exportOptions` | experimental |
+| `pasteTransform` | stable |
+| `fileHandler` | stable |
+| `ui` | experimental |
+
+**EditorHandle**: What a plugin sees of the editor: the same object a host gets, nothing more.
+
+| Member | Status |
+| --- | --- |
+| `snapshot` | stable |
+| `apply` | stable |
+| `commands` | stable |
+| `subscribe` | stable |
+| `select` | stable |
+| `keymap` | experimental |
+| `warn` | stable |
+| `report` | experimental |
+| `importOptions` | experimental |
+| `ui` | experimental |
+
+**ViewHost**: What the browser view hands the part of a plugin that draws on the page.
+
+| Member | Status |
+| --- | --- |
+| `element` | experimental |
+| `engine` | experimental |
+| `ops` | experimental |
+| `listen` | experimental |
+| `quiet` | experimental |
+| `holdSelection` | experimental |
+| `highlight` | experimental |
+| `onChange` | experimental |
+| `posFromDom` | experimental |
+| `domFromPos` | experimental |
+
+**Hook**: The shape of each function a plugin hands back, and of the objects it adds.
+
+| Member | Status |
+| --- | --- |
+| `CommandDef` | stable |
+| `KeyBinding` | stable |
+| `PasteHandler` | stable |
+| `PasteTransform` | stable |
+| `FileHandler` | stable |
+| `CopyFormatter` | stable |
+| `Normalizer` | stable |
+| `TextTrigger` | experimental |
+| `ContainerBehavior` | experimental |
+| `UiItem` | experimental |
+| `UiSlot` | experimental |
+| `ViewExtension` | experimental |
+
+**Ops**: The editing toolkit, so a plugin does not import the editor.
+
+| Member | Status |
+| --- | --- |
+| `isNotes` | experimental |
+| `noteIds` | experimental |
+| `asChildren` | experimental |
+| `blockContainers` | experimental |
+| `caret` | experimental |
+| `clampPos` | experimental |
+| `comparePath` | experimental |
+| `containerPaths` | experimental |
+| `selectedContainers` | experimental |
+| `getContent` | experimental |
+| `setContent` | experimental |
+| `getBlock` | experimental |
+| `kindAt` | experimental |
+| `mapBlockList` | experimental |
+| `fixup` | experimental |
+| `pathKey` | experimental |
+| `isCollapsed` | experimental |
+| `inlineLength` | experimental |
+| `inlineText` | experimental |
+| `normalizeInline` | experimental |
+| `sliceInline` | experimental |
+| `ANCHOR_ID` | experimental |
+| `NOTE_ID` | experimental |
+| `COLUMN_WIDTH` | experimental |
+| `COLOR_VALUE` | experimental |
+| `ROW_HEIGHT` | experimental |
+| `imageSelection` | experimental |
+| `selectedImage` | experimental |
+| `parseStyle` | experimental |
+| `checkImageSrc` | experimental |
+| `escapeText` | experimental |
+| `escapeAttribute` | experimental |
+| `insertText` | experimental |
+| `insertBlocks` | experimental |
+| `insertLineBreak` | experimental |
+| `splitBlock` | experimental |
+| `deleteSelection` | experimental |
+| `deleteBackward` | experimental |
+| `deleteForward` | experimental |
+| `moveSelection` | experimental |
+| `extractSelection` | experimental |
+| `selectedText` | experimental |
+| `toggleMark` | experimental |
+| `setMark` | experimental |
+| `removeMarks` | experimental |
+| `rangeHasMark` | experimental |
+| `setBlockType` | experimental |
+| `setAlign` | experimental |
+| `setLink` | experimental |
+| `toggleQuote` | experimental |
+| `toggleCodeBlock` | experimental |
+| `insertRule` | experimental |
+| `importHtml` | experimental |
+| `importBlocks` | experimental |
+| `importText` | experimental |
+| `exportHtml` | experimental |
+| `exportBlock` | experimental |
+| `exportInline` | experimental |
+
+<!-- plugin-api:end -->
 
 ## The part that draws on the page (`view`)
 
@@ -74,6 +233,7 @@ the plugin is added, hands it a `ViewHost`, and calls what it returns when the p
 | `onChange(fn)` | Called after the editor has drawn each change, with `{ docChanged, selectionChanged, focusMoved }`. |
 | `highlight(name, ranges, priority?)` | Draw ranges of the document (`{ from, to }`) as `::highlight(name)`, in place of the ones this editor drew under that name; `[]` removes them. Nothing is added to the page. Find and decorations use it. |
 | `quiet()` | Say that the page was just changed by this plugin, so the editor does not take it for an edit from outside. |
+| `holdSelection()` | Show the selection as a caret at its end, so a touch screen draws no handles or Copy menu over a picked image. |
 | `posFromDom(node, offset)`, `domFromPos(pos)` | Map between a place in the page and a position in the document. |
 
 The tables and images entries use it (`tables/view.ts`, `images/view.ts`), so a page that does not use them does not pay for them:
