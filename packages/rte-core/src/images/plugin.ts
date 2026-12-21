@@ -60,7 +60,7 @@ export interface ImagesOptions {
   readonly upload?: ImageUploader;
   /**
    * Stores an image and returns its address.
-   * @deprecated Use `upload`, which also takes the image's size and is given a real `File`. This still works, and will be removed in 0.5.0.
+   * @deprecated Use `upload`, which also takes the image's size and is given a real `File`. This still works, reports a `deprecated` warning once, and will be removed in 1.0.
    */
   readonly uploadImage?: (file: Blob, info: { readonly name: string; readonly type: string; readonly size: number }, control: UploadControl) => Promise<string>;
   /** Largest raster image, in bytes, that is embedded when there is no `uploadImage`. Default 512 KB. */
@@ -98,6 +98,7 @@ export function images(options: ImagesOptions = {}): Plugin {
     api: "1",
     setup(host) {
       if (options.upload && legacy) host.editor.report({ code: "bad-option", message: "Both upload and uploadImage are set; upload is used and uploadImage is ignored." });
+      else if (legacy) host.editor.report({ code: "deprecated", message: "The uploadImage option is deprecated and goes in 1.0. Use upload, which is given the file and answers { url, width?, height? }." });
       if (options.lazyImages || options.fluidImages) host.exportOptions({ ...(options.lazyImages ? { lazyImages: true } : {}), ...(options.fluidImages ? { fluidImages: true } : {}) });
       const sanitizeSvg = (): ((dataUrl: string) => string | undefined) | undefined => host.editor.importOptions.sanitizeSvg;
       const reject = (reason: "too-large" | "unsupported" | "upload-failed", type: string, size: number): undefined => {
