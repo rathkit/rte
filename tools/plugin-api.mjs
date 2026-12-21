@@ -158,28 +158,28 @@ const HEADER = [
 ];
 
 /** The list as text, taking each member's status from `previous` (a new member is experimental). */
-export function render(members, previous = new Map()) {
-  return `${[...HEADER, ...members.map((m) => `${m.key} ${previous.get(m.key)?.status ?? "experimental"} :: ${m.shape}`)].join("\n")}\n`;
+export function render(members, previous = new Map(), header = HEADER) {
+  return `${[...header, ...members.map((m) => `${m.key} ${previous.get(m.key)?.status ?? "experimental"} :: ${m.shape}`)].join("\n")}\n`;
 }
 
 /** The table PLUGINS.md carries between the markers. */
-export function renderDoc(list) {
-  const lines = [START, ""];
-  for (const [group, about] of GROUPS) {
+export function renderDoc(list, groups = GROUPS, start = START, end = END) {
+  const lines = [start, ""];
+  for (const [group, about] of groups) {
     const rows = [...list].filter(([key]) => key.startsWith(`${group}.`));
     lines.push(`**${group}**: ${about}`, "", "| Member | Status |", "| --- | --- |");
     for (const [key, { status }] of rows) lines.push(`| \`${key.slice(group.length + 1)}\` | ${status} |`);
     lines.push("");
   }
-  lines.push(END);
+  lines.push(end);
   return lines.join("\n");
 }
 
-const replaceBetween = (doc, block) => {
-  const a = doc.indexOf(START);
-  const b = doc.indexOf(END);
-  if (a < 0 || b < a) throw new Error(`docs/PLUGINS.md needs the two markers ${START} and ${END}`);
-  return doc.slice(0, a) + block + doc.slice(b + END.length);
+export const replaceBetween = (doc, block, start = START, end = END) => {
+  const a = doc.indexOf(start);
+  const b = doc.indexOf(end);
+  if (a < 0 || b < a) throw new Error(`the page needs the two markers ${start} and ${end}`);
+  return doc.slice(0, a) + block + doc.slice(b + end.length);
 };
 
 /**

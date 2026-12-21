@@ -34,6 +34,17 @@ Every member of the plugin API (what a plugin is, what the host hands it, and wh
 - **What the list does not see:** a member's shape is its own declaration with the names of other types in it. A change inside such a type (a new required field of a block, a changed command context) is not caught by this check; the document model, commands and events are covered by the stability policy for the options, events and commands (below), and a review of such a change says so in the changelog.
 - **Making a member stable** is a one-word change in `tools/plugin-api.txt`, made once a plugin outside the repository, or a second use inside it, has shown the member does what it should. Marking one experimental again is a break.
 
+### Stability of the options, events, commands and tokens
+
+What a page can rely on is listed in `tools/stability.txt` and shown in `docs/STABILITY.md`: the options `createEditor` takes, the events the editor reports, the events the element sends, every command name, the warning codes, and the CSS tokens. Each name is `stable` or `experimental`, and `pnpm check:stability` fails when the built packages, the list or the page differ. A new name starts as `experimental`.
+
+- **Experimental** names can change or go in any release, with a line in the changelog.
+- **Stable** names are the 1.0 promise, and until 1.0 they change only in a minor release, never in a patch. Removing one, renaming one, changing its type to one that accepts less, changing what a command takes or what an event carries, and changing the default of an option are all breaks. Adding an option, an event, a command or a token is not, and neither is accepting more than before.
+- **How a break is announced.** (1) `pnpm check:api` fails on a stable name that is gone, changed or made experimental until `tools/api-breaks.txt` lists it (entry point `stability`, for example `v0.9.0-beta.0 stability Option.maxLength now counts characters, not UTF-16 units`), so it cannot go out by accident. (2) The changelog of the release has it under its own heading, with what to write instead. (3) Where the old name can still work, it is kept for one release as a deprecated alias that reports a warning once, and the release after that removes it; the changelog says so in the first release. From 1.0 a break is allowed only in a major release, after at least one minor release that carried the deprecation.
+- **What the check does not see:** the shape of an option is its own declaration with the names of other types in it; a command is its name, so what it takes is held by `docs/COMMANDS.md` and its tests; an event is its declared payload. A change in any of those goes in the changelog by hand, and a reviewer asks for the entry.
+- **Making a name stable** is a one-word change in `tools/stability.txt`, made when the name has been used in a release and has not changed since. Making a stable name experimental again is a break.
+- **The plugin API** has its own list and rule, above.
+
 ### What "alpha" promises
 
 It promises that the packages install with nothing else (no runtime dependencies, nothing that runs on install, nothing stored, no requests), that what is checked in `docs/SUPPORT.md` is checked on every change, and that the release can be verified (`docs/VERIFY.md`). It does not promise stable APIs, stable HTML output for every edge case, support for any browser beyond those listed, or that anyone should build on it yet. The word "alpha" is in every package's README and version.
