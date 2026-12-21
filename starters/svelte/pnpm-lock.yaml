@@ -10,13 +10,13 @@ importers:
     dependencies:
       '@rathkit/rte-core':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-headless':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       '@rathkit/rte-svelte':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))
       svelte:
         specifier: 5.61.1
         version: 5.61.1
@@ -49,25 +49,25 @@ packages:
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
-  '@rathkit/rte-core@0.6.0-beta.0':
-    resolution: {integrity: sha512-GGfRJBErl4LKxlpCAW+JCRFCpE1WTlS/5Rdzs0/yD/hKpXWhTO58aKG5iLdHjcwBIZfU8Q2dnhHnshWuPa7AqQ==}
+  '@rathkit/rte-core@0.7.0-beta.2':
+    resolution: {integrity: sha512-IgWmesVnX9BOXG2490FpT60UaiWlVkqGEYebNKOCSDo4xGtfDkcsrMgvPMGs59A0RYMmP047lZX8PGsD+fY4PQ==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-headless@0.6.0-beta.0':
-    resolution: {integrity: sha512-zY/dqas9AOulqtiY0eYfT3ymXYeQwuFu16X4jP2H2n/p2nx+Y4jnUhXiOgas5wl2guW4C4QVrpqbpadw4jSsiw==}
+  '@rathkit/rte-headless@0.7.0-beta.2':
+    resolution: {integrity: sha512-3EGvdKmxNHFT3DTMi4fntxq8BIYkzhSUY4OdHYyFh5Bv6jPpMJwH1sp4BeEDwroMhqie6qQuCskgpgbLFFwOxg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
 
-  '@rathkit/rte-svelte@0.6.0-beta.0':
-    resolution: {integrity: sha512-+fHcHSjk9ztLmHlGGzShrLOjH+tar+viP3Szt3QoX01oqZZPLYpP7sR7qRAI5TuRNLdDfBjWw8aIzy7YDt0DjA==}
+  '@rathkit/rte-svelte@0.7.0-beta.2':
+    resolution: {integrity: sha512-8783dW4C+nn7VftZkQEMfrJ1KCDxHjD8MYWFHiqMl+SoCP7FWSuJfce9O7uRo6CO7z07KgjKFEhIYyrFfoOVlg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
@@ -446,16 +446,16 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@rathkit/rte-core@0.6.0-beta.0': {}
+  '@rathkit/rte-core@0.7.0-beta.2': {}
 
-  '@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)':
+  '@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
 
-  '@rathkit/rte-svelte@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))':
+  '@rathkit/rte-svelte@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     optional: true

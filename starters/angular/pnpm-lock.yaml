@@ -26,13 +26,13 @@ importers:
         version: 22.2.3(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))
       '@rathkit/rte-angular':
         specifier: next
-        version: 0.6.0-beta.0(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))
+        version: 0.7.0-beta.2(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))
       '@rathkit/rte-core':
         specifier: next
-        version: 0.6.0-beta.0
+        version: 0.7.0-beta.2
       '@rathkit/rte-headless':
         specifier: next
-        version: 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+        version: 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
@@ -993,14 +993,14 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@rathkit/rte-angular@0.6.0-beta.0':
-    resolution: {integrity: sha512-cDvbMOwboPbmzeyiRu2uPtnDXfT99idGmLIrptrxcAl/tekNLL/kraxXukxAKAsA/cYy4y6NKh29aXW1ON8xIQ==}
+  '@rathkit/rte-angular@0.7.0-beta.2':
+    resolution: {integrity: sha512-MZEsEmtX25TrigxFfhpcGBZTJwDGkTrVVLf8tF+Ceatzz5rBzXmqQTHs595U9xwvhxn+GV5Z4sD3AoZ58Gl7TQ==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
       '@angular/core': '>=20.0.0'
       '@angular/forms': '>=20.0.0'
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
-      '@rathkit/rte-headless': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
+      '@rathkit/rte-headless': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@angular/core':
         optional: true
@@ -1011,15 +1011,15 @@ packages:
       '@rathkit/rte-headless':
         optional: true
 
-  '@rathkit/rte-core@0.6.0-beta.0':
-    resolution: {integrity: sha512-GGfRJBErl4LKxlpCAW+JCRFCpE1WTlS/5Rdzs0/yD/hKpXWhTO58aKG5iLdHjcwBIZfU8Q2dnhHnshWuPa7AqQ==}
+  '@rathkit/rte-core@0.7.0-beta.2':
+    resolution: {integrity: sha512-IgWmesVnX9BOXG2490FpT60UaiWlVkqGEYebNKOCSDo4xGtfDkcsrMgvPMGs59A0RYMmP047lZX8PGsD+fY4PQ==}
     engines: {node: '>=22.14.0'}
 
-  '@rathkit/rte-headless@0.6.0-beta.0':
-    resolution: {integrity: sha512-zY/dqas9AOulqtiY0eYfT3ymXYeQwuFu16X4jP2H2n/p2nx+Y4jnUhXiOgas5wl2guW4C4QVrpqbpadw4jSsiw==}
+  '@rathkit/rte-headless@0.7.0-beta.2':
+    resolution: {integrity: sha512-3EGvdKmxNHFT3DTMi4fntxq8BIYkzhSUY4OdHYyFh5Bv6jPpMJwH1sp4BeEDwroMhqie6qQuCskgpgbLFFwOxg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
-      '@rathkit/rte-core': '>=0.6.0-beta.0 <0.7.0'
+      '@rathkit/rte-core': '>=0.7.0-beta.2 <0.8.0'
     peerDependenciesMeta:
       '@rathkit/rte-core':
         optional: true
@@ -2770,17 +2770,17 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@rathkit/rte-angular@0.6.0-beta.0(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@rathkit/rte-core@0.6.0-beta.0)(@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0))':
+  '@rathkit/rte-angular@0.7.0-beta.2(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@rathkit/rte-core@0.7.0-beta.2)(@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2))':
     optionalDependencies:
       '@angular/core': 22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)
-      '@rathkit/rte-core': 0.6.0-beta.0
-      '@rathkit/rte-headless': 0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)
+      '@rathkit/rte-core': 0.7.0-beta.2
+      '@rathkit/rte-headless': 0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)
 
-  '@rathkit/rte-core@0.6.0-beta.0': {}
+  '@rathkit/rte-core@0.7.0-beta.2': {}
 
-  '@rathkit/rte-headless@0.6.0-beta.0(@rathkit/rte-core@0.6.0-beta.0)':
+  '@rathkit/rte-headless@0.7.0-beta.2(@rathkit/rte-core@0.7.0-beta.2)':
     optionalDependencies:
-      '@rathkit/rte-core': 0.6.0-beta.0
+      '@rathkit/rte-core': 0.7.0-beta.2
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
