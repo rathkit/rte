@@ -31,7 +31,8 @@ test("CI runs the browser checks with the oldest driver, caching its browsers by
   assert.notEqual(start, -1, "ci.yml has a browsers-oldest job");
   const next = ci.slice(start + 1).search(/\n {2}[a-z-]+:\n/);
   const job = next === -1 ? ci.slice(start) : ci.slice(start, start + 1 + next);
-  assert.match(job, /runs-on: ubuntu-24\.04/);
+  // The pinned image, or the switch to the organization's runners that falls back to it (its exact form is checked in check-workflows.test.mjs).
+  assert.match(job, /runs-on: (ubuntu-24\.04$|\$\{\{ vars\.RUNS_ON == 'true' && .* \|\| 'ubuntu-24\.04' \}\}$)/m);
   assert.match(job, /working-directory: tools\/browser-checks\/oldest/);
   assert.match(job, /pnpm install --frozen-lockfile --ignore-scripts/);
   assert.match(job, /hashFiles\('tools\/browser-checks\/oldest\/pnpm-lock\.yaml'\)/);
