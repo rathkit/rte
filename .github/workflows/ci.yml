@@ -21,11 +21,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# With the organization variable RUNS_ON set to `true`, these jobs run on the organization's own machines (runners in rathkit/.github, .github/runs-on.yml).
-# Any other value, or none, runs them on GitHub's.
 jobs:
   check:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-check/runner=u24-x64', github.run_id) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,7 +105,7 @@ jobs:
           retention-days: 90
 
   browsers:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-browsers/runner=u24-x64', github.run_id) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -199,7 +197,7 @@ jobs:
   # over a budget (tools/bench/budgets.json) or a figure got slower or larger than on the base by more than the allowance, and lists what was accepted
   # (tools/bench/accepted.json). The runner image is pinned because the machine class is part of the method; budgets are widened three times for a shared runner.
   bench:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-bench/runner=u24-x64-bench', github.run_id) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       # What this change builds on: the base of a pull request, or the commit before a push. Empty when there is none (a new branch).
@@ -262,7 +260,7 @@ jobs:
   # The starters (starters/, docs in starters/README.md): each is installed from its lockfile, put over with this build of the packages, built, served
   # and driven in Chromium with the network off (tools/starters/run.sh). One job each, so one stack failing does not hide the others.
   starters:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-starters-{1}/runner=u24-x64', github.run_id, strategy.job-index) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -300,7 +298,7 @@ jobs:
   # The playground (playground/, tools/playground): built from the packages and the script-tag file, and driven in Chromium: its options change the editor,
   # a link keeps a configuration and restores it, and a hostile link runs nothing.
   playground:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-playground/runner=u24-x64', github.run_id) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -345,7 +343,7 @@ jobs:
           RTE_PLAYWRIGHT: ${{ github.workspace }}/tools/browser-checks/node_modules
 
   browsers-oldest:
-    runs-on: ${{ vars.RUNS_ON == 'true' && format('runs-on={0}-browsers-oldest/runner=u24-x64', github.run_id) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

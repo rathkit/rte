@@ -92,10 +92,7 @@ test("every job runs on a runner image pinned to a version, never a -latest labe
     }
     const labels = text(f).split("\n").filter((l) => /^\s*runs-on:/.test(l));
     assert.ok(labels.length > 0, `${f} has no runs-on`);
-    // ci.yml may switch to the organization's runners, and then the image it falls back to is the pinned one.
-    const pinned = /runs-on:\s*[a-z]+-\d+\.\d+\s*$/;
-    const switched = /runs-on: \$\{\{ vars\.RUNS_ON == 'true' && format\('runs-on=\{0\}-[a-z-]+(-\{1\})?\/runner=[a-z]+\d+-[a-z\d-]+', github\.run_id(, strategy\.job-index)?\) \|\| '[a-z]+-\d+\.\d+' \}\}$/;
-    for (const line of labels) assert.ok(pinned.test(line) || (f === "ci.yml" && switched.test(line)), `${f}: ${line.trim()}`);
+    for (const line of labels) assert.match(line, /runs-on:\s*[a-z]+-\d+\.\d+\s*$/, `${f}: ${line.trim()}`);
   }
 });
 
