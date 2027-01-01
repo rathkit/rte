@@ -1,7 +1,8 @@
 # Guides
 
-One short page for each thing the editor does. The docs site builds its pages from these files. Code marked `js page:` or `js run:` is
-run by the same tests as [the recipes](../recipes/README.md).
+One short page for each thing the editor does, each with code that is run by a test.
+
+<!-- The docs site builds its pages from these files. Code marked `js page:` or `js run:` is run as in the recipes: see "How the code is checked" in docs/recipes/README.md. -->
 
 | Guide | What it covers |
 | --- | --- |
