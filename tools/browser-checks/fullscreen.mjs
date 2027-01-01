@@ -33,6 +33,33 @@ export async function fullscreenChecks({ engines, open, check }) {
     await page.click('#fs [data-rte-item="fullscreen"]');
     now = await state();
     ok("it fills the window, with the page behind held still", now.full && now.pressed === "true" && now.is === true && now.scroll === "hidden", now);
+    // A click on the button from a page with nothing focused leaves the focus on the page, not in the editor.
+    ok("the click has not moved the focus into the writing area", !now.focus, now);
+    await page.keyboard.press("Escape");
+    now = await state();
+    ok("Escape leaves it right after the click, before anything in the editor has the focus", !now.full && now.pressed === "false" && now.scroll === "" && now.is === false, now);
+    await page.keyboard.press("Escape");
+    ok("a second Escape does nothing", !(await state()).full);
+
+    await page.evaluate(() => {
+      window.__fs.ui.setFullscreen(true);
+      const dialog = document.body.appendChild(document.createElement("dialog"));
+      dialog.id = "host-dialog";
+      dialog.append(document.createElement("button"));
+      dialog.showModal();
+    });
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(50);
+    ok("an Escape in a dialog of the page's own closes that dialog only", (await state()).full && (await page.evaluate(() => !document.querySelector("#host-dialog").open)), await state());
+    await page.evaluate(() => { document.querySelector("#host-dialog").remove(); window.__fs.editor.focus(); window.__fs.editor.commands.run("selection.all"); });
+    await page.click('#fs [data-rte-item="link"]');
+    await page.waitForSelector("#fs dialog[open]", { timeout: 5000 }).catch(() => undefined);
+    await page.waitForTimeout(80);
+    const opened = await page.evaluate(() => !!document.querySelector("#fs dialog[open]"));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    ok("an Escape in the editor's own dialog closes that dialog only", opened && (await state()).full && (await page.evaluate(() => !document.querySelector("#fs dialog[open]"))), { opened, ...(await state()) });
+
     await page.evaluate(() => window.__fs.editor.focus());
     await page.keyboard.press("Escape");
     now = await state();

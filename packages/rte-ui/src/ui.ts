@@ -153,18 +153,26 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
   let filling = false;
   let overflowBefore = "";
   const pressed = (): void => { toolbarEl.querySelector('[data-rte-item="fullscreen"]')?.setAttribute("aria-pressed", String(filling)); };
+  // Whatever closes a menu, a tip or the find bar with Escape takes the key for itself first. Heard on the whole page, and only while the
+  // editor fills the window: a click on the button leaves the focus where it was, which can be outside the editor. A dialog of the page's own keeps its Escape.
+  const onEscape = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const at = e.composedPath()[0];
+    if (at instanceof Element && !root.contains(at) && at.closest('dialog[open], [aria-modal="true"]')) return;
+    e.preventDefault();
+    setFullscreen(false);
+  };
   const setFullscreen = (on: boolean): void => {
     if (on === filling) return;
     filling = on;
+    if (on) root.ownerDocument.addEventListener("keydown", onEscape);
+    else root.ownerDocument.removeEventListener("keydown", onEscape);
     const page = root.ownerDocument.documentElement;
     if (on) { overflowBefore = page.style.overflow; page.style.overflow = "hidden"; }
     else page.style.overflow = overflowBefore;
     root.toggleAttribute("data-rte-fullscreen", on);
     pressed();
   };
-  // Whatever closes a menu, a tip or the find bar with Escape takes the key for itself first.
-  const onEscape = (e: KeyboardEvent): void => { if (e.key === "Escape" && filling && !e.defaultPrevented) { e.preventDefault(); setFullscreen(false); } };
-  root.addEventListener("keydown", onEscape);
   // Named in draw(), once the style (and so the language) is known.
   const config = options.toolbar ?? {};
   const toolbar = createToolbar(editor, { slot, ...(config.layout !== undefined ? { layout: config.layout } : {}), ...(config.visible ? { visible: config.visible } : {}) });
@@ -558,7 +566,6 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       shortcuts.destroy();
       removeShortcutsItem();
       setFullscreen(false);
-      root.removeEventListener("keydown", onEscape);
       removeFullscreenItem?.();
       if (statusTimer) clearTimeout(statusTimer);
       statusEl.remove();

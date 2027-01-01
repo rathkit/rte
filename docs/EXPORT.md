@@ -26,6 +26,8 @@ itself, put `editor.getHtml()` into a page of your own and print that.
 ## Full screen
 
 `createUi(editor, { root, fullscreen: true })`, or `<rte-ui fullscreen>`, adds a toolbar button that lets the editor fill the
-window; Escape leaves it. `ui.setFullscreen(true)` and `ui.fullscreen` do the same from code. It is a fixed box over the page,
+window; Escape leaves it, wherever the focus is. `ui.setFullscreen(true)` and `ui.fullscreen` do the same from code. It is a fixed box over the page,
 not the browser's full screen mode, so it works on phones too. An ancestor of the editor with a CSS `transform` or `filter` would
-keep it inside that ancestor.
+keep it inside that ancestor. An ancestor with `isolation: isolate`, or with a `z-index` of its own, would let the page's header or sidebar
+lie over the editor and its button: take that style off while `ui.fullscreen` is true (the root has `data-rte-fullscreen` then, so
+`.layout:has([data-rte-fullscreen]) { isolation: auto; }` does it).
