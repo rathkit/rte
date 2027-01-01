@@ -33,7 +33,7 @@ const makeIn = (page, opts = {}) => page.evaluate(async (o) => {
     }),
   });
   window.__ue = editor;
-  window.__ui = createStandardUi(editor, { root, style: { theme: o.theme ?? "light" } });
+  window.__ui = createStandardUi(editor, { root, style: { theme: o.theme ?? "light" }, ...(o.layout ? { toolbar: { layout: o.layout } } : {}) });
   editor.focus();
   editor.setSelection({ anchor: { path: [1], offset: 3 }, focus: { path: [1], offset: 3 } });
 }, opts);
@@ -85,6 +85,14 @@ export async function uploadChecks({ engines, open, check }) {
     await page.keyboard.press("Escape");
     await page.waitForTimeout(80);
     ok("Escape closes the dialog and the focus goes back to the Image button", (await state())?.open === false && (await page.evaluate(() => document.activeElement?.getAttribute("data-rte-item"))) === "image", await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80)));
+
+    // --- a toolbar that names its items, without the Upload button
+    await make({ layout: "bold italic | image" });
+    await openImage();
+    await page.waitForTimeout(150);
+    s = await state();
+    ok("the Image dialog has its Upload tab when the toolbar does not show the Upload button", s?.open && s.tabs.length === 2 && s.upload === true, s);
+    await make({});
 
     // --- nothing chosen
     await openImage();

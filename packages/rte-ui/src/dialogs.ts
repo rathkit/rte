@@ -23,6 +23,7 @@ export interface DialogsOptions {
   readonly itemById: (id: string) => UiItem | undefined;
   readonly labelOf: (item: UiItem) => string;
   /** Whether the toolbar has an item with this id. */
+  /** Whether the editor offers the item, shown in this toolbar or not. */
   readonly hasItem: (id: string) => boolean;
 }
 

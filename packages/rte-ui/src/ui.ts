@@ -522,7 +522,7 @@ export function createUi(editor: UiEditor, options: UiOptions): Ui {
       if (destroyed) return;
       dialogs = createDialogs({
         editor, root, part: (el, name) => part(el, name), message: (key, fallback, values) => message(key, fallback, values), announce: (m) => announcer.announce(m),
-        speak, nextId: () => ++counter, itemById: (id) => toolbar.items.find((i) => i.id === id) ?? menuItems.get(id), labelOf, hasItem: (id) => toolbar.items.some((i) => i.id === id),
+        speak, nextId: () => ++counter, itemById: (id) => toolbar.items.find((i) => i.id === id) ?? menuItems.get(id), labelOf, hasItem: (id) => editor.ui.items(slot).some((i) => i.id === id),
       });
     }, () => { dialogsLoading = undefined; });
     void dialogsLoading.then(() => {
