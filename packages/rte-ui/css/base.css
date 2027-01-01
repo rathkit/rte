@@ -247,6 +247,8 @@
     /* Fits a 320px wide window (400% zoom) and a short one: what does not fit scrolls inside the dialog. */
     width: min(26rem, calc(100vw - 2 * var(--rte-space-4)));
     max-height: calc(100dvh - 2 * var(--rte-space-4));
+    /* The browser centers a dialog with this margin; a page's own reset often takes it away. */
+    margin: auto;
     overflow: auto;
     box-sizing: border-box;
     padding: var(--rte-space-4);

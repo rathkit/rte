@@ -12,7 +12,9 @@ const ui = createStandardUi(editor, { root: document.querySelector("#editor"), s
 ```
 
 Load `@rathkit/rte-ui/base.css` and the theme files you use (`@rathkit/rte-themes/light.css`, `dark.css`, `auto.css`, `high-contrast.css`, `density.css`).
-All shipped CSS is in cascade layers, so your own unlayered CSS wins without a specificity fight.
+All shipped CSS is in cascade layers, so your own unlayered CSS wins without a specificity fight. That includes a reset: an unlayered
+`* { margin: 0; padding: 0 }` takes the spacing out of the editor and its dialogs. Put the reset in a layer that comes first, and name the
+order before any stylesheet: `@layer reset, rathkit;`.
 
 ## Parts
 
