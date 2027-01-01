@@ -1,43 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { combinations, loadExamples } from "./examples.mjs";
 
 const examples = await loadExamples();
-
-/** What each file an example shows beside its snippet has to do when it is run. */
-const fileChecks = {
-  async "upload/server.js"(code) {
-    const work = mkdtempSync(join(tmpdir(), "rte-example-"));
-    let server;
-    try {
-      mkdirSync(join(work, "node_modules/@rathkit"), { recursive: true });
-      for (const name of ["rte-core", "rte-server"]) symlinkSync(fileURLToPath(new URL(`../packages/${name}`, import.meta.url)), join(work, "node_modules/@rathkit", name));
-      writeFileSync(join(work, "server.mjs"), code);
-      const port = await new Promise((done) => { const probe = createServer().listen(0, "127.0.0.1", () => { const { port: free } = probe.address(); probe.close(() => done(free)); }); });
-      server = spawn(process.execPath, ["server.mjs"], { cwd: work, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
-      const png = new Uint8Array(33);
-      png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 30, 0, 0, 0, 20]);
-      // The request the snippet makes.
-      const send = () => fetch(`http://127.0.0.1:${port}/rte/uploads`, { method: "POST", body: new File([png], "dot.png", { type: "image/png" }) });
-      let response;
-      for (let i = 0; i < 100 && !response; i++) response = await send().catch(() => new Promise((done) => setTimeout(done, 50)));
-      assert.equal(response?.status, 201);
-      const { url } = await response.json();
-      assert.match(url, /^\/rte\/uploads\//);
-      assert.equal((await fetch(`http://127.0.0.1:${port}${url}`)).status, 200, "the address serves the picture");
-    } finally {
-      if (server) { const gone = once(server, "exit"); server.kill(); await gone; }
-      rmSync(work, { recursive: true, force: true });
-    }
-  },
-};
 
 test("a marker for a live example in the docs names one that is here", () => {
   const docs = new URL("../docs/", import.meta.url);
@@ -68,11 +34,8 @@ for (const { id, file, module: example } of examples) {
     assert.equal(new Set([...names, "main.js", "index.html"]).size, names.length + 2, "the names are unique");
     for (const f of example.files ?? []) {
       assert.ok(["js", "ts", "css", "html", "json", "sh"].includes(f.lang) && f.code.trim(), f.name);
-      assert.ok(fileChecks[`${id}/${f.name}`], `${f.name} needs a test that runs it: add one to fileChecks`);
     }
   });
-
-  for (const f of example.files ?? []) test(`${id}: ${f.name} runs`, () => fileChecks[`${id}/${f.name}`]?.(f.code));
 
   test(`${id}: imports nothing until it is mounted`, () => {
     // The files it shows are text in it, with imports of their own.

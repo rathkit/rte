@@ -13,7 +13,7 @@ Each file exports:
 | `markup` | The HTML the snippet needs on its page |
 | `styles` | Every style sheet a version of the snippet imports. The page loads them all for the mounted editor |
 | `note` | Optional: one sentence to show under the editor, such as what the demo does instead of sending |
-| `files` | Optional: `[{ name, lang, code }]`, files shown beside the snippet, the same for every choice. Each needs a test that runs it |
+| `files` | Optional: `[{ name, lang, code }]`, files shown beside the snippet, the same for every choice. Each needs a check in `tools/check-example-files.mjs` that runs it |
 | `snippet(values)` | The code for those values, as text. It reads the saved document from a variable, `savedHtml` |
 | `mount(element, values, { html, scheme })` | Builds that editor in `element`. Resolves to `{ getHtml, setScheme, destroy }` |
 
