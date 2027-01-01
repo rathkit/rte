@@ -23,6 +23,16 @@ const RUNS = 5;
 const LIMIT = 3;
 // A step this short is noise, not growth: a doubling that adds under this many milliseconds passes whatever its ratio.
 const NOISE_MS = 3;
+// One doubling can look slow on its own: past some size a run fills the memory that is cheap to clean up, and every run pays for it. So the
+// whole way, from the smallest size to the one in question, must also cost at least this many times more than a linear step would.
+const ABOVE_LINEAR = 2;
+
+/** The places in `times` (one for each of `SIZES`) where the time grew faster than the document. */
+const tooSlow = (times: readonly number[]): number[] => times.flatMap((now, i) => {
+  const before = times[i - 1];
+  if (before === undefined || now - before < NOISE_MS || now < LIMIT * before) return [];
+  return now / (times[0] as number) >= ABOVE_LINEAR * ((SIZES[i] as number) / (SIZES[0] as number)) ? [i] : [];
+});
 
 const shapes: Record<string, (n: number) => string> = {
   paragraphs: (n) => Array.from({ length: n }, (_, i) => `<p>Paragraph ${i} has <strong>bold words</strong>, some <em>emphasis</em> and a <a href="https://example.com/${i}">link</a>.</p>`).join(""),
@@ -49,7 +59,7 @@ const best = (run: () => unknown): number => {
 function grows(what: string, prepare: (size: number) => () => unknown): void {
   const runs = SIZES.map((size) => prepare(size));
   const times = runs.map((run) => best(run));
-  const slow = (): number[] => SIZES.flatMap((_, i) => (i > 0 && (times[i] as number) - (times[i - 1] as number) >= NOISE_MS && (times[i] as number) >= LIMIT * (times[i - 1] as number) ? [i] : []));
+  const slow = (): number[] => tooSlow(times);
   for (let again = 0; again < 2 && slow().length > 0; again++) {
     for (const i of new Set(slow().flatMap((k) => [k - 1, k]))) times[i] = Math.min(times[i] as number, best(runs[i] as () => unknown));
   }
@@ -58,6 +68,14 @@ function grows(what: string, prepare: (size: number) => () => unknown): void {
   const [i] = slow();
   assert.ok(i === undefined, `${what}: doubling from ${SIZES[(i ?? 1) - 1]} to ${SIZES[i ?? 1]} cost ${(((times[i ?? 1] as number) / (times[(i ?? 1) - 1] as number))).toFixed(1)} times as much (${report})`);
 }
+
+test("the rule passes a linear step with a jump in it, and fails one that grows faster", () => {
+  const at = (cost: (n: number) => number): number[] => SIZES.map((size) => cost(size / 10000));
+  assert.deepEqual(tooSlow([1.7, 2.9, 4.9, 17.5]), [], "a run on a build machine: 8 times the notes, 10 times the time");
+  assert.deepEqual(tooSlow(at((n) => 50 * n)), []);
+  assert.ok(tooSlow(at((n) => 50 * n * n)).length > 0, "quadratic");
+  assert.deepEqual(tooSlow(at((n) => 10 * n + 10 * n * n)), [3], "linear at first, with a quadratic part that takes over at the largest size");
+});
 
 const engineFor = (doc: Doc) => {
   const engine = createEngine({ platform: "other", onWarning: () => undefined });
