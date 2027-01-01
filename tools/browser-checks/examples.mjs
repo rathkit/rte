@@ -9,6 +9,7 @@ const cssAddress = (name) => name.replace(/^@rathkit\/rte-([a-z]+)\//, "/$1/css/
 /** What the reader sees and can do. Ids are left out: they differ between two editors on purpose. */
 const describe = () => {
   const surface = document.querySelector("[role=textbox]");
+  const root = document.querySelector("[data-rte-theme]");
   const shown = (e) => !!e && e.getClientRects().length > 0;
   return {
     html: surface?.innerHTML.replace(/ id="[^"]*"/g, ""),
@@ -17,7 +18,10 @@ const describe = () => {
     readOnly: surface?.getAttribute("aria-readonly"),
     items: [...document.querySelectorAll("[role=toolbar] [data-rte-item]")].filter(shown).map((e) => `${e.getAttribute("data-rte-item")}${e.disabled || e.getAttribute("aria-disabled") === "true" ? " (off)" : ""}`),
     words: [...document.querySelectorAll("[data-rte-part=status]")].filter(shown).map((e) => e.textContent),
-    theme: document.querySelector("[data-rte-theme]")?.getAttribute("data-rte-theme"),
+    theme: root?.getAttribute("data-rte-theme"),
+    density: root?.getAttribute("data-rte-density"),
+    spacing: root && getComputedStyle(document.querySelector("[role=toolbar] [data-rte-item]")).height,
+    link: surface?.querySelector("a") && getComputedStyle(surface.querySelector("a")).color,
   };
 };
 

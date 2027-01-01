@@ -11,13 +11,16 @@ Each file exports:
 | `options` | `[{ name, label, values: [{ value, label }] }]`. The first value is the default |
 | `html` | The document the editor starts with, and the still picture when there is no JavaScript |
 | `markup` | The HTML the snippet needs on its page |
-| `styles` | The style sheets the snippet imports. The page loads the same ones for the mounted editor |
+| `styles` | Every style sheet a version of the snippet imports. The page loads them all for the mounted editor |
 | `snippet(values)` | The code for those values, as text. It reads the saved document from a variable, `savedHtml` |
 | `mount(element, values, { html, scheme })` | Builds that editor in `element`. Resolves to `{ getHtml, setScheme, destroy }` |
+
+A guide or a recipe shows one with `<!-- live: rte/ID -->` on a line of its own. GitHub does not show the line.
 
 Rules:
 
 - The file imports nothing at the top. `mount` loads the editor with `import()`, so a page can show the code before it loads the editor.
+- Two or three options, each with something to see in the editor. The snippet has at most 21 lines, and the lines that change are close together.
 - No `eval`: the options are real controls, and the snippet is only shown.
 - To change an option: `getHtml()`, `destroy()`, then `mount` again with that HTML, so the reader keeps what they typed.
 
