@@ -89,7 +89,7 @@ for (const [engine, type] of engines) {
       await page.waitForTimeout(100);
       check(`${name} typing in the controlled editor reaches the control`, await page.evaluate(() => window.__fw.control.value.includes("controlq") && window.__fw.control.dirty), await page.evaluate(() => window.__fw.control.value));
     }
-    // Read-only and disabled (docs/ACCESS.md), changed live through the wrapper's own props.
+    // Read-only and disabled (docs/guides/read-only.md), changed live through the wrapper's own props.
     const body = page.locator("[role=textbox][aria-label=Body]");
     const access = async (next) => { await page.evaluate((n) => window.__fw.access(n), next); await page.waitForTimeout(80); return body.evaluate((e) => ({ ce: e.getAttribute("contenteditable"), ro: e.getAttribute("aria-readonly"), dis: e.getAttribute("aria-disabled"), tab: e.getAttribute("tabindex") })); };
     const ro = await access({ readOnly: true });

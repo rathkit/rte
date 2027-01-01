@@ -25,8 +25,8 @@ Everything the editor does to a document is a named command: `editor.commands.ru
 | `code.indent` | experimental |  | Indents the selected lines of a code block, or takes an indent away. Enabled in a code block |
 | `code.language` | experimental | a language from `languages`, or `""` for none | Sets the language of the selected code blocks. Enabled where a code block is selected. Value: its language (`""` for none) |
 | `code.outdent` | experimental |  | Indents the selected lines of a code block, or takes an indent away. Enabled in a code block |
-| `details.backspace` | experimental |  | What Enter and Backspace run inside a section (the keys are in `DETAILS.md`) |
-| `details.enter` | experimental |  | What Enter and Backspace run inside a section (the keys are in `DETAILS.md`) |
+| `details.backspace` | experimental |  | What Enter and Backspace run inside a section (the keys are in `guides/collapsible-sections.md`) |
+| `details.enter` | experimental |  | What Enter and Backspace run inside a section (the keys are in `guides/collapsible-sections.md`) |
 | `details.toggle` | experimental | `{ path }`, `{ open }`, both optional | Opens or closes the section the caret is in, or the one at `path`; `open` sets it instead of switching it. Closing the section the caret is in moves the caret to its summary. Value: whether it is open |
 | `document.setHtml` | stable | `{ html }` | Replaces the whole document with this HTML as one undo step; it is read like anything pasted or loaded. The source view uses it |
 | `embed.fromLink` | experimental |  | Turns a link that is alone in its paragraph into an embed, when its provider was approved; the second undo step of a pasted address |

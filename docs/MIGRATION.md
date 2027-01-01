@@ -101,7 +101,7 @@ A name for the same idea in each place. [EVENTS.md](EVENTS.md) has the full tabl
 | Bold, italic, underline, strike, code, sub and superscript, highlight | the commands `format.*` ([COMMANDS.md](COMMANDS.md)) |
 | Headings, quote, code block, rule, alignment, indent, direction | `block.*` commands |
 | Text and background color | `format.color`, `format.background` |
-| Font family and size | the fonts plugin, with a list you choose ([FONTS.md](FONTS.md)) |
+| Font family and size | the fonts plugin, with a list you choose ([fonts](guides/fonts.md)) |
 | Lists, checklists | the lists plugin ([LISTS.md](LISTS.md)) |
 | Tables | the tables plugin ([TABLES.md](TABLES.md)) |
 | Links | built in, with the address check and scheme policy ([LINKS.md](LINKS.md)) |

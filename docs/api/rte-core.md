@@ -4878,7 +4878,7 @@ export declare const SIZE_VALUE: RegExp;
 
 Function. Import it from `@rathkit/rte-core/fonts`.
 
-The fonts plugin: `font.family` and `font.size` commands, two menus, and the importer told which values to keep. See docs/FONTS.md.
+The fonts plugin: `font.family` and `font.size` commands, two menus, and the importer told which values to keep. See docs/guides/fonts.md.
 
 ```ts
 export declare function fonts(options?: FontsOptions): Plugin;
@@ -5313,7 +5313,7 @@ Which standard plugins to use, and how.
 export interface StandardPluginOptions extends ImagesOptions {
     /**
      * For a field that is not a whole document: `inline` text with line breaks, a `single-line`, or `plain` text. Lists, tables,
-     * footnotes and images are then left out, whatever their options say. See docs/MODES.md.
+     * footnotes and images are then left out, whatever their options say. See docs/guides/editing-modes.md.
      */
     readonly mode?: Mode;
     /** Options for lists, or `false` to leave lists out. */

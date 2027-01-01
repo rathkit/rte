@@ -15,18 +15,18 @@ still change until the same plugin has been shown to work with both a custom int
 | `@rathkit/rte-core/find` | Find and replace: case and whole-word options, next and previous, replace one or all in a single undo step. See `COMMANDS.md` | 2.2 KB |
 | `@rathkit/rte-core/autoformat` | Typed shortcuts: `# ` to `###### ` headings, `> ` quote, three backticks a code block, three dashes a rule, `**bold**`, `~~strike~~`, `*italic*`, `_italic_`, `` `code` ``, and a web address followed by a space becomes a link. One undo step takes a conversion back | 1.0 KB |
 | `@rathkit/rte-core/markdown` | Markdown in plain-text paste, and Markdown out: `parseMarkdown`, `exportMarkdown`, `looksLikeMarkdown`, and a paste plugin. Off by default; see [MARKDOWN.md](MARKDOWN.md) | 9.1 KB |
-| `@rathkit/rte-core/footnotes` | Footnotes: a numbered reference in the text, its note in a list at the end, kept together as people edit. In the standard editor; see [FOOTNOTES.md](FOOTNOTES.md) | 2.1 KB |
+| `@rathkit/rte-core/footnotes` | Footnotes: a numbered reference in the text, its note in a list at the end, kept together as people edit. In the standard editor; see [footnotes](guides/footnotes.md) | 2.1 KB |
 | `@rathkit/rte-core/word` | Reads lists the way word processors write them | 1.0 KB |
 | `@rathkit/rte-core/svg` | The SVG cleaner; lets content carry SVG images once cleaned | 2.5 KB |
 | `@rathkit/rte-core/images` | The image policy: upload hook, inline limit, reports | 5.7 KB |
 | `@rathkit/rte-core/code` | Code blocks: a language picker, Tab to indent, a copy command, and highlighting on the page only (a small built-in tokenizer or the host's own). Off by default; see [CODE-BLOCKS.md](CODE-BLOCKS.md) | 2.9 KB |
-| `@rathkit/rte-core/details` | Collapsible sections (`details` and `summary`): make and remove them, open and close them, Enter, Backspace and Alt+Enter. Off by default; see [DETAILS.md](DETAILS.md) | 2.1 KB |
+| `@rathkit/rte-core/details` | Collapsible sections (`details` and `summary`): make and remove them, open and close them, Enter, Backspace and Alt+Enter. Off by default; see [collapsible sections](guides/collapsible-sections.md) | 2.1 KB |
 | `@rathkit/rte-core/presets` | Named block styles from a list the host gives: a class on paragraphs, headings, lists and tables, kept on load and paste only when listed, and a Styles menu. Opt-in, not in the standard editor; see [PRESETS.md](PRESETS.md) | 1.3 KB |
-| `@rathkit/rte-core/fonts` | Font family and size from lists the host gives, kept on load and paste only when listed (a size maps to the nearest), with Font and Size menus. Opt-in, not in the standard editor; see [FONTS.md](FONTS.md) | 1.0 KB |
+| `@rathkit/rte-core/fonts` | Font family and size from lists the host gives, kept on load and paste only when listed (a size maps to the nearest), with Font and Size menus. Opt-in, not in the standard editor; see [fonts](guides/fonts.md) | 1.0 KB |
 | `@rathkit/rte-core/linking` | Anchors on paragraphs and headings, heading ids that stay put, the places a link can lead to, a table of contents, opening links, and an address pasted over text. See [LINKS.md](LINKS.md) | 2.3 KB |
 | `@rathkit/rte-core/decorations` | Named highlights on text that follow edits, undo and reload, for comments and review notes. Experimental, opt-in; see [DECORATIONS.md](DECORATIONS.md) | 3.5 KB |
-| `@rathkit/rte-core/modes` | Keeps the editor to inline text, a single line or plain text; the standard editor's `mode` option. See [MODES.md](MODES.md) | 0.9 KB |
-| `@rathkit/rte-core/suggest` | A list of suggestions at the caret, for mentions and the like. Experimental, opt-in; see [SUGGESTIONS.md](SUGGESTIONS.md) | 2.3 KB |
+| `@rathkit/rte-core/modes` | Keeps the editor to inline text, a single line or plain text; the standard editor's `mode` option. See [editing modes](guides/editing-modes.md) | 0.9 KB |
+| `@rathkit/rte-core/suggest` | A list of suggestions at the caret, for mentions and the like. Experimental, opt-in; see [suggestions](guides/suggestions.md) | 2.3 KB |
 | `@rathkit/rte-core/embeds` | A page or a video from an approved provider, in a frame: closed by default (no providers, no embeds), a card until Load, the insert command and dialog, a pasted address, and presets in `embeds/providers`. See [EMBEDS.md](EMBEDS.md) | 1.9 KB |
 | `@rathkit/rte-core/standard` | `createEditor()`: the editor with all of the above wired in except Markdown, which stays opt-in. Footnotes are on and can be left out with `footnotes: false` (so can `lists`, `tables`, `find`, `autoformat` and `linking`) | |
 

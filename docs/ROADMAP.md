@@ -102,15 +102,15 @@ Platforms and accessibility: server rendering, touch, the keyboard and contrast 
 
 Content features: formatting decisions, links and anchors, image upload, code blocks, table properties, lists and collapsible sections.
 
-- [x] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0` ([FONTS.md](FONTS.md))
+- [x] [2.1](https://github.com/rathkit/rte/issues/25) Decide font family and font size *(maintainer)* *(spike)* `P0` ([fonts](guides/fonts.md))
 - [x] [2.2](https://github.com/rathkit/rte/issues/26) Complete the link flows `P0` ([LINKS.md](LINKS.md))
 - [x] [2.3](https://github.com/rathkit/rte/issues/27) Image upload flow and editing `P0` ([IMAGE-UPLOADS.md](IMAGE-UPLOADS.md); the phone pass is in [HAND-TESTING.md](HAND-TESTING.md))
 - [x] [2.4](https://github.com/rathkit/rte/issues/28) Code blocks: language and highlighting `P0` ([CODE-BLOCKS.md](CODE-BLOCKS.md))
 - [x] [2.5](https://github.com/rathkit/rte/issues/29) Tables: properties and accessibility `P0` ([TABLES.md](TABLES.md); no screen reader run)
 - [x] [2.6](https://github.com/rathkit/rte/issues/30) Block style presets `P0` ([PRESETS.md](PRESETS.md))
-- [x] [2.7](https://github.com/rathkit/rte/issues/31) Font family and font size marks `P1` ([FONTS.md](FONTS.md))
+- [x] [2.7](https://github.com/rathkit/rte/issues/31) Font family and font size marks `P1` ([fonts](guides/fonts.md))
 - [x] [2.8](https://github.com/rathkit/rte/issues/32) Named anchors and heading ids `P1` ([LINKS.md](LINKS.md))
-- [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([DETAILS.md](DETAILS.md))
+- [x] [2.9](https://github.com/rathkit/rte/issues/33) Collapsible sections `P1` ([collapsible sections](guides/collapsible-sections.md))
 - [x] [2.10](https://github.com/rathkit/rte/issues/34) List polish `P1` ([LISTS.md](LISTS.md))
 - [x] [2.11](https://github.com/rathkit/rte/issues/35) Decide the extra inline elements *(spike)* `P2` ([CONTENT-POLICY.md](CONTENT-POLICY.md))
 - [x] [4.15](https://github.com/rathkit/rte/issues/91) Usable with a coding agent: README sections and a test `P1`
@@ -122,9 +122,9 @@ Interface and modes: toolbar configuration, consistent dialogs, the suggestion p
 - [x] [6.1](https://github.com/rathkit/rte/issues/37) Toolbar configuration and responsive layout `P0` ([UI.md](UI.md#configuring-the-toolbar))
 - [x] [6.2](https://github.com/rathkit/rte/issues/38) Dialogs: one consistent behavior `P0` ([UI.md](UI.md), "Dialogs")
 - [x] [6.3](https://github.com/rathkit/rte/issues/39) Range decoration API `P0`
-- [x] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0` ([MODES.md](MODES.md))
+- [x] [6.4](https://github.com/rathkit/rte/issues/40) Editing modes: inline, single-line and plain-text `P0` ([editing modes](guides/editing-modes.md))
 - [x] [6.5](https://github.com/rathkit/rte/issues/41) Textarea upgrade path `P0` ([UPGRADE.md](UPGRADE.md))
-- [x] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1` ([SUGGESTIONS.md](SUGGESTIONS.md))
+- [x] [6.6](https://github.com/rathkit/rte/issues/42) Suggestion popup primitive `P1` ([suggestions](guides/suggestions.md))
 - [x] [6.7](https://github.com/rathkit/rte/issues/43) Fullscreen, print and export `P2` ([EXPORT.md](EXPORT.md))
 - [x] [2.13](https://github.com/rathkit/rte/issues/44) Embeds, phase 1 (opt-in plugin) `P1` ([EMBEDS.md](EMBEDS.md))
 - [x] [4.16](https://github.com/rathkit/rte/issues/97) Architecture page `P2` ([on the site](https://rathkit.com/docs/rte/architecture/))

@@ -19,7 +19,7 @@ It draws the editing surface only (a `div` inside it, in the light DOM, so the p
 | --- | --- |
 | Starting content | the `value` attribute, else whatever is written inside the element |
 | `value` property | the document as HTML; setting it replaces the document and clears the undo history |
-| `readonly` | the surface is read-only: no edits, but it can be focused, selected in and copied from (see [ACCESS.md](ACCESS.md)) |
+| `readonly` | the surface is read-only: no edits, but it can be focused, selected in and copied from (see [read only](guides/read-only.md)) |
 | `disabled` | read-only, and not focusable or in the tab order, and not submitted with the form. A disabled `<fieldset>` around the element does the same |
 | `label` | names the editing surface; without one (or `aria-label` / `aria-labelledby`) a warning is logged |
 | `required` | an empty document is invalid (`validity.valueMissing`), so the form will not submit |
@@ -33,7 +33,7 @@ Moving the element keeps its content; removing it takes the editor down.
 
 ### Options as attributes
 
-`placeholder` (a hint shown while empty; changing it takes effect), `maxlength` (the most characters; typing and pasting past it are refused), `spellcheck` (`true` or `false`), `content` (`strict`, `standard` or `loose`: what is kept and dropped when HTML is read, see [CONTENT-POLICY.md](CONTENT-POLICY.md); read when the editor is built, and single choices such as `maxDepth` go in `options.content`, with the attribute's profile laid under them), `autofocus`, `mode` (`inline`, `single-line` or `plain`, for a field that is not a whole document, see [MODES.md](MODES.md); read when the editor is built), as well as `label`, `value`, `readonly`, `disabled` and `required`. The same options are `placeholder`, `maxLength`, `onMaxLength`, `spellcheck`, `content` and `autofocus` on `createEditor`, and pass through the wrappers. The empty editor is marked `data-rte-empty` and carries `aria-placeholder`; the styled interface draws the hint, and a custom look can draw it from the custom property `--rte-placeholder` on that same element.
+`placeholder` (a hint shown while empty; changing it takes effect), `maxlength` (the most characters; typing and pasting past it are refused), `spellcheck` (`true` or `false`), `content` (`strict`, `standard` or `loose`: what is kept and dropped when HTML is read, see [CONTENT-POLICY.md](CONTENT-POLICY.md); read when the editor is built, and single choices such as `maxDepth` go in `options.content`, with the attribute's profile laid under them), `autofocus`, `mode` (`inline`, `single-line` or `plain`, for a field that is not a whole document, see [editing modes](guides/editing-modes.md); read when the editor is built), as well as `label`, `value`, `readonly`, `disabled` and `required`. The same options are `placeholder`, `maxLength`, `onMaxLength`, `spellcheck`, `content` and `autofocus` on `createEditor`, and pass through the wrappers. The empty editor is marked `data-rte-empty` and carries `aria-placeholder`; the styled interface draws the hint, and a custom look can draw it from the custom property `--rte-placeholder` on that same element.
 
 ## `<rte-toolbar>`
 

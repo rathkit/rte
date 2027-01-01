@@ -120,7 +120,7 @@ On `/ui/demo/hand-test.html`:
     moving with the arrow keys speaks the highlighted option, Enter puts it in
     and Escape closes the list. **Record** whether the highlighted option is
     spoken at all in each pairing (a listbox next to an editable region is
-    followed unevenly; [SUGGESTIONS.md](SUGGESTIONS.md)).
+    followed unevenly; [suggestions](guides/suggestions.md)).
 20. Press the Full screen button, then Escape. Expect: the button is announced
     as pressed and not pressed. **Record** where the focus is after each, and
     whether anything behind the editor is still read while it fills the window.
@@ -133,7 +133,7 @@ collapsible sections need `details()`; embeds need a provider):
 22. Collapsible section: move onto its summary and open and close it with
     Alt+Enter. Expect: the section is a group named by its summary. **Record**
     whether the open or closed state is spoken (it is not exposed as a button
-    inside the editable area; [DETAILS.md](DETAILS.md)).
+    inside the editable area; [collapsible sections](guides/collapsible-sections.md)).
 23. Footnotes: see "Footnotes" below, step 4.
 24. Embeds: see "Embeds" below.
 
@@ -155,7 +155,7 @@ something is unclear, and note what it recorded.
    not fire while composing; they fire after commit only if a plain character
    triggers them.
 6. Compose in a single-line editor (`mode: "single-line"`, or the `plain` and
-   `inline` modes; [MODES.md](MODES.md)) and press Enter while composing.
+   `inline` modes; [editing modes](guides/editing-modes.md)) and press Enter while composing.
    Expect: Enter confirms the composition and does not add a line break; Enter
    after the commit does nothing in a single line.
 7. On a phone, type with prediction on, accept a prediction, undo it, and swipe
@@ -356,7 +356,7 @@ Needs a page with the embeds plugin and one provider whose address you can reach
 Each of these was added after the keyboard and contrast audit ([ACCESSIBILITY.md](ACCESSIBILITY.md))
 and has not been run with a screen reader or on a phone.
 
-1. Editing modes ([MODES.md](MODES.md)): on a page with `mode: "single-line"`,
+1. Editing modes ([editing modes](guides/editing-modes.md)): on a page with `mode: "single-line"`,
    `inline` and `plain` fields. Expect: a single-line field is announced as a
    single-line text box (not multi-line), Enter does nothing in it and does not
    submit the form, pasted blocks become one line, and a picture or a table

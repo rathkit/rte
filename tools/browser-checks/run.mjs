@@ -372,7 +372,7 @@ for (const [name, type] of engines) {
   await key("Delete");
   check(`${name} keys: Delete at the end of the body does not pull the note in`, (await html()) === before, await html());
 
-  // Read-only and disabled (docs/ACCESS.md): every way of changing the document, walked in both states.
+  // Read-only and disabled (docs/guides/read-only.md): every way of changing the document, walked in both states.
   const ACCESS_DOC = '<p>alpha beta</p><ul><li style="list-style-type: none;"><input type="checkbox" disabled> todo</li></ul><table><tr><td>a</td><td>b</td></tr></table><p>last</p>';
   const fire = (fn, ...args) => page.evaluate(fn, ...args);
   for (const state of ["readonly", "disabled"]) {
@@ -1750,7 +1750,7 @@ for (const [name, type] of engines) {
   await t.browser.close();
 }
 
-// --- fonts (docs/FONTS.md): a listed family and size are kept and drawn; an unlisted family is dropped and a size maps to the nearest
+// --- fonts (docs/guides/fonts.md): a listed family and size are kept and drawn; an unlisted family is dropped and a size maps to the nearest
 for (const [name, type] of engines) {
   const t = await open(type);
   const result = await t.page.evaluate(async () => {

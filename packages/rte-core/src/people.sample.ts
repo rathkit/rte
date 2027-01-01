@@ -1,4 +1,4 @@
-// A sample mention plugin, written with public API only (it is the one in docs/SUGGESTIONS.md). The type check reads it, so the
+// A sample mention plugin, written with public API only (it is the one in docs/guides/suggestions.md). The type check reads it, so the
 // document cannot drift from what the package offers.
 import { suggest, type Suggestion } from "./suggest/index.ts";
 

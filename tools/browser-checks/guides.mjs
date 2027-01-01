@@ -75,7 +75,7 @@ export const guides = {
     then: async ({ page, ok }) => {
       const out = (await getHtml(page)).replaceAll("&quot;", "'");
       ok("a listed family and the nearest size are kept, and the other family is dropped", /Georgia, 'Times New Roman', serif/.test(out) && out.includes("font-size: 24px") && !/papyrus/i.test(out) && out.includes("there"), out);
-      ok("there are Font and Size menus", await page.evaluate(() => ["font.family", "font.size"].every((c) => window.__editor.ui.items("toolbar.main").some((i) => i.command === c))));
+      ok("there are Font and Size menus", await page.evaluate(() => ["font.family", "font.size"].every((c) => window.__editor.ui.items("toolbar.main").some((i) => i.kind === "menu" && i.items.some((x) => x.command === c)))));
     },
   }),
   "guide-footnotes": () => ({
