@@ -53,10 +53,7 @@ const editor = createEditor({
 
 ## Editing
 
-| Command | Argument | Does |
-| --- | --- | --- |
-| `font.family` | a listed family's value, or `""` | Puts the family on the selected text, or takes it away with `""`. With a caret it is chosen for the text typed next. A value not in the list changes nothing. Value: the family of the first selected character, or of the character before the caret |
-| `font.size` | a listed size's value, or `""` | The same, for the size |
+The commands `font.family` and `font.size` are in [COMMANDS.md](COMMANDS.md).
 
 - Two toolbar menus, **Font** and **Size**, list the values in the order given, then **Default font** and **Default size**. The labels
   are the host's, as with presets.

@@ -32,11 +32,7 @@ createEditor({ element, plugins: [codeBlocks({ highlight: tokenize })] });
 
 ### Commands
 
-| Command | Argument | State |
-| --- | --- | --- |
-| `code.language` | a language from `languages`, or `""` for none | enabled where a code block is selected; `value` is its language (`""` for none) |
-| `code.indent`, `code.outdent` | none | enabled in a code block |
-| `code.copy` | none | writes the block's text to the system clipboard (`navigator.clipboard`); does not change the document |
+`code.language`, `code.indent`, `code.outdent` and `code.copy` are in [COMMANDS.md](COMMANDS.md).
 
 ### The picker
 
