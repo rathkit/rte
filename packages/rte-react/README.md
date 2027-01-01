@@ -1,18 +1,14 @@
 # @rathkit/rte-react
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
-The editor for React: a component and hooks over the headless layer. A component re-renders only when the value it reads changes. No editor or accessibility logic lives here.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-react](https://rathkit.com/docs/rte/api/rte-react/).
+The editor for React: a component and hooks. A component renders again only when the value it reads changes.
 
 ## Install
 
 ```sh
 npm install @rathkit/rte-react@next @rathkit/rte-core@next @rathkit/rte-headless@next
 ```
-
-This package has no dependencies of its own. It works with `@rathkit/rte-core`, `@rathkit/rte-headless`, `react` (peer dependencies, all optional so that npm installs nothing you did not ask for), so install the ones you use alongside it; `react` comes from your own project.
 
 ## Example
 
@@ -38,17 +34,14 @@ export function Field() {
 
 ## Using with a coding agent
 
-- Install the three packages in the line above; `react` comes from your project. Start from the example above.
-- `RteEditor` requires `label`. `defaultValue` is read once; to replace the document later call `editor.setHtml`, with the editor given to `onReady`.
-- `onChange` receives the HTML after each change. `readOnly` and `disabled` can change at any time.
-- `useCommand(editor, name)` gives a command's state (`enabled`, `active`, `value`); run it with `editor.commands.run(name, argument)`. The editor is `undefined` until ready.
-
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/EVENTS.md).
+- `react` comes from your project.
+- `RteEditor` requires `label`. `defaultValue` is read once; to replace the document later, call `setHtml` on the editor given to `onReady`.
+- `onChange` receives the HTML. `readOnly` and `disabled` can change at any time.
+- `useCommand(editor, name)` gives `enabled`, `active` and `value`; run it with `editor.commands.run(name, argument)`. The editor is `undefined` until ready.
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/VERIFY.md).
+[React guide](https://rathkit.com/docs/rte/react/) · [API reference](https://rathkit.com/docs/rte/api/rte-react/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/)
 
-## License
-
-[Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

@@ -1,23 +1,14 @@
 # @rathkit/rte-server
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
-A reference server for the editor, on `node:http`: image uploads, link checks, and the clean-up of an HTML value before it is
-stored. It is a reference to build on, not a hosted service. The contract (routes, request and response shapes, limits and error
-codes) is in `docs/SERVER.md` in the repository.
-
-It also carries `rte-migrate`, a command that reports what the editor would do to HTML you already store (and writes the cleaned HTML only when asked): `npx rte-migrate ./content`. See `docs/MIGRATE.md`.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-server](https://rathkit.com/docs/rte/api/rte-server/).
+A reference server for the editor, on `node:http`: image uploads, link checks, and cleaning HTML before it is stored. Build on it; it is not a hosted service. It also has `npx rte-migrate ./content`, which reports what the editor would change in HTML you already store.
 
 ## Install
 
 ```sh
 npm install @rathkit/rte-server@next @rathkit/rte-core@next
 ```
-
-This package has no dependencies of its own. `@rathkit/rte-core` is an optional peer dependency: the SVG cleaner and the
-`/clean` entry point come from it, so install it alongside.
 
 ## Example
 
@@ -41,16 +32,14 @@ const stored = cleanHtml('<p onclick="x()">Hi<script>x()</script></p>'); // "<p>
 
 ## Using with a coding agent
 
-- A reference server to build on, for Node. It is not the editor.
+- This is for Node. It is not the editor.
 - `createRequestHandler(options)` gives a handler for `node:http`. Set `authorize`: without it every request is allowed.
 - `cleanHtml` from `@rathkit/rte-server/clean` cleans an HTML value before it is stored.
-
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package.
+- `rte-migrate` writes the cleaned HTML only when asked.
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/VERIFY.md).
+[Upload endpoint](https://rathkit.com/docs/rte/recipes/upload-endpoint/) · [API reference](https://rathkit.com/docs/rte/api/rte-server/) · [Server guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/SERVER.md) · [Moving stored HTML](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/MIGRATE.md)
 
-## License
-
-[Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
