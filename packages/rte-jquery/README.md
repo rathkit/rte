@@ -1,18 +1,14 @@
 # @rathkit/rte-jquery
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
-The editor for jQuery: `$(el).rteEditor(options)` over the custom element, with `rte:change` events. Works with jQuery 3 and 4.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-jquery](https://rathkit.com/docs/rte/api/rte-jquery/).
+The editor for jQuery 3 and 4: `$(el).rteEditor(options)`, with `rte:change` events.
 
 ## Install
 
 ```sh
 npm install @rathkit/rte-jquery@next @rathkit/rte-core@next @rathkit/rte-element@next @rathkit/rte-headless@next
 ```
-
-This package has no dependencies of its own. It works with `@rathkit/rte-core`, `@rathkit/rte-element` (peer dependencies, all optional so that npm installs nothing you did not ask for), so install the ones you use alongside it.
 
 ## Example
 
@@ -30,17 +26,14 @@ $("#editor").rteEditor("html");               // read it; rteEditor("html", "<p>
 
 ## Using with a coding agent
 
-- Install the four packages in the line above (the element needs `@rathkit/rte-headless`); `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
+- `jquery` comes from your project. Import `@rathkit/rte-element/define` and call `install($)` once.
 - `$(element).rteEditor({ label, html })` creates the editor inside the element; `label` is required.
-- `rteEditor("html")` reads the document and `rteEditor("html", value)` replaces it. Changes arrive as `rte:change`, with the HTML as the second argument of the handler.
+- `rteEditor("html")` reads the document, and `rteEditor("html", value)` replaces it.
 - `await $(element).rteEditor("editor")` gives the editor, for `commands.run` and `commands.state`. `rteEditor("destroy")` removes it.
-
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [COMMANDS.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/COMMANDS.md), [EVENTS.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/EVENTS.md).
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/VERIFY.md).
+[jQuery guide](https://rathkit.com/docs/rte/jquery/) · [API reference](https://rathkit.com/docs/rte/api/rte-jquery/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/)
 
-## License
-
-[Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

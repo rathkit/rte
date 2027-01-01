@@ -1,18 +1,14 @@
 # @rathkit/rte-ui
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
-The styled interface: a toolbar, menus, dialogs, find bar, status line and tooltips on the headless layer, with an optional selection toolbar and context menu, themeable by preset, tokens, icons, classes and messages.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-ui](https://rathkit.com/docs/rte/api/rte-ui/).
+The styled interface: toolbar, menus, dialogs, find bar, status line and tooltips, with an optional selection toolbar and context menu. Change its look with themes, tokens, icons, classes and messages.
 
 ## Install
 
 ```sh
 npm install @rathkit/rte-ui@next @rathkit/rte-core@next @rathkit/rte-headless@next @rathkit/rte-themes@next @rathkit/rte-icons@next
 ```
-
-This package has no dependencies of its own. It works with `@rathkit/rte-core`, `@rathkit/rte-headless`, `@rathkit/rte-themes`, `@rathkit/rte-icons` (peer dependencies, all optional so that npm installs nothing you did not ask for), so install the ones you use alongside it.
 
 ## Example
 
@@ -34,17 +30,13 @@ createStandardUi(editor, { root, style: { theme: "light" } });
 
 ## Using with a coding agent
 
-- Install the five packages in the line above. Import `@rathkit/rte-ui/base.css` and one theme file from `@rathkit/rte-themes`.
-- Create the editor with `createEditor`, then call `createStandardUi(editor, { root, style: { theme } })`; the theme name matches the CSS file (`light`, `dark`, `auto`, `high-contrast`).
-- Give the editing element an `aria-label`. Read and write content through the editor (`getHtml`, `setHtml`, `on("change", …)`), not through the interface.
-- To use it as an element, also install `@rathkit/rte-element@next`, import `@rathkit/rte-element/define` and `@rathkit/rte-ui/element/define`, and wrap `<rte-editor>` in `<rte-ui>`.
-
-This is a beta: names and behavior may change between releases, and the plugin API is not frozen. Use only the names found here or in the installed package. Reference for this version: [UI.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/UI.md), [LOCALIZATION.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/LOCALIZATION.md).
+- Import `base.css` and one theme file. The name in `style.theme` matches the file: `light`, `dark`, `auto` or `high-contrast`.
+- Give the editing element an `aria-label`. Read and write content through the editor (`getHtml`, `setHtml`, `on("change", …)`), not the interface.
+- For the element version, also install `@rathkit/rte-element@next`, import `@rathkit/rte-element/define` and `@rathkit/rte-ui/element/define`, and wrap `<rte-editor>` in `<rte-ui>`.
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>. What is checked: [SUPPORT.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/SUPPORT.md). Changes: [CHANGELOG.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md). How a release is verified: [VERIFY.md](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/VERIFY.md).
+[Quick start](https://rathkit.com/docs/rte/quick-start/) · [API reference](https://rathkit.com/docs/rte/api/rte-ui/) · [Theming](https://rathkit.com/docs/rte/recipes/theming/) · [Your own toolbar](https://rathkit.com/docs/rte/recipes/custom-toolbar/) · [Interface guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/UI.md)
 
-## License
-
-[Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
