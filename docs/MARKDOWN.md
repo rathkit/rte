@@ -54,7 +54,7 @@ continuation) is followed as the spec says: only when the container ends in para
 - **List items** hold text, then (in order) nested lists, paragraphs, headings, code, quotes and rules, as in HTML. Tables do not go in an item: their text stays as paragraphs.
 - **Table cells and alignment.** The column alignment of a table is set on the paragraph in each cell.
 - **HTML is text, with one small exception.** These inline tags **without attributes** are read as formatting: `<u>` `<ins>` (underline), `<sup>`, `<sub>`, `<b>` `<strong>`, `<i>` `<em>`, `<s>` `<del>` `<strike>`, `<kbd>` `<code>`, and `<br>`. A tag counts only when its closing partner is there; one left over, one with an attribute, a closing `</br>`, and every other tag (`<script>`, `<img>`, `<span style>`, `<a>`) stay text, so pasted markup can never run, load or style anything. HTML blocks are text too.
-- **Footnotes** are read: `[^label]` and `[^label]: text` (see [FOOTNOTES.md](FOOTNOTES.md)). The note text may continue on lines indented four spaces, and holds paragraphs, code, quotes and lists.
+- **Footnotes** are read: `[^label]` and `[^label]: text` (see [footnotes](guides/footnotes.md)). The note text may continue on lines indented four spaces, and holds paragraphs, code, quotes and lists.
 - **Not read, by design:** nesting deeper than 24 levels (read as plain text, a bound that keeps hostile input cheap).
 - Reference definitions are not shown, and neither are footnote definitions (they become the notes list at the end). A definition counts only where a paragraph could start, and not inside code.
 

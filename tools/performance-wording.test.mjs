@@ -11,6 +11,7 @@ const files = [
   "README.md",
   ...readdirSync(join(root, "packages")).map((p) => join("packages", p, "README.md")),
   ...readdirSync(join(root, "docs")).filter((f) => f.endsWith(".md") && f !== "ROADMAP.md").map((f) => join("docs", f)),
+  ...readdirSync(join(root, "docs/guides")).map((f) => join("docs/guides", f)),
 ].filter((f) => { try { readFileSync(join(root, f)); return true; } catch { return false; } });
 
 // Never allowed: they claim without measuring.

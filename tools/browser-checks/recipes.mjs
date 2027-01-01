@@ -2,11 +2,15 @@
 // import map of the demos, and the code after it says what it has to show. Called from run.mjs with its helpers, so the checks are counted
 // with the others. A block with no entry here fails, and so does an entry with no block.
 import { recipeBlocks } from "../recipes.mjs";
+import { guides } from "./guides.mjs";
 
 export const importMap = {
   imports: {
     "@rathkit/rte-core": "/dist/index.js",
     "@rathkit/rte-core/standard": "/dist/standard/index.js",
+    "@rathkit/rte-core/suggest": "/dist/suggest/index.js",
+    "@rathkit/rte-core/fonts": "/dist/fonts/index.js",
+    "@rathkit/rte-core/details": "/dist/details/index.js",
     "@rathkit/rte-core/dom": "/dist/dom/index.js",
     "@rathkit/rte-headless": "/headless/dist/index.js",
     "@rathkit/rte-icons": "/icons/dist/index.js",
@@ -22,6 +26,7 @@ export const importMap = {
 /** Per block, a function that makes (for each engine, so what it records starts empty): the markup of the page, what to set up on the page before it, and what to show after it (in the module, so the block's names are in scope). */
 export const POLICY = "default-src 'none'; script-src 'self' 'nonce-recipe'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'";
 export const recipes = {
+  ...guides,
   accessibility: () => ({
     html: '<label id="note-label">Meeting notes</label><p id="note-hint">Press Escape, then Tab, to leave the editor.</p><div id="editor" aria-labelledby="note-label" aria-describedby="note-hint"></div><p id="note-status" role="status"></p><button id="send">Send</button>',
     then: async ({ page, ok }) => {

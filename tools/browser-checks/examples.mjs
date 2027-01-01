@@ -46,8 +46,12 @@ const extra = {
       const posts = [];
       await page.route("**/api/posts", (route) => { posts.push({ type: route.request().headers()["content-type"] ?? "", body: route.request().postData() ?? "" }); return route.fulfill({ status: 204 }); });
       await go(values);
+      // The answer has to be back before the page is left, or the browser reports the request as broken off. The page is asked, because the
+      // older driver's own `response.finished()` never settles for this answer in Chromium.
+      await page.evaluate(() => { const send = window.fetch; window.fetch = (...args) => send(...args).finally(() => { window.__answered = true; }); });
       await page.click("button:text('Send')");
-      for (let i = 0; i < 40 && !posts.length; i++) await page.waitForTimeout(25);
+      const answered = await page.waitForFunction(() => window.__answered === true, null, { timeout: 5000 }).then(() => true, () => false);
+      ok(`the page gets its answer, for ${JSON.stringify(values)}`, answered);
       const [post] = posts;
       const sent = post?.body.includes("Empty this field");
       const typed = values.send === "json" ? post?.type === "application/json" && !!JSON.parse(post.body) : post?.type.startsWith("multipart/form-data");

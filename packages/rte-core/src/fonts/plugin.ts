@@ -48,7 +48,7 @@ function pixels(raw: string): number | undefined {
 /** The family names of a CSS list, lowercased and without quotes. */
 const names = (list: string): string[] => list.split(",").map((n) => n.trim().replace(/^["']|["']$/g, "").trim().toLowerCase()).filter((n) => n !== "");
 
-/** The fonts plugin: `font.family` and `font.size` commands, two menus, and the importer told which values to keep. See docs/FONTS.md. */
+/** The fonts plugin: `font.family` and `font.size` commands, two menus, and the importer told which values to keep. See https://rathkit.com/docs/rte/guides/fonts/. */
 export function fonts(options: FontsOptions = {}): Plugin {
   return {
     id: "rathkit.fonts",

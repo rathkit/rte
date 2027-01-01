@@ -17,7 +17,7 @@ import { word } from "../word/plugin.ts";
 export interface StandardPluginOptions extends ImagesOptions {
   /**
    * For a field that is not a whole document: `inline` text with line breaks, a `single-line`, or `plain` text. Lists, tables,
-   * footnotes and images are then left out, whatever their options say. See docs/MODES.md.
+   * footnotes and images are then left out, whatever their options say. See https://rathkit.com/docs/rte/guides/editing-modes/.
    */
   readonly mode?: Mode;
   /** Options for lists, or `false` to leave lists out. */
