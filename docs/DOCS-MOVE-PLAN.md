@@ -1,6 +1,6 @@
 # Moving the docs to the site: plan
 
-Status: a proposal for the owner to agree on. Nothing in this file has moved yet.
+Status: agreed by the owner on 2026-12-31. Nothing in this file has moved yet.
 
 The repo carries about 85,000 words of Markdown. Most of it is long, written for a reader who has already decided to read it, and sits where few people look. The plan is for the docs site to be the single source of truth for everything a user reads, shorter and with more code examples and drawings. The repo keeps a one-screen README and what has to sit next to the code.
 
@@ -8,7 +8,7 @@ The repo carries about 85,000 words of Markdown. Most of it is long, written for
 
 Each file gets one of these:
 
-- **Moves**: rewritten shorter for the site, with runnable examples. The repo file becomes a one-line pointer for one release, then goes.
+- **Moves**: rewritten shorter for the site, with runnable examples. The repo file becomes a one-line pointer until 1.0, then goes.
 - **Stays**: maintainers or CI use it, or GitHub looks for it.
 - **Generated**: the source is code, a data file or doc comments. The site builds its page from the same source and the repo copy is no longer hand-edited.
 - **Merged**: folded into another page.
@@ -128,7 +128,7 @@ Every visual works with a keyboard, has a text version, stays still when the rea
 1. **Files that tools, CI or tests read.** About 35 of the docs files are referenced from `tools/`, `.github/` or package source. The most linked: `SUPPORT.md` (10), `MEASUREMENTS.md` (9), `SERVER.md` and `CONTENT-POLICY.md` (6 each), `LEAKS.md` (5). Each reference is repointed in the same pull request that moves the file.
 2. **The API reference reads the feature pages.** `tools/api-reference.mjs` takes command descriptions from `COMMANDS.md` and then from the other files in `docs/`. Before a feature page moves, its command descriptions go into `COMMANDS.md`, or `docs/api` loses them. This comes first in the order of work.
 3. **Tests that read doc text.** `tools/readme-checks.test.mjs`, `tools/support-window.test.mjs` and `tools/performance-wording.test.mjs` check wording. Each rule moves to wherever the text moves, or the check reads the site source.
-4. **Old links.** Every moved file gets a redirect on the site and a pointer in the repo for one release. Links in published npm READMEs and in the 0.8.0 changelog cannot be edited, so the redirects must last.
+4. **Old links.** Every moved file gets a redirect on the site and a pointer in the repo until 1.0. Links in published npm READMEs and in the 0.8.0 changelog cannot be edited, so the redirects must last.
 5. **Staying in step.** A CI rule: a change under `packages/` that alters an option, command, event or warning must fail unless the generated reference is current. This already holds for `docs/api` (`check:api-reference`). Guides need an owner per page and a "tested against" version, which the site already shows.
 6. **Examples must run.** `check:recipes` and `check:examples` run the recipe and API examples today. New examples on the site should come out of the same runners, not be pasted in.
 7. **Word checks.** The denylist and "no competitor references" checks cover the site copies as well. The site session runs them there.
@@ -136,7 +136,7 @@ Every visual works with a keyboard, has a text version, stays still when the rea
 
 ## Order of work
 
-1. The owner agrees this list. Changes to a row are just edits to this file.
+1. Agree this list (done). A later change to a row is an edit to this file.
 2. Command descriptions into `COMMANDS.md`, then quick start, install and the 12 package READMEs, because they are what people see first.
 3. Feature guides in batches of about six, each batch one pull request with its tool references repointed.
 4. Merges and deletions.
@@ -144,9 +144,9 @@ Every visual works with a keyboard, has a text version, stays still when the rea
 6. Architecture pages with drawings.
 7. Redirects, pointers, and the CI rule ("Staying in step").
 
-## Questions for the owner
+## Decided
 
-- Is the order of the visuals right, and is the live editor beside its code the one to build first?
-- Are the deletions right? `DISTRIBUTION.md` is a design sketch from before the first release. The two `PUBLISH-*` files are snapshots from October.
-- `KNOWN-ISSUES.md` and `VERIFY.md` fit either place. The plan puts the first on the site and keeps the second in the repo.
-- Should the repo pointer files last one release or until 1.0?
+- The live editor beside its code is the first visual to build.
+- `DISTRIBUTION.md`, `PUBLISH-READINESS.md` and `PUBLISH-STATUS.md` are deleted.
+- `KNOWN-ISSUES.md` moves to the site, and `VERIFY.md` stays in the repo.
+- The pointer files stay until 1.0.
