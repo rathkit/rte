@@ -30,9 +30,14 @@ export function detailsView(host: ViewHost): Unsubscribe {
     const onMarker = rtl ? event.clientX > (first && first.width > 0 ? first.right : box.right - size) : event.clientX < (first && first.width > 0 ? first.left : box.left + size);
     return { summary, onMarker };
   };
+  /** While a press on a summary's text is under way. */
+  let pressed = false;
+  const refocus = (): void => { if (document.activeElement !== root && root.contains(document.activeElement)) root.focus({ preventScroll: true }); };
   // A press on the marker neither moves the caret nor takes the focus from the editor.
   host.listen(root, "mousedown", (event: MouseEvent) => {
-    if (!hit(event)?.onMarker) return;
+    const at = hit(event);
+    pressed = !!at && !at.onMarker;
+    if (!at?.onMarker) return;
     event.preventDefault();
     if (document.activeElement !== root) root.focus({ preventScroll: true });
   });
@@ -43,11 +48,13 @@ export function detailsView(host: ViewHost): Unsubscribe {
     const path = at.onMarker ? pathOf(at.summary.parentElement as HTMLDetailsElement) : undefined;
     if (path) engine.commands.run("details.toggle", { path });
   });
-  // A summary can take the focus itself; the focus stays on the editor, so keys keep reaching it when the summary is drawn again.
+  // A summary can take the focus itself; the focus stays on the editor, so keys keep reaching it when the summary is drawn again. During
+  // a press it goes back when the press is over: taken back at once, Chromium and WebKit leave the caret where it was before.
   host.listen(root, "focusin", (event: FocusEvent) => {
     const target = event.target as Element;
-    if (target !== root && target.tagName === "SUMMARY" && root.contains(target)) root.focus({ preventScroll: true });
+    if (!pressed && target !== root && target.tagName === "SUMMARY") refocus();
   });
+  host.listen(document, "mouseup", () => { if (pressed) { pressed = false; refocus(); } });
 
   // The browser opened or closed a section (its find in page, say): the document follows, unless the section is only being shown.
   // `toggle` does not bubble, so it is heard on the way down.

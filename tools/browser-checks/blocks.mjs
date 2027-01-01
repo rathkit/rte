@@ -147,6 +147,39 @@ export async function blockChecks({ engines, open, check }) {
     await d.page.keyboard.press("ControlOrMeta+c");
     const word = await d.page.evaluate(() => window.__copied ?? "");
     check(`${name} (details) a word copied from a section's content is copied as a word`, word.includes("body") && !word.includes("<details"), word);
+    // A press on the summary while the caret is somewhere else: on its text, beside it, twice for a word, and dragged.
+    await d.reset("<details open><summary>Summary text</summary><p>Body</p></details><p>after</p>");
+    const line = await d.page.evaluate(() => { const s = document.querySelector("#ed summary"); const r = document.createRange(); r.selectNodeContents(s); const b = r.getClientRects()[0]; return { left: b.left, right: b.right, y: b.top + b.height / 2, end: s.getBoundingClientRect().right }; });
+    const caret = () => d.page.evaluate(() => { const s = window.__editor.engine.selection; return { path: s.focus.path.join("."), at: s.focus.offset, from: s.anchor.offset, text: getSelection().toString(), focused: document.activeElement === document.querySelector("#ed") }; });
+    const elsewhere = async () => { await d.page.click("#ed > p"); await d.page.waitForTimeout(50); };
+    await elsewhere();
+    await d.page.mouse.click((line.left + line.right) / 2, line.y);
+    await d.page.waitForTimeout(50);
+    let now = await caret();
+    check(`${name} (details) a click on the summary's text moves the caret there from another block`, now.path === "0.0" && now.at > 2 && now.at < 10 && now.focused, now);
+    await elsewhere();
+    await d.page.mouse.click(line.end - 20, line.y);
+    await d.page.waitForTimeout(50);
+    now = await caret();
+    check(`${name} (details) a click beside the summary's text puts the caret at its end`, now.path === "0.0" && now.at === 12 && now.focused, now);
+    await d.page.keyboard.type("!");
+    check(`${name} (details) and typing goes on there`, (await d.html()).startsWith("<details open><summary>Summary text!</summary>"), await d.html());
+    await d.page.keyboard.press("Backspace");
+    await elsewhere();
+    await d.page.mouse.dblclick(line.left + 12, line.y);
+    await d.page.waitForTimeout(50);
+    now = await caret();
+    check(`${name} (details) a double click selects the word`, now.text.trim() === "Summary" && now.path === "0.0" && now.focused, now);
+    await elsewhere();
+    await d.page.mouse.move(line.left + 1, line.y);
+    await d.page.mouse.down();
+    await d.page.mouse.move(line.right - 2, line.y, { steps: 5 });
+    await d.page.mouse.up();
+    await d.page.waitForTimeout(50);
+    now = await caret();
+    check(`${name} (details) a drag over the summary selects its text`, now.text.length > 8 && now.path === "0.0" && now.at > 8 && now.from < 3 && now.focused, now);
+    check(`${name} (details) and none of it opened or closed the section`, (await d.html()) === "<details open><summary>Summary text</summary><p>Body</p></details><p>after</p>" && (await isOpen()) === true, await d.html());
+
     // What the browser exposes for a summary, for the record (a screen reader itself is not checked).
     await d.reset("<details><summary>Named</summary><p>b</p></details><details><summary></summary><p>c</p></details>");
     const aria = await d.page.locator("#ed").ariaSnapshot().catch((e) => `unavailable: ${String(e).slice(0, 80)}`);
