@@ -2,7 +2,7 @@
 
 A rich text editor for the web, built from scratch, with zero runtime dependencies. Use it as a custom element, with the styled interface, with your own toolbar, or from React, Vue, Svelte, Angular and jQuery.
 
-**Status: beta.** `0.8.0-beta.0` of the 28 packages is on npm. It is not for production yet: APIs may still change between releases, and the [known issues](docs/KNOWN-ISSUES.md) say what does not work.
+**Status: beta.** `0.8.0-beta.1` of the 28 packages is on npm. It is not for production yet: APIs may still change between releases, and the [known issues](docs/KNOWN-ISSUES.md) say what does not work.
 
 **[Quick start](https://rathkit.com/docs/rte/quick-start/)** · [Playground](https://rathkit.com/kit/rte/playground/) · [What it does](https://rathkit.com/docs/rte/features/) · [Recipes](https://rathkit.com/docs/rte/recipes/) · [API reference](https://rathkit.com/docs/rte/api/) · [Starters](https://rathkit.com/docs/rte/starters/)
 
@@ -12,7 +12,7 @@ A rich text editor for the web, built from scratch, with zero runtime dependenci
 npm install @rathkit/rte-element@next @rathkit/rte-core@next @rathkit/rte-headless@next
 ```
 
-All packages are on npm at `0.8.0-beta.0` under `next`. Always install with `@next`: `latest` is not the current release.
+All packages are on npm at `0.8.0-beta.1` under `next`. Always install with `@next`: `latest` is not the current release.
 
 ```html
 <form>

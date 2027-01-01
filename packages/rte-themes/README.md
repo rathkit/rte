@@ -38,4 +38,4 @@ createStandardUi(editor, { root, style: { theme: "dark" } });
 
 [Theming](https://rathkit.com/docs/rte/recipes/theming/) · [API reference](https://rathkit.com/docs/rte/api/rte-themes/) · [Style tokens](https://rathkit.com/docs/rte/api/tokens/)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

@@ -1,3 +1,47 @@
+## 0.8.0-beta.1 (2027-01-01)
+
+Published to the `next` dist-tag only. Fixes and documentation; no new features and no breaking changes.
+
+**Security.** Writing a document as HTML now escapes every value in it. Before, list, table, image and heading values were written as they were, so a page that loaded a document object from a source it does not trust (`createEngine({ doc })`, `setDocument`) could write unsafe HTML. Documents made from HTML or by editing were not affected in our tests. Link addresses in a document object are still not checked, so load one only from a source you trust; importing HTML does check them.
+
+**Editor.** Escape leaves full screen wherever the focus is. The Image dialog keeps its Upload tab when a toolbar layout names only the image button. A click on the title of a collapsible section puts the caret there, which Chrome and Safari did not do when the caret was elsewhere.
+
+**Documentation.** Six short guides (`docs/guides`) replace six long documents, the README fits on one screen, and there are five live examples: quick start, toolbar, theming, forms and uploads.
+
+### Fixes
+
+- **core:** escape every value when a document is written as HTML ([#214](https://github.com/rathkit/rte/pull/214))
+- **details:** put the caret in a section's summary when it is clicked ([#215](https://github.com/rathkit/rte/pull/215))
+- **playground:** name the content field and enlarge the share button target ([#198](https://github.com/rathkit/rte/pull/198))
+- **tools:** leave the version out of the API reference pages ([#196](https://github.com/rathkit/rte/pull/196))
+- **ui:** let Escape leave full screen wherever the focus is ([#210](https://github.com/rathkit/rte/pull/210))
+- **ui:** keep the Image dialog's Upload tab when the toolbar names its items ([#211](https://github.com/rathkit/rte/pull/211))
+
+### Documentation
+
+- point the README at the API reference ([#197](https://github.com/rathkit/rte/pull/197))
+- plan which docs move to the site ([#201](https://github.com/rathkit/rte/pull/201))
+- remove three documents from before the first release ([#202](https://github.com/rathkit/rte/pull/202))
+- describe every command in one place ([#203](https://github.com/rathkit/rte/pull/203))
+- add the first live example for the docs site ([#204](https://github.com/rathkit/rte/pull/204))
+- shorten the package READMEs ([#205](https://github.com/rathkit/rte/pull/205))
+- trim the repeated text in the compat package READMEs ([#207](https://github.com/rathkit/rte/pull/207))
+- add live examples for theming and the toolbar ([#209](https://github.com/rathkit/rte/pull/209))
+- cut the README to one screen ([#212](https://github.com/rathkit/rte/pull/212))
+- add live examples for forms and uploads ([#213](https://github.com/rathkit/rte/pull/213))
+- six short guides with tested code, in place of six long documents ([#217](https://github.com/rathkit/rte/pull/217))
+
+### Build
+
+- take the fixes for published advisories in the starters and test apps ([#216](https://github.com/rathkit/rte/pull/216))
+
+### Continuous integration
+
+- add a switch for the organization's own runners ([#199](https://github.com/rathkit/rte/pull/199))
+- run every job on GitHub's machines ([#200](https://github.com/rathkit/rte/pull/200))
+- use the benchmark that collects the heap before each table scenario ([#206](https://github.com/rathkit/rte/pull/206))
+- compare memory with the base's highest reading ([#208](https://github.com/rathkit/rte/pull/208))
+
 ## 0.8.0-beta.0 (2026-12-21)
 
 Published to the `next` dist-tag only. The documentation and the promises: every export has a description and an API reference is written from the types (`docs/api`, one page for each package), the plugin API, the options, events, commands, warning codes and style tokens are each marked stable or experimental and held to it by a check against the last release, nine recipes have code a test runs, and the support, deprecation and version policy is written down. One behavior change: using the old `uploadImage` option without `upload` now reports a one-time `deprecated` warning; it still works, and its removal moves from 0.5.0 (which has passed) to 1.0.

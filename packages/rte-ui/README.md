@@ -37,6 +37,6 @@ createStandardUi(editor, { root, style: { theme: "light" } });
 
 ## More
 
-[Quick start](https://rathkit.com/docs/rte/quick-start/) · [API reference](https://rathkit.com/docs/rte/api/rte-ui/) · [Theming](https://rathkit.com/docs/rte/recipes/theming/) · [Your own toolbar](https://rathkit.com/docs/rte/recipes/custom-toolbar/) · [Interface guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/docs/UI.md)
+[Quick start](https://rathkit.com/docs/rte/quick-start/) · [API reference](https://rathkit.com/docs/rte/api/rte-ui/) · [Theming](https://rathkit.com/docs/rte/recipes/theming/) · [Your own toolbar](https://rathkit.com/docs/rte/recipes/custom-toolbar/) · [Interface guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/UI.md)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.0/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
