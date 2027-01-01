@@ -28,6 +28,7 @@ import { loadLinearityChecks } from "./loadlinear.mjs";
 import { selectAllChecks, typingChecks, typingScalingChecks, typingStructureChecks } from "./typing.mjs";
 import { lazyChecks } from "./lazy.mjs";
 import { recipeChecks } from "./recipes.mjs";
+import { exampleChecks } from "./examples.mjs";
 
 const base = process.argv[2];
 const require = createRequire(`${process.env.RTE_PLAYWRIGHT}/`);
@@ -2564,6 +2565,7 @@ await embedChecks({ engines, open, check });
 await uploadChecks({ engines, open, check });
 await lazyChecks({ engines, open, check });
 await recipeChecks({ engines, open, check });
+await exampleChecks({ engines, open, check });
 await dialogSuite({ engines, open, check });
 await linkSuite({ engines, open, check });
 

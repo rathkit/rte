@@ -3,7 +3,7 @@
 // with the others. A block with no entry here fails, and so does an entry with no block.
 import { recipeBlocks } from "../recipes.mjs";
 
-const importMap = {
+export const importMap = {
   imports: {
     "@rathkit/rte-core": "/dist/index.js",
     "@rathkit/rte-core/standard": "/dist/standard/index.js",

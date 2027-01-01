@@ -32,7 +32,7 @@ Each file gets one of these:
 | `docs/DISTRIBUTION.md` | 3353 | 0 | Deleted | Design sketch dated 2026-10-19, not kept in step; only the open-source half is true |
 | `docs/ELEMENT.md` | 839 | 0 | Moves | Custom element guide |
 | `docs/EMBEDS.md` | 2335 | 1 | Moves | Feature page |
-| `docs/ERRORS.md` | 1178 | 2 | Moves | Warning codes; merge into the generated warnings reference |
+| `docs/ERRORS.md` | 1178 | 2 | Moves | The text moves. The warning codes table stays in the repo, because `tools/api-reference.mjs` reads it |
 | `docs/EVENTS.md` | 1033 | 1 | Moves | Written by hand; the event contract becomes a guide beside the generated events reference |
 | `docs/EXPORT.md` | 238 | 0 | Moves | Fold into "Saving and loading" |
 | `docs/FONTS.md` | 675 | 1 | Moves | Feature page |
@@ -101,7 +101,7 @@ Ideas the owner passed on, sorted by what suits an editor. A visual has to show 
 
 **First**
 
-- **Live editor beside its code.** Change an option in the snippet and the editor next to it changes. The playground already does this for the whole configuration; a guide needs a small version with two or three options.
+- **Live editor beside its code.** The examples are files in `examples/`, tested here and read by the site from a release tag. Change an option in the snippet and the editor next to it changes. The playground already does this for the whole configuration; a guide needs a small version with two or three options.
 - **Code that morphs between steps.** One snippet that grows from the basic setup to a toolbar, a plugin and an upload handler, with the changed lines marked. Also for switching between frameworks.
 - **Copy for an agent.** A button beside the install command that copies a short prompt with the install, the quick start and the link to `llms.txt`.
 
@@ -128,7 +128,7 @@ Every visual works with a keyboard, has a text version, stays still when the rea
 1. **Files that tools, CI or tests read.** About 35 of the docs files are referenced from `tools/`, `.github/` or package source. The most linked: `SUPPORT.md` (10), `MEASUREMENTS.md` (9), `SERVER.md` and `CONTENT-POLICY.md` (6 each), `LEAKS.md` (5). Each reference is repointed in the same pull request that moves the file.
 2. **The API reference reads the feature pages.** `tools/api-reference.mjs` takes command descriptions from `COMMANDS.md` and then from the other files in `docs/`. Before a feature page moves, its command descriptions go into `COMMANDS.md`, or `docs/api` loses them. This comes first in the order of work.
 3. **Tests that read doc text.** `tools/readme-checks.test.mjs`, `tools/support-window.test.mjs` and `tools/performance-wording.test.mjs` check wording. Each rule moves to wherever the text moves, or the check reads the site source.
-4. **Old links.** Every moved file gets a redirect on the site and a pointer in the repo until 1.0. Links in published npm READMEs and in the 0.8.0 changelog cannot be edited, so the redirects must last.
+4. **Old links.** Every moved file gets a redirect on the site and a pointer in the repo until 1.0. Links in published npm READMEs and in the 0.8.0 changelog cannot be edited, so the redirects must last. A pointer merges only after its site page is live. The site's API pages link into `docs/` at the release tag, so before the first release with pointers the API reference generator has to link to the site pages instead.
 5. **Staying in step.** A CI rule: a change under `packages/` that alters an option, command, event or warning must fail unless the generated reference is current. This already holds for `docs/api` (`check:api-reference`). Guides need an owner per page and a "tested against" version, which the site already shows.
 6. **Examples must run.** `check:recipes` and `check:examples` run the recipe and API examples today. New examples on the site should come out of the same runners, not be pasted in.
 7. **Word checks.** The denylist and "no competitor references" checks cover the site copies as well. The site session runs them there.
