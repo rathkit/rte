@@ -25,6 +25,7 @@ export const checks = {
     engine.commands.run("history.undo");
     assert.equal(exportHtml(engine.document), "<p></p>");
   `,
+  "guide-plain-text": `assert.equal(text, "1 < 2\\nnext");`,
   "upload-server": `server.close();`,
   "upload-client": `
     for (let i = 0; i < 300 && !/<img/.test(exportHtml(engine.document)); i++) await new Promise((r) => setTimeout(r, 20));
