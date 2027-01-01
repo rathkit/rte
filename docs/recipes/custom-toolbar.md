@@ -6,6 +6,8 @@ details; this page does the second one, and the first and last in a few lines.
 
 ## 1. Choose what the styled toolbar shows
 
+<!-- live: rte/toolbar -->
+
 ```js page:toolbar-layout
 import { createEditor } from "@rathkit/rte-core/standard";
 import { createStandardUi } from "@rathkit/rte-ui/standard";
@@ -20,6 +22,7 @@ createStandardUi(editor, {
 ```
 
 Item ids are those of `editor.ui.items("toolbar.main")`. Put `*` in the layout and every item not named follows, each in its own group.
+The full-screen button (`fullscreen: true`) is an item too: a layout without `*` shows it only when it names `fullscreen`.
 
 ## 2. Draw the buttons, let the editor make them work
 

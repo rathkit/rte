@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { combinations, loadExamples } from "./examples.mjs";
 
 const examples = await loadExamples();
+
+test("a marker for a live example in the docs names one that is here", () => {
+  const docs = new URL("../docs/", import.meta.url);
+  const ids = new Set(examples.map((e) => e.id));
+  const markers = readdirSync(docs, { recursive: true }).filter((f) => f.endsWith(".md")).flatMap((f) => [...readFileSync(new URL(f, docs), "utf8").matchAll(/^<!-- live: (.*?) -->$/gm)].map((m) => [f, m[1]]));
+  assert.ok(markers.length > 0);
+  for (const [file, name] of markers) assert.ok(name.startsWith("rte/") && ids.has(name.slice(4)), `${file}: there is no example ${name}`);
+});
 
 test("there are examples", () => assert.ok(examples.length > 0));
 
@@ -28,6 +36,8 @@ for (const { id, file, module: example } of examples) {
     const all = combinations(example.options);
     assert.equal(new Set(all.map((values) => example.snippet(values))).size, all.length);
     assert.equal(example.snippet(all[0]), example.snippet());
-    for (const style of example.styles) assert.ok(example.snippet().includes(`import "${style}";`), style);
+    const imported = new Set(all.flatMap((values) => [...example.snippet(values).matchAll(/^import "([^"]+\.css)";$/gm)].map((m) => m[1])));
+    assert.deepEqual([...imported].sort(), example.styles.toSorted(), "the styles are those the versions of the snippet import");
+    for (const values of all) assert.ok(example.snippet(values).trimEnd().split("\n").length <= 21, "the snippet fits on a screen with the editor");
   });
 }

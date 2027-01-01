@@ -4,6 +4,8 @@ The styled interface is drawn with about thirty-five CSS custom properties (`--r
 `--rte-border`, `--rte-radius-m`), not for a value. A theme is a small file that sets them; your brand is another small set on top. The
 full list, the presets and the style provider are in [UI.md](UI.md).
 
+<!-- live: rte/theming -->
+
 ## Pick a preset, change what is yours
 
 ```html
