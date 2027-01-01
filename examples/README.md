@@ -12,6 +12,8 @@ Each file exports:
 | `html` | The document the editor starts with, and the still picture when there is no JavaScript |
 | `markup` | The HTML the snippet needs on its page |
 | `styles` | Every style sheet a version of the snippet imports. The page loads them all for the mounted editor |
+| `note` | Optional: one sentence to show under the editor, such as what the demo does instead of sending |
+| `files` | Optional: `[{ name, lang, code }]`, files shown beside the snippet, the same for every choice. Each needs a check in `tools/check-example-files.mjs` that runs it |
 | `snippet(values)` | The code for those values, as text. It reads the saved document from a variable, `savedHtml` |
 | `mount(element, values, { html, scheme })` | Builds that editor in `element`. Resolves to `{ getHtml, setScheme, destroy }` |
 
@@ -21,6 +23,8 @@ Rules:
 
 - The file imports nothing at the top. `mount` loads the editor with `import()`, so a page can show the code before it loads the editor.
 - Two or three options, each with something to see in the editor. The snippet has at most 21 lines, and the lines that change are close together.
+- An option the code does not show (how the demo's server behaves) has `demo: true`.
+- A mounted editor sends nothing: where the snippet makes a request, `mount` has a stand-in, and `note` says so.
 - No `eval`: the options are real controls, and the snippet is only shown.
 - To change an option: `getHtml()`, `destroy()`, then `mount` again with that HTML, so the reader keeps what they typed.
 

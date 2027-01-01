@@ -28,12 +28,25 @@ for (const { id, file, module: example } of examples) {
     }
   });
 
+  test(`${id}: its note and files are what the site can show`, () => {
+    if (example.note !== undefined) assert.match(example.note, /^[A-Z][^\n]{10,90}\.$/, "one sentence");
+    const names = (example.files ?? []).map((f) => f.name);
+    assert.equal(new Set([...names, "main.js", "index.html"]).size, names.length + 2, "the names are unique");
+    for (const f of example.files ?? []) {
+      assert.ok(["js", "ts", "css", "html", "json", "sh"].includes(f.lang) && f.code.trim(), f.name);
+    }
+  });
+
   test(`${id}: imports nothing until it is mounted`, () => {
-    assert.doesNotMatch(readFileSync(file, "utf8"), /^import\s/m);
+    // The files it shows are text in it, with imports of their own.
+    const own = (example.files ?? []).reduce((text, f) => text.replace(f.code.replaceAll("`", "\\`"), ""), readFileSync(file, "utf8"));
+    assert.ok(!/^import\s/m.test(own), "there is an import at the top of the file");
   });
 
   test(`${id}: each choice changes the snippet, and the defaults are what no choice gives`, () => {
-    const all = combinations(example.options);
+    // An option marked `demo` says how the demo behaves, which the code does not show.
+    for (const option of example.options.filter((o) => o.demo)) assert.equal(new Set(option.values.map((v) => example.snippet({ [option.name]: v.value }))).size, 1, `${option.name} is not in the code`);
+    const all = combinations(example.options.filter((o) => !o.demo));
     assert.equal(new Set(all.map((values) => example.snippet(values))).size, all.length);
     assert.equal(example.snippet(all[0]), example.snippet());
     const imported = new Set(all.flatMap((values) => [...example.snippet(values).matchAll(/^import "([^"]+\.css)";$/gm)].map((m) => m[1])));

@@ -4,6 +4,8 @@
 `name`, resets to its starting content with the form, is restored after Back, honors `disabled`, and with `required` an empty document is
 invalid (`validity.valueMissing`). This page uses that for a form with a required body and a message of your own.
 
+<!-- live: rte/forms -->
+
 ```html
 <form id="post" novalidate>
   <label for="body">Body</label>
