@@ -6,3 +6,8 @@ minimumReleaseAgeExclude:
   - "@rathkit/*"
 strictDepBuilds: true
 autoInstallPeers: false
+# Newer than what astro's css-select asks for, to take the fixes for published advisories in css-what (8.1.0) and domutils (4.1.0).
+# Each is the newest version that is at least minimumReleaseAge old on 2027-01-01.
+overrides:
+  css-what: 8.1.0
+  domutils: 4.1.2
