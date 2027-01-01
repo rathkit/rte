@@ -46,7 +46,7 @@ const IMAGE_ALIGN_STYLE: Record<string, string> = {
 function exportImage(node: Extract<Inline, { type: "image" }>, placed: boolean): string {
   const style = `${placed && node.align ? IMAGE_ALIGN_STYLE[node.align] : ""}${imageOptions.fluidImages ? `${placed && node.align ? " " : ""}max-width: 100%; height: auto;` : ""}`;
   return `<img src="${escapeAttribute(node.src)}"${node.alt !== undefined ? ` alt="${escapeAttribute(node.alt)}"` : ""}`
-    + `${node.width !== undefined ? ` width="${node.width}"` : ""}${node.height !== undefined ? ` height="${node.height}"` : ""}`
+    + `${node.width !== undefined ? ` width="${escapeAttribute(String(node.width))}"` : ""}${node.height !== undefined ? ` height="${escapeAttribute(String(node.height))}"` : ""}`
     + `${imageOptions.lazyImages ? ` loading="lazy" decoding="async"` : ""}`
     + `${style ? ` style="${style}"` : ""}${placed && node.caption ? ` data-caption="${escapeAttribute(node.caption)}"` : ""}>`;
 }
@@ -103,8 +103,8 @@ const blockAttrs = (block: { readonly id?: string; readonly dir?: string }): str
 
 
 function exportList(list: List, depth: number): string {
-  const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? ` style="list-style-type: ${list.style};"` : "";
-  const start = list.type === "ol" && list.start !== undefined && list.start !== 1 ? ` start="${list.start}"` : "";
+  const style = list.style !== undefined && list.style !== DEFAULT_MARKER(list.type, depth) ? ` style="list-style-type: ${escapeAttribute(list.style)};"` : "";
+  const start = list.type === "ol" && list.start !== undefined && list.start !== 1 ? ` start="${escapeAttribute(String(list.start))}"` : "";
   // A bare item (no text, only a nested list) shows no marker, and neither does a task: it has its checkbox instead.
   const items = list.items.map((item): string => {
     const noMarker = item.checked !== undefined || (item.bare === true && item.content.length === 0 && (item.children[0]?.type === "ul" || item.children[0]?.type === "ol"));
@@ -136,7 +136,7 @@ function cellStyle(cell: TableCell): string {
 
 function exportCell(cell: TableCell, scope: "col" | "row"): string {
   const tag = cell.header ? "th" : "td";
-  const attrs = `${cell.header ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ""}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ""}${cellStyle(cell)}`;
+  const attrs = `${cell.header ? ` scope="${scope}"` : ""}${cell.colspan > 1 ? ` colspan="${Number(cell.colspan)}"` : ""}${cell.rowspan > 1 ? ` rowspan="${Number(cell.rowspan)}"` : ""}${cellStyle(cell)}`;
   const only = cell.blocks.length === 1 ? cell.blocks[0] : undefined;
   const body = only?.type === "p" && !only.align && !only.dir && !only.indent && !only.class ? exportInline(only.content) : cell.blocks.map(exportBlock).join("");
   return `<${tag}${attrs}>${body}</${tag}>`;
@@ -145,12 +145,12 @@ function exportCell(cell: TableCell, scope: "col" | "row"): string {
 function exportTable(table: Table): string {
   const rows = table.rows.map((row, r) => {
     const height = table.heights?.[r];
-    return `<tr${height ? ` style="height: ${height}"` : ""}>${row.map((cell) => exportCell(cell, headerScope(row))).join("")}</tr>`;
+    return `<tr${height ? ` style="height: ${escapeAttribute(height)}"` : ""}>${row.map((cell) => exportCell(cell, headerScope(row))).join("")}</tr>`;
   });
-  const cols = table.widths ? `<colgroup>${table.widths.map((w) => (w ? `<col style="width: ${w}">` : "<col>")).join("")}</colgroup>` : "";
+  const cols = table.widths ? `<colgroup>${table.widths.map((w) => (w ? `<col style="width: ${escapeAttribute(w)}">` : "<col>")).join("")}</colgroup>` : "";
   // Where the table sits is said with margins, not a float, so text never wraps round it.
   const style = `${table.width ? `width: ${table.width}; ` : ""}${table.align ? `margin-left: auto; ${table.align === "center" ? "margin-right: auto; " : ""}` : ""}`;
-  return `<table${classAttr(table)}${style ? ` style="${style.trim()}"` : ""}>${table.caption ? `<caption>${escapeText(table.caption)}</caption>` : ""}${cols}<tbody>${rows.join("")}</tbody></table>`;
+  return `<table${classAttr(table)}${style ? ` style="${escapeAttribute(style.trim())}"` : ""}>${table.caption ? `<caption>${escapeText(table.caption)}</caption>` : ""}${cols}<tbody>${rows.join("")}</tbody></table>`;
 }
 
 /** Writes one block as HTML. */
@@ -162,7 +162,10 @@ export function exportBlock(block: Block): string {
       if (only?.type === "image" && only.caption) return `<figure${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportImage(only, false)}<figcaption>${escapeText(only.caption)}</figcaption></figure>`;
       return `<p${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</p>`;
     }
-    case "h": return `<h${block.level}${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</h${block.level}>`;
+    case "h": {
+      const level = Number(block.level);
+      return `<h${level}${classAttr(block)}${blockAttrs(block)}${blockStyle(block)}>${exportInline(block.content)}</h${level}>`;
+    }
     case "ul": case "ol": return exportList(block, 0);
     case "dl": return `<dl>${block.entries.map((entry) => { const tag = entry.kind === "term" ? "dt" : "dd"; return `<${tag}>${exportInline(entry.content)}</${tag}>`; }).join("")}</dl>`;
     case "table": return exportTable(block);
