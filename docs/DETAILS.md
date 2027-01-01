@@ -36,11 +36,7 @@ import { details } from "@rathkit/rte-core/details";
 createEditor({ element, plugins: [details()] });
 ```
 
-| Command | What it does |
-| --- | --- |
-| `block.details` | With the caret outside a section: puts the selected blocks in a new open section with an empty summary, and moves the caret into the summary. Inside a section: takes the innermost section away, and its summary becomes a paragraph. `active` while the caret is in a section. Toolbar item `details`. |
-| `details.toggle` | Opens or closes the section the caret is in, or the one at `{ path }`. `{ open: true }` or `{ open: false }` sets it. Closing the section the caret is in moves the caret to its summary. `value` is whether it is open. |
-| `details.enter`, `details.backspace` | Behind the Enter and Backspace keys below. |
+The commands `block.details`, `details.toggle`, `details.enter` and `details.backspace` are in [COMMANDS.md](COMMANDS.md).
 
 ### Keyboard and mouse
 

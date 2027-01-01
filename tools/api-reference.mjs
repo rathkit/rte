@@ -220,22 +220,19 @@ const pluginMarks = () => parseList(read(join(root, "tools/plugin-api.txt")));
 const statusOf = (marks, key) => marks.get(key)?.status ?? "unlisted";
 
 /**
- * The rows that describe commands, in the tables of the docs: Map<command name, { takes, does, doc }>. A row counts when its first cell holds
- * the name in backticks (several names may share a row). The page that lists a command first (COMMANDS.md, then the page of its feature)
- * wins, and a row with three cells is read as name, what it takes and what it does; with two, as name and what it does.
+ * The rows that describe commands, in the tables of docs/COMMANDS.md: Map<command name, { takes, does }>. A row counts when its first cell
+ * holds the name in backticks (several names may share a row), and is read as name, what it takes and what it does. Only that page is
+ * read, so a feature's page can move or change without the reference losing a description.
  */
 function commandDocs() {
   const map = new Map();
-  const files = ["COMMANDS.md", ...readdirSync(join(root, "docs")).filter((f) => f.endsWith(".md") && !["COMMANDS.md", "RELEASING.md", "STABILITY.md", "ROADMAP.md"].includes(f)).sort()];
-  for (const file of files) {
-    for (const line of read(join(root, "docs", file)).split("\n")) {
-      if (!line.startsWith("|") || /^\|\s*-/.test(line)) continue;
-      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
-      if (cells.length < 2 || /^(Command|Plugin)\b/.test(cells[0])) continue;
-      for (const m of cells[0].matchAll(/`([a-z]+(?:\.[a-zA-Z]+)+)`/g)) {
-        if (map.has(m[1])) continue;
-        map.set(m[1], cells.length >= 3 ? { takes: cells[1], does: cells.slice(2).join(" | "), doc: file } : { takes: "", does: cells[1], doc: file });
-      }
+  for (const line of read(join(root, "docs/COMMANDS.md")).split("\n")) {
+    if (!line.startsWith("|") || /^\|\s*-/.test(line)) continue;
+    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+    if (cells.length < 2 || /^(Command|Plugin)\b/.test(cells[0])) continue;
+    for (const m of cells[0].matchAll(/`([a-z]+(?:\.[a-zA-Z]+)+)`/g)) {
+      if (map.has(m[1])) continue;
+      map.set(m[1], cells.length >= 3 ? { takes: cells[1], does: cells.slice(2).join(" | ") } : { takes: "", does: cells[1] });
     }
   }
   return map;
@@ -322,10 +319,10 @@ function crossPages() {
     const name = key.slice(8);
     const d = docs.get(name);
     if (!d) missing.push(key);
-    commandRows.push([`\`${name}\``, v.status, d?.takes ?? "", d ? `${d.does} ([${d.doc.replace(/\.md$/, "")}](${d.doc.replace(/\.md$/, "")}))` : ""]);
+    commandRows.push([`\`${name}\``, v.status, d?.takes ?? "", d?.does ?? ""]);
   }
   pages.set("commands.md", page("Commands", "Every named command of the editor, with what it takes and whether it is stable.", [
-    "Everything the editor does to a document is a named command: `editor.commands.run(name, argument)`. Each is `stable` or `experimental`: see [Stability](STABILITY). The descriptions are the ones in [Commands](COMMANDS) and in the page of each feature.", "",
+    "Everything the editor does to a document is a named command: `editor.commands.run(name, argument)`. Each is `stable` or `experimental`: see [Stability](STABILITY). The descriptions are the ones in [Commands](COMMANDS).", "",
     "| Command | Status | Takes | What it does |", "| --- | --- | --- | --- |", ...tableRows(commandRows),
   ].join("\n")));
 

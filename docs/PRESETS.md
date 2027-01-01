@@ -47,10 +47,7 @@ const editor = createEditor({
 
 ## Editing
 
-| Command | Argument | Does |
-| --- | --- | --- |
-| `style.block` | a style's name, or `""` | For each selected container (paragraph, heading, list item, cell), puts the style on the innermost block around it that the style fits: the paragraph itself, the list an item is in, or the table a cell is in. If every such block already has that style, the style is taken away. `""` clears the style from the innermost styled block of each. One undo step. A name not in the list, or one that fits nothing at the selection, changes nothing. Value: the class of the innermost block at the caret that some style fits, or `""` |
-| `style.inline` | an inline style's name, or `""` | Puts the style on the selected text; if all of it already has that style, takes it away. `""` takes any inline style away, and so does Clear formatting (`format.clear`). Off with no selection. Value: the inline style of the first selected character, or of the character before the caret |
+The commands `style.block` and `style.inline` are in [COMMANDS.md](COMMANDS.md).
 
 - Enter at the end of a styled paragraph gives the new paragraph the same style, as it does the alignment.
 - A block that an edit turns into a kind its style does not fit loses the style. For example, a `lead` paragraph made into a heading

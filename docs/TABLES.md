@@ -34,32 +34,9 @@ same `scope` on its own cells, so assistive technology reads the table the same 
 
 ## Commands
 
-| Command | Does |
-| --- | --- |
-| `table.insert` | Puts a table where the caret is: `{ rows, cols, header }` (default 2 by 2, no header). In place of an empty paragraph, else after the block; a paragraph is kept after a table that ends the document |
-| `table.rowBefore`, `table.rowAfter` | Adds a row above or below the caret's cell. A cell that reaches across the new row grows instead of getting a blank neighbor |
-| `table.columnBefore`, `table.columnAfter` | The same for columns; widths follow their columns |
-| `table.deleteRow`, `table.deleteColumn` | Removes one. Cells that span it shrink or move; the last row or column takes the table away |
-| `table.delete` | Removes the table |
-| `table.header` | Turns the first row into header cells, or back. Turning it off leaves the corner cell to a header column that is on |
-| `table.headerColumn` | The same for the first column: its cells head their rows |
-| `table.properties` | `{ caption, width, align, headerRow, headerColumn }`, any of them; what is left out stays. `width` is `600`, `600px`, `80%` or empty; `align` is `""`, `center` or `right`. A width the model cannot hold changes nothing at all. One undo step. Value: the same object for the caret's table. The styled interface has Table properties… in the Table menu, a dialog with these fields |
-| `table.cellAlign` | `left`, `center`, `right` or `justify`: the paragraphs and headings of the selected cells (`left` takes the alignment away). Value: the first cell's |
-| `table.cellVerticalAlign` | `top`, `middle`, `bottom`, or empty for the stylesheet's choice, for the selected cells. Value: the first cell's |
-| `table.equalWidths` | Gives every column the same share of the table's width (`33.33%` each for three) |
-| `table.mergeCells` | Joins the rectangle of cells the selection runs across (taken out to whole cells) into one that spans them; their content stays, in reading order, and empty paragraphs are dropped |
-| `table.splitCell` | Cuts a spanning cell back to single cells: content stays in the top left one |
-| `table.columnWidth` | `{ width }` for the caret's column: `120`, `120px`, `25%`, or empty for automatic. Anything else changes nothing |
-| `table.cellBackground` | a color, or `""` | The color behind the selected cells (the rectangle a selection runs across, or the caret's cell). Value: the first cell's color |
-| `table.cellBorder` | `default`, `none`, `thin`, `thick`, `dashed`, `dotted`, or `{ style, width, color }`; with `sides: ["top", ...]` (and `line: <preset>` in place of the style) only those edges of the selection | The lines of the selected cells. `default` says nothing; `none` says there are none. The presets use the text color, so they read on any theme. Value: the preset name of the first cell, `""` for sides that differ or a custom line |
-| `table.borderTop`, `table.borderRight`, `table.borderBottom`, `table.borderLeft` | | A thin line along that edge of the selection (the cells on that edge, that side only), on or off; off is `none`. `active` says whether the edge has a line |
-| `table.border` | the same choices as `table.cellBorder` | Lines for the whole table from any cell in it: every cell, or with `sides` only the table's outline. The styled interface has a Table lines menu. |
-| `table.sort` | `"asc"` or `"desc"` | Puts the rows in order by the column of the caret's cell: numbers (`1,200`, `$5`, `12%`) by value and before text, text by the user's language with digits in order, empty cells last either way. A header row stays first, the sort is stable, a row's height moves with it, and the caret stays in its cell. Rows tied together by a cell that spans rows move as one group, ordered by the group's first row; off when there is only one group to order |
-| `table.moveRow`, `table.moveColumn` | `{ by }` (-1 or 1), or `{ to, after }` | Moves the caret's row or column a step, or next to the row or column `to` (after it with `after`). Rows or columns tied by a spanning cell move together, a header row stays first, and heights and widths move with them. `cell` names another cell's row or column (used by the grips) |
-| `table.rowHeight` | `{ height }` | The least height of the rows the selection covers: `40`, `40px`, or empty for automatic |
-| `table.nextCell`, `table.previousCell` | Tab and Shift+Tab. Tab past the last cell adds a row; Shift+Tab in the first cell is left to the browser; Escape, then Tab, leaves the editor from any cell. Lists inside a cell get Tab first |
+The commands, from `table.insert` to `table.previousCell`, are in [COMMANDS.md](COMMANDS.md).
 
-The styled interface offers them in a Table menu, and the look of cells (fill, line, alignment, row height) in a Cell style menu.
+The styled interface offers the commands in a Table menu, and the look of cells (fill, line, alignment, row height) in a Cell style menu.
 
 ## Editing next to tables
 

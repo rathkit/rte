@@ -36,7 +36,7 @@ changes the document is disabled.
 
 ### The commands of the plugins, one by one
 
-The same commands as above, one to a row. The page of each feature has the detail.
+The same commands as above, one to a row. The [API reference](api/commands.md) takes its descriptions from this table and the one for the core, and from nowhere else, so a new command gets its row here. The page of each feature has the detail.
 
 | Command | Argument | Does |
 | --- | --- | --- |
@@ -70,6 +70,38 @@ The same commands as above, one to a row. The page of each feature has the detai
 | `footnote.insert` | | Puts a reference at the caret and the caret in its new note |
 | `footnote.goto` | | From a note to its reference, and from a reference to its note |
 | `markdown.copy` | | Copies the selection, or the whole document when nothing is selected, as Markdown |
+| `table.insert` | `{ rows, cols, header }` | Puts a table where the caret is (2 by 2 and no header when left out). In place of an empty paragraph, else after the block; a paragraph is kept after a table that ends the document |
+| `table.rowBefore`, `table.rowAfter` | | Adds a row above or below the caret's cell. A cell that reaches across the new row grows instead of getting a blank neighbor |
+| `table.columnBefore`, `table.columnAfter` | | Adds a column before or after the caret's cell. A cell that reaches across the new column grows instead of getting a blank neighbor; widths follow their columns |
+| `table.deleteRow`, `table.deleteColumn` | | Removes the caret's row or column. Cells that span it shrink or move; the last row or column takes the table away |
+| `table.delete` | | Removes the table the caret is in |
+| `table.header` | | Turns the first row into header cells, or back. Turning it off leaves the corner cell to a header column that is on |
+| `table.headerColumn` | | Turns the first column into header cells, which head their rows, or back |
+| `table.properties` | `{ caption, width, align, headerRow, headerColumn }`, any of them | Changes the caret's table; what is left out stays. `width` is `600`, `600px`, `80%` or empty; `align` is `""`, `center` or `right`. A width the model cannot hold changes nothing at all. One undo step. Value: the same object for the caret's table. The styled interface has Table properties… in the Table menu, a dialog with these fields |
+| `table.cellAlign` | `left`, `center`, `right` or `justify` | Aligns the paragraphs and headings of the selected cells (`left` takes the alignment away). Value: the first cell's |
+| `table.cellVerticalAlign` | `top`, `middle`, `bottom`, or empty | Where the content of the selected cells sits; empty leaves it to the stylesheet. Value: the first cell's |
+| `table.equalWidths` | | Gives every column the same share of the table's width (`33.33%` each for three) |
+| `table.mergeCells` | | Joins the rectangle of cells the selection runs across (taken out to whole cells) into one that spans them; their content stays, in reading order, and empty paragraphs are dropped |
+| `table.splitCell` | | Cuts a spanning cell back to single cells: content stays in the top left one |
+| `table.columnWidth` | `{ width }` | The width of the caret's column: `120`, `120px`, `25%`, or empty for automatic. Anything else changes nothing |
+| `table.cellBackground` | a color, or `""` | The color behind the selected cells (the rectangle a selection runs across, or the caret's cell). Value: the first cell's color |
+| `table.cellBorder` | `default`, `none`, `thin`, `thick`, `dashed`, `dotted`, or `{ style, width, color }`; with `sides: ["top", ...]` (and `line: <preset>` in place of the style) only those edges of the selection | The lines of the selected cells. `default` says nothing; `none` says there are none. The presets use the text color, so they read on any theme. Value: the preset name of the first cell, `""` for sides that differ or a custom line |
+| `table.borderTop`, `table.borderRight`, `table.borderBottom`, `table.borderLeft` | | A thin line along that edge of the selection (the cells on that edge, that side only), on or off; off is `none`. `active` says whether the edge has a line |
+| `table.border` | the same choices as `table.cellBorder` | Lines for the whole table from any cell in it: every cell, or with `sides` only the table's outline. The styled interface has a Table lines menu |
+| `table.sort` | `"asc"` or `"desc"` | Puts the rows in order by the column of the caret's cell: numbers (`1,200`, `$5`, `12%`) by value and before text, text by the user's language with digits in order, empty cells last either way. A header row stays first, the sort is stable, a row's height moves with it, and the caret stays in its cell. Rows tied together by a cell that spans rows move as one group, ordered by the group's first row; off when there is only one group to order |
+| `table.moveRow`, `table.moveColumn` | `{ by }` (-1 or 1), or `{ to, after }` | Moves the caret's row or column a step, or next to the row or column `to` (after it with `after`). Rows or columns tied by a spanning cell move together, a header row stays first, and heights and widths move with them. `cell` names another cell's row or column (used by the grips) |
+| `table.rowHeight` | `{ height }` | The least height of the rows the selection covers: `40`, `40px`, or empty for automatic |
+| `table.nextCell`, `table.previousCell` | | Moves to the next or the previous cell (Tab and Shift+Tab). Tab past the last cell adds a row; Shift+Tab in the first cell is left to the browser; Escape, then Tab, leaves the editor from any cell. Lists inside a cell get Tab first |
+| `code.language` | a language from `languages`, or `""` for none | Sets the language of the selected code blocks. Enabled where a code block is selected. Value: its language (`""` for none) |
+| `code.indent`, `code.outdent` | | Indents the selected lines of a code block, or takes an indent away. Enabled in a code block |
+| `code.copy` | | Writes the block's text to the system clipboard (`navigator.clipboard`); does not change the document |
+| `block.details` | | With the caret outside a section: puts the selected blocks in a new open section with an empty summary, and moves the caret into the summary. Inside a section: takes the innermost section away, and its summary becomes a paragraph. `active` while the caret is in a section. Toolbar item `details` |
+| `details.toggle` | `{ path }`, `{ open }`, both optional | Opens or closes the section the caret is in, or the one at `path`; `open` sets it instead of switching it. Closing the section the caret is in moves the caret to its summary. Value: whether it is open |
+| `details.enter`, `details.backspace` | | What Enter and Backspace run inside a section (the keys are in `DETAILS.md`) |
+| `font.family` | a listed family's value, or `""` | Puts the family on the selected text, or takes it away with `""`. With a caret it is chosen for the text typed next. A value not in the list changes nothing. Value: the family of the first selected character, or of the character before the caret |
+| `font.size` | a listed size's value, or `""` | Puts the size on the selected text, or takes it away with `""`. With a caret it is chosen for the text typed next. A value not in the list changes nothing. Value: the size of the first selected character, or of the character before the caret |
+| `style.block` | a style's name, or `""` | For each selected container (paragraph, heading, list item, cell), puts the style on the innermost block around it that the style fits: the paragraph itself, the list an item is in, or the table a cell is in. If every such block already has that style, the style is taken away. `""` clears the style from the innermost styled block of each. One undo step. A name not in the list, or one that fits nothing at the selection, changes nothing. Value: the class of the innermost block at the caret that some style fits, or `""` |
+| `style.inline` | an inline style's name, or `""` | Puts the style on the selected text; if all of it already has that style, takes it away. `""` takes any inline style away, and so does Clear formatting (`format.clear`). Off with no selection. Value: the inline style of the first selected character, or of the character before the caret |
 
 ## What the browser can ask for
 
