@@ -4,6 +4,8 @@ The editor sends no file anywhere on its own. You give it one function, `upload`
 chooses, drops or pastes. This page is both ends of it: a server that stores the image, and the function that sends it. The contract
 between them is in [IMAGE-UPLOADS.md](IMAGE-UPLOADS.md), and the server's routes and errors are in [SERVER.md](SERVER.md).
 
+<!-- live: rte/upload -->
+
 ## The server
 
 `@rathkit/rte-server` has no dependencies and is a `(req, res)` handler, so it fits `http.createServer` and anything that can wrap one.
