@@ -90,7 +90,15 @@ pnpm check:treeshake   # fails if importing a built file does something at load,
 
 If your change makes a package larger or a command slower and that is the price of the feature, say so and record it: `pnpm check:size --record "why"` for size, or an entry in `tools/bench/accepted.json` for speed (see "Regression gates" in `docs/MEASUREMENTS.md`). CI fails a change that does either without that record.
 
-Use pnpm, not npm. See the README for the Node and pnpm versions.
+You need Node 26 and pnpm 12. Use pnpm, not npm. Installs refuse packages published less than three days ago, and dependency build scripts that `pnpm-workspace.yaml` does not allow. The only development tools are `nx`, `typescript` and `@types/node`, pinned to exact versions; tests use the built-in `node:test` runner on the TypeScript files directly.
+
+The checks with real frameworks are a project of their own, `tools/framework-checks`, with its own lockfile. They need a browser driver and a bundler binary:
+
+```sh
+(cd tools/browser-checks && pnpm install --frozen-lockfile --ignore-scripts)
+(cd tools/framework-checks && pnpm install --frozen-lockfile)
+RTE_PLAYWRIGHT=tools/browser-checks/node_modules RTE_PACK=<rathkit-pack binary> tools/framework-checks/run.sh
+```
 
 ## Writing a plugin
 
