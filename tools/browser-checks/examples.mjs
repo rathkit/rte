@@ -46,8 +46,10 @@ const extra = {
       const posts = [];
       await page.route("**/api/posts", (route) => { posts.push({ type: route.request().headers()["content-type"] ?? "", body: route.request().postData() ?? "" }); return route.fulfill({ status: 204 }); });
       await go(values);
+      // The answer has to be back before the page is left, or the browser reports the request as broken off.
+      const answered = page.waitForResponse("**/api/posts", { timeout: 5000 }).then((r) => r.finished()).catch(() => undefined);
       await page.click("button:text('Send')");
-      for (let i = 0; i < 40 && !posts.length; i++) await page.waitForTimeout(25);
+      await answered;
       const [post] = posts;
       const sent = post?.body.includes("Empty this field");
       const typed = values.send === "json" ? post?.type === "application/json" && !!JSON.parse(post.body) : post?.type.startsWith("multipart/form-data");
