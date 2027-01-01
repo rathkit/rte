@@ -4,6 +4,7 @@ import { embedStyle, httpsAddress } from "./embed.ts";
 import { escapeAttribute, escapeText } from "./html/entities.ts";
 import { lineCss, SIDES } from "./cellborder.ts";
 import { idsOf, isNotes } from "./notes.ts";
+import { runsCode } from "./url.ts";
 import { DEFAULT_MARKER, headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type ListItem, type Mark, type Table, type TableCell } from "./model.ts";
 
 const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "fontFamily", "fontSize", "class"] as const;
@@ -12,6 +13,7 @@ const TAGS = { bold: "strong", italic: "em", underline: "u", strike: "s", code: 
 function openClose(mark: Mark): [string, string] {
   switch (mark.type) {
     case "link": {
+      if (runsCode(mark.href)) return ["", ""];
       const rel = `${mark.newTab ? "noopener noreferrer " : ""}${mark.rel ?? ""}`.trim();
       return [`<a href="${escapeAttribute(mark.href)}"${mark.title ? ` title="${escapeAttribute(mark.title)}"` : ""}${mark.newTab ? ' target="_blank"' : ""}${rel ? ` rel="${escapeAttribute(rel)}"` : ""}>`, "</a>"];
     }

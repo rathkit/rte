@@ -27,6 +27,7 @@ import { styleCostChecks } from "./stylecost.mjs";
 import { loadLinearityChecks } from "./loadlinear.mjs";
 import { selectAllChecks, typingChecks, typingScalingChecks, typingStructureChecks } from "./typing.mjs";
 import { lazyChecks } from "./lazy.mjs";
+import { hostPageChecks } from "./hostpage.mjs";
 import { recipeChecks } from "./recipes.mjs";
 import { exampleChecks } from "./examples.mjs";
 
@@ -2551,6 +2552,7 @@ await modeChecks({ engines, open, check });
 await toolbarChecks({ engines, open, check });
 await suggestChecks({ engines, open, check });
 await fullscreenChecks({ engines, open, check });
+await hostPageChecks({ engines, open, check });
 await largeDocumentChecks({ engines, open, check });
 await bigDocumentChecks({ engines, open, check });
 await bigDocumentSpeedChecks({ engines, open, check });

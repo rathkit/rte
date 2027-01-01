@@ -6,6 +6,7 @@ import { embedShape, httpsAddress } from "../embed.ts";
 import { headerScope, type Block, type CellBorder, type Doc, type Inline, type List, type Mark, type TableCell } from "../model.ts";
 import { idsOf } from "../notes.ts";
 import { pathKey, type Path, type Pos } from "../path.ts";
+import { runsCode } from "../url.ts";
 
 const BLOCK_TAGS = new Set(["UL", "OL", "DL", "DT", "DD", "TABLE", "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "DETAILS", "PRE", "HR", "LI"]);
 const MARK_ORDER = ["link", "bold", "italic", "underline", "strike", "code", "sup", "sub", "highlight", "color", "background", "fontFamily", "fontSize", "class"] as const;
@@ -16,7 +17,7 @@ function wrap(inner: Node, mark: Mark): Node {
   switch (mark.type) {
     case "link":
       el = document.createElement("a");
-      el.setAttribute("href", mark.href);
+      if (!runsCode(mark.href)) el.setAttribute("href", mark.href);
       el.setAttribute("rel", `noopener noreferrer ${mark.rel ?? ""}`.trim());
       if (mark.title) el.setAttribute("title", mark.title);
       if (mark.newTab) el.setAttribute("target", "_blank");
