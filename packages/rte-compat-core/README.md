@@ -1,10 +1,8 @@
 # @rathkit/rte-compat-core
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
 The shared part of the compatibility packages (one for each editor you might be leaving). A compatibility package helps a page that uses another editor move to this one without rewriting everything first: it takes that editor's settings object, builds our editor from it, and answers that editor's methods and events over ours, until the page has moved to ours fully.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-core](https://rathkit.com/docs/rte/api/rte-compat-core/).
 
 ## Install
 
@@ -12,9 +10,7 @@ The API reference for this package, with every export, is at [rathkit.com/docs/r
 npm install @rathkit/rte-compat-core@next @rathkit/rte-core@next @rathkit/rte-element@next @rathkit/rte-headless@next
 ```
 
-This package has no dependencies of its own. It works with `@rathkit/rte-core` and `@rathkit/rte-element` (peer dependencies, optional so that npm installs nothing you did not ask for), so install them alongside it. You do not usually install this one by hand: each compatibility package names it.
-
-This package holds the table format and the code that uses a table.
+You do not usually install this one by hand: each compatibility package names it. It holds the table format and the code that uses a table.
 
 ## What a table says
 
@@ -53,13 +49,8 @@ The instance has the other editor's methods; its `element` is our `<rte-editor>`
 - Install the line above (a compatibility package names this one). Import `@rathkit/rte-element/define` once (and `@rathkit/rte-ui/element/define` for the styled interface).
 - `mount(host, options)` replaces what is inside `host` with our editor; `destroy()` on its `surface` puts it back.
 - `coverage` lists every row, for a report of what is supported.
-
-This is a beta: names and behavior may change between releases. Use only the names found here or in the installed package.
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>.
-
-## License
-
-[Apache-2.0](LICENSE)
+[How the compat packages work](https://rathkit.com/docs/rte/compat-packages/) · [API reference](https://rathkit.com/docs/rte/api/rte-compat-core/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
