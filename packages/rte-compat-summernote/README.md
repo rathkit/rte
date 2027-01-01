@@ -1,18 +1,14 @@
 # @rathkit/rte-compat-summernote
 
-> **Beta.** Not for production yet: the APIs may still change between releases. Published to the `next` tag only.
+> **Beta.** Not for production yet: the APIs may still change between releases.
 
 Moves a page off Summernote in steps. `compat.mount(host, options)` builds our editor from the settings object the page already passes to Summernote, and the instance answers Summernote's methods and events over it, until the page has moved to our own API fully. Written against the Summernote 0.9.0 documentation.
-
-The API reference for this package, with every export, is at [rathkit.com/docs/rte/api/rte-compat-summernote](https://rathkit.com/docs/rte/api/rte-compat-summernote/).
 
 ## Install
 
 ```sh
 npm install @rathkit/rte-compat-summernote@next @rathkit/rte-compat-core@next @rathkit/rte-core@next @rathkit/rte-element@next @rathkit/rte-headless@next
 ```
-
-This package has no dependencies of its own. It works with `@rathkit/rte-compat-core`, `@rathkit/rte-core` and `@rathkit/rte-element` (peer dependencies, all optional so that npm installs nothing you did not ask for), so install the ones you use alongside it.
 
 ## Example
 
@@ -43,16 +39,11 @@ Every setting, method and event in the Summernote 0.9.0 documentation has a row 
 
 ## Using with a coding agent
 
-- Install the line above, and import `@rathkit/rte-element/define` once (and `@rathkit/rte-ui/element/define` for the styled interface, which wraps the editor when defined).
+- Import `@rathkit/rte-element/define` once (and `@rathkit/rte-ui/element/define` for the styled interface, which wraps the editor when defined).
 - `compat.mount(host, options)` replaces what is in `host` with the editor; with no content in the options, the host's own HTML is the starting content.
 - Use the `coverage` property to list what is supported, and `compat.plan(options)` to see what a settings object comes to without building anything.
-
-This is a beta: names and behavior may change between releases. Use only the names found here or in the installed package.
+- Use only the names found here, in the reference or in the installed package: this is a beta, and names may change.
 
 ## More
 
-Documentation: <https://rathkit.com>. Source and issues: <https://github.com/rathkit/rte>.
-
-## License
-
-[Apache-2.0](LICENSE)
+[Migration guide](https://rathkit.com/docs/rte/migrate/from-summernote/) · [How the compat packages work](https://rathkit.com/docs/rte/compat-packages/) · [API reference](https://rathkit.com/docs/rte/api/rte-compat-summernote/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
