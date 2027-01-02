@@ -31,6 +31,6 @@ console.log(Object.keys(defaultIcons).length, "icons by the names interface item
 
 ## More
 
-[Theming](https://rathkit.com/docs/rte/recipes/theming/) · [API reference](https://rathkit.com/docs/rte/api/rte-icons/) · [Interface guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/UI.md)
+[Theming](https://rathkit.com/docs/rte/recipes/theming/) · [API reference](https://rathkit.com/docs/rte/api/rte-icons/) · [Interface guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/UI.md)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

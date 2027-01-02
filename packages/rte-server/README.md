@@ -40,6 +40,6 @@ const stored = cleanHtml('<p onclick="x()">Hi<script>x()</script></p>'); // "<p>
 
 ## More
 
-[Upload endpoint](https://rathkit.com/docs/rte/recipes/upload-endpoint/) · [API reference](https://rathkit.com/docs/rte/api/rte-server/) · [Server guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/SERVER.md) · [Moving stored HTML](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/MIGRATE.md)
+[Upload endpoint](https://rathkit.com/docs/rte/recipes/upload-endpoint/) · [API reference](https://rathkit.com/docs/rte/api/rte-server/) · [Server guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/SERVER.md) · [Moving stored HTML](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/MIGRATE.md)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

@@ -38,6 +38,6 @@ editor.subscribe(() => console.log(editor.getHtml()));
 
 ## More
 
-[Quick start](https://rathkit.com/docs/rte/quick-start/) · [API reference](https://rathkit.com/docs/rte/api/rte-core/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/) · [Plugins](https://rathkit.com/docs/rte/plugins/) · [Content policy](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/CONTENT-POLICY.md)
+[Quick start](https://rathkit.com/docs/rte/quick-start/) · [API reference](https://rathkit.com/docs/rte/api/rte-core/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/) · [Plugins](https://rathkit.com/docs/rte/plugins/) · [Content policy](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/CONTENT-POLICY.md)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

@@ -43,6 +43,6 @@ toolbar.bind(bar);                            // roving focus, aria-pressed, foc
 
 ## More
 
-[Your own toolbar](https://rathkit.com/docs/rte/recipes/custom-toolbar/) · [API reference](https://rathkit.com/docs/rte/api/rte-headless/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Headless guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/HEADLESS.md)
+[Your own toolbar](https://rathkit.com/docs/rte/recipes/custom-toolbar/) · [API reference](https://rathkit.com/docs/rte/api/rte-headless/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Headless guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/HEADLESS.md)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)

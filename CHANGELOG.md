@@ -1,3 +1,15 @@
+## 0.8.0-beta.2 (2027-01-02)
+
+Published to the `next` dist-tag only. Two fixes, no breaking changes. Everyone on an earlier version should upgrade.
+
+**Security.** A link to a `javascript:` or `vbscript:` address in a document object (`createEngine({ doc })`, `setDocument`) is now written and drawn as its words, without the address, in HTML, in Markdown and in the editor. This closes the gap the notes of 0.8.0-beta.1 name. Importing HTML or Markdown already refused these addresses. Every other scheme is still the site's choice (`linkSchemes`). Both this and the escaping fixed in 0.8.0-beta.1 are in the security advisory [GHSA-pjqw-4p77-rgrf](https://github.com/rathkit/rte/security/advisories/GHSA-pjqw-4p77-rgrf).
+
+**Interface.** Dialogs open in the middle on a page whose own stylesheet resets margins in an earlier cascade layer; before, they opened in the top left corner. `docs/UI.md` says how to order the layers.
+
+### Fixes
+
+- **core:** write a link that would run code without its address, and center dialogs under a reset ([#218](https://github.com/rathkit/rte/pull/218))
+
 ## 0.8.0-beta.1 (2027-01-01)
 
 Published to the `next` dist-tag only. Fixes and documentation; no new features and no breaking changes.

@@ -38,6 +38,6 @@ npm install @rathkit/rte-element@next @rathkit/rte-core@next @rathkit/rte-headle
 
 ## More
 
-[Element guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/docs/ELEMENT.md) · [API reference](https://rathkit.com/docs/rte/api/rte-element/) · [Forms](https://rathkit.com/docs/rte/recipes/forms-and-validation/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/)
+[Element guide](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/docs/ELEMENT.md) · [API reference](https://rathkit.com/docs/rte/api/rte-element/) · [Forms](https://rathkit.com/docs/rte/recipes/forms-and-validation/) · [Commands](https://rathkit.com/docs/rte/api/commands/) · [Events](https://rathkit.com/docs/rte/api/events/)
 
-[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.1/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
+[What is tested](https://rathkit.com/docs/rte/support/) · [Changelog](https://github.com/rathkit/rte/blob/v0.8.0-beta.2/CHANGELOG.md) · [Verify a release](https://rathkit.com/docs/verify/) · [Source and issues](https://github.com/rathkit/rte) · [Apache-2.0](LICENSE)
