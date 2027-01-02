@@ -15,3 +15,9 @@ export function safeUrl(raw: string | undefined, schemes: ReadonlySet<string>): 
   if (scheme && !schemes.has((scheme[1] as string).toLowerCase())) return undefined;
   return value;
 }
+
+/**
+ * Whether a link's address would run as the page's own code. No setting allows one, so a link that came in with a document object, which no
+ * importer has read, is written and drawn without its address. Other schemes are the site's choice (`linkSchemes`).
+ */
+export const runsCode = (href: string): boolean => /^(?:java|vb)script:/i.test(String(href).trim().replace(INVISIBLE, ""));

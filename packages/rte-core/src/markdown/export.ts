@@ -3,6 +3,7 @@
 import type { Align, Block, Doc, Inline, ItemChild, List, Mark, Table, TableCell } from "../model.ts";
 import { httpsAddress } from "../embed.ts";
 import { noteIds } from "../notes.ts";
+import { runsCode } from "../url.ts";
 
 type Span = "bold" | "italic" | "strike" | "link" | "underline" | "sup" | "sub" | "highlight";
 interface Segment { readonly text: string; readonly spans: readonly Mark[]; readonly code: boolean; readonly image?: Extract<Inline, { type: "image" }>; readonly br?: boolean; readonly raw?: string }
@@ -19,14 +20,14 @@ let inlineHtml = false;
 let labels: ReadonlyMap<string, string> = new Map();
 
 const spanMarks = (marks: readonly Mark[]): Mark[] =>
-  (inlineHtml ? HTML_SPAN_ORDER : SPAN_ORDER).flatMap((type) => marks.filter((m) => m.type === type));
+  (inlineHtml ? HTML_SPAN_ORDER : SPAN_ORDER).flatMap((type) => marks.filter((m) => m.type === type && !(m.type === "link" && runsCode(m.href))));
 const sameSpan = (a: Mark, b: Mark): boolean => a.type === b.type && (a.type !== "link" || (b.type === "link" && a.href === b.href));
 const hasSpan = (list: readonly Mark[], m: Mark): boolean => list.some((x) => sameSpan(x, m));
 
 /** A web address in a link or image: wrapped in angle brackets when it holds spaces or parentheses. */
 function destination(href: string): string {
   // eslint-disable-next-line no-control-regex
-  if (/[\s()<>\x00-\x1f]/.test(href)) return `<${href.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/[\x00-\x1f]/g, (c) => encodeURIComponent(c)).replace(/\n/g, "%0A")}>`;
+  if (/[\s()<>\x00-\x1f]/.test(href)) return `<${href.replace(/[\x00-\x1f<>]/g, encodeURIComponent)}>`;
   return href.replace(/\\/g, "\\\\");
 }
 
